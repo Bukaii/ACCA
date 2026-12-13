@@ -19,3 +19,22 @@ jobs:
           node --check cloudflare/src/index.js
           node --check cloudflare/src/sheets.js
           node --check web/src/js/app.js
+      - name: Validate Pages workflow and relative artifact layout
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/deploy-pages.yml")'
+          mkdir -p _site/data/web
+          cp -R web/. _site/
+          cp -R data/web/. _site/data/web/
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          site = Path("_site")
+          for name in ("overview.json", "matches.json", "leaderboards.json"):
+              json.loads((site / "data" / "web" / name).read_text(encoding="utf-8"))
+          for page in ("index.html", "players.html", "matches.html", "leaderboards.html"):
+              assert (site / page).is_file(), page
+              content = (site / page).read_text(encoding="utf-8")
+              assert 'href="/' not in content and 'src="/' not in content
+          assert (site / "src" / "js" / "app.js").is_file()
+          PY
