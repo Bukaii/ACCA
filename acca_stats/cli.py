@@ -10,6 +10,7 @@ from .core import TABS, HEADERS_MATCH, HEADERS_PLAYER, parse_match, upsert, summ
 from .analytics import EXTRA_TABS, archive, detailed_rows, timeline_rows, associate_builds, replace_by_match, unarchive
 from . import supabase_archive
 from .presentation import GENERAL, PLAYERS, ensure_tab, write_view, style, hide_legacy, build_general, display_bans
+from .web_export import build_web_data
 
 ROUTES = {"LAS":"americas","LAN":"americas","NA":"americas","BR":"americas",
           "EUW":"europe","EUNE":"europe","TR":"europe","RU":"europe",
@@ -567,7 +568,20 @@ def main():
     add.add_argument("ids",nargs="+")
     refresh = sub.add_parser("refresh-match")
     refresh.add_argument("ids",nargs="+")
+    export_web = sub.add_parser("export-web", help="Genera JSON públicos desde datos procesados")
+    export_web.add_argument("--input", required=True, help="Archivo JSON con partidas oficiales procesadas")
+    export_web.add_argument("--output", default="data/web", help="Directorio de salida")
     args = parser.parse_args()
+    if args.command == "export-web":
+        try:
+            with open(args.input, encoding="utf-8") as source_file:
+                source = json.load(source_file)
+            build_web_data(source, args.output)
+            print(f"Dashboard JSON exportados en {args.output}")
+            return
+        except Exception as exc:
+            print(f"ERROR: {type(exc).__name__}: {exc!r}", file=sys.stderr)
+            sys.exit(1)
     required = ["GOOGLE_SHEET_ID","GOOGLE_SHEET_ID_PLAYERS","SUPABASE_URL","SUPABASE_SECRET_KEY"]
     required += [] if os.getenv("GOOGLE_CREDENTIALS_JSON") else ["GOOGLE_CREDENTIALS_FILE"]
     missing = [k for k in required if not os.getenv(k)]

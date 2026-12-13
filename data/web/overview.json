@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "generated_at": null,
+  "status": "EMPTY",
+  "matches_count": 0,
+  "players_count": 0,
+  "metrics": {
+    "games": 0,
+    "wins": 0,
+    "losses": 0,
+    "winrate_pct": 0,
+    "wilson_min_95_pct": 0,
+    "averages": {
+      "kills": 0,
+      "deaths": 0,
+      "assists": 0,
+      "damage": 0,
+      "gold": 0,
+      "cs": 0,
+      "vision": 0,
+      "kda": 0,
+      "damage_per_min": 0,
+      "gold_per_min": 0,
+      "cs_per_min": 0,
+      "vision_per_min": 0,
+      "kill_participation_pct": 0
+    }
+  },
+  "recent_matches": []
+}
