@@ -7609,7 +7609,11 @@ td {
     flex-basis: 45%;
   }
   .item-extra {
-    display: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    white-space: normal;
+    font-size: 8px;
   }
 }
 
