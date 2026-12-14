@@ -41,6 +41,8 @@ jobs:
           node --check cloudflare/src/sheets.js
           node --check web/src/js/app.js
           node --check web/src/js/charts.js
+          node --input-type=module --check < web/src/js/app.js
+          node --input-type=module --check < web/src/js/charts.js
 
       - name: Validar sintaxis de workflows
         run: |
