@@ -1526,12 +1526,15 @@ function appendMatchSummary(match, profileMode = false) {
     }
   }
   const versus = field(row, "rival");
-  if (versus)
+  if (versus) {
     setImage(
       versus,
       rival ? Assets.champion(rival.champion_name || rival.champion, patch).src : "",
       rival?.champion_name || "",
     );
+    const versusGroup = versus.closest(".match-versus");
+    if (versusGroup) versusGroup.hidden = !rival;
+  }
   const rivalRole = field(row, "rivalRole");
   if (rivalRole) {
     const rivalRoleAsset = Assets.role(rival?.role);
