@@ -288,7 +288,7 @@ def test_champion_analytics_and_player_history_include_public_match_roster(tmp_p
     champion = player["champions"][0]
     required = {
         "champion_name", "games", "wins", "losses", "winrate_pct",
-        "wilson_min_95_pct", "kda", "avg_kills", "avg_deaths",
+        "wilson_min_95_pct", "wilson_lower_pct", "kda", "avg_kills", "avg_deaths",
         "avg_assists", "cs_per_min", "gold_per_min", "damage_per_min",
         "kill_participation_pct", "main_role",
     }
@@ -300,6 +300,22 @@ def test_champion_analytics_and_player_history_include_public_match_roster(tmp_p
     assert len(history["participants"][0]["final_items"]) == 7
     assert history["participants"][0]["summoner_spells"] == [4, 14]
     assert history["participants"][0]["runes"]["keystone"] == 8005
+    assert history["objectives"]["team_100"]["dragon"] == 2
+    assert history["bans"]["team_100"] == []
+    assert history["mode"] == "CLASSIC" and history["side"] == document["side"]
+    assert "wilson_lower_pct" in champion
     serialized = json.dumps(player, ensure_ascii=False)
     assert '"puuid"' not in serialized
     assert "private-puuid-" not in serialized
+
+
+def test_champion_default_order_prefers_games_then_winrate(tmp_path):
+    first = match("CHAMPION_1", "DERROTA")
+    second = match("CHAMPION_2", "VICTORIA")
+    third = match("CHAMPION_3", "VICTORIA")
+    first["participants"][0]["champion"] = "Akshan"
+    second["participants"][0]["champion"] = "Akshan"
+    third["participants"][0]["champion"] = "Mel"
+    build_web_data({"matches": [first, second, third]}, tmp_path)
+    player = read_json(tmp_path / "players" / "Member0.json")
+    assert [row["champion_name"] for row in player["champions"][:2]] == ["Akshan", "Mel"]
