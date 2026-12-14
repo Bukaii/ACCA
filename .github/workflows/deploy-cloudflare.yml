@@ -100,7 +100,7 @@ jobs:
             sleep 5
           done
           cat /tmp/acca-discord-register.json
-          if [[ "$STATUS" != "200" ]] || ! jq -e '.ok == true and (.registered | index("acca")) and (.registered | index("ayuda")) and (.registered | index("jugador")) and (.registered | index("lista"))' /tmp/acca-discord-register.json >/dev/null; then
+          if [[ "$STATUS" != "200" ]] || ! jq -e '.ok == true and (.registered | index("jugador")) and (.registered | index("lista"))' /tmp/acca-discord-register.json >/dev/null; then
             echo "::error::Falló el registro de los comandos de Discord (HTTP $STATUS)."
             exit 1
           fi

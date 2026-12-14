@@ -1,9 +1,3 @@
-import {
-  ACCA_COMMANDS,
-  createDashboardResponse,
-  createHelpResponse,
-  handleNavigationInteraction
-} from "./discord-ui.mjs";
 // ACCA Discord ingress + asynchronous Riot archiver.
 // Secrets: DISCORD_PUBLIC_KEY, RIOT_API_KEY, SUPABASE_SECRET_KEY.
 // Variables: SUPABASE_URL, DISCORD_ALLOWED_ROLE_IDS (comma-separated).
@@ -303,7 +297,14 @@ async function followup(env,appId,token,message) {
 }
 async function registerCommands(env) {
   if (!env.DISCORD_BOT_TOKEN||!env.DISCORD_APPLICATION_ID) throw new Error("Discord Bot Token/Application ID missing");
-  const commands=ACCA_COMMANDS;
+  const commands=[
+    {name:"partida",description:"Archivar una partida oficial de ACCA",options:[{name:"id",description:"ID de Riot (ej. LA2_1638964338)",type:3,required:true}]},
+    {name:"jugador",description:"Vincular una cuenta de Riot a un alias ACCA",options:[
+      {name:"alias",description:"Alias estable del jugador",type:3,required:true},
+      {name:"riot_id",description:"Nombre#TAG de Riot",type:3,required:true}
+    ]},
+    {name:"lista",description:"Ver los jugadores ACCA y sus Riot IDs"}
+  ];
   const auth={"Authorization":"Bot "+env.DISCORD_BOT_TOKEN,"Content-Type":"application/json"};
   const root="https://discord.com/api/v10/applications/"+env.DISCORD_APPLICATION_ID;
   const request=async (url,method,body) => {
@@ -348,7 +349,7 @@ export default {
         return new Response("Unauthorized",{status:401});
       try {
         const guilds=await registerCommands(env);
-        return json({ok:true,registered:ACCA_COMMANDS.map(command=>command.name),guilds});
+        return json({ok:true,registered:["partida","jugador","lista"],guilds});
       } catch (error) {
         console.error("Discord command registration failed",String(error));
         return new Response(JSON.stringify({ok:false,error:String(error).slice(0,300)}),{status:502,headers:{"Content-Type":"application/json"}});
@@ -360,16 +361,7 @@ export default {
     let interaction;
     try { interaction=JSON.parse(body); } catch { return new Response("Invalid JSON",{status:400}); }
     if (interaction.type===1) return json({type:1});
-    if (interaction.type===3) {
-      const navigation=handleNavigationInteraction(interaction);
-      return navigation
-        ? json(navigation)
-        : json({type:4,data:{content:"Esta acción no está disponible.",flags:64}});
-    }
-    if (interaction.type!==2||!ACCA_COMMANDS.some(command=>command.name===interaction.data?.name))
-      return json({type:4,data:{content:"Comando no reconocido.",flags:64}});
-    if (interaction.data.name==="acca") return json(createDashboardResponse());
-    if (interaction.data.name==="ayuda") return json(createHelpResponse());
+    if (interaction.type!==2||!["partida","jugador","lista"].includes(interaction.data?.name)) return json({type:4,data:{content:"Comando no reconocido.",flags:64}});
     const allowed=(env.DISCORD_ALLOWED_ROLE_IDS||"").split(",").map(x=>x.trim()).filter(Boolean);
     const roles=interaction.member?.roles||[];
     const administrator=(BigInt(interaction.member?.permissions||"0")&8n)!==0n;
