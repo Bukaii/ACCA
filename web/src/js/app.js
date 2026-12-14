@@ -778,10 +778,14 @@ function profileAvatar(profile, patch) {
   const avatar = document.createElement("span");
   avatar.className = "identity-mark";
   const player = profile.player || {};
-  const iconId = Number(
-    player.profile_icon_id ?? player.profileIconId ?? player.profile_icon ?? player.profileIcon ?? 0,
-  );
-  const mainChampion = asArray(profile.champions)[0]?.champion;
+  const iconId = [
+    player.profile_icon_id,
+    player.profileIconId,
+    player.profile_icon,
+    player.profileIcon,
+  ].map(Number).find((value) => value > 0) || 0;
+  const mainChampion =
+    asArray(profile.champions)[0]?.champion || asArray(profile.champions)[0]?.champion_name;
   const image = iconId > 0
     ? Assets.image(
         "https://ddragon.leagueoflegends.com/cdn/" +
