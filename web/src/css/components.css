@@ -8054,3 +8054,182 @@ td {
     display: contents;
   }
 }
+
+
+/* Desktop scoreboard: elastic columns contained by every page layout. */
+@media (min-width: 769px) {
+  .match-detail,
+  .match-detail-host,
+  .match-team,
+  .team-participants,
+  .scoreboard-table {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .participant-columns-header,
+  .participant-detail {
+    display: grid;
+    grid-template-columns:
+      38px
+      minmax(115px, 1.25fr)
+      42px
+      minmax(0, 172px)
+      minmax(88px, 0.85fr)
+      minmax(96px, 0.9fr)
+      minmax(125px, 1.1fr)
+      36px;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 12px;
+    box-sizing: border-box;
+  }
+
+  .participant-columns-header {
+    color: #6B7280;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .participant-columns-header > :nth-child(2) {
+    display: none;
+  }
+
+  .participant-columns-header > :nth-child(3) {
+    grid-column: 2;
+  }
+
+  .participant-detail {
+    height: auto;
+    min-height: 54px;
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .participant-detail > * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .participant-detail > .participant-identity {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .participant-detail > .participant-items {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    gap: 3px;
+    overflow: hidden;
+  }
+
+  .participant-detail > .participant-items > * {
+    width: auto;
+    height: 21px;
+    min-width: 0;
+    max-width: 21px;
+    flex: 1 1 21px;
+    aspect-ratio: 1;
+  }
+
+  .participant-detail > .participant-kda,
+  .participant-detail > .participant-cs,
+  .participant-detail > .participant-damage {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+
+  .participant-detail > .participant-cs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .participant-detail > .participant-cs > span {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .participant-detail > .participant-cs > span:first-child b {
+    color: #E5E7EB;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .participant-detail > .participant-cs > span:first-child small {
+    color: #9CA3AF;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .participant-detail > .participant-cs > span:last-child {
+    margin-top: 2px;
+    color: #9CA3AF;
+    font-size: 11.5px;
+  }
+
+  .participant-detail > .participant-cs > span:last-child b {
+    color: #9CA3AF;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .participant-detail > .participant-cs > span:last-child small {
+    color: #9CA3AF;
+    font-size: 11.5px;
+  }
+
+  .participant-detail > .participant-damage {
+    overflow: hidden;
+  }
+
+  .participant-detail > .participant-damage > b {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .participant-detail > .participant-damage .damage-track {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .participant-detail > .participant-score {
+    width: 100%;
+    min-width: 0;
+    justify-self: end;
+    flex-shrink: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+}
