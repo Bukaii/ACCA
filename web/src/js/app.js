@@ -668,6 +668,7 @@ async function renderOverview() {
         row,
         "players",
         (match.acca_players || [])
+          .filter(Boolean)
           .map((player) => player.alias)
           .filter(Boolean)
           .join(" · "),
@@ -860,6 +861,7 @@ function streakFor(matches) {
 }
 
 function appendProfileChampions(root, champions, patch) {
+  champions = asArray(champions).filter(Boolean);
   root.replaceChildren();
   if (!champions.length) {
     createEmpty(root, "common.noChampions");
@@ -897,6 +899,7 @@ function appendProfileChampions(root, champions, patch) {
 }
 
 function appendProfileRoles(root, roles) {
+  roles = asArray(roles).filter(Boolean);
   root.replaceChildren();
   if (!roles.length) {
     createEmpty(root, "common.noRoles");
@@ -922,6 +925,7 @@ function appendProfileRoles(root, roles) {
 }
 
 function appendProfileTeammates(root, teammates, patch) {
+  teammates = asArray(teammates).filter(Boolean);
   root.replaceChildren();
   if (!teammates.length) {
     createEmpty(root, "common.noTeammates");
@@ -949,6 +953,7 @@ function appendProfileTeammates(root, teammates, patch) {
 }
 
 function appendUtility(root, matches) {
+  matches = asArray(matches).filter(Boolean);
   root.replaceChildren();
   if (!matches.length) {
     createEmpty(root, "common.noMatches");
@@ -1155,13 +1160,13 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const roleIcon = Assets.role(participant.role);
   setImage(field(row, "roleIcon"), roleIcon.src, participant.role || "");
   setText(row, "riotId", participant.riot_id || t("common.account"));
-  const spells = participant.summoner_spells || [];
+  const spells = asArray(participant.summoner_spells);
   const runes = participant.runes || {};
   setImage(field(row, "spellOne"), Assets.spell(spells[0], patch).src);
   setImage(field(row, "spellTwo"), Assets.spell(spells[1], patch).src);
   setImage(field(row, "keystone"), Assets.rune(runes.keystone).src);
   setImage(field(row, "secondaryStyle"), Assets.style(runes.secondary_style).src);
-  const items = participant.final_items || [];
+  const items = asArray(participant.final_items);
   for (let index = 0; index < 7; index += 1) {
     const node =
       field(row, "item" + index) || row.querySelector('[data-item-slot="' + index + '"]');
@@ -1279,11 +1284,11 @@ function renderProfileSummary(profile) {
   setText(root, "cs", number(averages.cs_per_min));
   setText(root, "damage", number(averages.damage_per_min));
   setText(root, "streak", streakFor(matches));
-  appendProfileChampions($('[data-list="champions"]', root), profile.champions || [], patch);
-  appendProfileRoles($('[data-list="roles"]', root), profile.roles || []);
+  appendProfileChampions($('[data-list="champions"]', root), profile.champions, patch);
+  appendProfileRoles($('[data-list="roles"]', root), profile.roles);
   appendProfileTeammates(
     $('[data-list="teammates"]', root),
-    profile.played_with || profile.duos || [],
+    asArray(profile.played_with).length ? profile.played_with : profile.duos,
     patch,
   );
   appendUtility($('[data-list="utility"]', root), matches);
@@ -1312,7 +1317,7 @@ function renderProfileSummary(profile) {
       .slice(0, 10)
       .forEach((match) =>
         recentHistory.append(
-          appendMatchSummary({ ...match, preferred_alias: profile.player.alias }, true),
+          appendMatchSummary({ ...match, preferred_alias: profile.player?.alias }, true),
         ),
       );
   return fragment;
@@ -1686,7 +1691,7 @@ function filterMatches() {
 async function prepareMatchCatalog(match) {
   const catalog = await loadItems(match.patch);
   match.item_catalog = match.item_catalog || {};
-  asArray(match.participants).forEach((participant) => {
+  asArray(match.participants).filter(Boolean).forEach((participant) => {
     asArray(participant.final_items).forEach((id) => {
       const raw = catalog[String(Number(id) || 0)];
       if (!raw || !Number(id)) return;
