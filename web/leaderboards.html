@@ -16,16 +16,17 @@
     <script type="module" src="./src/js/app.js"></script>
   </head>
   <body data-page="leaderboards">
-    <header class="site-header">\n      <div class="nav-inner">
+    <header class="site-header topbar">
+      <div class="nav-inner topbar-inner">
       <a class="brand" href="./index.html" aria-label="ACCA inicio">
         <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="" />
         <span> ACCA </span>
       </a>
       <nav aria-label="Navegación principal">
-        <a class="" href="./index.html" data-i18n="nav.overview"> Resumen </a>
-        <a class="" href="./players.html" data-i18n="nav.players"> Jugadores </a>
-        <a class="" href="./matches.html" data-i18n="nav.matches"> Partidas </a>
-        <a class="active" href="./leaderboards.html" data-i18n="nav.rankings"> Rankings </a>
+        <a class="" href="./index.html" data-i18n="nav.overview"><span>Resumen</span></a>
+        <a class="" href="./players.html" data-i18n="nav.players"><span>Jugadores</span></a>
+        <a class="" href="./matches.html" data-i18n="nav.matches"><span>Partidas</span></a>
+        <a class="active" href="./leaderboards.html" data-i18n="nav.rankings"><span>Rankings</span></a>
       </nav>
       <label class="searchbox header-search">
         <input
@@ -36,7 +37,8 @@
           data-i18n-placeholder="search.global"
         />
       </label>
-          </div>\n    </header>
+          </div>
+    </header>
     <main class="page-shell ranking-page-shell">
       <section class="page-heading ranking-page-heading">
         <div>
@@ -46,34 +48,25 @@
             Comparaciones basadas en resultados observados y tamaño de muestra.
           </p>
         </div>
-        <strong id="ranking-total" class="heading-stat"> 0 </strong>
       </section>
       <div class="dashboard-grid ranking-grid">
         <section class="ranking-main-column">
           <div class="ranking-controls">
             <nav class="tabs ranking-tabs" role="tablist" aria-label="Categorías de ranking">
-              <button class="tab" data-ranking="players" aria-selected="true" data-i18n="nav.players">
-                Jugadores
-              </button>
+              <button class="tab" data-ranking="players" aria-selected="true" data-i18n="nav.players"><span>Jugadores</span></button>
               <button
                 class="tab"
                 data-ranking="champions"
                 aria-selected="false"
                 data-i18n="tabs.champions"
-              >
-                Campeones
-              </button>
-              <button class="tab" data-ranking="duos" aria-selected="false" data-i18n="tabs.duos">
-                Dúos
-              </button>
+              ><span>Campeones</span></button>
+              <button class="tab" data-ranking="duos" aria-selected="false" data-i18n="tabs.duos"><span>Dúos</span></button>
               <button
                 class="tab"
                 data-ranking="teams_of_five"
                 aria-selected="false"
                 data-i18n="rankings.teamsOfFive"
-              >
-                Equipos de 5
-              </button>
+              ><span>Equipos de 5</span></button>
             </nav>
             <label class="sort-box">
               <span data-i18n="common.sortBy"> Ordenar por </span>
@@ -88,8 +81,7 @@
           <section class="panel">
             <div class="panel-head">
               <h2 id="ranking-title" data-i18n="nav.players">Jugadores</h2>
-              <span id="ranking-sample" class="meta"> — </span>
-            </div>
+              <span id="ranking-sample" class="meta">0 registros</span></div>
             <div id="leaderboards" class="table-wrap">
               <table>
                 <thead id="ranking-head">
