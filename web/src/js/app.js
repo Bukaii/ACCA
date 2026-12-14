@@ -578,12 +578,9 @@ const ITEM_STAT_DEFINITIONS = [
 ];
 
 function initializeGameTooltips() {
-  const tooltip = document.createElement("aside");
-  tooltip.className = "game-tooltip";
-  tooltip.id = "game-tooltip";
+  const tooltip = document.getElementById("game-tooltip");
+  if (!tooltip) return;
   tooltip.hidden = true;
-  tooltip.setAttribute("role", "tooltip");
-  document.body.append(tooltip);
 
   let activeTrigger = null;
 
