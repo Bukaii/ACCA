@@ -1469,7 +1469,7 @@ function renderHistoryTab(profile) {
       [
         match.match_id,
         match.result,
-        ...(match.participants || []).flatMap((participant) => [
+        ...asArray(match.participants).filter(Boolean).flatMap((participant) => [
           participant.champion_name,
           participant.champion,
           participant.role,
@@ -1491,7 +1491,7 @@ function renderHistoryTab(profile) {
 
 async function enrichItems(items, patch) {
   const catalog = await loadItems(patch);
-  return (items || []).map((source) => {
+  return asArray(items).filter(Boolean).map((source) => {
     const id = Number(source.id ?? source.item) || 0;
     const raw = catalog[String(id)] || {};
     const gold = raw.gold || {};
