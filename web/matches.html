@@ -92,35 +92,57 @@
     <template id="tpl-match-row">
       <details class="match-accordion">
         <summary class="match-summary">
-          <span class="match-summary-main">
-            <span class="match-context">
-              <b class="match-result" data-field="result"> </b>
-              <span class="match-context-meta"><b class="match-duration" data-field="duration"> </b><small data-field="date"> </small></span>
-            </span>
-            <span class="match-combat">
-              <b class="match-kda-line" data-field="combat"><span data-field="kills"> </span><i class="match-kda-slash">/</i><i data-field="deaths"> </i><i class="match-kda-slash">/</i><span data-field="assists"> </span></b>
-              <small class="match-kda-ratio" data-field="kda"> </small>
-              <small class="match-stat-secondary"><span><b data-field="cs"> </b><em data-i18n="profile.metricCs">CS/m</em></span><span class="match-stat-divider">·</span><span><b data-field="kp"> </b><em data-i18n="stats.kp">KP</em></span></small>
-            </span>
-            <span class="match-summary-extras">
-              <span class="match-runes" data-field="runes"> </span>
-              <span class="match-build" data-field="build"> </span>
-              <span class="match-versus">
-                <span class="match-versus-portrait">
-                  <b class="match-versus-label">VS</b>
-                  <img data-field="rival" alt="" />
-                  <img class="match-role-icon" data-field="rivalRole" alt="" />
-                </span>
-              </span>
+          <span class="match-context">
+            <b class="match-result" data-field="result"> </b>
+            <span class="match-context-meta">
+              <b class="match-duration" data-field="duration"> </b>
+              <small data-field="date"> </small>
             </span>
           </span>
           <span class="match-champion">
             <img class="champion-icon" data-field="champion" alt="" />
             <img class="match-role-icon" data-field="role" alt="" />
+            <span class="match-runes" data-field="runes"> </span>
           </span>
+          <span class="match-combat">
+            <b class="match-kda-line" data-field="combat">
+              <span data-field="kills"> </span>
+              <i class="match-kda-slash">/</i>
+              <i data-field="deaths"> </i>
+              <i class="match-kda-slash">/</i>
+              <span data-field="assists"> </span>
+            </b>
+            <span class="match-combat-meta">
+              <small class="match-kda-ratio" data-field="kda"> </small>
+              <small class="match-performance-tag" data-field="scoreRank"> </small>
+              <span class="match-stat-secondary">
+                <span class="match-stat-cs">
+                  <b data-field="cs"> </b>
+                  <em data-i18n="profile.metricCs">CS/m</em>
+                </span>
+                <span class="match-stat-kp">
+                  <b data-field="kp"> </b>
+                  <em data-i18n="stats.kp">KP</em>
+                </span>
+              </span>
+            </span>
+          </span>
+          <span class="match-build" data-field="build"> </span>
           <span class="match-score">
-            <span class="match-score-text"><b data-field="score"> </b><small data-field="scoreRank"> </small></span>
-            <svg class="match-score-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"></circle><circle class="match-score-ring-value" cx="16" cy="16" r="12" data-field="scoreRing"></circle></svg>
+            <span class="match-versus">
+              <span class="match-versus-portrait">
+                <b class="match-versus-label">VS</b>
+                <img data-field="rival" alt="" />
+                <img class="match-role-icon" data-field="rivalRole" alt="" />
+              </span>
+            </span>
+            <span class="match-score-text">
+              <b data-field="score"> </b>
+            </span>
+            <svg class="match-score-ring" viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="12"></circle>
+              <circle class="match-score-ring-value" cx="16" cy="16" r="12" data-field="scoreRing"></circle>
+            </svg>
           </span>
         </summary>
         <div class="match-detail-host"></div>
@@ -171,7 +193,10 @@
                 <b data-field="inhibitor"> </b>
               </span>
             </div>
-            <span class="team-totals"><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 3 11 11M5 2l2 2-3 3-2-2M14 11l-2 3-2-2 3-3"/></svg><b data-field="kills"> </b><small data-i18n="stats.kills">Kills</small></span><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4v8M10 6H7a1 1 0 0 0 0 2h2a1 1 0 0 1 0 2H6"/></svg><b data-field="gold"> </b><small data-i18n="stats.totalGold">Oro total</small></span></span>
+            <span class="team-totals">
+              <span class="team-total"><small data-i18n="stats.kills">Kills</small><b data-field="kills"> </b></span>
+              <span class="team-total"><small data-i18n="stats.totalGold">Oro total</small><b data-field="gold"> </b></span>
+            </span>
           </header>
           <div class="team-participants"></div>
         </section>
@@ -208,14 +233,8 @@
               </span>
             </div>
             <span class="team-totals">
-              <span class="team-total">
-                <b data-field="kills"> </b>
-                <small data-i18n="stats.kills"> Kills </small>
-              </span>
-              <span class="team-total">
-                <b data-field="gold"> </b>
-                <small data-i18n="stats.totalGold"> Oro total </small>
-              </span>
+              <span class="team-total"><small data-i18n="stats.kills">Kills</small><b data-field="kills"> </b></span>
+              <span class="team-total"><small data-i18n="stats.totalGold">Oro total</small><b data-field="gold"> </b></span>
             </span>
           </header>
           <div class="team-participants"></div>
