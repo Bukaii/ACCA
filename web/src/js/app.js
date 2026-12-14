@@ -1445,9 +1445,19 @@ function appendMatchSummary(match, profileMode = false) {
     match.acca_players?.[0] ||
     participants[0] ||
     {};
+  const positionOf = (participant) =>
+    String(
+      participant.role ||
+      participant.teamPosition ||
+      participant.individualPosition ||
+      "",
+    ).toUpperCase();
+  const primaryPosition = positionOf(primary);
   const rival = participants.find(
     (participant) =>
-      Number(participant.team_id) !== Number(primary.team_id) && participant.role === primary.role,
+      Number(participant.team_id) !== Number(primary.team_id) &&
+      primaryPosition &&
+      positionOf(participant) === primaryPosition,
   );
   const patch = match.patch || "16.1";
   const result = field(row, "result");
@@ -1538,6 +1548,12 @@ function appendMatchSummary(match, profileMode = false) {
   setText(row, "scoreRank", rankLabel);
   field(row, "scoreRank")?.classList.toggle("is-mvp", rankLabel === "MVP");
   field(row, "scoreRank")?.classList.toggle("is-ace", rankLabel === "ACE");
+  const scoreRank = field(row, "scoreRank");
+  const performanceTag = scoreRank?.cloneNode(true);
+  if (performanceTag) {
+    performanceTag.className = "match-performance-tag";
+    field(row, "combat")?.closest(".match-combat")?.append(performanceTag);
+  }
   const scoreRing = field(row, "scoreRing");
   if (scoreRing) {
     const circumference = 2 * Math.PI * 12;
@@ -1552,6 +1568,15 @@ function appendMatchSummary(match, profileMode = false) {
     const combat = summary.querySelector(".match-combat");
     const championGroup = summary.querySelector(".match-champion");
     const scoreGroup = summary.querySelector(".match-score");
+    const versusGroup = summary.querySelector(".match-versus");
+    const queueLabel =
+      match.queue_name ||
+      match.queue_label ||
+      match.game_mode_label ||
+      match.game_mode ||
+      "";
+    if (queueLabel) context.dataset.mode = String(queueLabel);
+    if (versusGroup && scoreGroup) scoreGroup.prepend(versusGroup);
     summary.classList.add("match-summary-grid");
     summary.replaceChildren(context, championGroup, combat, build, scoreGroup);
   }
@@ -1642,13 +1667,6 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const damage = Number(participant.damage_to_champions) || Number(participant.damage) || 0;
   setWidth(field(row, "damageBar"), (damage / Math.max(1, maxDamage)) * 100);
   setText(row, "damage", compactNumber(damage) + " (" + number(participant.damage_per_min) + "/m)");
-  const damageCell = field(row, "damage")?.closest(".participant-damage");
-  if (damageCell) {
-    const gold = document.createElement("small");
-    gold.className = "participant-gold";
-    gold.textContent = t("stats.totalGold") + " " + compactNumber(Number(participant.gold_earned) || Number(participant.gold) || 0);
-    damageCell.append(gold);
-  }
   const championCell = row.querySelector(".participant-champion");
   const nameCell = row.querySelector(".participant-name");
   if (championCell && nameCell) {
