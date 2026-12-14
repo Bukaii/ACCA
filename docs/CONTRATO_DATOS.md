@@ -3,8 +3,8 @@
 ## 1. Fuente de verdad y responsabilidades
 
 - Los payloads originales de Riot se conservan comprimidos en el bucket privado de Supabase Storage `acca-riot-json` como `<MATCH_ID>/match.json.gz` y `<MATCH_ID>/timeline.json.gz`. `acca_match_archives` mantiene su índice y hashes; `acca_player_accounts` y las tablas de registro mantienen la relación entre cuentas Riot y alias ACCA.
-- Supabase/Postgres y Storage son la única fuente canónica. Los JSON de `data/web/` son salidas derivadas, públicas y regenerables; el dashboard en GitHub Pages es la única salida de visualización.
-- El único ingreso oficial es Discord (`/partida`, `/jugador`, `/lista`) → Cloudflare Worker/Queues → Riot API → Supabase. El Worker registra cuentas, archiva los payloads originales y valida el roster; no publica reportes ni JSON.
+- Supabase/Postgres y Storage son la fuente canónica. Las hojas visibles de Google Sheets, las vistas/agregados y los JSON de `data/web/` son salidas derivadas y regenerables. Las antiguas pestañas `RAW_*` de Sheets, cuando existan como compatibilidad histórica, no prevalecen sobre los archivos originales ni sobre los registros canónicos de Supabase.
+- El ingreso oficial continúa siendo Discord → Cloudflare Worker/Queues → Riot API → Supabase. La publicación de Sheets y la exportación web consumen datos ya archivados/procesados; no se introduce un segundo ingreso de partidas.
 - El exportador web admite dos modos: `--input <archivo.json>` para pruebas/uso local con datos ya procesados, y modo Supabase (sin `--input`) para leer los archivos canónicos y `acca_player_accounts` desde un entorno confiable. El modo Supabase usa `SUPABASE_URL` y `SUPABASE_SECRET_KEY` solo en el proceso privado; transforma cada partida mediante una lista permitida de campos y nunca publica PUUID, payloads completos ni credenciales. No conecta desde el frontend.
 
 ## 2. Elegibilidad de partidas oficiales
@@ -104,7 +104,7 @@ Un archivo por alias real, con el alias exacto codificado como nombre de archivo
 - `time_series: { match_id, date_utc, result, kda, damage, gold, cs, vision }[]`: una observación por partida, en orden cronológico.
 - `champions: { champion, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese campeón.
 - `roles: { role, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese rol.
-- `items: { id, name, gold_total, is_completed, is_trinket, games, purchases, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`: metadatos de Data Dragon por parche, partidas donde apareció, compras observadas, resultados y KDA medio. Orden: `games` desc., `winrate_pct` desc., `gold_total` desc. y `name` asc. `purchases` puede ser 0 si solo se conoce el inventario final.
+- `items: { id, name, gold_total, is_completed, is_trinket, games, purchases, wins, losses, winrate_pct, wilson_min_95_pct, wilson_lower_pct, kda }[]`: metadatos de Data Dragon por parche, partidas donde apareció, compras observadas, resultados y KDA medio. Orden: `games` desc., `winrate_pct` desc., `gold_total` desc. y `name` asc. `purchases` puede ser 0 si solo se conoce el inventario final. `wilson_lower_pct` es un alias compatible del mismo límite inferior que `wilson_min_95_pct`.
 - `duos: { alias, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañero en partidas compartidas.
 - `teams_of_five: { aliases: string[5], games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
 - `matches: PlayerMatch[]`: historial del jugador con `match_id`, `date_utc`, `result`, `duration_seconds`, `champion`, `role` y métricas individuales.
@@ -147,8 +147,8 @@ Los cuatro documentos globales deben existir y ser JSON válido aunque no haya p
 
 ## 7. Seguridad y publicación
 
-- `SUPABASE_SECRET_KEY`, `RIOT_API_KEY`, tokens de Discord/Cloudflare y cualquier secreto están prohibidos en frontend, JSON públicos, HTML, JavaScript, artefactos de Pages, logs, fixtures y commits.
+- `SUPABASE_SECRET_KEY`, `RIOT_API_KEY`, credenciales JSON de Google, tokens de Discord/Cloudflare y cualquier secreto están prohibidos en frontend, JSON públicos, HTML, JavaScript, artefactos de Pages, logs, fixtures y commits.
 - El frontend estático no lee variables de entorno privadas, no llama a Supabase privado y no solicita credenciales. Solo descarga `data/web/*.json` publicados expresamente.
 - No publicar PUUID, payloads Riot completos, timelines crudos, tokens ni datos de autenticación. Publicar solo campos derivados necesarios para analítica del grupo.
 - GitHub Actions debe mantener secretos únicamente en el contexto del job confiable que prepara datos privados. `sync.yml` regenera snapshots tras la sincronización y los confirma en Git solo cuando cambia el contenido; ese commit activa el workflow de Pages a través del evento de finalización de `Sincronizar ACCA`. El artefacto público contiene solo `web/` y `data/web/`.
-- El exportador no modifica el contrato de Discord ni el ingreso gestionado por Cloudflare Worker/Queues.
+- No se modifica el contrato de Discord, Cloudflare Worker/Queues ni la publicación actual de Google Sheets al incorporar este exportador.

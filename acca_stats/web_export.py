@@ -291,6 +291,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             {**{key: value[key] for key in ("id", "name", "gold_total", "is_completed", "is_trinket")},
              "games": len(value["match_ids"]), "purchases": value["purchases"],
              **_record(len(value["results"]), value["results"].count("VICTORIA")),
+             "wilson_lower_pct": round(wilson(value["results"].count("VICTORIA"), len(value["results"])), 2),
              "kda": round(sum(value["kda_values"]) / len(value["kda_values"]), 2) if value["kda_values"] else 0.0}
             for value in player_items[alias].values()
         ]
