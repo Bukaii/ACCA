@@ -43,6 +43,9 @@ jobs:
           node --input-type=module --check < web/src/js/app.js
           node --input-type=module --check < web/src/js/charts.js
 
+      - name: Validar script de build de Cloudflare Pages
+        run: bash -n scripts/build_dashboard.sh
+
       - name: Validar sintaxis de workflows
         run: |
           ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file) }'             .github/workflows/tests.yml             .github/workflows/sync.yml             .github/workflows/deploy-cloudflare.yml             .github/workflows/deploy-dashboard.yml
