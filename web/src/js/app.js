@@ -357,7 +357,7 @@ const Assets = (() => {
 
   function plainDescription(value) {
     return String(value || "")
-      .replace(/<br\s*\\/?\s*>/gi, " ")
+      .replace(/<br\s*\/?\s*>/gi, " ")
       .replace(/<[^>]*>/g, " ")
       .replace(/&nbsp;/gi, " ")
       .replace(/&amp;/gi, "&")
