@@ -4321,6 +4321,10 @@ td {
   overflow: hidden;
 }
 
+.participant-detail > .participant-items {
+  min-width: 158px;
+}
+
 .participant-items > * {
   display: block;
   width: 20px;
@@ -4490,5 +4494,12 @@ td {
   .team-total small { font-size: 8px; }
   .team-total b { font-size: 10px; }
 
+  .match-team {
+    min-width: 820px;
+    overflow: visible;
+  }
+
   .participant-detail {
-undefined
+    min-width: 820px;
+  }
+}
