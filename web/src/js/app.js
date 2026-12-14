@@ -1304,8 +1304,14 @@ function appendMatchSummary(match, profileMode = false) {
   setText(row, "kills", primary.kills);
   setText(row, "deaths", primary.deaths);
   setText(row, "assists", primary.assists);
-  setText(row, "kda", number(primary.kda) + " " + t("common.kdaSuffix"));
-  setText(row, "kp", number(primary.cs_per_min) + " CS/m · " + number(primary.kill_participation_pct) + "% KP");
+  const kdaValue = Number(primary.kda) || 0;
+  setText(row, "kda", number(kdaValue) + " " + t("common.kdaSuffix"));
+  const kdaNode = field(row, "kda");
+  kdaNode?.classList.toggle("kda-elite", kdaValue >= 5);
+  kdaNode?.classList.toggle("kda-strong", kdaValue >= 3 && kdaValue < 5);
+  kdaNode?.classList.toggle("kda-low", kdaValue < 2);
+  setText(row, "cs", number(primary.cs_per_min));
+  setText(row, "kp", number(primary.kill_participation_pct) + "%");
   const champion = field(row, "champion");
   setImage(
     champion,
