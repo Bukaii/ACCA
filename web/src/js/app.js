@@ -662,32 +662,20 @@ function fillDistribution(root, rows, key) {
     createEmpty(root, "common.empty");
     return;
   }
-  const max = Math.max(1, ...rows.map((row) => Number(row.games) || 0));
+  const maxGames = Math.max(1, ...rows.map((entry) => Number(entry.games) || 0));
   rows.slice(0, 8).forEach((entry) => {
-    const fragment = cloneTemplate("tpl-distribution-row");
+    const fragment = cloneTemplate("tpl-profile-role");
     const row = fragment.firstElementChild;
-    const role = key === "role";
-    const icon = field(row, "src");
-    const asset = role ? Assets.role(entry.role) : null;
-    if (role && asset?.src) {
-      setImage(icon, asset.src, entry.role);
-    } else if (!role && entry.champion) {
-      setImage(icon, Assets.champion(entry.champion, "16.1").src, entry.champion_name || entry.champion);
-    } else if (icon) {
-      icon.hidden = true;
-    }
-    setText(row, "label", role ? roleLabel(entry.role) : entry.champion_name || entry.champion);
+    const icon = Assets.role(entry.role);
+    setImage(field(row, "src"), icon.src, entry.role);
+    setText(row, "role", roleLabel(entry.role));
     setText(row, "games", number(entry.games) + " " + t("common.games"));
-    setText(row, "winrate", percent(entry.winrate_pct) + " WR");
+    setText(row, "winrate", percent(entry.winrate_pct));
     setText(row, "record", recordText(entry.wins, entry.losses));
     field(row, "winrate")?.classList.add(winrateClass(entry.winrate_pct));
-    setWidth(field(row, "bar"), (Number(entry.games) / max) * 100);
+    row.style.setProperty("--share-pct", (Number(entry.games) / maxGames * 100) + "%");
     root.append(fragment);
   });
-}
-
-function roleLabel(role) {
-  return ({ TOP: "Top", JUNGLE: "Jungle", MIDDLE: "Mid", BOTTOM: "Bottom", UTILITY: "Support" })[role] || role || "—";
 }
 
 function fillChampionPerformance(root, champions) {
@@ -698,17 +686,25 @@ function fillChampionPerformance(root, champions) {
     createEmpty(root, "common.noChampions");
     return;
   }
-  const max = Math.max(1, ...champions.map((entry) => Number(entry.games) || 0));
+  const maxGames = Math.max(1, ...champions.map((entry) => Number(entry.games) || 0));
   champions.slice(0, 8).forEach((champion) => {
-    const fragment = cloneTemplate("tpl-champion-performance-row");
+    const fragment = cloneTemplate("tpl-profile-champion");
     const row = fragment.firstElementChild;
-    setImage(field(row, "src"), Assets.champion(champion.champion, "16.1").src, champion.champion_name || champion.champion);
+    setImage(
+      field(row, "src"),
+      Assets.champion(champion.champion, "16.1").src,
+      champion.champion_name || champion.champion,
+    );
     setText(row, "name", champion.champion_name || champion.champion);
-    setText(row, "details", number(champion.kda) + " KDA · " + number(champion.cs_per_min) + " CS/m");
-    setText(row, "winrate", percent(champion.winrate_pct) + " WR");
-    setText(row, "record", recordText(champion.wins, champion.losses));
+    setText(
+      row,
+      "details",
+      number(champion.kda) + " KDA · " + number(champion.cs_per_min) + " CS/m",
+    );
+    setText(row, "winrate", percent(champion.winrate_pct));
+    setText(row, "winsLosses", recordText(champion.wins, champion.losses));
     field(row, "winrate")?.classList.add(winrateClass(champion.winrate_pct));
-    setWidth(field(row, "bar"), (Number(champion.games) / max) * 100);
+    row.style.setProperty("--share-pct", (Number(champion.games) / maxGames * 100) + "%");
     root.append(fragment);
   });
 }
