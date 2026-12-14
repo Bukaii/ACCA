@@ -295,12 +295,14 @@ function setAssetImage(node, asset) {
     node.dataset.gameTooltip = asset.dataset.gameTooltip;
     node.tabIndex = 0;
     node.setAttribute("aria-describedby", "game-tooltip");
+    node.removeAttribute("title");
   } else {
     delete node.dataset.gameTooltip;
     node.removeAttribute("tabindex");
     node.removeAttribute("aria-describedby");
+    if (asset.title) node.title = asset.title;
+    else node.removeAttribute("title");
   }
-  node.removeAttribute("title");
 }
 
 function setWidth(node, value) {
@@ -465,17 +467,18 @@ const Assets = (() => {
 
   function spell(id, patch) {
     const keys = spellKeys[Number(id)];
-    if (!keys) return emptySlot("spell-icon");
-    const node = image(
-      "https://ddragon.leagueoflegends.com/cdn/" +
-        patchFor(patch) +
-        "/img/spell/" +
-        keys +
-        ".png",
-      "spell-icon",
-      keys,
-    );
-    return withGameTooltip(node, { kind: "asset", name: keys });
+    return keys
+      ? image(
+          "https://ddragon.leagueoflegends.com/cdn/" +
+            patchFor(patch) +
+            "/img/spell/" +
+            keys +
+            ".png",
+          "spell-icon",
+          keys,
+          keys,
+        )
+      : emptySlot("spell-icon");
   }
 
   function rune(id) {
