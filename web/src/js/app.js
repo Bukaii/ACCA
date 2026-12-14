@@ -1,75 +1,1341 @@
-import {renderTimeline,renderRadar} from "./charts.js";
-const TEST_MODE=new URLSearchParams(location.search).get("test")==="1";
-const DATA_ROOT=TEST_MODE?"./data/web-test":"./data/web";
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num=v=>new Intl.NumberFormat("es-UY",{maximumFractionDigits:2}).format(Number(v)||0);
-const pct=v=>Number.isFinite(Number(v))?num(v)+"%":"—";
-const date=v=>v?new Date(v).toLocaleDateString("es-UY",{timeZone:"UTC"}):"—";
-const duration=v=>{const s=Math.max(0,Number(v)||0);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");};
-const compactNum=v=>new Intl.NumberFormat("es-UY",{notation:"compact",maximumFractionDigits:1}).format(Number(v)||0);
+import { renderTimeline, renderRadar } from "./charts.js";
 
-const Assets=(()=>{
- const spellKeys={1:"SummonerBoost",3:"SummonerExhaust",4:"SummonerFlash",6:"SummonerHaste",7:"SummonerHeal",11:"SummonerSmite",12:"SummonerTeleport",13:"SummonerMana",14:"SummonerDot",21:"SummonerBarrier",32:"SummonerSnowball"};
- const styles={8000:"Precision",8100:"Domination",8200:"Sorcery",8300:"Inspiration",8400:"Resolve"};
- const keystones={8005:"Precision/PressTheAttack/PressTheAttack",8008:"Precision/LethalTempo/LethalTempo",8010:"Precision/Conqueror/Conqueror",8021:"Precision/FleetFootwork/FleetFootwork",8112:"Domination/Electrocute/Electrocute",8124:"Domination/Predator/Predator",8128:"Domination/DarkHarvest/DarkHarvest",9923:"Domination/HailOfBlades/HailOfBlades",8214:"Sorcery/SummonAery/SummonAery",8229:"Sorcery/ArcaneComet/ArcaneComet",8099:"Precision/LastStand/LastStand",8437:"Resolve/GraspOfTheUndying/GraspOfTheUndying",8439:"Resolve/VeteranAftershock/VeteranAftershock",8465:"Resolve/Guardian/Guardian",8306:"Inspiration/UnsealedSpellbook/UnsealedSpellbook",8326:"Inspiration/FirstStrike/FirstStrike",8230:"Sorcery/PhaseRush/PhaseRush"};
- const patch=v=>{const m=String(v||"").match(/(\d+)\.(\d+)/);return m?m[1]+"."+m[2]+".1":"16.1.1";};
- const fallback=(label)=>'<span class="asset-fallback" aria-label="'+esc(label||"Sin icono")+'">'+esc((label||"?").slice(0,1))+'</span>';
- const emptySlot=(cls="")=>'<span class="icon-empty '+cls+'" aria-label="Icono no disponible"></span>';
- const img=(url,label,cls="",title="")=>'<img class="'+cls+'" src="'+url+'" alt="" loading="lazy" title="'+esc(title||label||"")+'">';
- const champion=(name,p,cls="champion-icon")=>name?img("https://ddragon.leagueoflegends.com/cdn/"+patch(p)+"/img/champion/"+encodeURIComponent(name)+".png",name,cls,name):fallback(name);
- const item=(id,p,meta={},size="item-icon")=>{const n=Number(id)||0;if(!n)return '<span class="item-empty '+(size.includes("tiny")?"tiny":"")+'" aria-label="Slot vacío"></span>';const title=(meta.name||("Objeto "+n))+" · "+num(meta.gold_total||0)+" oro";return img("https://ddragon.leagueoflegends.com/cdn/"+patch(p)+"/img/item/"+n+".png",meta.name||String(n),size,title);};
- const spell=(id,p)=>{const key=spellKeys[Number(id)];return key?img("https://ddragon.leagueoflegends.com/cdn/"+patch(p)+"/img/spell/"+key+".png",key,"spell-icon",key):emptySlot("spell-icon");};
- let runeCatalog={styles:[],keystones:new Map()};
- const runeUrl=(icon)=>icon?"https://ddragon.leagueoflegends.com/cdn/img/"+String(icon):"";
- const rune=(id)=>{const found=runeCatalog.keystones.get(Number(id));return found?.icon?img(runeUrl(found.icon),found.name,"rune-icon",found.name):emptySlot("rune-icon");};
- const style=(id)=>{const found=runeCatalog.styles.find(x=>Number(x.id)===Number(id));return found?.icon?img(runeUrl(found.icon),found.name,"rune-icon",found.name):emptySlot("rune-icon");};
- const roleSvg=role=>{const key=({TOP:"top",JUNGLE:"jungle",MIDDLE:"middle",BOTTOM:"bottom",UTILITY:"utility"})[role];return key?'<img class="role-svg" src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-'+key+'.png" alt="'+esc(role)+'" loading="lazy">':emptySlot("role-svg");};
- const objectiveSvg=(type,teamId=100)=>{const names={baron:"baron",dragon:"dragon",herald:"herald",voidgrubs:"right_icons_grub",tower:"tower",inhibitor:"inhibitor",kills:"kills"};const file=names[type]||"tower",side=["baron","dragon","herald","tower","inhibitor"].includes(type)?("-"+teamId):"";return '<img class="objective-svg objective-'+type+'" src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/'+file+side+'.png" alt="" loading="lazy">';};
- return {patch,champion,item,spell,rune,style,roleSvg,objectiveSvg,setRunes:(data)=>{const styles=data||[];runeCatalog={styles,keystones:new Map(styles.flatMap(x=>(x.slots?.[0]?.runes||[]).map(r=>[Number(r.id),r])))};}};
+const TEST_MODE = new URLSearchParams(location.search).get("test") === "1";
+const DATA_ROOT = TEST_MODE ? "./data/web-test" : "./data/web";
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const t = (key) => translations[key] || key;
+
+const translations = {
+  "common.empty": "Sin observaciones oficiales.",
+  "common.noMatches": "No hay partidas para mostrar.",
+  "common.noPlayers": "No hay jugadores para mostrar.",
+  "common.noItems": "No hay objetos para este filtro.",
+  "common.noChampions": "Sin campeones observados.",
+  "common.noRoles": "Sin roles observados.",
+  "common.noTeammates": "Sin compañeros registrados.",
+  "common.noData": "No hay datos para esta clasificación.",
+  "common.noMatchesFilter": "No hay partidas que coincidan con los filtros.",
+  "common.noHistory": "Sin historial oficial.",
+  "common.noComparison": "No hay datos comparables.",
+  "common.games": "partidas",
+  "common.purchases": "compras",
+  "common.matches": "partidas",
+  "common.records": "registros",
+  "common.visibleEntities": "Entidades visibles",
+  "common.sampleMatches": "Partidas de muestra",
+  "common.wins": "Victorias",
+  "common.order": "Orden",
+  "common.win": "Victoria",
+  "common.loss": "Derrota",
+  "common.blueSide": "Blue Side",
+  "common.redSide": "Red Side",
+  "common.account": "Cuenta",
+  "common.rival": "Rival",
+  "common.noIcon": "Icono no disponible",
+  "common.finalItem": "Objeto final",
+  "common.component": "Componente / consumible",
+  "common.trinket": "Accesorio",
+  "common.allRoles": "Todos los roles",
+  "common.noPlayer": "El alias indicado no existe en el directorio.",
+  "common.loadError": "No se pudieron cargar los datos",
+  "common.profile": "Ver perfil",
+  "common.partida": "Partida",
+  "common.team": "Equipo",
+  "common.noObservations": "Sin observaciones",
+  "common.testMode": "VISTA DE PRUEBA · NO OFICIAL",
+  "common.testDetails": "Datos parciales aislados de las estadísticas oficiales.",
+  "stats.games": "Partidas",
+  "stats.winrate": "Winrate",
+  "stats.wilson": "Wilson 95%",
+  "stats.kda": "KDA",
+  "stats.record": "W - L",
+  "stats.csPerMin": "CS/min",
+  "stats.damagePerMin": "Daño/min",
+  "stats.streak": "Racha",
+  "stats.kills": "Kills",
+  "stats.totalGold": "Oro total",
+  "stats.kp": "KP",
+  "stats.vision": "Visión",
+  "stats.partida": "/partida",
+  "stats.farmEconomy": "FARM Y ECONOMÍA",
+  "stats.impact": "IMPACTO",
+  "stats.damage": "Daño",
+  "stats.visionPlaced": "Centinelas colocados",
+  "stats.controlWards": "Centinelas de control",
+  "stats.wardsDestroyed": "Centinelas destruidos",
+  "stats.visionScore": "Puntuación de visión",
+  "stats.turrets": "Torres destruidas",
+  "items.title": "Objetos utilizados",
+  "items.search": "Buscar objeto por nombre",
+  "items.completed": "Objetos finales",
+  "items.all": "Todos",
+  "items.components": "Componentes y consumibles",
+  "items.object": "OBJETO",
+  "items.gamesPurchases": "PARTIDAS / COMPRAS",
+  "items.winrateRecord": "WINRATE / W-L",
+  "items.emptyFilter": "No hay objetos para este filtro.",
+  "players.emptySearch": "No hay jugadores coincidentes.",
+  "matches.emptyFilter": "No hay partidas que coincidan con los filtros.",
+  "rankings.empty": "No hay datos para esta clasificación.",
+  "profile.noGames": "El jugador todavía no tiene partidas oficiales.",
+  "profile.noChampions": "El jugador todavía no tiene partidas oficiales.",
+  "profile.noRadar": "Sin muestra para radar.",
+  "profile.noTeammates": "Sin compañeros observados.",
+  "profile.noRoles": "Sin roles observados.",
+  "profile.utilityGames": "PARTIDAS",
+  "profile.observations": "OBSERVACIONES",
+  "profile.wins": "W",
+  "profile.losses": "L",
+  "profile.unknown": "—",
+  "sort.games": "Partidas",
+  "sort.mostPlayed": "Más jugados",
+  "sort.bestWinrate": "Mejor Winrate",
+  "sort.bestKda": "Mejor KDA",
+  "sort.winrate": "Winrate",
+  "sort.wilson": "Wilson 95%",
+  "nav.overview": "Resumen",
+  "nav.players": "Jugadores",
+  "nav.matches": "Partidas",
+  "nav.rankings": "Rankings",
+  "footer.group": "ACCA · Estadísticas del grupo",
+  "footer.official": "Dashboard · Datos oficiales",
+  "search.global": "Buscar jugador / partida...",
+  "profile.performance": "Rendimiento",
+  "profile.championPerformance": "Rendimiento por campeón",
+  "profile.rolePerformance": "Rendimiento por rol",
+  "profile.playedWith": "Jugado con",
+  "profile.visionUtility": "Visión y utilidad",
+  "profile.performancePerMatch": "Performance por partida",
+  "profile.radar": "Radar de rendimiento",
+  "profile.groupComparison": "Comparativa con el grupo",
+  "profile.teamsOfFive": "Equipos de cinco",
+  "profile.champion": "Campeón",
+  "rankings.entity": "Jugador / entidad",
+  "rankings.sampleSummary": "Resumen de muestra",
+  "rankings.wilsonHelp": "Límite inferior del intervalo de confianza bilateral de Wilson al 95 %. Reduce el peso aparente de porcentajes obtenidos con pocas partidas. Siempre debe leerse junto al tamaño de muestra.",
+  "rankings.teamsOfFive": "Equipos de 5",
+  "results.wins": "Victorias",
+  "results.losses": "Derrotas",
+  "filters.allResults": "Todos los resultados",
+  "filters.allRoles": "Todos los roles",
+  "players.search": "Buscar alias o Riot ID",
+  "players.back": "← Todos los jugadores",
+  "players.profile": "PERFIL ACCA",
+  "players.directory": "ACCA / DIRECTORIO",
+  "players.directoryDescription": "Perfiles registrados, con o sin partidas oficiales.",
+  "matches.eyebrow": "ACCA / MATCH HISTORY",
+  "matches.title": "Partidas oficiales",
+  "matches.description": "Resultados, composiciones y rendimiento individual.",
+  "matches.search": "Buscar ID, jugador o campeón",
+  "overview.eyebrow": "ACCA / RESUMEN GENERAL",
+  "overview.title": "Rendimiento del grupo",
+  "overview.description": "Estadísticas calculadas sobre partidas oficiales con roster completo.",
+  "overview.performance": "PERFORMANCE",
+  "overview.timeline": "Rendimiento cronológico",
+  "overview.history": "MATCH HISTORY",
+  "overview.recent": "Últimas partidas",
+  "overview.registry": "Registro ACCA",
+  "common.viewAll": "Ver todas",
+  "common.viewProfile": "Ver perfil →",
+  "common.roles": "Roles",
+  "common.frequentChampions": "Campeones frecuentes",
+  "common.sort": "Ordenar",
+  "common.sortBy": "Ordenar por",
+  "common.champion": "CAMPEÓN",
+  "common.teammate": "Compañero",
+  "common.members": "Integrantes",
+  "common.allMatches": "Todas las partidas",
+  "tabs.summary": "Resumen",
+  "tabs.champions": "Campeones",
+  "tabs.duos": "Dúos y 5v5",
+  "tabs.history": "Historial",
+  "tabs.items": "Objetos"
+};
+
+function applyTranslations(root = document) {
+  $$("[data-i18n]", root).forEach((node) => {
+    node.textContent = t(node.dataset.i18n);
+  });
+  $$("[data-i18n-placeholder]", root).forEach((node) => {
+    node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+}
+
+function cloneTemplate(id) {
+  const template = document.getElementById(id);
+  if (!template) {
+    throw new Error("Missing HTML template: " + id);
+  }
+  return template.content.cloneNode(true);
+}
+
+function field(root, name) {
+  return root.querySelector('[data-field="' + name + '"]');
+}
+
+function setText(root, name, value) {
+  const node = field(root, name);
+  if (node) node.textContent = value == null ? "" : String(value);
+}
+
+function setImage(node, src, alt = "") {
+  if (!node) return;
+  node.src = src || "";
+  node.alt = alt;
+  node.hidden = !src;
+}
+
+function setWidth(node, value) {
+  if (node) node.style.width = Math.max(0, Math.min(100, Number(value) || 0)) + "%";
+}
+
+function number(value) {
+  return new Intl.NumberFormat("es-UY", { maximumFractionDigits: 2 }).format(Number(value) || 0);
+}
+
+function compactNumber(value) {
+  return new Intl.NumberFormat("es-UY", { notation: "compact", maximumFractionDigits: 1 }).format(Number(value) || 0);
+}
+
+function percent(value) {
+  return Number.isFinite(Number(value)) ? number(value) + "%" : "—";
+}
+
+function date(value) {
+  return value ? new Date(value).toLocaleDateString("es-UY", { timeZone: "UTC" }) : "—";
+}
+
+function duration(value) {
+  const seconds = Math.max(0, Number(value) || 0);
+  return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+}
+
+function patchFor(value) {
+  const match = String(value || "").match(/(\d+)\.(\d+)/);
+  return match ? match[1] + "." + match[2] + ".1" : "16.1.1";
+}
+
+function playerHref(alias) {
+  const url = new URL("./players.html", location.href);
+  url.searchParams.set("jugador", alias);
+  if (TEST_MODE) url.searchParams.set("test", "1");
+  return url.pathname + url.search;
+}
+
+function status(key) {
+  const node = $("#page-status");
+  if (node) node.textContent = t(key);
+}
+
+const Assets = (() => {
+  const spellKeys = {
+    1: "SummonerBoost", 3: "SummonerExhaust", 4: "SummonerFlash",
+    6: "SummonerHaste", 7: "SummonerHeal", 11: "SummonerSmite",
+    12: "SummonerTeleport", 13: "SummonerMana", 14: "SummonerDot",
+    21: "SummonerBarrier", 32: "SummonerSnowball"
+  };
+  let runeCatalog = { styles: [], keystones: new Map() };
+
+  function image(src, className, alt = "", title = "") {
+    const node = document.createElement("img");
+    node.className = className;
+    node.src = src;
+    node.alt = alt;
+    node.loading = "lazy";
+    if (title) node.title = title;
+    return node;
+  }
+
+  function emptySlot(className) {
+    const node = document.createElement("span");
+    node.className = "icon-empty " + (className || "");
+    node.setAttribute("aria-label", t("common.noIcon"));
+    return node;
+  }
+
+  function champion(name, patch, className = "champion-icon") {
+    if (!name) return emptySlot(className);
+    return image("https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
+      "/img/champion/" + encodeURIComponent(name) + ".png", className, name, name);
+  }
+
+  function item(id, patch, catalog, className = "item-icon") {
+    const itemId = Number(id) || 0;
+    if (!itemId) {
+      const empty = document.createElement("span");
+      empty.className = "item-empty";
+      empty.setAttribute("aria-label", t("common.noIcon"));
+      return empty;
+    }
+    const meta = catalog?.[String(itemId)] || {};
+    const label = meta.name || String(itemId);
+    const title = label + " · " + number(meta.gold_total || 0) + " oro";
+    return image("https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
+      "/img/item/" + itemId + ".png", className, label, title);
+  }
+
+  function spell(id, patch) {
+    const keys = spellKeys[Number(id)];
+    return keys ? image("https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
+      "/img/spell/" + keys + ".png", "spell-icon", keys, keys) : emptySlot("spell-icon");
+  }
+
+  function rune(id) {
+    const found = runeCatalog.keystones.get(Number(id));
+    return found?.icon ? image("https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
+      "rune-icon", found.name, found.name) : emptySlot("rune-icon");
+  }
+
+  function style(id) {
+    const found = runeCatalog.styles.find((entry) => Number(entry.id) === Number(id));
+    return found?.icon ? image("https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
+      "rune-icon", found.name, found.name) : emptySlot("rune-icon");
+  }
+
+  function role(roleName) {
+    const key = {
+      TOP: "top", JUNGLE: "jungle", MIDDLE: "middle",
+      BOTTOM: "bottom", UTILITY: "utility"
+    }[roleName];
+    if (!key) return emptySlot("role-svg");
+    return image("https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-" +
+      key + ".png", "role-svg", roleName, roleName);
+  }
+
+  function objective(type, teamId) {
+    const files = {
+      baron: "baron", dragon: "dragon", herald: "herald",
+      voidgrubs: "right_icons_grub", tower: "tower", inhibitor: "inhibitor"
+    };
+    const side = ["baron", "dragon", "herald", "tower", "inhibitor"].includes(type)
+      ? "-" + teamId : "";
+    return image("https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/" +
+      files[type] + side + ".png", "objective-svg objective-" + type, "");
+  }
+
+  function setRunes(data) {
+    const styles = data || [];
+    runeCatalog = {
+      styles,
+      keystones: new Map(styles.flatMap((entry) =>
+        (entry.slots?.[0]?.runes || []).map((runeData) => [Number(runeData.id), runeData])))
+    };
+  }
+
+  return { champion, item, spell, rune, style, role, objective, setRunes, image, emptySlot };
 })();
-const empty=(title,detail="Todavía no hay observaciones oficiales.")=>'<div class="empty-inline"><strong>'+esc(title)+'</strong>'+esc(detail)+'</div>';
-async function loadDdragonRunes(patch){const key="acca-ddragon-runes-"+patch;try{const cached=sessionStorage.getItem(key);if(cached){const data=JSON.parse(cached);Assets.setRunes(data);return data;}}catch{}for(const locale of ["es_MX","en_US"]){try{const response=await fetch("https://ddragon.leagueoflegends.com/cdn/"+patch+"/data/"+locale+"/runesReforged.json",{cache:"force-cache"});if(!response.ok)continue;const data=await response.json();Assets.setRunes(data);try{sessionStorage.setItem(key,JSON.stringify(data));}catch{}return data;}catch{}}Assets.setRunes([]);return [];}
-async function loadDdragonItems(patch){const key="acca-ddragon-items-"+patch;try{const cached=sessionStorage.getItem(key);if(cached)return JSON.parse(cached);}catch{}for(const locale of ["es_MX","en_US"]){try{const response=await fetch("https://ddragon.leagueoflegends.com/cdn/"+patch+"/data/"+locale+"/item.json",{cache:"force-cache"});if(!response.ok)continue;const data=await response.json();if(data?.data){try{sessionStorage.setItem(key,JSON.stringify(data.data));}catch{}return data.data;}}catch{}}return {};}
-async function enrichItemRows(items,patch){const catalog=await loadDdragonItems(patch);return (items||[]).map(source=>{const id=Math.max(0,Number(source.id??source.item)||0),raw=catalog[String(id)]||{},gold=raw.gold||{},tags=raw.tags||[],name=String(source.name||"").trim(),goldTotal=Number(source.gold_total)||Number(gold.total)||0,into=raw.into||[],needsMetadata=!name||!Number(source.gold_total),isTrinket=needsMetadata?(tags.includes("Trinket")||[3340,3363,3364,2055].includes(id)):(source.is_trinket??(tags.includes("Trinket")||[3340,3363,3364,2055].includes(id))),isCompleted=needsMetadata?(!!raw.name&&!tags.some(t=>["Consumable","Trinket","Vision"].includes(t))&&(!into.length||Number(gold.total)>=2000||(tags.includes("Boots")&&Number(gold.total)>=900))):(source.is_completed??false);return {...source,id,name:name&&!/^Objeto desconocido/i.test(name)?name:(raw.name||("Objeto no disponible · #"+id)),gold_total:goldTotal,is_trinket:!!isTrinket,is_completed:!!isCompleted,games:Math.max(0,Number(source.games)||0),purchases:Math.max(0,Number(source.purchases)||0),wins:source.wins!=null&&Number.isFinite(Number(source.wins))?Number(source.wins):null,losses:source.losses!=null&&Number.isFinite(Number(source.losses))?Number(source.losses):null,winrate_pct:Number(source.winrate_pct)||0,wilson_lower_pct:Number(source.wilson_lower_pct??source.wilson_min_95_pct)||0,kda:Number(source.kda)||0};});}
-async function load(path){const response=await fetch(DATA_ROOT+"/"+path,{cache:"no-cache"});if(!response.ok)throw Error("No se pudo cargar "+path+" ("+response.status+")");return response.json();}
-function status(message){const node=$("#page-status");if(node)node.textContent=message;}
-function line(label,value){return '<div class="summary-line"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';}
-function badge(result){return '<span class="badge '+(result==="VICTORIA"?"win":"loss")+'">'+(result==="VICTORIA"?"VICTORIA":"DERROTA")+'</span>';}
-function metric(label,value,note=""){return '<div class="metric-box"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+(note?'<small>'+esc(note)+'</small>':"")+'</div>';}
-function table(headers,rows,message){return '<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join(""):'<tr><td colspan="'+headers.length+'">'+empty("Sin observaciones",message)+'</td></tr>')+'</tbody></table></div>';}
-function rateBar(value){const v=Math.max(0,Math.min(100,Number(value)||0));return '<span class="rate-cell"><span class="rate-track"><i style="width:'+v+'%"></i></span><b class="rate-value '+(v>=50?"positive":"negative")+'">'+pct(value)+'</b></span>';}
-function distribution(node,rows,key){if(!node)return;if(!rows?.length){node.innerHTML=empty("Sin registros","La distribución aparecerá cuando existan partidas oficiales.");return;}const max=Math.max(1,...rows.map(x=>Number(x.games)||0));node.innerHTML=rows.slice(0,8).map(row=>'<div class="role-row"><span class="role-row-label">'+esc(row[key])+'</span><span class="bar-track"><i style="width:'+((Number(row.games)||0)/max*100)+'%"></i></span><b>'+esc(row.games||0)+'</b></div>').join("");}
-function participantBuild(p,m,compact=false){const ids=Array.isArray(p.final_items)?p.final_items:[];const meta=m.item_catalog||{};const size=compact?"item-icon tiny":"item-icon";const slots=Array.from({length:6},(_,i)=>Assets.item(ids[i]||0,m.patch,meta[String(ids[i])]||{},size)).join("");return '<div class="match-build"><span class="build-main">'+slots+'</span><span class="build-trinket">'+Assets.item(ids[6]||0,m.patch,meta[String(ids[6])]||{},size)+'</span></div>';}
-function participantRunes(p,m){const s=p.summoner_spells||[];const r=p.runes||{};return '<div class="match-runes">'+Assets.spell(s[0],m.patch)+Assets.rune(r.keystone)+Assets.spell(s[1],m.patch)+Assets.style(r.secondary_style)+'</div>';}
-function teamObjectives(m,teamId,players){const o=(m.objectives||{})["team_"+teamId]||{};const keys=[["baron","Barones"],["dragon","Dragones"],["herald","Heraldos"],["voidgrubs","Larvas"],["tower","Torres"],["inhibitor","Inhibidores"]];const totalGold=players.reduce((sum,p)=>sum+(Number(p.gold_earned)||Number(p.gold)||0),0);const kills=players.reduce((sum,p)=>sum+(Number(p.kills)||0),0);return '<div class="team-objectives">'+keys.map(([key,label])=>'<span title="'+label+'">'+Assets.objectiveSvg(key,teamId)+'<b>'+num(o[key]||0)+'</b><small>'+label+'</small></span>').join("")+'<span>'+Assets.objectiveSvg("kills")+'<b>'+num(kills)+'</b><small>Kills</small></span><span><b>'+num(totalGold)+'</b><small>Oro total</small></span></div>'; }
-function participantScore(p){const kda=Number(p.kda)||0,kp=Number(p.kill_participation_pct)||0,damage=Number(p.damage_per_min)||0,cs=Number(p.cs_per_min)||0;return Math.max(0,Math.min(100,Math.round(kda*7+kp*.25+Math.min(damage/100,20)+Math.min(cs*2,18))));}
-function participantDetailRow(p,m,maxDamage,rank,teamWon){const dmg=Number(p.damage_to_champions)||Number(p.damage)||0,score=participantScore(p);const alias=p.alias?'<a href="'+esc(playerHref(p.alias))+'">'+esc(p.alias)+'</a>':esc(p.riot_id||"Rival");const farm=p.role==="UTILITY"?num(p.vision_per_min):num(p.cs_per_min);const icon=Number(p.profile_icon_id)||29,level=Number(p.summoner_level)||0;return '<div class="participant-detail '+(p.is_acca?"is-acca":"")+'"><span class="participant-rank '+(rank==="MVP"?"mvp":rank==="ACE"?"ace":"")+'">'+rank+'</span><span class="participant-champion">'+Assets.champion(p.champion_name||p.champion,m.patch,"champion-icon")+'<i>'+esc(p.champion_level||"—")+'</i></span><span class="participant-name"><strong>'+alias+'</strong><small>'+Assets.roleSvg(p.role)+' '+esc(p.riot_id||"Cuenta rival")+'</small></span>'+participantRunes(p,m)+'<span class="participant-items">'+Array.from({length:7},(_,i)=>Assets.item((p.final_items||[])[i]||0,m.patch,(m.item_catalog||{})[String((p.final_items||[])[i]||0)]||{},"item-icon")).join("")+'</span><span class="participant-kda"><b>'+num(p.kills)+' / <i>'+num(p.deaths)+'</i> / '+num(p.assists)+'</b><small>'+num(p.kda)+' KDA</small></span><span class="participant-cs"><span><b>'+num(p.kill_participation_pct)+'%</b><small>KP</small></span><span><b>'+farm+'</b><small>'+(p.role==="UTILITY"?"visión":"CS/m")+'</small></span></span><span class="participant-damage"><span class="damage-track"><i style="width:'+Math.min(100,dmg/Math.max(1,maxDamage)*100)+'%"></i></span><b>'+compactNum(dmg)+' <small>('+num(p.damage_per_min)+'/m)</small></b></span><b class="participant-score">'+score+'</b></div>';}
-function matchDetailMarkup(m){const participants=m.participants||[],own=participants.filter(p=>p.is_acca),accaTeam=own[0]?.team_id||100,rivalTeam=accaTeam===100?200:100,maxDamage=Math.max(1,...participants.map(p=>Number(p.damage_to_champions)||Number(p.damage)||0));const groups=[{id:100},{id:200}],ranked=participants.slice().sort((a,b)=>participantScore(b)-participantScore(a)),winner=participants.find(p=>p.win===true)?.team_id,topWinner=ranked.find(p=>p.team_id===winner),topLoser=ranked.find(p=>p.team_id!==winner),ordinal=i=>i===1?"2nd":i===2?"3rd":(i+1)+"th",rankMap=new Map(ranked.map((p,i)=>[p,p===topWinner?"MVP":p===topLoser?"ACE":ordinal(i)]));const general=groups.map(group=>{const rows=participants.filter(p=>Number(p.team_id)===Number(group.id)).slice().sort((a,b)=>["TOP","JUNGLE","MIDDLE","BOTTOM","UTILITY"].indexOf(a.role)-["TOP","JUNGLE","MIDDLE","BOTTOM","UTILITY"].indexOf(b.role));const won=rows[0]?.win===true,side=Number(group.id)===100?"Blue Side":"Red Side",kills=rows.reduce((n,p)=>n+(Number(p.kills)||0),0),gold=rows.reduce((n,p)=>n+(Number(p.gold_earned)||Number(p.gold)||0),0);return '<section class="match-team '+(won?"team-win":"team-loss")+(Number(group.id)===100?" side-blue":" side-red")+'"><header class="match-team-bar"><span class="team-result">'+(won?"Victoria":"Derrota")+'</span><strong>'+side+'</strong>'+teamObjectives(m,group.id,rows)+'<span class="team-total"><b>'+num(kills)+'</b><small>Kills</small></span><span class="team-total"><b>'+compactNum(gold)+'</b><small>Oro total</small></span></header>'+rows.map(player=>participantDetailRow(player,m,maxDamage,rankMap.get(player)||"—",won)).join("")+'</section>';}).join("");return '<div class="match-detail">'+general+'</div>';}
-function matchMarkup(match,compact=false){const participants=match.participants||[],own=participants.filter(p=>p.is_acca),primary=participants.find(p=>p.alias===match.preferred_alias)||own[0]||match.acca_players?.[0]||participants[0]||{},rival=participants.find(p=>Number(p.team_id)!==Number(primary.team_id)&&p.role===primary.role),win=match.result==="VICTORIA";if(compact)return '<article class="match-row '+(win?"":"loss")+'"><div class="match-row-head"><div class="match-row-title">'+badge(match.result)+'<strong>'+esc(match.match_id)+'</strong></div><span class="meta">'+date(match.date_utc)+' · '+duration(match.duration_seconds)+'</span></div><div class="match-row-meta">'+esc((match.acca_players||own).map(p=>p.alias).filter(Boolean).join(" · ")||"Equipo ACCA")+' · '+esc(primary.champion_name||primary.champion||"—")+'</div></article>';return '<details class="match-accordion '+(win?'win':'loss')+'"><summary class="match-summary"><span class="match-context">'+badge(match.result)+'<b>'+duration(match.duration_seconds)+'</b><small>'+date(match.date_utc)+'</small><small>'+esc(match.match_id)+'</small></span>'+participantRunes(primary,match)+'<span class="match-combat"><b>'+num(primary.kills)+' / <i>'+num(primary.deaths)+'</i> / '+num(primary.assists)+'</b><small>'+num(primary.kda)+' KDA · '+num(primary.cs)+' CS</small><small>'+num(primary.kill_participation_pct)+'% KP</small></span><span class="match-champion">'+Assets.champion(primary.champion_name||primary.champion,match.patch)+'<i>'+esc(primary.champion_level||"—")+'</i>'+Assets.roleSvg(primary.role)+'</span>'+participantBuild(primary,match)+'<span class="match-versus">'+(rival?Assets.champion(rival.champion_name,rival.patch||match.patch,"versus-icon"):'<span class="versus-empty" aria-label="Rival no disponible"></span>')+'<small>VS</small><i class="match-chevron">▾</i></span></summary>'+matchDetailMarkup(match)+'</details>'; }
-function primaryRole(roles=[]){return [...roles].sort((a,b)=>b.games-a.games)[0]?.role||"—";}
-function playerHref(alias){const u=new URL("./players.html",location.href);u.searchParams.set("jugador",alias);if(TEST_MODE)u.searchParams.set("test","1");return u.pathname+u.search;}
-function directoryCard(entry){const p=entry.profile,perf=p.performance||{},role=primaryRole(p.roles);return '<a class="player-card" href="'+esc(playerHref(entry.alias))+'"><div class="player-card-top"><span class="identity-mark">'+esc(entry.alias.slice(0,1).toUpperCase())+'</span><span class="player-card-name"><strong>'+esc(entry.alias)+'</strong><small>'+esc((p.player.riot_ids||[]).join(" · ")||"Sin Riot ID vinculado")+'</small></span></div><div class="tag-row"><span class="badge">'+esc(role)+'</span><span class="badge">'+perf.games+' partidas</span></div><div class="player-card-stats"><div><span>W - L</span><strong>'+perf.wins+' - '+perf.losses+'</strong></div><div><span>Winrate</span><strong>'+(perf.games?pct(perf.winrate_pct):"—")+'</strong></div><div><span>Wilson 95%</span><strong>'+(perf.games?pct(perf.wilson_min_95_pct):"—")+'</strong></div></div><div class="card-footer"><span>KDA '+(perf.games?num(perf.averages?.kda):"—")+'</span><span>Ver perfil →</span></div></a>';}
-function filterDirectory(){const q=($("#directory-search")?.value||$("#dashboard-search")?.value||"").trim().toLocaleLowerCase("es"),role=$("#directory-role")?.value||"";const rows=directory.filter(x=>{const p=x.profile.player,hay=[x.alias,...(p.riot_ids||[])].join(" ").toLocaleLowerCase("es");return (!q||hay.includes(q))&&(!role||primaryRole(x.profile.roles)===role);});$("#directory-count").textContent=rows.length+" / "+directory.length+" jugadores";$("#directory-list").innerHTML=rows.length?rows.map(directoryCard).join(""):empty("No hay jugadores coincidentes","Cambiá la búsqueda o el filtro de rol.");}
-async function loadDirectory(){const [l,o]=await Promise.all([load("leaderboards.json"),load("overview.json")]);await loadDdragonRunes(Assets.patch(o.recent_matches?.[0]?.patch||"16.1"));groupAverages=o.metrics?.averages||{};const players=l.registered_players||[];directory=await Promise.all(players.map(async entry=>{try{return {alias:entry.alias,profile:await load("players/"+encodeURIComponent(entry.alias)+".json")};}catch(error){return null;}}));directory=directory.filter(Boolean).sort((a,b)=>a.alias.localeCompare(b.alias,"es"));directory.forEach(x=>profileCache.set(x.alias,x.profile));$("#directory-search").addEventListener("input",filterDirectory);$("#directory-role").addEventListener("change",filterDirectory);$("#dashboard-search").addEventListener("input",()=>{$("#directory-search").value=$("#dashboard-search").value;filterDirectory();});filterDirectory();const initial=new URLSearchParams(location.search).get("jugador")||new URLSearchParams(location.search).get("player")||decodeURIComponent(location.hash.slice(1));if(initial)selectPlayer(initial,false);}
-let activeProfile=null,activeTab="summary";
-function selectPlayer(alias,push=true){const entry=directory.find(x=>x.alias===alias);if(!entry){status("El alias indicado no existe en el directorio.");return;}activeProfile=entry.profile;$("#player-directory-view").hidden=true;$("#player-profile-view").hidden=false;$("#player-name").textContent=alias;$("#player-avatar").innerHTML='<img src="https://ddragon.leagueoflegends.com/cdn/'+Assets.patch(entry.profile.matches?.[0]?.patch||"16.1")+"/img/profileicon/"+(Number(entry.profile.player.profile_icon_id)||29)+'.png" alt=""> <i>'+num(entry.profile.player.summoner_level||0)+'</i>';$("#player-riot-id").textContent=(entry.profile.player.riot_ids||[]).join(" · ")||"Sin Riot ID vinculado";const perf=entry.profile.performance,roles=entry.profile.roles||[];$("#player-tags").innerHTML='<span class="badge profile-role-tag">'+Assets.roleSvg(primaryRole(roles))+esc(primaryRole(roles))+'</span><span class="badge">'+perf.wins+'W - '+perf.losses+'L</span><span class="badge">'+perf.games+' partidas oficiales</span>'+(TEST_MODE?'<span class="badge gold">Vista de prueba · no oficial</span>':"");$("#player-hero-stats").innerHTML=[["Winrate",perf.games?pct(perf.winrate_pct):"—",perf.games+" partidas"],["Wilson 95%",perf.games?pct(perf.wilson_min_95_pct):"—","Límite inferior"],["KDA",perf.games?num(perf.averages.kda):"—","K / D / A"],["Partidas",perf.games,"Oficiales"],["W - L",perf.wins+" - "+perf.losses,"Resultados"]].map(x=>metric(...x)).join("");activeTab="summary";renderProfileTab(activeTab);if(push){const u=new URL(location.href);u.searchParams.set("jugador",alias);u.searchParams.delete("player");u.hash="";history.pushState({jugador:alias},"",u);}status("");}
-function profileSummary(p){const perf=p.performance||{},avg=perf.averages||{},roles=p.roles||[],champions=p.champions||[],played=p.played_with||p.duos||[],matches=(p.matches||[]).slice().sort((a,b)=>String(a.date_utc||"").localeCompare(String(b.date_utc||"")));let streak=0;if(matches.length){const latest=matches[matches.length-1].result;for(let i=matches.length-1;i>=0&&matches[i].result===latest;i--)streak++;}const streakLabel=matches.length?(matches[matches.length-1].result==="VICTORIA"?"W":"L")+streak:"—";const icon=Number(p.player?.profile_icon_id)||29,patch=Assets.patch(matches[matches.length-1]?.patch||"16.1");const champRows=champions.slice(0,5).map(c=>'<div class="profile-compact-row"><img class="profile-champion-icon" src="https://ddragon.leagueoflegends.com/cdn/'+patch+'/img/champion/'+encodeURIComponent(c.champion)+'.png" alt=""><span><strong>'+esc(c.champion_name||c.champion)+'</strong><small>'+num(c.kda)+' KDA · '+num(c.cs_per_min)+' CS/m</small></span><b class="'+(c.winrate_pct>=50?"positive":"negative")+'">'+pct(c.winrate_pct)+'<small>'+c.wins+'W - '+c.losses+'L</small></b></div>').join("")||empty("Sin campeones observados");const maxRole=Math.max(1,...roles.map(r=>Number(r.games)||0));const roleRows=roles.map(r=>'<div class="profile-role-row"><span class="profile-role-bar" style="width:100%"><i style="width:'+((Number(r.games)||0)/maxRole*100)+'%"></i></span>'+Assets.roleSvg(r.role)+'<strong>'+esc(r.role)+'</strong><small>'+r.games+' partidas</small><b class="'+(r.winrate_pct>=50?"positive":"negative")+'">'+pct(r.winrate_pct)+' · '+r.wins+'-'+r.losses+'</b></div>').join("")||empty("Sin roles observados");const playedRows=played.slice(0,7).map(x=>'<div class="profile-compact-row"><img class="profile-teammate-icon" src="https://ddragon.leagueoflegends.com/cdn/'+patch+'/img/profileicon/'+(Number(x.profile_icon_id)||29)+'.png" alt=""><span><strong>'+esc(x.alias||x.riot_id||"Cuenta")+'</strong><small>'+x.games+' partidas</small></span><b class="'+(x.winrate_pct>=50?"positive":"negative")+'">'+pct(x.winrate_pct)+'<small>'+x.wins+'W - '+x.losses+'L</small></b></div>').join("")||empty("Sin compañeros registrados");const total=key=>matches.reduce((n,m)=>n+(Number(m[key])||0),0),vision=[["Centinelas colocados","wards_placed"],["Centinelas de control","control_wards"],["Centinelas destruidos","wards_killed"],["Puntuación de visión","vision_score"],["Torres destruidas","turret_takedowns"]],maxVision=Math.max(1,...vision.map(([,key])=>matches.reduce((n,m)=>n+(Number(m[key])||0),0)));const utility=vision.map(([label,key])=>{const value=total(key);return '<div class="profile-utility-row"><span>'+label+'</span><b>'+num(value)+'</b><small>'+num(matches.length?value/matches.length:0)+'/partida</small><i><em style="width:'+value/maxVision*100+'%"></em></i></div>';}).join("");const winrate=Number(perf.winrate_pct)||0,circ=2*Math.PI*27,offset=circ*(1-winrate/100);return '<div class="player-profile-grid"><aside class="profile-left"><section class="panel profile-performance"><div class="panel-head"><h2>Rendimiento</h2><span class="meta">'+perf.games+' PARTIDAS</span></div><div class="profile-performance-body"><div class="profile-winring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"></circle><circle class="ring-value" cx="32" cy="32" r="27" style="stroke-dasharray:'+circ+';stroke-dashoffset:'+offset+'"></circle></svg><strong>'+pct(winrate)+'</strong><small>Winrate</small><b>'+perf.wins+'W - '+perf.losses+'L</b></div><div class="profile-performance-stats">'+line("Wilson 95%",pct(perf.wilson_min_95_pct))+line("KDA",num(avg.kills)+"/"+num(avg.deaths)+"/"+num(avg.assists))+line("CS/min",num(avg.cs_per_min))+line("Daño/min",num(avg.damage_per_min))+line("Racha",streakLabel)+'</div></div></section><section class="panel"><div class="panel-head"><h2>Rendimiento por campeón</h2></div><div class="panel-body profile-compact-list">'+champRows+'</div></section><section class="panel"><div class="panel-head"><h2>Rendimiento por rol</h2></div><div class="panel-body profile-role-list">'+roleRows+'</div></section><section class="panel"><div class="panel-head"><h2>Jugado con</h2></div><div class="panel-body profile-compact-list">'+playedRows+'</div></section><section class="panel"><div class="panel-head"><h2>Visión y utilidad</h2><span class="meta">'+matches.length+' PARTIDAS</span></div><div class="panel-body profile-utility-list">'+utility+'</div></section></aside><div class="profile-right"><div class="kpi-grid">'+metric("Winrate",perf.games?pct(perf.winrate_pct):"—",perf.wins+"W - "+perf.losses+"L")+metric("Wilson 95%",perf.games?pct(perf.wilson_min_95_pct):"—",perf.games+" partidas")+metric("KDA",perf.games?num(avg.kda):"—",num(avg.kills)+" / "+num(avg.deaths)+" / "+num(avg.assists))+metric("Rendimiento",perf.games?num(avg.cs_per_min)+" CS/min":"—",num(avg.damage_per_min)+" daño/min")+'</div><section class="panel"><div class="panel-head"><h2>Performance por partida</h2><span class="meta">'+matches.length+' OBSERVACIONES</span></div><div class="panel-body"><div id="profile-performance-chart" class="chart-area"></div></div></section><div class="profile-panels"><section class="panel"><div class="panel-head"><h2>Radar de rendimiento</h2></div><div class="panel-body"><div id="profile-radar" class="radar-chart"></div><div id="profile-radar-legend" class="radar-legend"></div></div></section><section class="panel"><div class="panel-head"><h2>Comparativa con el grupo</h2></div><div id="profile-comparison"></div></section></div><section class="panel"><div class="panel-head"><h2>Historial</h2><a class="section-link" href="./matches.html">Todas las partidas</a></div><div class="match-list">'+(matches.length?matches.slice().reverse().slice(0,10).map(x=>playerMatchMarkup(x)).join(""):empty("Sin historial oficial"))+'</div></section></div></div>';}
-function playerMatchMarkup(m){return matchMarkup({...m,preferred_alias:activeProfile?.player?.alias||m.alias,participants:m.participants||[],acca_players:(m.participants||[]).filter(p=>p.is_acca),item_catalog:m.item_catalog||{}},false);}
-async function renderItemsTab(p){const root=$("#player-profile-content");root.innerHTML='<section class="panel items-panel"><div class="panel-head"><h2>Objetos utilizados</h2><span class="meta">'+(p.items||[]).length+' OBJETOS</span></div><div class="items-toolbar"><input id="item-search" class="field" type="search" placeholder="Buscar objeto por nombre"><div class="item-type-filters"><button type="button" data-item-filter="completed" aria-pressed="true">Objetos finales</button><button type="button" data-item-filter="all" aria-pressed="false">Todos</button><button type="button" data-item-filter="components" aria-pressed="false">Componentes y consumibles</button></div><select id="item-sort" class="field"><option value="games">Más jugados</option><option value="winrate">Mejor Winrate</option><option value="kda">Mejor KDA</option></select></div><div class="items-table-header"><span>OBJETO</span><span>PARTIDAS / COMPRAS</span><span>WINRATE / W-L</span><span>WILSON 95%</span><span>KDA</span></div><div id="player-items-list" class="item-analytics-list"></div></section>';const patch=Assets.patch(p.matches?.[0]?.patch||"16.1");await loadDdragonRunes(patch);const sourceItems=await enrichItemRows(p.items||[],patch);let filter="completed",sort="games";const render=()=>{const q=$("#item-search").value.trim().toLocaleLowerCase("es");const rows=sourceItems.filter(x=>(filter==="all"||(filter==="completed"?x.is_completed:!x.is_completed))&&(!q||String(x.name||"").toLocaleLowerCase("es").includes(q))).slice().sort((a,b)=>sort==="winrate"?(b.winrate_pct-a.winrate_pct)||(b.games-a.games):sort==="kda"?(b.kda-a.kda)||(b.games-a.games):(b.games-a.games)||(b.winrate_pct-a.winrate_pct)||(b.gold_total-a.gold_total)||String(a.name).localeCompare(String(b.name),"es"));$("#player-items-list").innerHTML=rows.length?rows.map(x=>{const games=Math.max(0,Number(x.games)||0),wins=x.wins!=null&&Number.isFinite(Number(x.wins))?Number(x.wins):(games?Math.round(games*(Number(x.winrate_pct)||0)/100):null),losses=x.losses!=null&&Number.isFinite(Number(x.losses))?Number(x.losses):(wins===null?null:Math.max(0,games-wins)),record=wins===null||losses===null?"—":wins+"W - "+losses+"L";return '<article class="item-analytics-row item-row"><div class="item-cell">'+Assets.item(x.id,patch,{name:x.name,gold_total:x.gold_total},"item-large")+'<div class="item-name"><strong>'+esc(x.name||("Objeto no disponible · #"+x.id))+'</strong><small>'+num(x.gold_total)+' oro · '+(x.is_trinket?"Accesorio":x.is_completed?"Objeto final":"Componente / consumible")+'</small></div></div><div class="item-games"><b>'+games+' partidas</b><small>'+Math.max(0,Number(x.purchases)||0)+' compras</small></div><div class="item-winrate">'+rateBar(x.winrate_pct)+'<small>'+record+'</small></div><span class="badge item-wilson">W95 '+pct(x.wilson_lower_pct??x.wilson_min_95_pct)+'</span><div class="item-kda"><b>'+num(x.kda)+'</b><small>KDA</small></div></article>';}).join(""):empty("No hay objetos para este filtro","Probá con otro tipo o término de búsqueda.");};$("#item-search").addEventListener("input",render);$("#item-sort").addEventListener("change",()=>{sort=$("#item-sort").value;render();});root.querySelectorAll("[data-item-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.itemFilter;root.querySelectorAll("[data-item-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();}));render();}
-function profileComparison(p){const avg=p.performance.averages||{},defs=[["KDA","kda"],["CS/min","cs_per_min"],["Oro/min","gold_per_min"],["Daño/min","damage_per_min"],["Visión/min","vision_per_min"],["KP%","kill_participation_pct"]];return table(["Métrica","Jugador","Media grupo"],defs.map(([label,key])=>[esc(label),num(avg[key]),num(groupAverages[key])]),"No hay datos comparables.");}
-function renderProfileTab(tab){const p=activeProfile;if(!p)return;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));const root=$("#player-profile-content");if(tab==="summary"){root.innerHTML=profileSummary(p);if(p.matches?.length){renderTimeline($("#profile-performance-chart"),p.matches.map(x=>({match_id:x.match_id,date_utc:x.date_utc,result:x.result,kda:x.kda})));renderRadar($("#profile-radar"),p.radar||[],groupAverages);$("#profile-comparison").innerHTML=profileComparison(p);}else{$("#profile-performance-chart").innerHTML=empty("Sin partidas oficiales");$("#profile-radar").innerHTML=empty("Sin muestra para radar");$("#profile-comparison").innerHTML=profileComparison(p);}return;}
-if(tab==="champions"){const champions=(p.champions||[]).slice();root.innerHTML='<section class="panel champion-analytics"><div class="panel-head"><h2>Rendimiento por campeón</h2><label class="sort-box">Ordenar <select id="champion-sort" class="field"><option value="games">Partidas</option><option value="winrate">Winrate</option><option value="wilson">Wilson 95%</option><option value="kda">KDA</option></select></label></div><div class="champion-table-wrap"><div class="champion-table-head"><span>CAMPEÓN</span><span>PARTIDAS / RÉCORD</span><span>WINRATE</span><span>WILSON 95%</span><span>KDA</span><span>FARM Y ECONOMÍA</span><span>IMPACTO</span></div><div id="champion-table-body"></div></div></section>';const render=()=>{const sort=$("#champion-sort").value;const rows=champions.slice().sort((a,b)=>sort==="winrate"?(Number(b.winrate_pct)||0)-(Number(a.winrate_pct)||0)||(Number(b.games)||0)-(Number(a.games)||0):sort==="wilson"?(Number(b.wilson_min_95_pct)||0)-(Number(a.wilson_min_95_pct)||0)||(Number(b.games)||0)-(Number(a.games)||0):sort==="kda"?(Number(b.kda)||0)-(Number(a.kda)||0)||(Number(b.games)||0)-(Number(a.games)||0):(Number(b.games)||0)-(Number(a.games)||0)||(Number(b.winrate_pct)||0)-(Number(a.winrate_pct)||0));$("#champion-table-body").innerHTML=rows.length?rows.map(x=>'<div class="champion-table-row"><div class="champion-cell">'+Assets.champion(x.champion_name||x.champion,p.matches?.[0]?.patch,"champion-table-icon")+'<span><strong>'+esc(x.champion_name||x.champion)+'</strong><small>'+Assets.roleSvg(x.main_role)+' '+esc(x.main_role||"—")+'</small></span></div><div class="champion-record"><b><i class="positive">'+num(x.wins)+'W</i> - <i class="negative">'+num(x.losses)+'L</i></b><small>'+num(x.games)+' '+(Number(x.games)===1?"partida":"partidas")+'</small></div><div class="champion-rate">'+rateBar(x.winrate_pct)+'</div><div class="champion-wilson">'+pct(x.wilson_min_95_pct)+'</div><div class="champion-kda"><b>'+num(x.kda)+' KDA</b><small>'+num(x.avg_kills)+' / '+num(x.avg_deaths)+' / '+num(x.avg_assists)+'</small></div><div class="champion-farm"><b>'+num(x.cs_per_min)+' CS/m</b><small>'+num(x.gold_per_min)+' Oro/m</small></div><div class="champion-impact"><b>'+num(x.damage_per_min)+' Daño/m</b><small>'+num(x.kill_participation_pct)+'% KP</small></div></div>').join(""):empty("El jugador todavía no tiene partidas oficiales.");};$("#champion-sort").addEventListener("change",render);render();return;}
-if(tab==="duos"){root.innerHTML='<div class="profile-panels"><section class="panel"><div class="panel-head"><h2>Dúos</h2></div>'+table(["Compañero","Partidas","W-L","Winrate","Wilson 95%"],(p.duos||[]).map(x=>[esc(x.alias),x.games,x.wins+"-"+x.losses,rateBar(x.winrate_pct),pct(x.wilson_min_95_pct)]),"No hay compañeros observados.")+'</section><section class="panel"><div class="panel-head"><h2>Equipos de cinco</h2></div>'+table(["Integrantes","Partidas","W-L","Winrate"],(p.teams_of_five||[]).map(x=>[esc((x.aliases||[]).join(" · ")),x.games,x.wins+"-"+x.losses,rateBar(x.winrate_pct)]),"No hay equipos de cinco observados.")+'</section></div>';return;}
-if(tab==="history"){root.innerHTML='<section class="panel"><div class="panel-head"><h2>Historial completo</h2></div><div class="match-list">'+((p.matches||[]).length?p.matches.slice().reverse().map(playerMatchMarkup).join(""):empty("Sin historial oficial"))+'</div></section>';return;}
-renderItemsTab(p);}
-async function players(){await loadDirectory();document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;renderProfileTab(activeTab);}));$("#player-profile-content").addEventListener("click",event=>{const button=event.target.closest("[data-match-tab]");if(!button)return;const detail=button.closest(".match-detail");detail.querySelectorAll("[data-match-tab]").forEach(item=>item.setAttribute("aria-selected",String(item===button)));detail.querySelectorAll("[data-match-panel]").forEach(panel=>panel.hidden=panel.dataset.matchPanel!==button.dataset.matchTab);});$("#player-directory-back").addEventListener("click",()=>{activeProfile=null;$("#player-profile-view").hidden=true;$("#player-directory-view").hidden=false;const u=new URL(location.href);u.searchParams.delete("jugador");u.searchParams.delete("player");u.hash="";history.pushState({},"",u);status("");});window.addEventListener("popstate",()=>{const alias=new URLSearchParams(location.search).get("jugador")||new URLSearchParams(location.search).get("player")||decodeURIComponent(location.hash.slice(1));if(alias)selectPlayer(alias,false);else{$("#player-profile-view").hidden=true;$("#player-directory-view").hidden=false;}});}
-let allMatches=[];
-function filterMatches(){const q=$("#match-search").value.toLocaleLowerCase("es"),result=$("#match-result").value,role=$("#match-role").value;const rows=allMatches.filter(m=>(!result||m.result===result)&&(!role||(m.participants||[]).some(p=>p.role===role))&&(!q||[m.match_id,...(m.participants||[]).flatMap(p=>[p.alias,p.champion,p.role])].join(" ").toLocaleLowerCase("es").includes(q)));$("#matches-list").innerHTML=rows.length?rows.map(x=>matchMarkup(x)).join(""):empty("No hay partidas coincidentes");}
-async function matches(){const data=await load("matches.json");allMatches=data.matches||[];await loadDdragonRunes(Assets.patch(allMatches[0]?.patch||"16.1"));await Promise.all(allMatches.map(async match=>{const catalog=await loadDdragonItems(Assets.patch(match.patch));match.item_catalog=match.item_catalog||{};for(const participant of match.participants||[]){for(const id of participant.final_items||[]){const raw=catalog[String(Number(id)||0)];if(!raw||!Number(id))continue;const key=String(id),current=match.item_catalog[key]||{};match.item_catalog[key]={...current,id:Number(id),name:current.name||raw.name,gold_total:Number(current.gold_total)||Number(raw.gold?.total)||0,is_completed:current.is_completed??(!raw.into?.length||Number(raw.gold?.total)>=2000),is_trinket:current.is_trinket??(raw.tags||[]).includes("Trinket")};}}}));$("#matches-count").textContent=allMatches.length+" partidas";const roles=[...new Set(allMatches.flatMap(m=>(m.participants||[]).map(p=>p.role)).filter(Boolean))].sort();$("#match-role").innerHTML='<option value="">Todos los roles</option>'+roles.map(x=>'<option>'+esc(x)+'</option>').join("");["match-search","match-result","match-role"].forEach(id=>$("#"+id).addEventListener(id==="match-search"?"input":"change",filterMatches));$("#dashboard-search").addEventListener("input",()=>{$("#match-search").value=$("#dashboard-search").value;filterMatches();});document.addEventListener("click",event=>{const button=event.target.closest("[data-match-tab]");if(!button)return;const detail=button.closest(".match-detail");if(!detail)return;detail.querySelectorAll("[data-match-tab]").forEach(x=>x.setAttribute("aria-selected",String(x===button)));detail.querySelectorAll("[data-match-panel]").forEach(x=>x.hidden=x.dataset.matchPanel!==button.dataset.matchTab);});filterMatches();}
-const rankConfig={players:{title:"Jugadores",key:"alias"},champions:{title:"Campeones",key:"champion"},duos:{title:"Dúos",key:"aliases"},teams_of_five:{title:"Equipos de 5",key:"aliases"}};
-let rankingData,rankingTab="players";
-function renderRanking(){const cfg=rankConfig[rankingTab],sort=$("#ranking-sort").value,q=$("#dashboard-search").value.toLocaleLowerCase("es");const rows=(rankingData[rankingTab]||[]).filter(x=>{const v=Array.isArray(x[cfg.key])?x[cfg.key].join(" + "):x[cfg.key];return !q||String(v||"").toLocaleLowerCase("es").includes(q);}).slice().sort((a,b)=>{const av=sort==="kda"?a.averages?.kda:a[sort],bv=sort==="kda"?b.averages?.kda:b[sort];return Number(bv||0)-Number(av||0);});$("#ranking-total").textContent=rows.length+" registros";$("#ranking-title").textContent=cfg.title;$("#ranking-sample").textContent=rows.length+" REGISTROS";document.querySelectorAll("[data-ranking]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.ranking===rankingTab)));$("#leaderboards").innerHTML=table(["#","Jugador / entidad","Partidas","W-L","KDA","Winrate","Wilson 95%"],rows.map((x,i)=>{const label=Array.isArray(x[cfg.key])?x[cfg.key].join(" + "):x[cfg.key];const cls=["first","second","third"][i]||"";const target=rankingTab==="players"?'<a class="btn-link" href="'+esc(playerHref(label))+'">Ver perfil →</a>':"";const name=rankingTab==="players"?'<a class="ranking-entity-link" href="'+esc(playerHref(label))+'">'+esc(label)+'</a>':esc(label);return ['<span class="rank-number '+cls+'">#'+(i+1)+'</span>','<span class="ranking-player-cell">'+name+target+'</span>',x.games??"—",x.wins!=null?x.wins+"-"+x.losses:"—",x.averages?.kda==null?"—":num(x.averages.kda),x.winrate_pct==null?"—":rateBar(x.winrate_pct),x.wilson_min_95_pct==null?"—":pct(x.wilson_min_95_pct)];}),"No hay datos para esta clasificación.");const games=rows.reduce((s,x)=>s+(Number(x.games)||0),0),wins=rows.reduce((s,x)=>s+(Number(x.wins)||0),0);$("#ranking-summary").innerHTML=line("Entidades visibles",rows.length)+line("Partidas de muestra",games)+line("Victorias",wins)+line("Orden",$("#ranking-sort").selectedOptions[0].textContent);distribution($("#ranking-roles"),rankingData.roles||[],"role");}
-async function leaderboards(){rankingData=await load("leaderboards.json");document.querySelectorAll("[data-ranking]").forEach(b=>b.addEventListener("click",()=>{rankingTab=b.dataset.ranking;renderRanking();}));$("#ranking-sort").addEventListener("change",renderRanking);$("#dashboard-search").addEventListener("input",renderRanking);renderRanking();}
-if(TEST_MODE){document.querySelector(".page-shell")?.insertAdjacentHTML("afterbegin",'<aside class="test-mode-banner"><strong>VISTA DE PRUEBA · NO OFICIAL</strong><span>LA2_1638964338 · Datos parciales aislados de las estadísticas oficiales.</span></aside>');document.querySelectorAll(".site-header nav a,.site-header .brand").forEach(a=>{const u=new URL(a.href);u.searchParams.set("test","1");a.href=u.href;});}
-(async()=>{try{const page=document.body.dataset.page;if(page==="overview")await overview();else if(page==="players")await players();else if(page==="matches")await matches();else if(page==="leaderboards")await leaderboards();}catch(error){status("No se pudieron cargar los datos: "+error.message);}})();
+
+async function load(path) {
+  const response = await fetch(DATA_ROOT + "/" + path, { cache: "no-cache" });
+  if (!response.ok) throw new Error(path + " (" + response.status + ")");
+  return response.json();
+}
+
+async function cachedJson(url, key) {
+  try {
+    const cached = sessionStorage.getItem(key);
+    if (cached) return JSON.parse(cached);
+  } catch {}
+  const response = await fetch(url, { cache: "force-cache" });
+  if (!response.ok) throw new Error(url);
+  const data = await response.json();
+  try {
+    sessionStorage.setItem(key, JSON.stringify(data));
+  } catch {}
+  return data;
+}
+
+async function loadRunes(patch) {
+  const version = patchFor(patch);
+  for (const locale of ["es_MX", "en_US"]) {
+    try {
+      const data = await cachedJson(
+        "https://ddragon.leagueoflegends.com/cdn/" + version + "/data/" + locale + "/runesReforged.json",
+        "acca-runes-" + version + "-" + locale
+      );
+      Assets.setRunes(data);
+      return;
+    } catch {}
+  }
+  Assets.setRunes([]);
+}
+
+async function loadItems(patch) {
+  const version = patchFor(patch);
+  for (const locale of ["es_MX", "en_US"]) {
+    try {
+      const data = await cachedJson(
+        "https://ddragon.leagueoflegends.com/cdn/" + version + "/data/" + locale + "/item.json",
+        "acca-items-" + version + "-" + locale
+      );
+      return data.data || {};
+    } catch {}
+  }
+  return {};
+}
+
+function createEmpty(root, key) {
+  if (!root) return;
+  const paragraph = document.createElement("p");
+  paragraph.className = "empty-inline";
+  paragraph.textContent = t(key);
+  root.replaceChildren(paragraph);
+}
+
+function createBadge(result) {
+  const badge = document.createElement("span");
+  badge.className = "badge " + (result === "VICTORIA" ? "win" : "loss");
+  badge.textContent = result === "VICTORIA" ? t("common.win") : t("common.loss");
+  return badge;
+}
+
+function primaryRole(roles = []) {
+  return [...roles].sort((a, b) => (b.games || 0) - (a.games || 0))[0]?.role || "—";
+}
+
+function fillDistribution(root, rows, key) {
+  if (!root) return;
+  root.replaceChildren();
+  if (!rows?.length) {
+    createEmpty(root, "common.empty");
+    return;
+  }
+  const max = Math.max(1, ...rows.map((row) => Number(row.games) || 0));
+  rows.slice(0, 8).forEach((row) => {
+    const fragment = cloneTemplate("tpl-distribution-row");
+    const element = fragment.firstElementChild;
+    setText(element, "label", row[key]);
+    setText(element, "value", row.games);
+    setWidth(field(element, "bar"), Number(row.games) / max * 100);
+    root.append(fragment);
+  });
+}
+
+function fillKpis(root, values) {
+  if (!root) return;
+  root.replaceChildren();
+  values.forEach(([label, value, note]) => {
+    const fragment = cloneTemplate("tpl-kpi");
+    const element = fragment.firstElementChild;
+    setText(element, "label", label);
+    setText(element, "value", value);
+    setText(element, "note", note);
+    root.append(fragment);
+  });
+}
+
+async function overview() {
+  const data = await load("overview.json");
+  const leaderboards = await load("leaderboards.json");
+  const metrics = data.metrics || {};
+  const averages = metrics.averages || {};
+  $("#generated-at").textContent = data.generated_at ? date(data.generated_at) : "—";
+  fillKpis($("#overview-kpis"), [
+    [t("stats.games"), number(metrics.games), t("common.matches")],
+    [t("stats.winrate"), percent(metrics.winrate_pct), number(metrics.wins) + "W - " + number(metrics.losses) + "L"],
+    [t("stats.wilson"), percent(metrics.wilson_min_95_pct), t("stats.winrate")],
+    [t("stats.kda"), number(averages.kda), number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)]
+  ]);
+  renderTimeline($("#overview-timeline"), data.recent_matches || []);
+  fillDistribution($("#role-distribution"), leaderboards.roles || [], "role");
+  fillDistribution($("#champion-distribution"), leaderboards.champions || [], "champion");
+  const context = $("#overview-context");
+  context.replaceChildren();
+  const rows = [
+    [t("common.visibleEntities"), number(data.players_count)],
+    [t("common.games"), number(data.matches_count)],
+    [t("common.records"), number(data.registered_players_count)]
+  ];
+  rows.forEach(([label, value]) => {
+    const row = document.createElement("div");
+    row.className = "summary-line";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const amount = document.createElement("strong");
+    amount.textContent = value;
+    row.append(name, amount);
+    context.append(row);
+  });
+  const recent = $("#recent-matches");
+  recent.replaceChildren();
+  const matches = data.recent_matches || [];
+  if (!matches.length) {
+    createEmpty(recent, "common.noMatches");
+  } else {
+    matches.slice(0, 8).forEach((match) => {
+      const fragment = cloneTemplate("tpl-recent-match");
+      const row = fragment.firstElementChild;
+      field(row, "result").replaceWith(createBadge(match.result));
+      setText(row, "matchId", match.match_id);
+      setText(row, "date", date(match.date_utc) + " · " + duration(match.duration_seconds));
+      setText(row, "players", (match.acca_players || []).map((player) => player.alias).filter(Boolean).join(" · "));
+      setText(row, "champion", match.champion_name || match.champion || "");
+      recent.append(fragment);
+    });
+  }
+}
+
+let directory = [];
+let activeProfile = null;
+let activeTab = "summary";
+let groupAverages = {};
+
+function profileAvatar(profile, patch) {
+  const avatar = document.createElement("span");
+  avatar.className = "identity-mark";
+  const image = Assets.image(
+    "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/profileicon/" +
+    (Number(profile.player?.profile_icon_id) || 29) + ".png",
+    "profile-icon",
+    ""
+  );
+  const level = document.createElement("i");
+  level.textContent = number(profile.player?.summoner_level || 0);
+  avatar.append(image, level);
+  return avatar;
+}
+
+function fillDirectoryCard(entry) {
+  const profile = entry.profile;
+  const performance = profile.performance || {};
+  const roleName = primaryRole(profile.roles);
+  const patch = profile.matches?.[0]?.patch || "16.1";
+  const fragment = cloneTemplate("tpl-directory-player");
+  const card = fragment.firstElementChild;
+  card.href = playerHref(entry.alias);
+  setImage(field(card, "avatar"),
+    "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/profileicon/" +
+    (Number(profile.player.profile_icon_id) || 29) + ".png", entry.alias);
+  setText(card, "alias", entry.alias);
+  setText(card, "riotIds", (profile.player.riot_ids || []).join(" · ") || "—");
+  setText(card, "role", roleName);
+  setText(card, "games", number(performance.games) + " " + t("common.games"));
+  setText(card, "record", number(performance.wins) + " - " + number(performance.losses));
+  setText(card, "winrate", performance.games ? percent(performance.winrate_pct) : "—");
+  setText(card, "wilson", performance.games ? percent(performance.wilson_min_95_pct) : "—");
+  setText(card, "kda", "KDA " + number(performance.averages?.kda));
+  return fragment;
+}
+
+function filterDirectory() {
+  const query = ($("#directory-search")?.value || $("#dashboard-search")?.value || "").trim().toLocaleLowerCase("es");
+  const role = $("#directory-role")?.value || "";
+  const rows = directory.filter((entry) => {
+    const player = entry.profile.player;
+    const haystack = [entry.alias, ...(player.riot_ids || [])].join(" ").toLocaleLowerCase("es");
+    return (!query || haystack.includes(query)) && (!role || primaryRole(entry.profile.roles) === role);
+  });
+  $("#directory-count").textContent = rows.length + " / " + directory.length + " " + t("nav.players").toLocaleLowerCase("es");
+  const root = $("#directory-list");
+  root.replaceChildren();
+  if (!rows.length) {
+    createEmpty(root, "players.emptySearch");
+    return;
+  }
+  rows.forEach((entry) => root.append(fillDirectoryCard(entry)));
+}
+
+async function loadDirectory() {
+  const [leaderboards, overviewData] = await Promise.all([
+    load("leaderboards.json"),
+    load("overview.json")
+  ]);
+  groupAverages = overviewData.metrics?.averages || {};
+  await loadRunes(leaderboards.players?.[0]?.patch || "16.1");
+  directory = await Promise.all((leaderboards.registered_players || []).map(async (entry) => {
+    try {
+      return { alias: entry.alias, profile: await load("players/" + encodeURIComponent(entry.alias) + ".json") };
+    } catch {
+      return null;
+    }
+  }));
+  directory = directory.filter(Boolean).sort((a, b) => a.alias.localeCompare(b.alias, "es"));
+  $("#directory-search").addEventListener("input", filterDirectory);
+  $("#directory-role").addEventListener("change", filterDirectory);
+  $("#dashboard-search").addEventListener("input", () => {
+    $("#directory-search").value = $("#dashboard-search").value;
+    filterDirectory();
+  });
+  filterDirectory();
+  const params = new URLSearchParams(location.search);
+  const initial = params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
+  if (initial) selectPlayer(initial, false);
+}
+
+function setProfileHeader(alias, profile) {
+  const performance = profile.performance || {};
+  const roles = profile.roles || [];
+  const patch = profile.matches?.[0]?.patch || "16.1";
+  $("#player-name").textContent = alias;
+  $("#player-avatar").replaceWith(profileAvatar(profile, patch));
+  const avatar = $("#player-profile-view .player-identity .identity-mark");
+  avatar.id = "player-avatar";
+  $("#player-riot-id").textContent = (profile.player.riot_ids || []).join(" · ") || "—";
+  const tags = $("#player-tags");
+  tags.replaceChildren();
+  const role = Assets.role(primaryRole(roles));
+  const roleTag = document.createElement("span");
+  roleTag.className = "badge profile-role-tag";
+  roleTag.append(role, document.createTextNode(primaryRole(roles)));
+  const record = document.createElement("span");
+  record.className = "badge";
+  record.textContent = performance.wins + "W - " + performance.losses + "L";
+  const games = document.createElement("span");
+  games.className = "badge";
+  games.textContent = performance.games + " " + t("common.games");
+  tags.append(roleTag, record, games);
+  const heroStats = $("#player-hero-stats");
+  heroStats.replaceChildren();
+  [
+    [t("stats.winrate"), performance.games ? percent(performance.winrate_pct) : "—", performance.games + " " + t("common.games")],
+    [t("stats.wilson"), performance.games ? percent(performance.wilson_min_95_pct) : "—", t("stats.winrate")],
+    [t("stats.kda"), performance.games ? number(performance.averages?.kda) : "—", "K / D / A"],
+    [t("stats.games"), performance.games, t("common.official") || ""],
+    [t("stats.record"), performance.wins + " - " + performance.losses, t("common.results") || ""]
+  ].forEach(([label, value, note]) => {
+    const box = document.createElement("div");
+    box.className = "metric-box";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const amount = document.createElement("strong");
+    amount.textContent = value;
+    const detail = document.createElement("small");
+    detail.textContent = note;
+    box.append(name, amount, detail);
+    heroStats.append(box);
+  });
+}
+
+function selectPlayer(alias, push = true) {
+  const entry = directory.find((player) => player.alias === alias);
+  if (!entry) {
+    status("common.noPlayer");
+    return;
+  }
+  activeProfile = entry.profile;
+  $("#player-directory-view").hidden = true;
+  $("#player-profile-view").hidden = false;
+  setProfileHeader(alias, activeProfile);
+  activeTab = "summary";
+  renderProfileTab(activeTab);
+  if (push) {
+    const url = new URL(location.href);
+    url.searchParams.set("jugador", alias);
+    url.searchParams.delete("player");
+    url.hash = "";
+    history.pushState({ jugador: alias }, "", url);
+  }
+  status("");
+}
+
+function createMetric(label, value, note) {
+  const box = document.createElement("div");
+  box.className = "metric-box";
+  const title = document.createElement("span");
+  title.textContent = label;
+  const amount = document.createElement("strong");
+  amount.textContent = value;
+  const detail = document.createElement("small");
+  detail.textContent = note || "";
+  box.append(title, amount, detail);
+  return box;
+}
+
+function streakFor(matches) {
+  if (!matches.length) return "—";
+  const latest = matches[matches.length - 1].result;
+  let count = 0;
+  for (let index = matches.length - 1; index >= 0 && matches[index].result === latest; index -= 1) count += 1;
+  return (latest === "VICTORIA" ? "W" : "L") + count;
+}
+
+function appendProfileChampions(root, champions, patch) {
+  root.replaceChildren();
+  if (!champions.length) {
+    createEmpty(root, "common.noChampions");
+    return;
+  }
+  champions.slice(0, 5).forEach((champion) => {
+    const fragment = cloneTemplate("tpl-profile-champion");
+    const row = fragment.firstElementChild;
+    setImage(field(row, "src"), "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
+      "/img/champion/" + encodeURIComponent(champion.champion) + ".png", champion.champion);
+    setText(row, "name", champion.champion_name || champion.champion);
+    setText(row, "details", number(champion.kda) + " KDA · " + number(champion.cs_per_min) + " CS/m");
+    setText(field(row, "winrate"), "textContent", percent(champion.winrate_pct));
+    setText(row, "winsLosses", champion.wins + "W - " + champion.losses + "L");
+    field(row, "record").classList.add(champion.winrate_pct >= 50 ? "positive" : "negative");
+    root.append(fragment);
+  });
+}
+
+function appendProfileRoles(root, roles) {
+  root.replaceChildren();
+  if (!roles.length) {
+    createEmpty(root, "common.noRoles");
+    return;
+  }
+  const maxGames = Math.max(1, ...roles.map((role) => Number(role.games) || 0));
+  roles.forEach((role) => {
+    const fragment = cloneTemplate("tpl-profile-role");
+    const row = fragment.firstElementChild;
+    setWidth(field(row, "bar"), Number(role.games) / maxGames * 100);
+    const icon = field(row, "src");
+    const iconNode = Assets.role(role.role);
+    if (iconNode.tagName === "IMG") {
+      icon.src = iconNode.src;
+      icon.alt = role.role;
+    }
+    setText(row, "role", role.role);
+    setText(row, "games", role.games + " " + t("common.games"));
+    setText(row, "record", percent(role.winrate_pct) + " · " + role.wins + "-" + role.losses);
+    field(row, "record").classList.add(role.winrate_pct >= 50 ? "positive" : "negative");
+    root.append(fragment);
+  });
+}
+
+function appendProfileTeammates(root, teammates, patch) {
+  root.replaceChildren();
+  if (!teammates.length) {
+    createEmpty(root, "common.noTeammates");
+    return;
+  }
+  teammates.slice(0, 7).forEach((teammate) => {
+    const fragment = cloneTemplate("tpl-profile-teammate");
+    const row = fragment.firstElementChild;
+    setImage(field(row, "src"), "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
+      "/img/profileicon/" + (Number(teammate.profile_icon_id) || 29) + ".png", "");
+    setText(row, "name", teammate.alias || teammate.riot_id || t("common.account"));
+    setText(row, "games", teammate.games + " " + t("common.games"));
+    setText(field(row, "winrate"), "textContent", percent(teammate.winrate_pct));
+    setText(row, "winsLosses", teammate.wins + "W - " + teammate.losses + "L");
+    field(row, "record").classList.add(teammate.winrate_pct >= 50 ? "positive" : "negative");
+    root.append(fragment);
+  });
+}
+
+function appendUtility(root, matches) {
+  root.replaceChildren();
+  const definitions = [
+    ["stats.visionPlaced", "wards_placed"],
+    ["stats.controlWards", "control_wards"],
+    ["stats.wardsDestroyed", "wards_killed"],
+    ["stats.visionScore", "vision_score"],
+    ["stats.turrets", "turret_takedowns"]
+  ];
+  const total = (key) => matches.reduce((sum, match) => sum + (Number(match[key]) || 0), 0);
+  const values = definitions.map(([, key]) => total(key));
+  const max = Math.max(1, ...values);
+  definitions.forEach(([label, key], index) => {
+    const value = values[index];
+    const fragment = cloneTemplate("tpl-profile-utility");
+    const row = fragment.firstElementChild;
+    setText(row, "label", t(label));
+    setText(row, "value", number(value));
+    setText(row, "average", number(matches.length ? value / matches.length : 0) + " " + t("stats.partida"));
+    setWidth(field(row, "bar"), value / max * 100);
+    root.append(fragment);
+  });
+}
+
+function appendKpis(root, values) {
+  root.replaceChildren();
+  values.forEach(([label, value, note]) => {
+    const fragment = cloneTemplate("tpl-profile-kpi");
+    const row = fragment.firstElementChild;
+    setText(row, "label", label);
+    setText(row, "value", value);
+    setText(row, "note", note);
+    root.append(fragment);
+  });
+}
+
+function appendComparison(root, profile) {
+  root.replaceChildren();
+  const averages = profile.performance?.averages || {};
+  const definitions = [
+    ["KDA", "kda"], ["CS/min", "cs_per_min"], ["Oro/min", "gold_per_min"],
+    ["Daño/min", "damage_per_min"], ["Visión/min", "vision_per_min"],
+    ["KP%", "kill_participation_pct"]
+  ];
+  definitions.forEach(([label, key]) => root.append(createMetric(
+    label, number(averages[key]), t("common.groupAverage") + ": " + number(groupAverages[key])
+  )));
+}
+
+function appendMatchSummary(root, match, profileMode = false) {
+  const templateId = profileMode ? "tpl-profile-match" : "tpl-match-row";
+  const fragment = cloneTemplate(templateId);
+  const row = fragment.firstElementChild;
+  const participants = match.participants || [];
+  const own = participants.filter((participant) => participant.is_acca);
+  const primary = participants.find((participant) => participant.alias === match.preferred_alias) ||
+    own[0] || match.acca_players?.[0] || participants[0] || {};
+  const rival = participants.find((participant) =>
+    Number(participant.team_id) !== Number(primary.team_id) && participant.role === primary.role);
+  const patch = match.patch || "16.1";
+  const result = field(row, "result");
+  if (result) result.replaceWith(createBadge(match.result));
+  setText(row, "duration", duration(match.duration_seconds));
+  setText(row, "date", date(match.date_utc));
+  setText(row, "matchId", match.match_id);
+  setText(row, "combat", number(primary.kills) + " / " + number(primary.deaths) + " / " + number(primary.assists));
+  setText(row, "kda", number(primary.kda) + " KDA · " + number(primary.cs) + " CS");
+  setText(row, "kp", number(primary.kill_participation_pct) + "% KP");
+  const champion = field(row, "champion");
+  setImage(champion, Assets.champion(primary.champion_name || primary.champion, patch).src, primary.champion_name || primary.champion);
+  setText(row, "level", primary.champion_level || "—");
+  const role = field(row, "role");
+  const roleAsset = Assets.role(primary.role);
+  setImage(role, roleAsset.src, primary.role || "");
+  const runeContainer = field(row, "runes");
+  if (runeContainer) {
+    runeContainer.replaceChildren(
+      Assets.spell(primary.summoner_spells?.[0], patch),
+      Assets.rune(primary.runes?.keystone),
+      Assets.spell(primary.summoner_spells?.[1], patch),
+      Assets.style(primary.runes?.secondary_style)
+    );
+  }
+  const build = field(row, "build");
+  if (build) {
+    build.replaceChildren();
+    (primary.final_items || []).slice(0, 7).forEach((id) =>
+      build.append(Assets.item(id, patch, match.item_catalog || {})));
+  }
+  const versus = field(row, "rival");
+  if (versus) setImage(versus, rival ? Assets.champion(rival.champion_name || rival.champion, patch).src : "", rival?.champion_name || "");
+  const detailHost = $(".match-detail-host", row);
+  if (detailHost) detailHost.append(renderMatchDetail(match));
+  return fragment;
+}
+
+function participantScore(participant) {
+  const kda = Number(participant.kda) || 0;
+  const kp = Number(participant.kill_participation_pct) || 0;
+  const damage = Number(participant.damage_per_min) || 0;
+  const cs = Number(participant.cs_per_min) || 0;
+  return Math.max(0, Math.min(100, Math.round(kda * 7 + kp * 0.25 + Math.min(damage / 100, 20) + Math.min(cs * 2, 18))));
+}
+
+function renderParticipant(participant, match, maxDamage, rank) {
+  const fragment = cloneTemplate("tpl-participant-row");
+  const row = fragment.firstElementChild;
+  const patch = match.patch || "16.1";
+  setText(row, "rank", rank);
+  const rankNode = field(row, "rank");
+  rankNode.classList.toggle("mvp", rank === "MVP");
+  rankNode.classList.toggle("ace", rank === "ACE");
+  const champion = Assets.champion(participant.champion_name || participant.champion, patch);
+  setImage(field(row, "champion"), champion.src, participant.champion_name || "");
+  setText(row, "level", participant.champion_level || "—");
+  setImage(field(row, "profileIcon"),
+    "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/profileicon/" +
+    (Number(participant.profile_icon_id) || 29) + ".png", "");
+  setText(row, "summonerLevel", participant.summoner_level || 0);
+  const name = field(row, "name");
+  if (participant.alias) {
+    const link = document.createElement("a");
+    link.href = playerHref(participant.alias);
+    link.textContent = participant.alias;
+    name.replaceChildren(link);
+  } else {
+    name.textContent = participant.riot_id || t("common.rival");
+  }
+  const roleIcon = Assets.role(participant.role);
+  setImage(field(row, "roleIcon"), roleIcon.src, participant.role || "");
+  setText(row, "riotId", participant.riot_id || t("common.account"));
+  const spells = participant.summoner_spells || [];
+  const runes = participant.runes || {};
+  setImage(field(row, "spellOne"), Assets.spell(spells[0], patch).src);
+  setImage(field(row, "spellTwo"), Assets.spell(spells[1], patch).src);
+  setImage(field(row, "keystone"), Assets.rune(runes.keystone).src);
+  setImage(field(row, "secondaryStyle"), Assets.style(runes.secondary_style).src);
+  const items = participant.final_items || [];
+  for (let index = 0; index < 7; index += 1) {
+    const node = field(row, "item" + index) || row.querySelector('[data-item-slot="' + index + '"]');
+    const asset = Assets.item(items[index], patch, match.item_catalog || {});
+    if (asset.tagName === "IMG") setImage(node, asset.src, asset.alt);
+    else {
+      node.removeAttribute("src");
+      node.classList.add("item-empty");
+    }
+  }
+  setText(row, "combat", number(participant.kills) + " / " + number(participant.deaths) + " / " + number(participant.assists));
+  setText(row, "kda", number(participant.kda) + " KDA");
+  setText(row, "kp", number(participant.kill_participation_pct) + "%");
+  const utility = participant.role === "UTILITY";
+  setText(row, "farm", number(utility ? participant.vision_per_min : participant.cs_per_min));
+  setText(row, "farmLabel", utility ? t("stats.vision") : "CS/m");
+  const damage = Number(participant.damage_to_champions) || Number(participant.damage) || 0;
+  setWidth(field(row, "damageBar"), damage / Math.max(1, maxDamage) * 100);
+  setText(row, "damage", compactNumber(damage) + " (" + number(participant.damage_per_min) + "/m)");
+  setText(row, "score", participantScore(participant));
+  return fragment;
+}
+
+function renderMatchDetail(match) {
+  const fragment = cloneTemplate("tpl-match-detail");
+  const participants = match.participants || [];
+  const ranked = participants.slice().sort((a, b) => participantScore(b) - participantScore(a));
+  const winner = participants.find((participant) => participant.win === true)?.team_id;
+  const firstWinner = ranked.find((participant) => participant.team_id === winner);
+  const firstLoser = ranked.find((participant) => participant.team_id !== winner);
+  const rankMap = new Map(ranked.map((participant, index) => [
+    participant,
+    participant === firstWinner ? "MVP" : participant === firstLoser ? "ACE" : (index + 1) + "th"
+  ]));
+  [100, 200].forEach((teamId) => {
+    const team = fragment.querySelector('[data-team="' + teamId + '"]');
+    const rows = participants.filter((participant) => Number(participant.team_id) === teamId)
+      .sort((a, b) => ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"].indexOf(a.role) -
+        ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"].indexOf(b.role));
+    const won = rows[0]?.win === true;
+    team.classList.add(won ? "team-win" : "team-loss", teamId === 100 ? "side-blue" : "side-red");
+    setText(team, "result", t(won ? "common.win" : "common.loss"));
+    setText(team, "side", t(teamId === 100 ? "common.blueSide" : "common.redSide"));
+    const objectives = match.objectives?.["team_" + teamId] || {};
+    Object.entries(objectives).forEach(([key, value]) => setText(team, key, value));
+    const kills = rows.reduce((sum, player) => sum + (Number(player.kills) || 0), 0);
+    const gold = rows.reduce((sum, player) => sum + (Number(player.gold_earned) || Number(player.gold) || 0), 0);
+    setText(team, "kills", kills);
+    setText(team, "gold", compactNumber(gold));
+    const host = $(".team-participants", team);
+    const maxDamage = Math.max(1, ...rows.map((player) => Number(player.damage_to_champions) || Number(player.damage) || 0));
+    rows.forEach((player) => host.append(renderParticipant(player, match, maxDamage, rankMap.get(player) || "—")));
+  });
+  return fragment;
+}
+
+function renderProfileSummary(profile) {
+  const fragment = cloneTemplate("tpl-profile-summary");
+  const root = fragment.firstElementChild;
+  const performance = profile.performance || {};
+  const averages = performance.averages || {};
+  const matches = (profile.matches || []).slice().sort((a, b) =>
+    String(a.date_utc || "").localeCompare(String(b.date_utc || "")));
+  const patch = matches[matches.length - 1]?.patch || "16.1";
+  const winrate = Number(performance.winrate_pct) || 0;
+  const circumference = 2 * Math.PI * 27;
+  const ring = field(root, "ring");
+  ring.style.strokeDasharray = String(circumference);
+  ring.style.strokeDashoffset = String(circumference * (1 - winrate / 100));
+  setText(root, "games", performance.games + " " + t("common.games").toUpperCase());
+  setText(root, "winrate", percent(winrate));
+  setText(root, "record", performance.wins + "W - " + performance.losses + "L");
+  setText(root, "wilson", percent(performance.wilson_min_95_pct));
+  setText(root, "kda", number(averages.kills) + "/" + number(averages.deaths) + "/" + number(averages.assists));
+  setText(root, "cs", number(averages.cs_per_min));
+  setText(root, "damage", number(averages.damage_per_min));
+  setText(root, "streak", streakFor(matches));
+  appendProfileChampions($('[data-list="champions"]', root), profile.champions || [], patch);
+  appendProfileRoles($('[data-list="roles"]', root), profile.roles || []);
+  appendProfileTeammates($('[data-list="teammates"]', root), profile.played_with || profile.duos || [], patch);
+  appendUtility($('[data-list="utility"]', root), matches);
+  setText(root, "utilityGames", matches.length + " " + t("profile.utilityGames"));
+  setText(root, "observations", matches.length + " " + t("profile.observations"));
+  appendKpis($('[data-list="profileKpis"]', root), [
+    [t("stats.winrate"), performance.games ? percent(winrate) : "—", performance.wins + "W - " + performance.losses + "L"],
+    [t("stats.wilson"), performance.games ? percent(performance.wilson_min_95_pct) : "—", performance.games + " " + t("common.games")],
+    [t("stats.kda"), performance.games ? number(averages.kda) : "—", number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)],
+    [t("stats.csPerMin"), number(averages.cs_per_min), number(averages.damage_per_min) + " " + t("stats.damagePerMin")]
+  ]);
+  appendComparison($('[data-list="comparison"]', root), profile);
+  const recentHistory = $('[data-list="recentHistory"]', root);
+  recentHistory.replaceChildren();
+  if (!matches.length) createEmpty(recentHistory, "common.noHistory");
+  else matches.slice().reverse().slice(0, 10).forEach((match) =>
+    recentHistory.append(appendMatchSummary({ ...match, preferred_alias: profile.player.alias }, true)));
+  return fragment;
+}
+
+function appendRate(root, value) {
+  const rate = document.createElement("span");
+  rate.className = "rate-cell";
+  const track = document.createElement("span");
+  track.className = "rate-track";
+  const bar = document.createElement("i");
+  setWidth(bar, value);
+  track.append(bar);
+  const amount = document.createElement("b");
+  amount.className = "rate-value " + (value >= 50 ? "positive" : "negative");
+  amount.textContent = percent(value);
+  rate.append(track, amount);
+  root.append(rate);
+}
+
+function sortChampions(rows, sort) {
+  const metric = sort === "winrate" ? "winrate_pct" : sort === "wilson" ? "wilson_min_95_pct" : sort === "kda" ? "kda" : "games";
+  return rows.slice().sort((a, b) => (Number(b[metric]) || 0) - (Number(a[metric]) || 0) ||
+    (Number(b.games) || 0) - (Number(a.games) || 0));
+}
+
+function renderChampionsTab(profile) {
+  const fragment = cloneTemplate("tpl-champions-tab");
+  const root = fragment.firstElementChild;
+  const host = $("#player-profile-content");
+  host.replaceChildren(fragment);
+  const rows = profile.champions || [];
+  const body = $("#champion-table-body", host);
+  const render = () => {
+    body.replaceChildren();
+    const sorted = sortChampions(rows, $("#champion-sort", host).value);
+    if (!sorted.length) {
+      createEmpty(body, "profile.noChampions");
+      return;
+    }
+    sorted.forEach((champion) => {
+      const rowFragment = cloneTemplate("tpl-champion-row");
+      const row = rowFragment.firstElementChild;
+      const patch = profile.matches?.[0]?.patch || "16.1";
+      setImage(field(row, "src"), Assets.champion(champion.champion, patch).src, champion.champion);
+      setText(row, "name", champion.champion_name || champion.champion);
+      const roleIcon = Assets.role(champion.main_role);
+      setImage(field(row, "roleIcon"), roleIcon.src, champion.main_role);
+      setText(row, "role", champion.main_role || "—");
+      setText(row, "record", champion.wins + "W - " + champion.losses + "L");
+      setText(row, "games", champion.games + " " + t("common.games"));
+      appendRate(field(row, "rate"), champion.winrate_pct);
+      setText(row, "wilson", percent(champion.wilson_min_95_pct));
+      setText(row, "kda", number(champion.kda) + " KDA");
+      setText(row, "kdaDetails", number(champion.avg_kills) + " / " + number(champion.avg_deaths) + " / " + number(champion.avg_assists));
+      setText(row, "farm", number(champion.cs_per_min) + " CS/m");
+      setText(row, "gold", number(champion.gold_per_min) + " Oro/m");
+      setText(row, "damage", number(champion.damage_per_min) + " Daño/m");
+      setText(row, "kp", number(champion.kill_participation_pct) + "% KP");
+      body.append(rowFragment);
+    });
+  };
+  $("#champion-sort", host).addEventListener("change", render);
+  render();
+}
+
+function renderDuosTab(profile) {
+  const fragment = cloneTemplate("tpl-duos-tab");
+  const host = $("#player-profile-content");
+  host.replaceChildren(fragment);
+  const duos = $("#duos-table-body", host);
+  const teams = $("#teams-table-body", host);
+  (profile.duos || []).forEach((entry) => {
+    const row = cloneTemplate("tpl-duo-row");
+    const tr = row.firstElementChild;
+    setText(tr, "alias", entry.alias);
+    setText(tr, "games", entry.games);
+    setText(tr, "record", entry.wins + "-" + entry.losses);
+    appendRate(field(tr, "rate"), entry.winrate_pct);
+    setText(tr, "wilson", percent(entry.wilson_min_95_pct));
+    duos.append(row);
+  });
+  (profile.teams_of_five || []).forEach((entry) => {
+    const row = cloneTemplate("tpl-team-five-row");
+    const tr = row.firstElementChild;
+    setText(tr, "members", (entry.aliases || []).join(" · "));
+    setText(tr, "games", entry.games);
+    setText(tr, "record", entry.wins + "-" + entry.losses);
+    appendRate(field(tr, "rate"), entry.winrate_pct);
+    teams.append(row);
+  });
+}
+
+function renderHistoryTab(profile) {
+  const fragment = cloneTemplate("tpl-history-tab");
+  const host = $("#player-profile-content");
+  host.replaceChildren(fragment);
+  const list = $("#full-player-history", host);
+  const matches = (profile.matches || []).slice().reverse();
+  if (!matches.length) createEmpty(list, "common.noHistory");
+  else matches.forEach((match) => list.append(appendMatchSummary(match, true)));
+}
+
+async function enrichItems(items, patch) {
+  const catalog = await loadItems(patch);
+  return (items || []).map((source) => {
+    const id = Number(source.id ?? source.item) || 0;
+    const raw = catalog[String(id)] || {};
+    const gold = raw.gold || {};
+    const tags = raw.tags || [];
+    const isTrinket = source.is_trinket ?? (tags.includes("Trinket") || [3340, 3363, 3364, 2055].includes(id));
+    const isCompleted = source.is_completed ?? (!!raw.name && !tags.some((tag) =>
+      ["Consumable", "Trinket", "Vision"].includes(tag)) && (!raw.into?.length || Number(gold.total) >= 2000));
+    return {
+      ...source,
+      id,
+      name: source.name || raw.name || "—",
+      gold_total: Number(source.gold_total) || Number(gold.total) || 0,
+      is_trinket: Boolean(isTrinket),
+      is_completed: Boolean(isCompleted),
+      games: Number(source.games) || 0,
+      purchases: Number(source.purchases) || 0,
+      winrate_pct: Number(source.winrate_pct) || 0,
+      wilson_min_95_pct: Number(source.wilson_lower_pct ?? source.wilson_min_95_pct) || 0,
+      kda: Number(source.kda) || 0
+    };
+  });
+}
+
+async function renderItemsTab(profile) {
+  const fragment = cloneTemplate("tpl-items-tab");
+  const host = $("#player-profile-content");
+  host.replaceChildren(fragment);
+  const patch = profile.matches?.[0]?.patch || "16.1";
+  const items = await enrichItems(profile.items || [], patch);
+  const list = $("#player-items-list", host);
+  const search = $("#item-search", host);
+  const sort = $("#item-sort", host);
+  const filters = $$("[data-item-filter]", host);
+  let activeFilter = "completed";
+
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase("es");
+    const visible = items.filter((item) =>
+      (activeFilter === "all" || (activeFilter === "completed" ? item.is_completed : !item.is_completed)) &&
+      (!query || item.name.toLocaleLowerCase("es").includes(query)));
+    const sortKey = sort.value;
+    visible.sort((a, b) => sortKey === "winrate"
+      ? b.winrate_pct - a.winrate_pct || b.games - a.games
+      : sortKey === "kda" ? b.kda - a.kda || b.games - a.games : b.games - a.games || b.winrate_pct - a.winrate_pct);
+    list.replaceChildren();
+    if (!visible.length) {
+      createEmpty(list, "items.emptyFilter");
+      return;
+    }
+    visible.forEach((item) => {
+      const rowFragment = cloneTemplate("tpl-item-row");
+      const row = rowFragment.firstElementChild;
+      const asset = Assets.item(item.id, patch, { name: item.name, gold_total: item.gold_total }, "item-large");
+      if (asset.tagName === "IMG") setImage(field(row, "src"), asset.src, asset.alt);
+      else field(row, "src").classList.add("item-empty");
+      setText(row, "name", item.name);
+      const category = item.is_trinket ? t("common.trinket") : item.is_completed ? t("common.finalItem") : t("common.component");
+      setText(row, "meta", number(item.gold_total) + " oro · " + category);
+      setText(row, "games", number(item.games) + " " + t("common.games"));
+      setText(row, "purchases", number(item.purchases) + " " + t("common.purchases"));
+      setWidth(field(row, "rateBar"), item.winrate_pct);
+      setText(row, "rate", percent(item.winrate_pct));
+      setText(row, "record", item.wins != null ? item.wins + "W - " + item.losses + "L" : "—");
+      setText(row, "wilson", "W95 " + percent(item.wilson_min_95_pct));
+      setText(row, "kda", number(item.kda));
+      list.append(rowFragment);
+    });
+  }
+
+  search.addEventListener("input", render);
+  sort.addEventListener("change", render);
+  filters.forEach((button) => button.addEventListener("click", () => {
+    activeFilter = button.dataset.itemFilter;
+    filters.forEach((entry) => entry.setAttribute("aria-pressed", String(entry === button)));
+    render();
+  }));
+  render();
+}
+
+function renderProfileTab(tab) {
+  if (!activeProfile) return;
+  $$("[data-tab]").forEach((button) =>
+    button.setAttribute("aria-selected", String(button.dataset.tab === tab)));
+  if (tab === "summary") {
+    const fragment = renderProfileSummary(activeProfile);
+    $("#player-profile-content").replaceChildren(fragment);
+    const matches = activeProfile.matches || [];
+    renderTimeline($("#profile-performance-chart"), matches);
+    renderRadar($("#profile-radar"), activeProfile.radar || [], groupAverages);
+  } else if (tab === "champions") {
+    renderChampionsTab(activeProfile);
+  } else if (tab === "duos") {
+    renderDuosTab(activeProfile);
+  } else if (tab === "history") {
+    renderHistoryTab(activeProfile);
+  } else {
+    renderItemsTab(activeProfile);
+  }
+}
+
+async function players() {
+  await loadDirectory();
+  $$("[data-tab]").forEach((button) => button.addEventListener("click", () => {
+    activeTab = button.dataset.tab;
+    renderProfileTab(activeTab);
+  }));
+  $("#player-directory-back").addEventListener("click", () => {
+    activeProfile = null;
+    $("#player-profile-view").hidden = true;
+    $("#player-directory-view").hidden = false;
+    const url = new URL(location.href);
+    url.searchParams.delete("jugador");
+    url.searchParams.delete("player");
+    url.hash = "";
+    history.pushState({}, "", url);
+    status("");
+  });
+  window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(location.search);
+    const alias = params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
+    if (alias) selectPlayer(alias, false);
+    else {
+      $("#player-profile-view").hidden = true;
+      $("#player-directory-view").hidden = false;
+    }
+  });
+}
+
+let allMatches = [];
+
+function filterMatches() {
+  const query = $("#match-search").value.toLocaleLowerCase("es");
+  const result = $("#match-result").value;
+  const role = $("#match-role").value;
+  const rows = allMatches.filter((match) =>
+    (!result || match.result === result) &&
+    (!role || (match.participants || []).some((participant) => participant.role === role)) &&
+    (!query || [match.match_id, ...(match.participants || []).flatMap((participant) =>
+      [participant.alias, participant.champion, participant.role])].join(" ").toLocaleLowerCase("es").includes(query)));
+  const list = $("#matches-list");
+  list.replaceChildren();
+  $("#matches-empty").hidden = rows.length > 0;
+  if (!rows.length) return;
+  rows.forEach((match) => list.append(appendMatchSummary(match)));
+}
+
+async function prepareMatchCatalog(match) {
+  const catalog = await loadItems(match.patch);
+  match.item_catalog = match.item_catalog || {};
+  (match.participants || []).forEach((participant) => {
+    (participant.final_items || []).forEach((id) => {
+      const raw = catalog[String(Number(id) || 0)];
+      if (!raw || !Number(id)) return;
+      const key = String(id);
+      const current = match.item_catalog[key] || {};
+      match.item_catalog[key] = {
+        ...current,
+        id: Number(id),
+        name: current.name || raw.name,
+        gold_total: Number(current.gold_total) || Number(raw.gold?.total) || 0,
+        is_completed: current.is_completed ?? (!raw.into?.length || Number(raw.gold?.total) >= 2000),
+        is_trinket: current.is_trinket ?? (raw.tags || []).includes("Trinket")
+      };
+    });
+  });
+}
+
+async function matches() {
+  const data = await load("matches.json");
+  allMatches = data.matches || [];
+  await loadRunes(allMatches[0]?.patch || "16.1");
+  await Promise.all(allMatches.map(prepareMatchCatalog));
+  $("#matches-count").textContent = allMatches.length + " " + t("common.games");
+  ["match-search", "match-result", "match-role"].forEach((id) => {
+    const node = $("#" + id);
+    node.addEventListener(id === "match-search" ? "input" : "change", filterMatches);
+  });
+  $("#dashboard-search").addEventListener("input", () => {
+    $("#match-search").value = $("#dashboard-search").value;
+    filterMatches();
+  });
+  filterMatches();
+}
+
+const rankingTitles = {
+  players: "nav.players",
+  champions: "tabs.champions",
+  duos: "tabs.duos",
+  teams_of_five: "rankings.teamsOfFive"
+};
+let rankingData = null;
+let rankingTab = "players";
+
+function renderRanking() {
+  const key = rankingTab === "players" ? "alias" :
+    rankingTab === "champions" ? "champion" : "aliases";
+  const sort = $("#ranking-sort").value;
+  const query = $("#dashboard-search").value.toLocaleLowerCase("es");
+  const rows = (rankingData[rankingTab] || []).filter((entry) => {
+    const value = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
+    return !query || String(value || "").toLocaleLowerCase("es").includes(query);
+  }).slice().sort((a, b) => {
+    const left = sort === "kda" ? a.averages?.kda : a[sort];
+    const right = sort === "kda" ? b.averages?.kda : b[sort];
+    return Number(right || 0) - Number(left || 0);
+  });
+  $("#ranking-total").textContent = rows.length + " " + t("common.records");
+  $("#ranking-title").textContent = t(rankingTitles[rankingTab]);
+  $("#ranking-sample").textContent = rows.length + " " + t("common.records").toUpperCase();
+  $$("[data-ranking]").forEach((button) =>
+    button.setAttribute("aria-selected", String(button.dataset.ranking === rankingTab)));
+  const body = $("#ranking-body");
+  body.replaceChildren();
+  if (!rows.length) {
+    const empty = cloneTemplate("tpl-ranking-empty");
+    body.append(empty);
+  } else {
+    rows.forEach((entry, index) => {
+      const fragment = cloneTemplate("tpl-ranking-row");
+      const row = fragment.firstElementChild;
+      const label = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
+      const link = field(row, "href");
+      link.textContent = label;
+      if (rankingTab === "players") link.href = playerHref(label);
+      else link.removeAttribute("href");
+      setText(row, "rank", "#" + (index + 1));
+      field(row, "rank").classList.add(["first", "second", "third"][index] || "");
+      setText(row, "games", entry.games ?? "—");
+      setText(row, "record", entry.wins != null ? entry.wins + "-" + entry.losses : "—");
+      setText(row, "kda", entry.averages?.kda == null ? "—" : number(entry.averages.kda));
+      setText(row, "rate", percent(entry.winrate_pct));
+      setText(row, "wilson", percent(entry.wilson_min_95_pct));
+      body.append(fragment);
+    });
+  }
+  const summary = $("#ranking-summary");
+  summary.replaceChildren();
+  [
+    [t("common.visibleEntities"), number(rows.length)],
+    [t("common.sampleMatches"), number(rows.reduce((sum, entry) => sum + (Number(entry.games) || 0), 0))],
+    [t("common.wins"), number(rows.reduce((sum, entry) => sum + (Number(entry.wins) || 0), 0))],
+    [t("common.order"), $("#ranking-sort").selectedOptions[0].textContent]
+  ].forEach(([label, value]) => summary.append(createMetric(label, value, "")));
+  fillDistribution($("#ranking-roles"), rankingData.roles || [], "role");
+}
+
+async function leaderboards() {
+  rankingData = await load("leaderboards.json");
+  $$("[data-ranking]").forEach((button) => button.addEventListener("click", () => {
+    rankingTab = button.dataset.ranking;
+    renderRanking();
+  }));
+  $("#ranking-sort").addEventListener("change", renderRanking);
+  $("#dashboard-search").addEventListener("input", renderRanking);
+  renderRanking();
+}
+
+function enableTestMode() {
+  if (!TEST_MODE) return;
+  const banner = document.createElement("aside");
+  banner.className = "test-mode-banner";
+  const title = document.createElement("strong");
+  title.textContent = t("common.testMode");
+  const description = document.createElement("span");
+  description.textContent = "LA2_1638964338 · " + t("common.testDetails");
+  banner.append(title, description);
+  $(".page-shell").prepend(banner);
+  $$(".site-header nav a, .site-header .brand").forEach((anchor) => {
+    const url = new URL(anchor.href);
+    url.searchParams.set("test", "1");
+    anchor.href = url.href;
+  });
+}
+
+async function init() {
+  applyTranslations();
+  enableTestMode();
+  const page = document.body.dataset.page;
+  if (page === "overview") await overview();
+  if (page === "players") await players();
+  if (page === "matches") await matches();
+  if (page === "leaderboards") await leaderboards();
+}
+
+init().catch((error) => {
+  console.error("ACCA dashboard:", error);
+  status("common.loadError");
+});
