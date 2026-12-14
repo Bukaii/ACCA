@@ -18,13 +18,19 @@ const translations = {
   "common.csPerMin": "CS/m",
   "common.gold": "oro",
   "common.kdaSuffix": "KDA",
-  "common.kdaRatio": "K / D / A",
+  "common.kdaRatio": t("common.kdRatio"),
   "common.winShort": "W",
   "common.lossShort": "L",
   "common.wilsonShort": "W95",
   "common.mvp": "MVP",
   "common.ace": "ACE",
-  "common.ordinal": "°",
+  "common.ordinal": "º",
+  "common.cs": "CS",
+  "common.goldPerMin": "Oro/min",
+  "common.visionPerMin": "Visión/min",
+  "common.kpPercent": "KP%",
+  "common.kdRatio": "K / D / A",
+  "common.groupAverage": "Media del grupo",
   "common.noMatches": "No hay partidas para mostrar.",
   "common.noPlayers": "No hay jugadores para mostrar.",
   "common.noItems": "No hay objetos para este filtro.",
@@ -69,6 +75,8 @@ const translations = {
   "stats.record": "W - L",
   "stats.csPerMin": "CS/min",
   "stats.damagePerMin": "Daño/min",
+  "stats.goldPerMin": "Oro/min",
+  "stats.visionPerMin": "Visión/min",
   "stats.streak": "Racha",
   "stats.kills": "Kills",
   "stats.totalGold": "Oro total",
@@ -409,6 +417,10 @@ function createBadge(result) {
   return badge;
 }
 
+function recordText(wins, losses) {
+  return number(wins) + t("common.winShort") + " - " + number(losses) + t("common.lossShort");
+}
+
 function primaryRole(roles = []) {
   return [...roles].sort((a, b) => (b.games || 0) - (a.games || 0))[0]?.role || "—";
 }
@@ -452,7 +464,7 @@ async function overview() {
   $("#generated-at").textContent = data.generated_at ? date(data.generated_at) : "—";
   fillKpis($("#overview-kpis"), [
     [t("stats.games"), number(metrics.games), t("common.matches")],
-    [t("stats.winrate"), percent(metrics.winrate_pct), number(metrics.wins) + "W - " + number(metrics.losses) + "L"],
+    [t("stats.winrate"), percent(metrics.winrate_pct), recordText(metrics.wins, metrics.losses)],
     [t("stats.wilson"), percent(metrics.wilson_min_95_pct), t("stats.winrate")],
     [t("stats.kda"), number(averages.kda), number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)]
   ]);
@@ -601,7 +613,7 @@ function setProfileHeader(alias, profile) {
   roleTag.append(role, document.createTextNode(primaryRole(roles)));
   const record = document.createElement("span");
   record.className = "badge";
-  record.textContent = performance.wins + "W - " + performance.losses + "L";
+  record.textContent = recordText(performance.wins, performance.losses);
   const games = document.createElement("span");
   games.className = "badge";
   games.textContent = performance.games + " " + t("common.games");
@@ -668,7 +680,7 @@ function streakFor(matches) {
   const latest = matches[matches.length - 1].result;
   let count = 0;
   for (let index = matches.length - 1; index >= 0 && matches[index].result === latest; index -= 1) count += 1;
-  return (latest === "VICTORIA" ? "W" : "L") + count;
+  return (latest === "VICTORIA" ? t("common.winShort") : t("common.lossShort")) + count;
 }
 
 function appendProfileChampions(root, champions, patch) {
@@ -685,7 +697,7 @@ function appendProfileChampions(root, champions, patch) {
     setText(row, "name", champion.champion_name || champion.champion);
     setText(row, "details", number(champion.kda) + " " + t("common.kdaSuffix") + " · " + number(champion.cs_per_min) + " " + t("common.csPerMin"));
     field(row, "winrate").textContent = percent(champion.winrate_pct);
-    setText(row, "winsLosses", champion.wins + "W - " + champion.losses + "L");
+    setText(row, "winsLosses", recordText(champion.wins, champion.losses));
     field(row, "record").classList.add(champion.winrate_pct >= 50 ? "positive" : "negative");
     root.append(fragment);
   });
@@ -730,7 +742,7 @@ function appendProfileTeammates(root, teammates, patch) {
     setText(row, "name", teammate.alias || teammate.riot_id || t("common.account"));
     setText(row, "games", teammate.games + " " + t("common.games"));
     field(row, "winrate").textContent = percent(teammate.winrate_pct);
-    setText(row, "winsLosses", teammate.wins + "W - " + teammate.losses + "L");
+    setText(row, "winsLosses", recordText(teammate.wins, teammate.losses));
     field(row, "record").classList.add(teammate.winrate_pct >= 50 ? "positive" : "negative");
     root.append(fragment);
   });
@@ -776,9 +788,9 @@ function appendComparison(root, profile) {
   root.replaceChildren();
   const averages = profile.performance?.averages || {};
   const definitions = [
-    ["KDA", "kda"], ["CS/min", "cs_per_min"], ["Oro/min", "gold_per_min"],
-    ["Daño/min", "damage_per_min"], ["Visión/min", "vision_per_min"],
-    ["KP%", "kill_participation_pct"]
+    [t("stats.kda"), "kda"], [t("stats.csPerMin"), "cs_per_min"], [t("stats.goldPerMin"), "gold_per_min"],
+    [t("stats.damagePerMin"), "damage_per_min"], [t("stats.visionPerMin"), "vision_per_min"],
+    [t("stats.kp"), "kill_participation_pct"]
   ];
   definitions.forEach(([label, key]) => root.append(createMetric(
     label, number(averages[key]), t("common.groupAverage") + ": " + number(groupAverages[key])
@@ -1027,8 +1039,8 @@ function renderChampionsTab(profile) {
       setText(row, "kda", number(champion.kda) + " KDA");
       setText(row, "kdaDetails", number(champion.avg_kills) + " / " + number(champion.avg_deaths) + " / " + number(champion.avg_assists));
       setText(row, "farm", number(champion.cs_per_min) + " " + t("common.csPerMin"));
-      setText(row, "gold", number(champion.gold_per_min) + " " + t("common.gold") + "/m");
-      setText(row, "damage", number(champion.damage_per_min) + " " + t("stats.damage") + "/m");
+      setText(row, "gold", number(champion.gold_per_min) + " " + t("stats.goldPerMin"));
+      setText(row, "damage", number(champion.damage_per_min) + " " + t("stats.damagePerMin"));
       setText(row, "kp", number(champion.kill_participation_pct) + "% KP");
       body.append(rowFragment);
     });
