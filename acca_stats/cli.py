@@ -6,7 +6,7 @@ import sys
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 from . import supabase_archive
-from .web_export import _int, build_web_data, build_match_document
+from .web_export import _int, build_web_data, build_match_document, registered_profile_metadata
 
 def write_web_snapshots(documents, output="data/web", players=None):
     """Write public snapshots while avoiding timestamp-only commits."""
@@ -60,24 +60,7 @@ def export_web_from_supabase(output="data/web"):
         for player in players_response.json() if player.get("alias_key") and player.get("alias")
     }
     riot_ids_by_alias = {}
-    profiles_by_alias = {}
-    for account in account_rows:
-        alias_key = str(account.get("alias_key") or "")
-        riot_id = str(account.get("riot_id") or "").strip()
-        if alias_key and riot_id:
-            riot_ids_by_alias.setdefault(alias_key, set()).add(riot_id)
-        if not alias_key:
-            continue
-        profile = {
-            "profile_icon_id": _int(account.get("profile_icon_id")),
-            "summoner_level": _int(account.get("summoner_level")),
-            "profile_updated_at": str(account.get("profile_updated_at") or ""),
-        }
-        if profile["profile_icon_id"] <= 0 or profile["summoner_level"] <= 0:
-            continue
-        current = profiles_by_alias.get(alias_key)
-        if current is None or profile["profile_updated_at"] > current["profile_updated_at"]:
-            profiles_by_alias[alias_key] = profile
+    profiles_by_alias = registered_profile_metadata(account_rows, player_aliases)
     public_players = [
         {
             "alias": alias,
