@@ -7815,23 +7815,7 @@ td {
     border-radius: 6px;
   }
 
-  .match-summary > .match-champion::before {
-    content: attr(data-champion-level);
-    position: absolute;
-    left: 0;
-    bottom: -2px;
-    z-index: 2;
-    min-width: 14px;
-    padding: 1px 3px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 4px;
-    background: #07090d;
-    color: #F9FAFB;
-    font: 700 9px var(--font-mono);
-    text-align: center;
-  }
-
-  .match-summary > .match-champion > .match-role-icon {
+  .match-summary > .match-summary > .match-champion > .match-role-icon {
     display: none;
   }
 
@@ -8266,7 +8250,7 @@ td {
 @media (min-width: 769px) {
   .match-summary {
     display: grid;
-    grid-template-columns: 105px 105px 115px 125px 115px minmax(0, 1fr);
+    grid-template-columns: minmax(88px, 0.8fr) minmax(112px, 1fr) minmax(100px, 0.95fr) minmax(108px, 1fr) minmax(96px, 0.85fr) minmax(180px, 1.45fr);
     align-items: center;
     gap: 14px;
     width: 100%;
@@ -8477,7 +8461,7 @@ td {
     font-style: normal;
   }
 
-  .match-build {
+  .match-summary > .match-build {
     display: grid;
     grid-column: 5;
     grid-template-columns: repeat(4, 22px);
@@ -8622,8 +8606,9 @@ td {
   .team-heading {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 8px;
     flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   .team-heading .team-result {
@@ -8638,9 +8623,14 @@ td {
 
   .team-objectives {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
+    justify-content: flex-start;
     gap: 10px;
     min-width: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
   }
 
   .team-objectives > span {
@@ -8913,57 +8903,36 @@ td {
   }
 }
 
-@media (min-width: 769px) and (max-width: 1250px) {
-  .participant-detail {
-    grid-template-columns:
-      34px minmax(90px, 1.2fr) 40px 154px 78px 72px minmax(95px, 1fr) 30px;
-    gap: 6px;
-    padding: 7px 10px;
-  }
-
-  .participant-detail > .participant-items {
-    width: 154px;
-    min-width: 154px;
-    gap: 2px;
-  }
-
-  .participant-detail > .participant-items > * {
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-    max-width: 20px;
-    flex-basis: 20px;
-  }
-
-  .participant-detail > .participant-kda {
-    width: 78px;
-  }
-
-  .participant-detail > .participant-cs {
-    width: 72px;
-  }
-
-  .participant-detail > .participant-score {
-    width: 30px;
-    min-width: 30px;
-  }
-
+@media (min-width: 769px) and (max-width: 1050px) {
   .match-summary {
-    grid-template-columns: 95px 105px 105px 115px 105px minmax(0, 1fr);
-    gap: 9px;
-    padding: 10px 12px;
-  }
-
-  .match-combat {
-    grid-template-columns: 105px 115px;
-    gap: 4px 8px;
-  }
-
-  .match-score {
+    grid-template-columns: 82px 104px minmax(190px, 1.6fr) 94px 174px;
     gap: 7px;
+    padding: 9px 10px;
+  }
+
+  .match-summary > .match-combat {
+    grid-column: 3;
+    grid-template-columns: minmax(88px, 0.9fr) minmax(96px, 1fr);
+    gap: 4px 6px;
+  }
+
+  .match-summary > .match-build {
+    grid-column: 4;
+  }
+
+  .match-summary > .match-score {
+    grid-column: 5;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .match-versus-portrait,
+  .match-versus-portrait > img[data-field="rival"] {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
   }
 }
-
 
 /* Final scoreboard details shared by every expanded match view. */
 .participant-columns-header {

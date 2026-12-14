@@ -1552,10 +1552,9 @@ function appendMatchSummary(match, profileMode = false) {
   field(row, "scoreRank")?.classList.toggle("is-mvp", rankLabel === "MVP");
   field(row, "scoreRank")?.classList.toggle("is-ace", rankLabel === "ACE");
   const scoreRank = field(row, "scoreRank");
-  const performanceTag = scoreRank?.cloneNode(true);
-  if (performanceTag) {
-    performanceTag.className = "match-performance-tag";
-    field(row, "combat")?.closest(".match-combat")?.append(performanceTag);
+  if (scoreRank) {
+    scoreRank.className = "match-performance-tag";
+    field(row, "combat")?.closest(".match-combat")?.append(scoreRank);
   }
   const scoreRing = field(row, "scoreRing");
   if (scoreRing) {

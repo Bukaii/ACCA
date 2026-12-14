@@ -813,7 +813,7 @@
   }
 
   .match-team {
-    min-width: 980px;
+    min-width: 0;
     width: 100%;
   }
 
