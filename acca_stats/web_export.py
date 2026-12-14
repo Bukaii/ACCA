@@ -481,8 +481,8 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
         cs = _int(player.get("totalMinionsKilled")) + _int(player.get("neutralMinionsKilled"))
         minutes = max(duration / 60, 1 / 60)
         styles = (player.get("perks") or {}).get("styles") or []
-        primary = next((style for style in styles if _int(style.get("description") == "primaryStyle")), styles[0] if styles else {})
-        secondary = next((style for style in styles if _int(style.get("description") == "subStyle")), styles[1] if len(styles) > 1 else {})
+        primary = next((style for style in styles if style.get("description") == "primaryStyle"), styles[0] if styles else {})
+        secondary = next((style for style in styles if style.get("description") == "subStyle"), styles[1] if len(styles) > 1 else {})
         selections = primary.get("selections") or []
         spells = [_int(player.get("summoner1Id")), _int(player.get("summoner2Id"))]
         name = str(player.get("riotIdGameName") or player.get("summonerName") or "").strip()
@@ -521,7 +521,10 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
         public = next(row for row in participants_all if row["alias"] == alias)
         kills, deaths, assists = public["kills"], public["deaths"], public["assists"]
         riot_id = public["riot_id"]
-        items = [{"id": item_id, "purchases": count} for item_id, count in sorted(purchases[alias].items())]
+        final_item_ids = [value for value in public["final_items"] if value > 0]
+        item_ids = sorted(set(purchases[alias]) | set(final_item_ids))
+        items = [{"id": item_id, "purchases": purchases[alias].get(item_id, 0)}
+                 for item_id in item_ids]
         public_players.append({
             "alias": alias, "riot_id": riot_id, "champion": public["champion_name"], "role": public["role"],
             "kills": kills, "deaths": deaths, "assists": assists,
