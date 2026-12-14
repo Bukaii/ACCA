@@ -47,8 +47,7 @@ jobs:
           SUPABASE_URL: https://nbariaodntfhgnldusmq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python -m acca_stats export-web
-      - name: Generar vista aislada de partida pendiente
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'test-pending' }}
+      - name: Regenerar vista aislada de partida pendiente
         env:
           SUPABASE_URL: https://nbariaodntfhgnldusmq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -58,11 +57,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.operation || 'export-web' }}" == "test-pending" ]]; then
-            git add data/web-test/
-          else
-            git add data/web/
-          fi
+          git add data/web/ data/web-test/
           if git diff --cached --quiet; then
             echo "Los datos del dashboard no cambiaron."
             exit 0
