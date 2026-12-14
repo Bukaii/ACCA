@@ -685,7 +685,7 @@ function initializeGameTooltips() {
         const rawValue = Number(data.stats?.[key]) || 0;
         if (!rawValue) return;
         const stat = document.createElement("span");
-        stat.className = "game-tooltip-stat";
+        stat.className = "game-tooltip-stat game-tooltip-stat--" + key.replace(/[^a-z]/gi, "");
         const statIcon = document.createElement("img");
         statIcon.src = GAME_STAT_ICON_ROOT + iconName;
         statIcon.alt = "";
