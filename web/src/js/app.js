@@ -212,6 +212,11 @@ const translations = {
   "common.viewAll": "Ver todas",
   "common.viewProfile": "Ver perfil →",
   "common.roles": "Roles",
+  "roles.top": "Top",
+  "roles.jungle": "Jungle",
+  "roles.middle": "Mid",
+  "roles.bottom": "Bottom",
+  "roles.utility": "Support",
   "common.frequentChampions": "Campeones frecuentes",
   "common.sort": "Ordenar",
   "common.sortBy": "Ordenar por",
@@ -1458,12 +1463,12 @@ function appendProfileRows(root, sourceRows, kind, patch, emptyKey, limit) {
   }
 
   const maxGames = Math.max(1, ...rows.map((entry) => Number(entry.games) || 0));
-  const roleNames = {
-    TOP: "Top",
-    JUNGLE: "Jungle",
-    MIDDLE: "Mid",
-    BOTTOM: "Bottom",
-    UTILITY: "Support",
+  const roleKeys = {
+    TOP: "roles.top",
+    JUNGLE: "roles.jungle",
+    MIDDLE: "roles.middle",
+    BOTTOM: "roles.bottom",
+    UTILITY: "roles.utility",
   };
 
   rows.slice(0, limit).forEach((entry) => {
@@ -1479,7 +1484,7 @@ function appendProfileRows(root, sourceRows, kind, patch, emptyKey, limit) {
         " · " + number(entry.cs_per_min) + " " + t("common.csPerMin");
       icon = Assets.champion(entry.champion, patch);
     } else if (kind === "role") {
-      name = roleNames[entry.role] || entry.role;
+      name = roleKeys[entry.role] ? t(roleKeys[entry.role]) : entry.role;
       details = number(entry.games) + " " + t("common.games");
       icon = Assets.role(entry.role);
     } else {
