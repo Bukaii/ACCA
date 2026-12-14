@@ -3929,8 +3929,9 @@ td {
 
 .participant-damage .damage-track {
   display: block;
-  width: 100%;
-  max-width: none;
+  width: 68%;
+  max-width: 160px;
+  margin-left: auto;
   height: 5px;
   overflow: hidden;
   border-radius: 4px;
