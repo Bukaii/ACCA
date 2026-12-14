@@ -5,8 +5,10 @@
   "players": [
     {
       "alias": "Bukai_",
-      "riot_id": null,
-      "riot_ids": [],
+      "riot_id": "ブカイだ#ちょっと",
+      "riot_ids": [
+        "ブカイだ#ちょっと"
+      ],
       "games": 0,
       "profile_icon_id": 0,
       "summoner_level": 0
