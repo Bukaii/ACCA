@@ -3800,7 +3800,7 @@ td {
 
 .participant-detail {
   display: grid;
-  grid-template-columns: 32px minmax(150px, 1.5fr) 42px 97px minmax(100px, 1fr) minmax(78px, 0.85fr) minmax(110px, 1.15fr);
+  grid-template-columns: 32px minmax(150px, 1.5fr) 42px 97px max-content minmax(78px, 0.85fr) minmax(110px, 1.15fr);
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -3884,10 +3884,6 @@ td {
   align-items: flex-start;
   gap: 3px;
   overflow: hidden;
-}
-
-.participant-kda {
-  padding-left: 8px;
 }
 
 .participant-kda-line {
@@ -3975,7 +3971,7 @@ td {
   .match-score-ring { width: 27px; height: 27px; flex-basis: 27px; }
 
   .participant-detail {
-    grid-template-columns: 30px minmax(135px, 1.45fr) 42px 97px minmax(90px, 1fr) minmax(72px, 0.85fr) minmax(96px, 1.15fr);
+    grid-template-columns: 30px minmax(135px, 1.45fr) 42px 97px max-content minmax(72px, 0.85fr) minmax(96px, 1.15fr);
     gap: 7px;
     padding: 6px 9px;
   }
