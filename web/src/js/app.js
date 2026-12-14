@@ -136,6 +136,9 @@ const translations = {
   "search.global": "Buscar jugador / partida...",
   "profile.performance": "Rendimiento",
   "profile.championPerformance": "Rendimiento por campeón",
+  "profile.viewFullBreakdown": "VER DESGLOSE COMPLETO ▸",
+  "profile.visionTotal": "VISIÓN TOTAL",
+  "profile.winrateShort": "WR",
   "profile.rolePerformance": "Rendimiento por rol",
   "profile.playedWith": "Jugado con",
   "profile.visionUtility": "Visión y utilidad",
@@ -991,7 +994,8 @@ function appendProfileChampions(root, champions, patch) {
     );
     field(row, "winrate").textContent = percent(champion.winrate_pct);
     setText(row, "winsLosses", recordText(champion.wins, champion.losses));
-    field(row, "record").classList.add(champion.winrate_pct >= 50 ? "positive" : "negative");
+    const championRate = field(row, "winrate");
+    championRate.classList.add(champion.winrate_pct >= 60 ? "positive" : champion.winrate_pct >= 50 ? "neutral" : "negative");
     row.style.setProperty("--share-pct", (Number(champion.games) / Math.max(1, ...champions.map((entry) => Number(entry.games) || 0)) * 100) + "%");
     root.append(fragment);
   });
@@ -1015,11 +1019,12 @@ function appendProfileRoles(root, roles) {
       icon.src = iconNode.src;
       icon.alt = role.role;
     }
-    setText(row, "role", role.role);
+    const roleNames = { TOP: "Top", JUNGLE: "Jungle", MIDDLE: "Mid", BOTTOM: "Bottom", UTILITY: "Support" };
+    setText(row, "role", roleNames[role.role] || role.role);
     setText(row, "games", role.games + " " + t("common.games"));
     setText(row, "winrate", percent(role.winrate_pct));
     setText(row, "record", recordText(role.wins, role.losses));
-    field(row, "record").classList.add(role.winrate_pct >= 50 ? "positive" : "negative");
+    field(row, "winrate").classList.add(role.winrate_pct >= 60 ? "positive" : role.winrate_pct >= 50 ? "neutral" : "negative");
     row.style.setProperty("--share-pct", (Number(role.games) / maxGames * 100) + "%");
     root.append(fragment);
   });
@@ -1048,7 +1053,7 @@ function appendProfileTeammates(root, teammates, patch) {
     setText(row, "games", teammate.games + " " + t("common.games"));
     field(row, "winrate").textContent = percent(teammate.winrate_pct);
     setText(row, "winsLosses", recordText(teammate.wins, teammate.losses));
-    field(row, "record").classList.add(teammate.winrate_pct >= 50 ? "positive" : "negative");
+    field(row, "winrate").classList.add(teammate.winrate_pct >= 60 ? "positive" : teammate.winrate_pct >= 50 ? "neutral" : "negative");
     root.append(fragment);
   });
 }
@@ -1081,7 +1086,7 @@ function appendUtility(root, matches) {
     row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
     root.append(fragment);
   });
-  const totalVision = values.reduce((sum, value) => sum + value, 0);
+  const totalVision = values[3];
   setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + number(totalVision / matches.length) + " / " + t("stats.partida"));
 }
 
@@ -1368,6 +1373,7 @@ function renderProfileSummary(profile) {
   ring.style.strokeDasharray = String(circumference);
   ring.style.strokeDashoffset = String(circumference * (1 - winrate / 100));
   ring.style.stroke = Number(performance.losses) > 0 ? "#00D4FF" : "#10B981";
+  ring.previousElementSibling.style.stroke = Number(performance.losses) > 0 ? "#EF4444" : "#1F2937";
   setText(root, "games", performance.games + " " + t("common.games").toUpperCase());
   setText(root, "winrate", percent(winrate));
   setText(root, "record", recordText(performance.wins, performance.losses));
