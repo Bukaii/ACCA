@@ -183,3 +183,31 @@ def test_supabase_document_matches_exported_json_contract(tmp_path):
     assert set(("players", "champions", "roles", "duos", "teams_of_five",
                 "items")) <= set(boards)
     assert result["overview"]["matches_count"] == 1
+
+
+
+def test_registered_players_get_profiles_without_official_matches(tmp_path):
+    registry = [
+        {"alias": "RegisteredNoGames", "riot_ids": ["Player#LAS"]},
+        {"alias": "RegisteredWithoutRiot", "riot_ids": []},
+    ]
+    result = build_web_data({"matches": [], "players": registry}, tmp_path)
+
+    boards = read_json(tmp_path / "leaderboards.json")
+    overview = read_json(tmp_path / "overview.json")
+    no_games = read_json(tmp_path / "players" / "RegisteredNoGames.json")
+    no_riot = read_json(tmp_path / "players" / "RegisteredWithoutRiot.json")
+
+    assert overview["status"] == "EMPTY"
+    assert overview["players_count"] == 0
+    assert overview["registered_players_count"] == 2
+    assert boards["players"] == []
+    assert [row["alias"] for row in boards["registered_players"]] == [
+        "RegisteredNoGames", "RegisteredWithoutRiot"
+    ]
+    assert no_games["player"]["riot_ids"] == ["Player#LAS"]
+    assert no_games["performance"]["games"] == 0
+    assert no_games["radar"] == []
+    assert no_games["matches"] == []
+    assert no_games["champions"] == []
+    assert no_riot["player"]["riot_id"] is None

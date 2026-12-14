@@ -504,13 +504,43 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
             existing.add(mid)
     matches,participants,details = [],[],[]
     web_documents = []
+    players_response = requests.get(
+        base+"acca_players", params={"select":"alias_key,alias"},
+        headers=auth, timeout=30
+    )
+    players_response.raise_for_status()
+    account_rows_response = requests.get(
+        base+"acca_player_accounts", params={"select":"alias_key,riot_id"},
+        headers=auth, timeout=30
+    )
+    account_rows_response.raise_for_status()
+    riot_ids_by_alias = {}
+    for account in account_rows_response.json():
+        alias_key = str(account.get("alias_key") or "")
+        riot_id = str(account.get("riot_id") or "").strip()
+        if alias_key and riot_id:
+            riot_ids_by_alias.setdefault(alias_key, set()).add(riot_id)
+    player_aliases = {
+        str(player.get("alias_key") or ""): str(player.get("alias") or "").strip()
+        for player in players_response.json() if player.get("alias_key") and player.get("alias")
+    }
+    public_players = [
+        {"alias": alias, "riot_ids": sorted(riot_ids_by_alias.get(alias_key, set()))}
+        for alias_key, alias in player_aliases.items()
+    ]
+    web_registered = {
+        str(account.get("puuid") or ""): player_aliases.get(
+            str(account.get("alias_key") or ""), str(account.get("alias_key") or "")
+        )
+        for account in accounts_response.json() if account.get("puuid") and account.get("alias_key")
+    }
     eligible = set()
     for mid in archived_ids:
         data = supabase_archive.load(mid,"match")
         timeline = supabase_archive.load(mid,"timeline")
         if data is None or timeline is None:
             raise RuntimeError("Archivo incompleto en Supabase: "+mid)
-        web_document = build_match_document(data, timeline, registered)
+        web_document = build_match_document(data, timeline, web_registered)
         if web_document is not None:
             web_documents.append(web_document)
         teams = {100:set(),200:set()}
@@ -559,7 +589,7 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
     save_submission_queue(book, queue)
     rebuild(book,matches,participants)
     present(book,players_book,matches,participants,details)
-    snapshots = write_web_snapshots(web_documents)
+    snapshots = write_web_snapshots(web_documents, players=public_players)
     pending_count = sum(
         str(row.get("ESTADO", "")).strip().upper() == "PENDIENTE"
         for row in queue
@@ -580,7 +610,7 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
 
 
 
-def write_web_snapshots(documents, output="data/web"):
+def write_web_snapshots(documents, output="data/web", players=None):
     """Write public snapshots while avoiding timestamp-only commits."""
     documents = sorted(documents, key=lambda row: (
         str(row.get("date_utc") or ""), str(row.get("match_id") or "")
@@ -593,10 +623,12 @@ def write_web_snapshots(documents, output="data/web"):
             previous = json.load(previous_file)
     except (OSError, ValueError, TypeError):
         pass
-    result = build_web_data({"generated_at": generated_at, "matches": documents}, output)
+    source = {"generated_at": generated_at, "matches": documents, "players": players or []}
+    result = build_web_data(source, output)
     if previous.get("matches") == result["matches"] and previous.get("generated_at"):
         result = build_web_data({
-            "generated_at": previous["generated_at"], "matches": documents
+            "generated_at": previous["generated_at"], "matches": documents,
+            "players": players or [],
         }, output)
     metrics = result["overview"]
     print(f"Dashboard JSON regenerados: {metrics['matches_count']} partidas, "
@@ -621,16 +653,46 @@ def export_web_from_supabase(output="data/web"):
         for row in response.json()
         if row.get("puuid") and row.get("alias_key")
     }
+    players_response = requests.get(
+        base + "acca_players", params={"select":"alias_key,alias"},
+        headers=headers, timeout=30
+    )
+    players_response.raise_for_status()
+    accounts_response = requests.get(
+        base + "acca_player_accounts", params={"select":"alias_key,riot_id"},
+        headers=headers, timeout=30
+    )
+    accounts_response.raise_for_status()
+    riot_ids_by_alias = {}
+    for account in accounts_response.json():
+        alias_key = str(account.get("alias_key") or "")
+        riot_id = str(account.get("riot_id") or "").strip()
+        if alias_key and riot_id:
+            riot_ids_by_alias.setdefault(alias_key, set()).add(riot_id)
+    player_aliases = {
+        str(player.get("alias_key") or ""): str(player.get("alias") or "").strip()
+        for player in players_response.json() if player.get("alias_key") and player.get("alias")
+    }
+    public_players = [
+        {"alias": alias, "riot_ids": sorted(riot_ids_by_alias.get(alias_key, set()))}
+        for alias_key, alias in player_aliases.items()
+    ]
+    web_registered = {
+        str(account.get("puuid") or ""): player_aliases.get(
+            str(account.get("alias_key") or ""), str(account.get("alias_key") or "")
+        )
+        for account in accounts_response.json() if account.get("puuid") and account.get("alias_key")
+    }
     documents = []
     for match_id in supabase_archive.list_match_ids():
         match_data = supabase_archive.load(match_id, "match")
         timeline_data = supabase_archive.load(match_id, "timeline")
         if match_data is None or timeline_data is None:
             raise RuntimeError("Archivo incompleto en Supabase: " + str(match_id))
-        document = build_match_document(match_data, timeline_data, registered)
+        document = build_match_document(match_data, timeline_data, web_registered)
         if document is not None:
             documents.append(document)
-    return write_web_snapshots(documents, output)
+    return write_web_snapshots(documents, output, players=public_players)
 
 def upsert_participants(old, new):
     keyed = {(str(r[0]).upper(),str(r[1])):list(r) for r in old if len(r)>1}
