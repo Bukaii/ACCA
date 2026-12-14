@@ -11,6 +11,15 @@ class FakeWorksheet:
     def get_all_values(self):
         return [list(row) for row in self.rows]
 
+    def get_all_records(self):
+        if not self.rows:
+            return []
+        headers = self.rows[0]
+        return [
+            dict(zip(headers, row))
+            for row in self.rows[1:]
+        ]
+
     def update(self, range_name, values, value_input_option=None):
         self.rows = [list(row) for row in values]
 
