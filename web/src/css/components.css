@@ -3656,9 +3656,9 @@ td {
 
 .match-score-ring {
   display: block;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
 }
 
 .match-score-ring circle:first-child {
@@ -3800,7 +3800,7 @@ td {
 
 .participant-detail {
   display: grid;
-  grid-template-columns: 32px minmax(150px, 1fr) 12px 42px 97px 12px 78px 12px 78px 12px minmax(110px, 1fr);
+  grid-template-columns: 32px 8px minmax(150px, 1fr) 12px 42px 8px 97px 12px 78px 12px 78px 12px minmax(110px, 1fr);
   align-items: center;
   gap: 0;
   width: 100%;
@@ -3821,12 +3821,12 @@ td {
 }
 
 .participant-detail > .participant-rank { grid-column: 1; }
-.participant-detail > .participant-identity { grid-column: 2; }
-.participant-detail > .match-runes { grid-column: 4; }
-.participant-detail > .match-build { grid-column: 5; }
-.participant-detail > .participant-kda { grid-column: 7; }
-.participant-detail > .participant-cs { grid-column: 9; }
-.participant-detail > .participant-damage { grid-column: 11; }
+.participant-detail > .participant-identity { grid-column: 3; }
+.participant-detail > .match-runes { grid-column: 5; }
+.participant-detail > .match-build { grid-column: 7; }
+.participant-detail > .participant-kda { grid-column: 9; }
+.participant-detail > .participant-cs { grid-column: 11; }
+.participant-detail > .participant-damage { grid-column: 13; }
 
 .participant-detail > .participant-identity {
   display: flex;
@@ -3876,6 +3876,19 @@ td {
   height: 14px;
   flex: 0 0 14px;
   object-fit: contain;
+}
+
+.participant-detail > .match-build {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 3px,
+    var(--line-strong) 3px,
+    var(--line-strong) calc(100% - 3px),
+    transparent calc(100% - 3px)
+  );
+  background-repeat: no-repeat;
+  background-position: -6px center;
+  background-size: 1px 100%;
 }
 
 .match-build > .item-slot.empty {
@@ -3929,9 +3942,8 @@ td {
 
 .participant-damage .damage-track {
   display: block;
-  width: 68%;
-  max-width: 160px;
-  margin-left: auto;
+  width: 42%;
+  max-width: 100px;
   height: 5px;
   overflow: hidden;
   border-radius: 4px;
@@ -3949,13 +3961,11 @@ td {
 
 .participant-damage > b {
   display: block;
-  width: 68%;
-  max-width: 160px;
-  margin-left: auto;
+  width: 100%;
   overflow: hidden;
   color: var(--muted);
   font: 11px var(--font-mono);
-  text-align: right;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3980,10 +3990,10 @@ td {
   .match-versus-portrait,
   .match-versus-portrait > img[data-field="rival"] { width: 32px; height: 32px; }
   .match-versus-portrait { flex-basis: 32px; }
-  .match-score-ring { width: 27px; height: 27px; flex-basis: 27px; }
+  .match-score-ring { width: 36px; height: 36px; flex-basis: 36px; }
 
   .participant-detail {
-    grid-template-columns: 30px minmax(135px, 1fr) 7px 42px 97px 7px 78px 7px 78px 7px minmax(96px, 1fr);
+    grid-template-columns: 30px 8px minmax(135px, 1fr) 7px 42px 8px 97px 7px 78px 7px 78px 7px minmax(96px, 1fr);
     gap: 0;
     padding: 6px 9px;
   }
