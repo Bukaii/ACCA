@@ -6901,7 +6901,7 @@ td {
     white-space: nowrap;
   }
 
-    .chart-tooltip {
+  .chart-tooltip {
     position: static;
     width: 100%;
     margin: 12px 0 4px;
