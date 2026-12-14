@@ -288,8 +288,12 @@ function setAssetImage(node, asset) {
   setImage(node, asset.src, asset.alt);
   if (asset.dataset.gameTooltip) {
     node.dataset.gameTooltip = asset.dataset.gameTooltip;
+    node.tabIndex = 0;
+    node.setAttribute("aria-describedby", "game-tooltip");
   } else {
     delete node.dataset.gameTooltip;
+    node.removeAttribute("tabindex");
+    node.removeAttribute("aria-describedby");
   }
   node.removeAttribute("title");
 }
