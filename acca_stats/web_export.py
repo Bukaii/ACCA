@@ -235,6 +235,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             teams[team].append(result)
             for pair in itertools.combinations(team, 2):
                 duos[pair].append(result)
+        item_ids_in_match = {_int(item) for person in (raw.get("participants_all") or []) for item in (person.get("final_items") or []) if _int(item) > 0}
+        item_ids_in_match.update(_int(item.get("id")) for person in participants for item in (person.get("items") or []) if isinstance(item, dict) and _int(item.get("id")) > 0)
         matches.append({
             "match_id": match_id, "date_utc": raw.get("date_utc"),
             "result": result, "duration_seconds": duration,
@@ -244,6 +246,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             "participants": raw.get("participants_all") or match_players,
             "acca_players": match_players,
             "bans": raw.get("bans") or {"team_100": [], "team_200": []},
+            "item_catalog": {str(item_id): _item_metadata(item_id, catalog) for item_id in sorted(item_ids_in_match)},
             "objectives": raw.get("objectives") or {},
             "events": raw.get("events") or [], "builds": raw.get("builds") or [],
         })
