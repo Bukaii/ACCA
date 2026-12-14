@@ -104,7 +104,7 @@ Un archivo por alias real, con el alias exacto codificado como nombre de archivo
 - `time_series: { match_id, date_utc, result, kda, damage, gold, cs, vision }[]`: una observación por partida, en orden cronológico.
 - `champions: { champion, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese campeón.
 - `roles: { role, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese rol.
-- `items: { id, name, gold_total, is_completed, is_trinket, games, purchases, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`: metadatos de Data Dragon por parche, partidas donde apareció, compras observadas, resultados y KDA medio. Orden: `games` desc., `winrate_pct` desc., `gold_total` desc. y `name` asc. `purchases` puede ser 0 si solo se conoce el inventario final.
+- `items: { id, name, gold_total, is_completed, is_trinket, games, purchases, wins, losses, winrate_pct, wilson_min_95_pct, wilson_lower_pct, kda }[]`: metadatos de Data Dragon por parche, partidas donde apareció, compras observadas, resultados y KDA medio. Orden: `games` desc., `winrate_pct` desc., `gold_total` desc. y `name` asc. `purchases` puede ser 0 si solo se conoce el inventario final. `wilson_lower_pct` es un alias compatible del mismo límite inferior que `wilson_min_95_pct`.
 - `duos: { alias, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañero en partidas compartidas.
 - `teams_of_five: { aliases: string[5], games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
 - `matches: PlayerMatch[]`: historial del jugador con `match_id`, `date_utc`, `result`, `duration_seconds`, `champion`, `role` y métricas individuales.
