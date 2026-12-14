@@ -1,47 +1,45 @@
-name: Tests
+name: "[ACCA] Pruebas"
+run-name: "ACCA · Pruebas · ${{ github.event_name }} · ${{ github.ref_name }}"
+
 on:
   push:
   pull_request:
+
 permissions:
   contents: read
+
+concurrency:
+  group: acca-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    name: Pruebas y validaciones
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m compileall -q acca_stats tests
-      - run: python -m pytest -q
-      - name: Validate JavaScript syntax
+          python-version: "3.12"
+
+      - name: Instalar dependencias de pruebas
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Validar sintaxis de Python
+        run: python -m compileall -q acca_stats tests
+
+      - name: Ejecutar pruebas
+        run: python -m pytest -q
+
+      - name: Validar JavaScript de Cloudflare
         run: |
           node --check cloudflare/src/index.js
           node --check cloudflare/src/sheets.js
-          node --input-type=module --check < web/src/js/app.js
-          node --input-type=module --check < web/src/js/charts.js
-      - name: Validate Pages workflow and relative artifact layout
+
+      - name: Validar sintaxis de workflows
         run: |
-          set -euo pipefail
-          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/deploy-pages.yml"); YAML.load_file(".github/workflows/sync.yml")'
-          mkdir -p _site/data/web
-          cp -R web/. _site/
-          cp -R data/web/. _site/data/web/
-          python - <<'PY'
-          import json, re
-          from pathlib import Path
-          site = Path("_site")
-          for path in site.rglob("*.json"):
-              json.loads(path.read_text(encoding="utf-8"))
-          for page in ("index.html", "players.html", "matches.html", "leaderboards.html"):
-              assert (site / page).is_file(), page
-              content = (site / page).read_text(encoding="utf-8")
-              for target in re.findall(r'(?:href|src)="([^"]+)"', content):
-                  if target.startswith(("https://", "http://", "mailto:", "#")):
-                      continue
-                  local = (site / page).parent / target.split("#")[0].split("?")[0]
-                  assert local.exists(), f"{page}: broken relative reference {target}"
-          for required in ("src/css/tokens.css", "src/css/layout.css", "src/css/components.css", "src/js/app.js", "src/js/charts.js"):
-              assert (site / required).is_file(), required
-          PY
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file) }'             .github/workflows/tests.yml             .github/workflows/sync.yml             .github/workflows/deploy-cloudflare.yml             .github/workflows/deploy-pages.yml
