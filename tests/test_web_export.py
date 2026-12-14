@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from acca_stats.web_export import build_web_data
+from acca_stats.web_export import build_match_document, build_web_data
 
 
 def participant(alias, **overrides):
@@ -88,3 +88,98 @@ def test_unsafe_alias_is_rejected(tmp_path):
 def test_remake_is_not_exported(tmp_path):
     result = build_web_data({"matches": [match(result="REMAKE")]}, tmp_path)
     assert result["overview"]["matches_count"] == 0
+
+
+
+def riot_archive():
+    participants = []
+    registered = {}
+    for index in range(10):
+        puuid = f"private-puuid-{index}"
+        team_id = 100 if index < 5 else 200
+        participants.append({
+            "participantId": index + 1, "puuid": puuid, "teamId": team_id,
+            "riotIdGameName": f"RiotName{index}", "riotIdTagline": "LAS",
+            "championName": f"Champion{index}", "teamPosition": "MIDDLE",
+            "kills": 3 if index < 5 else 2, "deaths": 2, "assists": 5,
+            "totalDamageDealtToChampions": 12000, "goldEarned": 11000,
+            "totalMinionsKilled": 170, "neutralMinionsKilled": 10,
+            "visionScore": 24,
+        })
+        if index < 5:
+            registered[puuid] = f"TestMember{index}"
+    match_data = {
+        "metadata": {"matchId": "LA2_123456"},
+        "info": {
+            "gameCreation": 1767225600000, "gameDuration": 1800,
+            "gameMode": "CLASSIC", "gameVersion": "16.1.123",
+            "participants": participants,
+            "teams": [
+                {"teamId": 100, "win": True, "objectives": {"dragon": {"kills": 2}, "baron": {"kills": 1}}},
+                {"teamId": 200, "win": False, "objectives": {"dragon": {"kills": 1}, "baron": {"kills": 0}}},
+            ],
+        },
+    }
+    timeline_data = {"info": {"frames": [{"events": [
+        {"timestamp": 60000, "type": "ITEM_PURCHASED", "participantId": 1, "itemId": 1055},
+        {"timestamp": 120000, "type": "CHAMPION_KILL", "killerId": 2, "victimId": 8,
+         "assistingParticipantIds": [1], "teamId": 100},
+    ]}]}}
+    return match_data, timeline_data, registered
+
+
+def test_builds_public_match_from_canonical_archives_without_private_ids():
+    match_data, timeline_data, registered = riot_archive()
+    document = build_match_document(match_data, timeline_data, registered)
+
+    assert document["match_id"] == "LA2_123456"
+    assert document["result"] == "VICTORIA"
+    assert document["duration_seconds"] == 1800
+    assert len(document["participants"]) == 5
+    assert len({row["alias"] for row in document["participants"]}) == 5
+    assert document["participants"][0]["items"] == [{"id": 1055, "purchases": 1}]
+    assert document["builds"][0]["alias"] == "TestMember0"
+    assert document["objectives"]["acca"]["dragon"]["kills"] == 2
+    serialized = json.dumps(document, ensure_ascii=False)
+    assert "private-puuid-" not in serialized
+    assert '"puuid"' not in serialized
+
+
+def test_public_match_export_rejects_incomplete_or_ambiguous_rosters():
+    match_data, timeline_data, registered = riot_archive()
+    del registered["private-puuid-4"]
+    assert build_match_document(match_data, timeline_data, registered) is None
+
+    match_data, timeline_data, registered = riot_archive()
+    for index in range(5, 10):
+        registered[f"private-puuid-{index}"] = f"OtherTestMember{index}"
+    assert build_match_document(match_data, timeline_data, registered) is None
+
+
+def test_public_match_export_rejects_remakes():
+    match_data, timeline_data, registered = riot_archive()
+    match_data["info"]["participants"][0]["gameEndedInEarlySurrender"] = True
+    assert build_match_document(match_data, timeline_data, registered) is None
+
+
+def test_supabase_document_matches_exported_json_contract(tmp_path):
+    match_data, timeline_data, registered = riot_archive()
+    document = build_match_document(match_data, timeline_data, registered)
+    result = build_web_data({"generated_at": "2026-01-01T00:00:00Z",
+                             "matches": [document]}, tmp_path)
+
+    overview = read_json(tmp_path / "overview.json")
+    match_doc = read_json(tmp_path / "matches.json")["matches"][0]
+    player = read_json(tmp_path / "players" / "TestMember0.json")
+    boards = read_json(tmp_path / "leaderboards.json")
+
+    assert set(("schema_version", "generated_at", "status", "matches_count",
+                "players_count", "metrics", "recent_matches")) <= set(overview)
+    assert set(("match_id", "date_utc", "result", "duration_seconds", "patch",
+                "mode", "side", "composition_acca", "composition_rival",
+                "participants", "objectives", "events", "builds")) <= set(match_doc)
+    assert set(("player", "performance", "radar", "time_series", "champions",
+                "roles", "items", "duos", "teams_of_five", "matches")) <= set(player)
+    assert set(("players", "champions", "roles", "duos", "teams_of_five",
+                "items")) <= set(boards)
+    assert result["overview"]["matches_count"] == 1

@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
     paths: ['web/**', 'data/web/**', '.github/workflows/deploy-pages.yml']
+  workflow_run:
+    workflows: ["Sincronizar ACCA"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,9 +19,26 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    outputs:
+      publish: ${{ steps.publish.outputs.changed }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect snapshot changes from scheduled sync
+        id: publish
+        if: github.event_name == 'workflow_run'
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          count=$(git rev-list --count "${{ github.event.workflow_run.head_sha }}..origin/main")
+          if [ "$count" -gt 0 ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/configure-pages@v5
       - name: Validate data, relative links and build artifact
         run: |
@@ -55,7 +76,7 @@ jobs:
         with:
           path: _site
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || needs.build.outputs.publish == 'true')
     needs: build
     environment:
       name: github-pages

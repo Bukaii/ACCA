@@ -22,12 +22,13 @@ on:
           - players
           - init
           - check
+          - export-web
       match_ids:
         description: 'IDs de partidas separados por espacios (para add-match o refresh-match)'
         required: false
         type: string
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: acca-sheets-sync
   cancel-in-progress: false
@@ -62,6 +63,13 @@ jobs:
               fi
               python -m acca_stats "$OPERATION"
               ;;
+            export-web)
+              if [ -n "$MATCH_IDS" ]; then
+                echo "::error::export-web no admite IDs de partidas."
+                exit 1
+              fi
+              python -m acca_stats export-web
+              ;;
             add-match|refresh-match)
               echo "::error::Las partidas se agregan con /partida en Discord. Esta tarea solo publica desde Supabase."
               exit 1
@@ -71,3 +79,17 @@ jobs:
               exit 1
               ;;
           esac
+      - name: Commit dashboard snapshots when changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/web/
+          if git diff --cached --quiet; then
+            echo "Los snapshots del dashboard no cambiaron."
+            exit 0
+          fi
+          git commit -m "Update ACCA dashboard data snapshots"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main

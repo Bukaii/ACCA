@@ -10,7 +10,7 @@ from .core import TABS, HEADERS_MATCH, HEADERS_PLAYER, parse_match, upsert, summ
 from .analytics import EXTRA_TABS, archive, detailed_rows, timeline_rows, associate_builds, replace_by_match, unarchive
 from . import supabase_archive
 from .presentation import GENERAL, PLAYERS, ensure_tab, write_view, style, hide_legacy, build_general, display_bans
-from .web_export import build_web_data
+from .web_export import build_web_data, build_match_document
 
 ROUTES = {"LAS":"americas","LAN":"americas","NA":"americas","BR":"americas",
           "EUW":"europe","EUNE":"europe","TR":"europe","RU":"europe",
@@ -497,12 +497,16 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
                           "LADO_ACCA":"","PROCESADA_UTC":""})
             existing.add(mid)
     matches,participants,details = [],[],[]
+    web_documents = []
     eligible = set()
     for mid in archived_ids:
         data = supabase_archive.load(mid,"match")
         timeline = supabase_archive.load(mid,"timeline")
         if data is None or timeline is None:
             raise RuntimeError("Archivo incompleto en Supabase: "+mid)
+        web_document = build_match_document(data, timeline, registered)
+        if web_document is not None:
+            web_documents.append(web_document)
         teams = {100:set(),200:set()}
         for p in data.get("info",{}).get("participants",[]):
             alias = registered.get(p.get("puuid"))
@@ -550,7 +554,61 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
                [[r.get(k,"") for k in GENERAL["REGISTRO"]] for r in queue])
     rebuild(book,matches,participants)
     present(book,players_book,matches,participants,details)
+    write_web_snapshots(web_documents)
 
+
+
+def write_web_snapshots(documents, output="data/web"):
+    """Write public snapshots while avoiding timestamp-only commits."""
+    documents = sorted(documents, key=lambda row: (
+        str(row.get("date_utc") or ""), str(row.get("match_id") or "")
+    ), reverse=True)
+    generated_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    previous_path = os.path.join(output, "matches.json")
+    previous = {}
+    try:
+        with open(previous_path, encoding="utf-8") as previous_file:
+            previous = json.load(previous_file)
+    except (OSError, ValueError, TypeError):
+        pass
+    result = build_web_data({"generated_at": generated_at, "matches": documents}, output)
+    if previous.get("matches") == result["matches"] and previous.get("generated_at"):
+        result = build_web_data({
+            "generated_at": previous["generated_at"], "matches": documents
+        }, output)
+    metrics = result["overview"]
+    print(f"Dashboard JSON regenerados: {metrics['matches_count']} partidas, "
+          f"{metrics['players_count']} jugadores.")
+    return result
+
+
+def export_web_from_supabase(output="data/web"):
+    """Regenerate public dashboard snapshots from canonical archived Supabase matches."""
+    if not supabase_archive.configured():
+        raise RuntimeError("Faltan credenciales de Supabase para exportar el dashboard")
+    import requests
+    base = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/"
+    key = os.environ["SUPABASE_SECRET_KEY"]
+    headers = {"apikey": key, "Authorization": "Bearer " + key}
+    response = requests.get(base + "acca_player_accounts",
+                            params={"select": "puuid,alias_key"},
+                            headers=headers, timeout=30)
+    response.raise_for_status()
+    registered = {
+        str(row.get("puuid") or ""): str(row.get("alias_key") or "").strip()
+        for row in response.json()
+        if row.get("puuid") and row.get("alias_key")
+    }
+    documents = []
+    for match_id in supabase_archive.list_match_ids():
+        match_data = supabase_archive.load(match_id, "match")
+        timeline_data = supabase_archive.load(match_id, "timeline")
+        if match_data is None or timeline_data is None:
+            raise RuntimeError("Archivo incompleto en Supabase: " + str(match_id))
+        document = build_match_document(match_data, timeline_data, registered)
+        if document is not None:
+            documents.append(document)
+    return write_web_snapshots(documents, output)
 
 def upsert_participants(old, new):
     keyed = {(str(r[0]).upper(),str(r[1])):list(r) for r in old if len(r)>1}
@@ -569,15 +627,18 @@ def main():
     refresh = sub.add_parser("refresh-match")
     refresh.add_argument("ids",nargs="+")
     export_web = sub.add_parser("export-web", help="Genera JSON públicos desde datos procesados")
-    export_web.add_argument("--input", required=True, help="Archivo JSON con partidas oficiales procesadas")
+    export_web.add_argument("--input", help="JSON local de partidas procesadas; si se omite, lee los archivos canónicos de Supabase")
     export_web.add_argument("--output", default="data/web", help="Directorio de salida")
     args = parser.parse_args()
     if args.command == "export-web":
         try:
-            with open(args.input, encoding="utf-8") as source_file:
-                source = json.load(source_file)
-            build_web_data(source, args.output)
-            print(f"Dashboard JSON exportados en {args.output}")
+            if args.input:
+                with open(args.input, encoding="utf-8") as source_file:
+                    source = json.load(source_file)
+                result = build_web_data(source, args.output)
+                print(f"Dashboard JSON exportados: {result['overview']['matches_count']} partidas.")
+            else:
+                export_web_from_supabase(args.output)
             return
         except Exception as exc:
             print(f"ERROR: {type(exc).__name__}: {exc!r}", file=sys.stderr)
