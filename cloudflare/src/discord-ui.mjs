@@ -8,6 +8,7 @@ const COLORS = {
 };
 const FOOTER = "ACCA  /  LEAGUE OF LEGENDS ANALYTICS";
 const BRAND = "ACCA  •  COMPETITIVE HUB";
+const DASHBOARD_URL = "https://acca-8k9.pages.dev/";
 const SECTIONS = {
   overview: {
     eyebrow: "CENTRO DE CONTROL",
@@ -18,40 +19,51 @@ const SECTIONS = {
       { name: "01  /  JUGADORES", value: "Consultá los alias y las cuentas Riot vinculadas.\n`/lista` · Directorio del grupo", inline: true },
       { name: "02  /  PARTIDAS", value: "Archivá partidas y consultá su estado de procesamiento.\n`/partida` · Registro oficial", inline: true },
       { name: "03  /  ESTADÍSTICAS", value: "Explorá rendimiento, campeones, roles y builds en el dashboard ACCA.", inline: true }
-    ]
+    ],
+    dashboardUrl: DASHBOARD_URL,
+    dashboardLabel: "Abrir dashboard"
   },
   players: {
     eyebrow: "DIRECTORIO  /  01",
     title: "Jugadores",
-    description: "Identidades del grupo y cuentas de Riot asociadas. Cada alias puede tener más de una cuenta.",
+    description: "Directorio de identidades ACCA y cuentas Riot. Un alias puede agrupar varias cuentas y conserva un único perfil estadístico.",
     color: COLORS.blue,
     fields: [
-      { name: "CONSULTAR", value: "`/lista`\nAbrir el directorio de jugadores y sus Riot IDs.", inline: true },
-      { name: "VINCULAR", value: "`/jugador alias riot_id`\nAsociar una cuenta a un alias existente o crear uno nuevo.", inline: true },
-      { name: "FORMATO RIOT", value: "`Nombre#TAG`\nLa cuenta se valida contra la API oficial de Riot.", inline: false }
-    ]
+      { name: "CONSULTAR DIRECTORIO", value: "`/lista`\nLista los alias registrados y todos sus Riot ID vinculados.", inline: true },
+      { name: "REGISTRAR O VINCULAR", value: "`/jugador alias riot_id`\nUsá el mismo alias para agregar otra cuenta al perfil existente.", inline: true },
+      { name: "IDENTIDAD RIOT", value: "Ingresá el Riot ID completo con su etiqueta: `Nombre#TAG`. La cuenta se valida con la API oficial de Riot.", inline: false },
+      { name: "PERFILES Y RENDIMIENTO", value: "El dashboard reúne historial, campeones, roles, objetos, compañeros y evolución individual. Los perfiles sin partidas oficiales también aparecen en el directorio.", inline: false }
+    ],
+    dashboardUrl: DASHBOARD_URL + "players.html",
+    dashboardLabel: "Ver jugadores y perfiles"
   },
   matches: {
     eyebrow: "REGISTRO  /  02",
     title: "Partidas",
-    description: "Ingreso y archivo de partidas oficiales. El Worker conserva los payloads originales en Supabase.",
+    description: "Registro y archivo de partidas oficiales. El Worker conserva los datos originales de Riot en Supabase y valida el roster antes de habilitar las estadísticas.",
     color: COLORS.green,
     fields: [
-      { name: "REGISTRAR", value: "`/partida id: LA2_...`\nTambién acepta el ID numérico de LA2.", inline: true },
-      { name: "ARCHIVO", value: "Partida y timeline originales, comprimidos y verificados.", inline: true },
-      { name: "VALIDACIÓN ACCA", value: "Se exige identificar cinco jugadores ACCA distintos en el mismo equipo. Si faltan, queda pendiente y se reintenta.", inline: false }
-    ]
+      { name: "REGISTRAR PARTIDA", value: "`/partida id: 1638964338`\nPara partidas de LAS podés ingresar el ID numérico. También se acepta el identificador completo de Riot.", inline: true },
+      { name: "ARCHIVO ORIGINAL", value: "Se conservan los datos de partida y timeline comprimidos, junto con sus hashes de integridad.", inline: true },
+      { name: "VALIDACIÓN OFICIAL", value: "Se requieren cinco jugadores ACCA distintos identificados sin ambigüedad en el mismo equipo. Solo las partidas elegibles entran en las estadísticas.", inline: false },
+      { name: "ESTADOS Y REINTENTOS", value: "**Pendiente:** falta resolver el roster.\n**Archivada:** validación completada.\nLas pendientes se vuelven a comprobar automáticamente cada cinco minutos; repetir `/partida` solicita una revisión inmediata.", inline: false }
+    ],
+    dashboardUrl: DASHBOARD_URL + "matches.html",
+    dashboardLabel: "Explorar partidas"
   },
   statistics: {
     eyebrow: "ANÁLISIS  /  03",
     title: "Estadísticas",
-    description: "Una única fuente de verdad: las estadísticas oficiales se calculan desde los datos elegibles archivados en Supabase.",
+    description: "Rendimiento individual y grupal calculado exclusivamente a partir de partidas oficiales elegibles. Supabase es la fuente canónica; el dashboard es la superficie de consulta.",
     color: COLORS.cyan,
     fields: [
-      { name: "RENDIMIENTO", value: "KDA, winrate, roles y evolución individual y grupal.", inline: true },
-      { name: "ANÁLISIS", value: "Campeones, dúos, equipos, objetos, eventos y builds.", inline: true },
-      { name: "DASHBOARD", value: "La web ACCA sigue siendo la superficie completa de exploración. El bot no inventa ni duplica métricas.", inline: false }
-    ]
+      { name: "RENDIMIENTO", value: "Partidas, victorias, derrotas, winrate, KDA y límite inferior de Wilson al 95 %.", inline: true },
+      { name: "JUGADORES", value: "Evolución, rendimiento por campeón y rol, economía, daño, visión y participación en asesinatos.", inline: true },
+      { name: "COMPOSICIÓN", value: "Dúos, equipos de cinco, campeones, roles, objetos, eventos, compras y builds.", inline: true },
+      { name: "CRITERIO DE DATOS", value: "Las partidas pendientes y los remakes no se mezclan con los resultados oficiales. Los porcentajes se muestran junto al tamaño de muestra.", inline: false }
+    ],
+    dashboardUrl: DASHBOARD_URL + "leaderboards.html",
+    dashboardLabel: "Ver estadísticas y rankings"
   },
   administration: {
     eyebrow: "SISTEMA  /  04",
@@ -62,7 +74,9 @@ const SECTIONS = {
       { name: "ACCESO", value: "Los comandos operativos requieren administrador o uno de los roles autorizados en Cloudflare.", inline: true },
       { name: "COMANDOS", value: "`/partida`, `/jugador` y `/lista` mantienen sus permisos actuales.", inline: true },
       { name: "INFRAESTRUCTURA", value: "Cloudflare Worker procesa las interacciones. Supabase conserva los datos canónicos. Las credenciales nunca se publican en Discord.", inline: false }
-    ]
+    ],
+    dashboardUrl: DASHBOARD_URL,
+    dashboardLabel: "Abrir dashboard"
   }
 };
 const SECTION_LABELS = [
@@ -73,6 +87,9 @@ const SECTION_LABELS = [
 ];
 function button(label, customId, style = 2, emoji = null) {
   return { type: 2, style, label, custom_id: customId, ...(emoji ? { emoji: { name: emoji } } : {}) };
+}
+function linkButton(label, url, emoji = "↗️") {
+  return { type: 2, style: 5, label, url, emoji: { name: emoji } };
 }
 function navRows(active = "overview") {
   return [
@@ -109,16 +126,21 @@ function dashboardData() {
       ] },
       { type: 1, components: [
         button("Guía y comandos", "acca:help:overview", 2, "📖"),
-        button("Administración", "acca:help:administration", 2, "⚙️")
+        button("Administración", "acca:help:administration", 2, "⚙️"),
+        linkButton("Dashboard web", DASHBOARD_URL)
       ] }
     ],
     allowed_mentions: { parse: [] }
   };
 }
 function helpData(section = "overview") {
+  const selected = SECTIONS[section] || SECTIONS.overview;
   return {
     embeds: [embed(section)],
-    components: navRows(section),
+    components: [
+      ...navRows(section),
+      { type: 1, components: [linkButton(selected.dashboardLabel, selected.dashboardUrl)] }
+    ],
     allowed_mentions: { parse: [] }
   };
 }

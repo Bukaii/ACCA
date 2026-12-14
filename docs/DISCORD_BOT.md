@@ -11,14 +11,19 @@ Cada pantalla debe tener:
 - Color de acento semántico según sección o resultado.
 - Pie de marca constante.
 - Navegación con botones en filas diferenciadas y estado activo.
+- Accesos directos al dashboard web para continuar la consulta en la sección correspondiente.
 - Respuestas operativas efímeras, con título, estado, detalle y color correspondiente.
 
 No se aceptan embeds que sean únicamente un título, un párrafo y botones sin estructura. No se inventan KPIs, rankings, actividad ni datos de demostración para llenar espacios.
 
 ## Pantallas
 
-- `/acca`: centro de control con accesos directos a Jugadores, Partidas y Estadísticas; segunda fila para guía y sistema.
-- `/ayuda`: navegación por secciones, con contenido específico y resaltado de la sección seleccionada.
+- `/acca`: centro de control con accesos directos a Jugadores, Partidas y Estadísticas; segunda fila para guía, sistema y dashboard web.
+- `/ayuda`: navegación por secciones, con contenido específico, resaltado de la sección seleccionada y un enlace directo a la página correspondiente del dashboard.
+- **Jugadores:** explica el directorio `/lista`, el registro/vinculación con `/jugador`, el formato Riot ID y el contenido de los perfiles individuales. Enlace: `/players.html`.
+- **Partidas:** explica el registro con `/partida`, el archivo original, los cinco integrantes requeridos, los estados pendiente/archivada y los reintentos. Enlace: `/matches.html`.
+- **Estadísticas:** agrupa rendimiento, análisis individual, composición y criterio de elegibilidad; dirige a rankings y métricas. Enlace: `/leaderboards.html`.
+- **Administración:** resume permisos, comandos operativos e infraestructura.
 - `/lista`: directorio en campos estructurados, con alias y Riot IDs; estado vacío explícito y paginación visual.
 - `/jugador`: confirmación o rechazo con estado semántico y detalle de la operación.
 - `/partida`: estados de descarga, archivo, pendiente, procesamiento y error con presentación uniforme.
@@ -26,15 +31,16 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 
 ## Arquitectura
 
-- `cloudflare/src/discord-ui.mjs`: tokens de color, composición de pantallas, navegación y constructores de respuestas.
+- `cloudflare/src/discord-ui.mjs`: tokens de color, composición de pantallas, navegación, enlaces externos y constructores de respuestas.
 - `cloudflare/src/index.js`: verificación de firmas, permisos, operaciones y enrutamiento.
-- `cloudflare/tests/discord-ui.test.mjs`: pruebas de estructura visual, navegación, estados y directorio.
+- `cloudflare/tests/discord-ui.test.mjs`: pruebas de estructura visual, navegación, enlaces, estados y directorio.
 
 ## Reglas de datos y seguridad
 
 - Supabase sigue siendo la única fuente canónica.
 - El bot no calcula estadísticas paralelas ni introduce valores ficticios.
 - `allowed_mentions` permanece vacío en los mensajes generados.
-- Los comandos operativos mantienen sus permisos existentes.
+- Los comandos operativos mantienen sus permisos actuales.
 - Los paneles personales no pueden ser controlados por otro usuario.
+- Los enlaces al dashboard usan las páginas públicas existentes; el bot no consulta directamente las tablas privadas.
 - El registro de comandos continúa siendo por servidor (guild).

@@ -28,11 +28,13 @@ test("el dashboard tiene identidad, jerarquía y navegación en dos niveles", ()
   assert.ok(embed.fields.every(field => field.inline));
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 3);
-  assert.equal(response.data.components[1].components.length, 2);
+  assert.equal(response.data.components[1].components.length, 3);
+  assert.equal(response.data.components[1].components[2].style, 5);
+  assert.equal(response.data.components[1].components[2].url, "https://acca-8k9.pages.dev/");
   assert.equal(response.data.allowed_mentions.parse.length, 0);
 });
 
-test("todos los botones usan emojis Unicode compatibles con Discord", () => {
+test("todos los botones de navegación usan emojis Unicode compatibles con Discord", () => {
   const responses = [createDashboardResponse(), createHelpResponse()];
   const buttons = responses.flatMap(response =>
     response.data.components.flatMap(row => row.components)
@@ -50,6 +52,8 @@ test("la ayuda cambia el contenido y resalta la sección activa", () => {
   assert.equal(response.type, 4);
   assert.equal(embed.title, "ACCA · Panel principal");
   assert.equal(embed.fields.length, 3);
+  assert.equal(response.data.components.length, 3);
+  assert.equal(response.data.components[2].components[0].style, 5);
 
   const statistics = handleNavigationInteraction({
     type: 3,
@@ -62,6 +66,44 @@ test("la ayuda cambia el contenido y resalta la sección activa", () => {
   assert.equal(statistics.data.embeds[0].title, "Estadísticas");
   assert.equal(statistics.data.embeds[0].color, 0x00d4ff);
   assert.equal(statistics.data.components[0].components[3].style, 1);
+  assert.equal(statistics.data.components[2].components[0].url, "https://acca-8k9.pages.dev/leaderboards.html");
+});
+
+test("las secciones de jugadores, partidas y estadísticas presentan información específica y enlaces directos", () => {
+  const cases = [
+    {
+      section: "players",
+      title: "Jugadores",
+      expectedField: /Riot ID completo/,
+      url: "https://acca-8k9.pages.dev/players.html"
+    },
+    {
+      section: "matches",
+      title: "Partidas",
+      expectedField: /cinco jugadores ACCA distintos/,
+      url: "https://acca-8k9.pages.dev/matches.html"
+    },
+    {
+      section: "statistics",
+      title: "Estadísticas",
+      expectedField: /Wilson al 95 %/,
+      url: "https://acca-8k9.pages.dev/leaderboards.html"
+    }
+  ];
+
+  for (const item of cases) {
+    const response = handleNavigationInteraction({
+      type: 3,
+      data: { custom_id: "acca:help:" + item.section },
+      user: { id: "user-1" },
+      message: { interaction_metadata: { user: { id: "user-1" } } }
+    });
+
+    assert.equal(response.type, 7);
+    assert.equal(response.data.embeds[0].title, item.title);
+    assert.ok(response.data.embeds[0].fields.some(field => item.expectedField.test(field.value)));
+    assert.equal(response.data.components[2].components[0].url, item.url);
+  }
 });
 
 test("el directorio presenta jugadores en campos estructurados y pagina", () => {
