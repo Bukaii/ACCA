@@ -174,6 +174,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         if len(set(aliases)) != len(aliases) or (len(aliases) != 5 and not allow_incomplete_roster):
             continue
         duration = _int(raw.get("duration_seconds"))
+        patch = str(raw.get("patch") or "")
+        catalog = item_data_loader(patch) if patch else {}
         match_players = []
         for participant, alias in zip(participants, aliases):
             stats = _stats(participant, duration)
@@ -182,7 +184,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             row = {
                 "match_id": match_id, "date_utc": raw.get("date_utc"),
                 "result": result, "duration_seconds": duration,
-                "champion": champion, "role": role, **stats,
+                "champion": champion, "role": role, "duration_seconds": duration, **stats,
             }
             player_rows[alias].append(row)
             identity = identities.setdefault(alias, {
@@ -199,15 +201,17 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             if role != "UNKNOWN":
                 roles[role].append({"result": result, "kda": stats["kda"]})
             for item in participant.get("items") or []:
-                if isinstance(item, dict):
-                    name = str(item.get("name") or item.get("id") or "").strip()
-                    purchases = max(1, _int(item.get("purchases", 1)))
-                else:
-                    name, purchases = str(item).strip(), 1
-                if name:
-                    item_row = player_items[alias][name]
-                    item_row["match_ids"].add(match_id)
-                    item_row["purchases"] += purchases
+                item_id = _int(item.get("id")) if isinstance(item, dict) else _int(item)
+                if item_id <= 0:
+                    continue
+                meta = _item_metadata(item_id, catalog)
+                purchases = max(1, _int(item.get("purchases", 1))) if isinstance(item, dict) else 1
+                item_row = player_items[alias][item_id]
+                item_row.update(meta)
+                item_row["match_ids"].add(match_id)
+                item_row["purchases"] += purchases
+                item_row["results"].append(result)
+                item_row["kda_values"].append(stats["kda"])
             match_players.append({
                 "alias": alias, "riot_id": participant.get("riot_id"),
                 "champion": champion, "role": role,
@@ -227,7 +231,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             "patch": raw.get("patch"), "mode": raw.get("mode"), "side": raw.get("side"),
             "composition_acca": raw.get("composition_acca"),
             "composition_rival": raw.get("composition_rival"),
-            "participants": match_players,
+            "participants": raw.get("participants_all") or match_players,
+            "acca_players": match_players,
+            "bans": raw.get("bans") or {"team_100": [], "team_200": []},
             "objectives": raw.get("objectives") or {},
             "events": raw.get("events") or [], "builds": raw.get("builds") or [],
         })
