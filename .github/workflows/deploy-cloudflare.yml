@@ -1,11 +1,12 @@
-name: Deploy ACCA Cloudflare Worker
+name: "[ACCA] Desplegar Worker · Cloudflare"
+run-name: "ACCA · Worker · ${{ github.event_name }} · ${{ github.ref_name }}"
 
 on:
   push:
     branches: [main]
     paths:
-      - 'cloudflare/**'
-      - '.github/workflows/deploy-cloudflare.yml'
+      - "cloudflare/**"
+      - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,31 +18,31 @@ concurrency:
 
 jobs:
   deploy:
+    name: Desplegar Worker y servicios
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - name: Checkout
+      - name: Obtener código
         uses: actions/checkout@v4
 
-      - name: Check Cloudflare credentials
+      - name: Validar credenciales de Cloudflare
         run: |
           set -euo pipefail
           if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
-            echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as GitHub Actions secrets."
+            echo "::error::Configurá CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID en los secretos de GitHub Actions."
             exit 1
           fi
-          # GitHub secrets sometimes include trailing newlines from copy/paste.
           CLOUDFLARE_ACCOUNT_ID="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
-          echo "CLOUDFLARE_ACCOUNT_ID length: ${#CLOUDFLARE_ACCOUNT_ID} (expected: 32)"
+          echo "Longitud del Account ID: ${#CLOUDFLARE_ACCOUNT_ID} (esperada: 32)"
           if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
-            echo "::error::CLOUDFLARE_ACCOUNT_ID must be the 32-character hexadecimal Account ID, not a token, URL, or API key."
+            echo "::error::CLOUDFLARE_ACCOUNT_ID debe ser el Account ID hexadecimal de 32 caracteres."
             exit 1
           fi
 
-      - name: Create queue if missing
+      - name: Comprobar o crear la cola
         run: |
           CLOUDFLARE_ACCOUNT_ID="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
           set -euo pipefail
@@ -50,12 +51,12 @@ jobs:
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "$API?per_page=100")
           if [[ "$STATUS" != "200" ]]; then
-            echo "::error::Cloudflare Queue list failed (HTTP $STATUS)"
+            echo "::error::No se pudieron consultar las colas de Cloudflare (HTTP $STATUS)."
             cat /tmp/acca-queue-list.json
             exit 1
           fi
           if jq -e '.result[]? | select(.queue_name == "acca-partidas")' /tmp/acca-queue-list.json >/dev/null; then
-            echo "Queue acca-partidas already exists"
+            echo "La cola acca-partidas ya existe."
           else
             STATUS=$(curl -sS -o /tmp/acca-queue-create.json -w '%{http_code}' \
               -X POST "$API" \
@@ -63,39 +64,39 @@ jobs:
               -H "Content-Type: application/json" \
               --data '{"queue_name":"acca-partidas"}')
             if [[ "$STATUS" != "200" && "$STATUS" != "201" ]]; then
-              echo "::error::Cloudflare Queue creation failed (HTTP $STATUS)"
+              echo "::error::No se pudo crear la cola de Cloudflare (HTTP $STATUS)."
               cat /tmp/acca-queue-create.json
               exit 1
             fi
             jq -e '.success == true' /tmp/acca-queue-create.json >/dev/null
-            echo "Queue acca-partidas created"
+            echo "Cola acca-partidas creada."
           fi
 
-      - name: Validate Worker JavaScript
+      - name: Validar sintaxis del Worker
         run: |
           node --check cloudflare/src/index.js
           node --check cloudflare/src/sheets.js
 
-      - name: Deploy Worker and Queue bindings
+      - name: Desplegar Worker y bindings
         working-directory: cloudflare
         run: |
           export CLOUDFLARE_ACCOUNT_ID="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
           npx --yes wrangler@4 deploy
 
-      - name: Configure Google Sheets service account for immediate publishing
+      - name: Configurar credenciales de Google Sheets
         working-directory: cloudflare
         env:
           GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
         run: |
           set -euo pipefail
           if [[ -z "$GOOGLE_CREDENTIALS_JSON" ]]; then
-            echo "::error::GOOGLE_CREDENTIALS_JSON is required for immediate Google Sheets publication"
+            echo "::error::Falta GOOGLE_CREDENTIALS_JSON para publicar en Google Sheets."
             exit 1
           fi
           export CLOUDFLARE_ACCOUNT_ID="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
           printf %s "$GOOGLE_CREDENTIALS_JSON" | npx --yes wrangler@4 secret put GOOGLE_CREDENTIALS_JSON
 
-      - name: Register Discord commands and verify API response
+      - name: Registrar y verificar comandos de Discord
         working-directory: cloudflare
         run: |
           set -euo pipefail
@@ -109,27 +110,27 @@ jobs:
               -X POST 'https://acca-discord-bot.lyanosongbo8.workers.dev/__register-commands' \
               -H "X-ACCA-Registration-Key: $REGISTRATION_KEY")
             if [[ "$STATUS" == "200" ]]; then break; fi
-            echo "Registration attempt $attempt: HTTP $STATUS; waiting for Worker secret propagation"
+            echo "Intento de registro $attempt: HTTP $STATUS; esperando la propagación del secreto."
             sleep 5
           done
           cat /tmp/acca-discord-register.json
           if [[ "$STATUS" != "200" ]] || ! jq -e '.ok == true and (.registered | index("jugador")) and (.registered | index("lista"))' /tmp/acca-discord-register.json >/dev/null; then
-            echo "::error::Discord slash-command registration failed (HTTP $STATUS)"
+            echo "::error::Falló el registro de los comandos de Discord (HTTP $STATUS)."
             exit 1
           fi
-          echo "Discord slash commands registered and verified"
+          echo "Comandos de Discord registrados y verificados."
           PUBLISH_STATUS=000
           for attempt in {1..6}; do
             PUBLISH_STATUS=$(curl --max-time 90 -sS -o /tmp/acca-publish.json -w '%{http_code}' \
               -X POST 'https://acca-discord-bot.lyanosongbo8.workers.dev/__publish' \
               -H "X-ACCA-Registration-Key: $REGISTRATION_KEY") || PUBLISH_STATUS=000
             if [[ "$PUBLISH_STATUS" == "200" ]] && jq -e '.ok == true' /tmp/acca-publish.json >/dev/null; then break; fi
-            echo "Sheets publication attempt $attempt: HTTP $PUBLISH_STATUS"
+            echo "Intento de publicación en Sheets $attempt: HTTP $PUBLISH_STATUS."
             sleep 5
           done
           if [[ "$PUBLISH_STATUS" != "200" ]] || ! jq -e '.ok == true' /tmp/acca-publish.json >/dev/null; then
-            echo "::error::Immediate Google Sheets publication failed"
+            echo "::error::Falló la publicación inmediata de Google Sheets."
             cat /tmp/acca-publish.json
             exit 1
           fi
-          echo "Archived match and player reports published in Google Sheets"
+          echo "Reportes de partidas y jugadores publicados en Google Sheets."
