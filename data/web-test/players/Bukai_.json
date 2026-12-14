@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "generated_at": "2026-12-14T16:24:26.993342Z",
+  "generated_at": "2026-12-14T21:06:39.317648Z",
   "player": {
     "alias": "Bukai_",
     "riot_id": "ブカイだ#ちょっと",
@@ -800,7 +800,11 @@
           "runes": {
             "primary_style": 8000,
             "keystone": 8008,
-            "secondary_style": 8100
+            "secondary_style": 8100,
+            "secondary_selections": [
+              8126,
+              8105
+            ]
           }
         },
         {
@@ -847,7 +851,11 @@
           "runes": {
             "primary_style": 8400,
             "keystone": 8437,
-            "secondary_style": 8300
+            "secondary_style": 8300,
+            "secondary_selections": [
+              8410,
+              8304
+            ]
           }
         },
         {
@@ -894,7 +902,11 @@
           "runes": {
             "primary_style": 8000,
             "keystone": 8005,
-            "secondary_style": 8400
+            "secondary_style": 8400,
+            "secondary_selections": [
+              8446,
+              8453
+            ]
           }
         },
         {
@@ -941,7 +953,11 @@
           "runes": {
             "primary_style": 8000,
             "keystone": 8008,
-            "secondary_style": 8300
+            "secondary_style": 8300,
+            "secondary_selections": [
+              8345,
+              8304
+            ]
           }
         },
         {
@@ -988,7 +1004,11 @@
           "runes": {
             "primary_style": 8300,
             "keystone": 8351,
-            "secondary_style": 8200
+            "secondary_style": 8200,
+            "secondary_selections": [
+              8226,
+              8210
+            ]
           }
         },
         {
@@ -1035,7 +1055,11 @@
           "runes": {
             "primary_style": 8000,
             "keystone": 8010,
-            "secondary_style": 8400
+            "secondary_style": 8400,
+            "secondary_selections": [
+              8444,
+              8242
+            ]
           }
         },
         {
@@ -1082,7 +1106,11 @@
           "runes": {
             "primary_style": 8000,
             "keystone": 8010,
-            "secondary_style": 8100
+            "secondary_style": 8100,
+            "secondary_selections": [
+              8126,
+              8106
+            ]
           }
         },
         {
@@ -1129,7 +1157,11 @@
           "runes": {
             "primary_style": 8100,
             "keystone": 8112,
-            "secondary_style": 8000
+            "secondary_style": 8000,
+            "secondary_selections": [
+              9111,
+              8017
+            ]
           }
         },
         {
@@ -1176,7 +1208,11 @@
           "runes": {
             "primary_style": 8000,
             "keystone": 8021,
-            "secondary_style": 8200
+            "secondary_style": 8200,
+            "secondary_selections": [
+              8236,
+              8234
+            ]
           }
         },
         {
@@ -1223,7 +1259,11 @@
           "runes": {
             "primary_style": 8200,
             "keystone": 8214,
-            "secondary_style": 8400
+            "secondary_style": 8400,
+            "secondary_selections": [
+              8473,
+              8453
+            ]
           }
         }
       ],
@@ -1314,7 +1354,11 @@
       "runes": {
         "primary_style": 8000,
         "keystone": 8008,
-        "secondary_style": 8300
+        "secondary_style": 8300,
+        "secondary_selections": [
+          8345,
+          8304
+        ]
       },
       "gold_earned": 12798,
       "damage_to_champions": 24251,
