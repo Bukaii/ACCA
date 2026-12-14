@@ -23,6 +23,12 @@ async function verified(request, body, key) {
     return crypto.subtle.verify("Ed25519",publicKey,hex(sig),new TextEncoder().encode(ts+body));
   } catch { return false; }
 }
+export function discordPublicKeyMatches(configuredKey, applicationKey) {
+  return /^[a-f0-9]{64}$/i.test(String(configuredKey || ""))
+    && /^[a-f0-9]{64}$/i.test(String(applicationKey || ""))
+    && configuredKey.toLowerCase() === applicationKey.toLowerCase();
+}
+
 export function validateAccaRoster(match,accounts) {
   const byPuuid=new Map(accounts.map(a=>[a.puuid,a.alias_key]));
   const teams=new Map([[100,new Set()],[200,new Set()]]);
@@ -313,6 +319,8 @@ async function registerCommands(env) {
     if(!res.ok) throw new Error("Discord HTTP "+res.status+": "+JSON.stringify(result).slice(0,220));
     return result;
   };
+  const application=await request("https://discord.com/api/v10/applications/@me","GET");
+  const publicKeyMatches=discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key);
   // Guild commands only. Remove our former global copies to avoid duplicates.
   const globalCommands=await request(root+"/commands","GET");
   for (const command of globalCommands) {
@@ -332,7 +340,11 @@ async function registerCommands(env) {
     results.push({guild_id:guild.id,commands:commands.map(c=>c.name)});
   }
   if(!results.length) throw new Error("Bot is not present in any Discord guild");
-  return results;
+  return {
+    guilds:results,
+    publicKeyMatches,
+    ...(publicKeyMatches?{}:{expectedPublicKey:application.verify_key||null})
+  };
 }
 export default {
   async scheduled(event,env,ctx) {
@@ -357,7 +369,14 @@ export default {
     }
     if (request.method!=="POST") return new Response("ACCA Discord Bot");
     const body=await request.text();
-    if (!await verified(request,body,env.DISCORD_PUBLIC_KEY)) return new Response("Unauthorized",{status:401});
+    if (!await verified(request,body,env.DISCORD_PUBLIC_KEY)) {
+      console.warn("Discord interaction signature verification failed", {
+        signaturePresent:Boolean(request.headers.get("X-Signature-Ed25519")),
+        timestampPresent:Boolean(request.headers.get("X-Signature-Timestamp")),
+        publicKeyConfigured:/^[a-f0-9]{64}$/i.test(env.DISCORD_PUBLIC_KEY||"")
+      });
+      return new Response("Unauthorized",{status:401});
+    }
     let interaction;
     try { interaction=JSON.parse(body); } catch { return new Response("Invalid JSON",{status:400}); }
     if (interaction.type===1) return json({type:1});
