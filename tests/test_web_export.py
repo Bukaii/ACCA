@@ -50,6 +50,8 @@ def test_exports_contract_and_types(tmp_path):
     assert player["performance"]["wins"] == 1
     assert player["radar"] and player["time_series"][0]["match_id"] == "MATCH_1"
     assert player["items"][0]["games"] == 1
+    assert player["champions"][0]["kda"] == 5.0
+    assert player["roles"][0]["kda"] == 5.0
     assert "puuid" not in player["player"]
 
 
