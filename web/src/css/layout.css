@@ -1,9 +1,9 @@
- .topbar {
+.topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
-.site-header {
+ .site-header {
   height: 58px;
   min-height: 58px;
   padding: 0;
@@ -16,7 +16,7 @@
   top: auto;
   z-index: 1;
 }
- .topbar-inner,
+.topbar-inner,
 .nav-inner {
   width: 100%;
   max-width: 1240px;
@@ -53,7 +53,7 @@
   gap: 5px;
   flex: 1;
 }
- .site-header nav a {
+.site-header nav a {
   position: relative;
   height: 100%;
   display: flex;
