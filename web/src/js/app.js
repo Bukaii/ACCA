@@ -357,13 +357,13 @@ const Assets = (() => {
 
   function plainDescription(value) {
     return String(value || "")
-      .replace(/<br\\s*\\/?\\s*>/gi, " ")
+      .replace(/<br\s*\\/?\s*>/gi, " ")
       .replace(/<[^>]*>/g, " ")
       .replace(/&nbsp;/gi, " ")
       .replace(/&amp;/gi, "&")
       .replace(/&quot;/gi, '"')
       .replace(/&#39;/g, "'")
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim();
   }
 
@@ -413,7 +413,7 @@ const Assets = (() => {
       label,
       description,
       number(meta.gold_total || 0) + " oro",
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
     return image(
       "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/item/" + itemId + ".png",
       className,
@@ -445,7 +445,7 @@ const Assets = (() => {
           "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
           "rune-icon",
           found.name,
-          [found.name, plainDescription(found.longDesc || found.shortDesc)].filter(Boolean).join("\\n"),
+          [found.name, plainDescription(found.longDesc || found.shortDesc)].filter(Boolean).join("\n"),
         )
       : emptySlot("rune-icon");
   }
@@ -457,7 +457,7 @@ const Assets = (() => {
           "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
           "rune-icon",
           found.name,
-          [found.name, plainDescription(found.description)].filter(Boolean).join("\\n"),
+          [found.name, plainDescription(found.description)].filter(Boolean).join("\n"),
         )
       : emptySlot("rune-icon");
   }
