@@ -1,6 +1,6 @@
 # Arquitectura ACCA
 
-Discord → Cloudflare Worker/Queues → Riot API → Supabase → exportación JSON → dashboard web en Cloudflare Pages.
+Discord → Cloudflare Worker/Queues → Riot API → Supabase → exportación JSON a GitHub → Cloudflare Pages conectado al repositorio `Bukaii/ACCA` (rama `main`), que ejecuta `scripts/build_dashboard.sh` y publica el dashboard.
 
 Supabase es la única fuente canónica. El dashboard web es la única salida de visualización.
 
