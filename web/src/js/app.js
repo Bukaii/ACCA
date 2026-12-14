@@ -939,9 +939,12 @@ function fillChampionPerformance(root, champions, matches = []) {
       cs_per_min: csPerMinute,
       details:
         (kda == null ? "—" : number(kda)) +
-        " KDA · " +
+        " " +
+        t("common.kdaSuffix") +
+        " · " +
         (csPerMinute == null ? "—" : number(csPerMinute)) +
-        " CS/m",
+        " " +
+        t("common.csPerMin"),
     };
   });
   appendProfileRows(root, rows, "champion", "16.1", "common.noChampions", 8);
