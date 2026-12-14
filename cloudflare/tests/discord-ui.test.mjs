@@ -39,7 +39,7 @@ test("todos los botones usan emojis Unicode compatibles con Discord", () => {
   );
 
   assert.ok(buttons.every(button => button.emoji?.name));
-  assert.ok(buttons.every(button => /\\p{Extended_Pictographic}/u.test(button.emoji.name)));
+  assert.ok(buttons.every(button => /\p{Extended_Pictographic}/u.test(button.emoji.name)));
   assert.ok(buttons.every(button => !["⌂", "⌘"].includes(button.emoji.name)));
 });
 
