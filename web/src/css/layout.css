@@ -3,7 +3,7 @@
   border-bottom: 1px solid var(--line);
 }
 
- .site-header {
+.site-header {
   height: 58px;
   min-height: 58px;
   padding: 0;
@@ -16,6 +16,12 @@
   top: auto;
   z-index: 1;
 }
+
+.site-header.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
 .topbar-inner,
 .nav-inner {
   width: 100%;
