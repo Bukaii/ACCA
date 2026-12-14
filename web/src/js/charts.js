@@ -9,6 +9,7 @@ function contextFor(canvas) {
   canvas.height = height * ratio;
   canvas.style.height = height + "px";
   const context = canvas.getContext("2d");
+  if (!context) return null;
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);
   return { context, width, height };
@@ -56,7 +57,11 @@ export function renderTimeline(canvas, series = []) {
     const y = top + chartHeight - barHeight;
     context.fillStyle = entry.result === "VICTORIA" ? "#22C55E" : "#EF4444";
     context.beginPath();
-    context.roundRect(x, y, barWidth, barHeight, 3);
+    if (typeof context.roundRect === "function") {
+      context.roundRect(x, y, barWidth, barHeight, 3);
+    } else {
+      context.rect(x, y, barWidth, barHeight);
+    }
     context.fill();
     if (index % Math.max(1, Math.ceil(series.length / 12)) === 0 || index === series.length - 1) {
       drawText(context, String(index + 1), x + barWidth / 2, height - 10);

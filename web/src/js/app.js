@@ -1687,6 +1687,7 @@ async function renderItemsTab(profile) {
 
 function renderProfileTab(tab) {
   if (!activeProfile) return;
+  status("");
   $$("[data-tab]").forEach((button) => {
     const active = button.dataset.tab === tab;
     button.setAttribute("aria-selected", String(active));
@@ -1699,15 +1700,19 @@ function renderProfileTab(tab) {
     $("#profile-performance-empty").hidden = matches.length > 0;
     const radar = asArray(activeProfile.radar);
     $("#profile-radar-empty").hidden = Boolean(radar.length);
-    renderTimeline($("#profile-performance-chart"), matches);
-    renderRadar($("#profile-radar"), radar, groupAverages, [
-      t("stats.kda"),
-      t("common.csPerMin"),
-      t("stats.goldPerMin"),
-      t("stats.damagePerMin"),
-      t("stats.vision"),
-      t("stats.kp"),
-    ]);
+    try {
+      renderTimeline($("#profile-performance-chart"), matches);
+      renderRadar($("#profile-radar"), radar, groupAverages, [
+        t("stats.kda"),
+        t("common.csPerMin"),
+        t("stats.goldPerMin"),
+        t("stats.damagePerMin"),
+        t("stats.vision"),
+        t("stats.kp"),
+      ]);
+    } catch (error) {
+      console.warn("ACCA profile charts unavailable:", error);
+    }
   } else if (tab === "champions") {
     renderChampionsTab(activeProfile);
   } else if (tab === "duos") {
