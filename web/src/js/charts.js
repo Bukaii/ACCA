@@ -92,14 +92,31 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
     y: top + chartHeight - (value / maximum) * chartHeight,
   }));
 
-  canvas.title = values
-    .map((value, index) => {
-      const matchDate = series[index].date_utc
-        ? new Date(series[index].date_utc).toLocaleDateString("es-UY")
-        : "Partida " + (index + 1);
-      return matchDate + " · " + metricLabels[metric] + ": " + numberFormat.format(value);
-    })
-    .join("\n");
+  const tooltipLabels = values.map((value, index) => {
+    const matchDate = series[index].date_utc
+      ? new Date(series[index].date_utc).toLocaleDateString("es-UY")
+      : "Partida " + (index + 1);
+    return matchDate + " · " + metricLabels[metric] + ": " + numberFormat.format(value);
+  });
+  canvas.title = tooltipLabels.join("\n");
+  canvas.__timelinePoints = points;
+  canvas.__timelineLabels = tooltipLabels;
+  if (!canvas.dataset.timelineTooltip) {
+    canvas.dataset.timelineTooltip = "true";
+    canvas.addEventListener("pointermove", (event) => {
+      const bounds = canvas.getBoundingClientRect();
+      const x = event.clientX - bounds.left;
+      const nearest = (canvas.__timelinePoints || []).reduce((best, point, index, all) => {
+        const distance = Math.abs(point.x - x);
+        return distance < best.distance ? { index, distance } : best;
+      }, { index: 0, distance: Infinity });
+      const label = canvas.__timelineLabels?.[nearest.index];
+      if (label) canvas.title = label;
+    });
+    canvas.addEventListener("pointerleave", () => {
+      canvas.title = (canvas.__timelineLabels || []).join("\n");
+    });
+  }
 
   for (let index = 0; index <= 4; index += 1) {
     const y = top + (chartHeight * index) / 4;
@@ -119,7 +136,7 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
   }
 
   const gradient = context.createLinearGradient(0, top, 0, top + chartHeight);
-  gradient.addColorStop(0, "rgba(0, 212, 255, 0.28)");
+  gradient.addColorStop(0, "rgba(0, 212, 255, 0.16)");
   gradient.addColorStop(1, "rgba(0, 212, 255, 0.015)");
   context.beginPath();
   context.moveTo(points[0].x, top + chartHeight);
@@ -145,9 +162,20 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
   context.lineCap = "round";
   context.stroke();
 
+  if (series.length === 1) {
+    context.save();
+    context.setLineDash([4, 4]);
+    context.strokeStyle = "rgba(0, 212, 255, 0.3)";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(left, points[0].y);
+    context.lineTo(width - right, points[0].y);
+    context.stroke();
+    context.restore();
+  }
   points.forEach((point, index) => {
     context.beginPath();
-    context.arc(point.x, point.y, 4, 0, Math.PI * 2);
+    context.arc(point.x, point.y, series.length === 1 ? 5 : 4, 0, Math.PI * 2);
     context.fillStyle = "#00D4FF";
     context.fill();
     context.strokeStyle = "#0B111B";

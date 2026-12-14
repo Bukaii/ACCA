@@ -158,9 +158,9 @@
         <th data-i18n="common.champion">Campeón</th>
         <th data-i18n="stats.games">Partidas</th>
         <th data-i18n="stats.record">W-L</th>
+        <th data-i18n="stats.kda">KDA</th>
         <th data-i18n="stats.winrate">Winrate</th>
         <th data-i18n="stats.wilson">Wilson 95%</th>
-        <th data-i18n="stats.kda">KDA</th>
       </tr>
     </template>
     <template id="tpl-ranking-head-duos">
@@ -169,6 +169,7 @@
         <th data-i18n="common.teammate">Compañero</th>
         <th data-i18n="stats.games">Partidas</th>
         <th data-i18n="stats.record">W-L</th>
+        <th data-i18n="stats.kda">KDA</th>
         <th data-i18n="stats.winrate">Winrate</th>
         <th data-i18n="stats.wilson">Wilson 95%</th>
         <th data-i18n="rankings.sample">Muestra</th>
@@ -180,6 +181,7 @@
         <th data-i18n="common.members">Integrantes</th>
         <th data-i18n="stats.games">Partidas</th>
         <th data-i18n="stats.record">W-L</th>
+        <th data-i18n="stats.kda">KDA</th>
         <th data-i18n="stats.winrate">Winrate</th>
         <th data-i18n="stats.wilson">Wilson 95%</th>
         <th data-i18n="rankings.sample">Muestra</th>
@@ -191,13 +193,13 @@
           <span class="rank-number" data-field="rank"> </span>
         </td>
         <td>
-          <a class="ranking-entity-link" data-field="href"> </a>
+          <span class="ranking-player-cell"><img class="ranking-avatar" data-field="avatar" alt="" /><span><a class="ranking-entity-link" data-field="href"></a><small class="ranking-role"><img data-field="roleIcon" alt="" /><span data-field="role"></span></small></span></span>
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
         <td data-field="kda"></td>
-        <td data-field="rate"></td>
-        <td data-field="wilson"></td>
+        <td><span class="ranking-rate-cell"><i class="ranking-rate-track"><b data-field="rateBar"></b></i><strong data-field="rate"></strong></span></td>
+        <td><span class="wilson-pill" data-field="wilson"></span></td>
       </tr>
     </template>
     <template id="tpl-ranking-row-champions">
@@ -206,13 +208,13 @@
           <span class="rank-number" data-field="rank"> </span>
         </td>
         <td>
-          <span data-field="name"> </span>
+          <span class="ranking-player-cell"><img class="ranking-avatar" data-field="avatar" alt="" /><strong data-field="name"></strong></span>
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
-        <td data-field="rate"></td>
-        <td data-field="wilson"></td>
         <td data-field="kda"></td>
+        <td><span class="ranking-rate-cell"><i class="ranking-rate-track"><b data-field="rateBar"></b></i><strong data-field="rate"></strong></span></td>
+        <td><span class="wilson-pill" data-field="wilson"></span></td>
       </tr>
     </template>
     <template id="tpl-ranking-row-duos">
@@ -221,12 +223,13 @@
           <span class="rank-number" data-field="rank"> </span>
         </td>
         <td>
-          <span data-field="name"> </span>
+          <span class="ranking-player-cell"><span class="ranking-member-avatars" data-field="avatars"></span><strong data-field="name"></strong></span>
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
-        <td data-field="rate"></td>
-        <td data-field="wilson"></td>
+        <td data-field="kda"></td>
+        <td><span class="ranking-rate-cell"><i class="ranking-rate-track"><b data-field="rateBar"></b></i><strong data-field="rate"></strong></span></td>
+        <td><span class="wilson-pill" data-field="wilson"></span></td>
         <td data-field="sample"></td>
       </tr>
     </template>
@@ -236,12 +239,13 @@
           <span class="rank-number" data-field="rank"> </span>
         </td>
         <td>
-          <span data-field="name"> </span>
+          <span class="ranking-player-cell"><span class="ranking-member-avatars" data-field="avatars"></span><strong data-field="name"></strong></span>
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
-        <td data-field="rate"></td>
-        <td data-field="wilson"></td>
+        <td data-field="kda"></td>
+        <td><span class="ranking-rate-cell"><i class="ranking-rate-track"><b data-field="rateBar"></b></i><strong data-field="rate"></strong></span></td>
+        <td><span class="wilson-pill" data-field="wilson"></span></td>
         <td data-field="sample"></td>
       </tr>
     </template>
@@ -264,7 +268,7 @@
     </template>
     <template id="tpl-ranking-empty">
       <tr>
-        <td colspan="7" data-i18n="empty.ranking">No hay datos para esta clasificación.</td>
+        <td colspan="8" data-i18n="empty.ranking">No hay datos para esta clasificación.</td>
       </tr>
     </template>
     <template id="tpl-test-mode">
@@ -278,13 +282,12 @@
     <template id="tpl-empty-inline">
       <p class="empty-inline" data-i18n="common.empty">Sin observaciones oficiales.</p>
     </template>
-    <template id="tpl-distribution-row">
-      <div class="role-row">
-        <span class="role-row-label" data-field="label"> </span>
-        <span class="bar-track">
-          <i data-field="bar"> </i>
-        </span>
-        <b data-field="value"> </b>
+    <template id="tpl-profile-role">
+      <div class="profile-role-row profile-data-row">
+        <span class="profile-row-share" data-field="bar"></span>
+        <span class="profile-role-icon"><img class="role-svg" data-field="src" alt="" /></span>
+        <span class="profile-row-main"><strong data-field="role"> </strong><small data-field="games"> </small></span>
+        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="record"> </small></b>
       </div>
     </template>
   </body>

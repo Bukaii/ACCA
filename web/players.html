@@ -116,34 +116,20 @@
     <template id="tpl-directory-player">
       <a class="player-card" data-field="href">
         <div class="player-card-top">
-          <img class="identity-avatar" data-field="avatar" alt="" />
+          <span class="directory-avatar" data-field="avatarHost"><img class="identity-avatar" data-field="avatar" alt="" /></span>
           <span class="player-card-name">
             <strong data-field="alias"> </strong>
             <small data-field="riotIds"> </small>
           </span>
         </div>
-        <div class="tag-row">
-          <span class="badge" data-field="role"> </span>
-          <span class="badge" data-field="games"> </span>
+        <div class="directory-role-line"><span class="directory-role-icon"><img data-field="roleIcon" alt="" /></span><strong data-field="role"></strong><small data-field="games"></small></div>
+        <div class="directory-performance">
+          <span class="directory-record" data-field="record"></span>
+          <span class="directory-rate"><i><b data-field="rateBar"></b></i><strong data-field="winrate"></strong></span>
+          <span class="directory-kda" data-field="kda"></span>
+          <span class="wilson-pill" data-field="wilson"></span>
         </div>
-        <div class="player-card-stats">
-          <div>
-            <span data-i18n="stats.record"> W - L </span>
-            <strong data-field="record"> </strong>
-          </div>
-          <div>
-            <span data-i18n="stats.winrate"> Winrate </span>
-            <strong data-field="winrate"> </strong>
-          </div>
-          <div>
-            <span data-i18n="stats.wilson"> Wilson 95% </span>
-            <strong data-field="wilson"> </strong>
-          </div>
-        </div>
-        <div class="card-footer">
-          <span data-field="kda"> </span>
-          <span data-i18n="common.viewProfile"> Ver perfil → </span>
-        </div>
+        <span class="directory-open" data-i18n="common.viewProfile">Ver perfil →</span>
       </a>
     </template>
     <template id="tpl-profile-summary">
