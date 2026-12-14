@@ -1687,6 +1687,7 @@ async function renderItemsTab(profile) {
 
 function renderProfileTab(tab) {
   if (!activeProfile) return;
+  status("");
   $$("[data-tab]").forEach((button) => {
     const active = button.dataset.tab === tab;
     button.setAttribute("aria-selected", String(active));
