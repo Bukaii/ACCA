@@ -650,6 +650,10 @@ function primaryRole(roles = []) {
     .sort((a, b) => (b.games || 0) - (a.games || 0))[0]?.role || "—";
 }
 
+function winrateClass(value) {
+  return Number(value) >= 60 ? "positive" : Number(value) >= 50 ? "neutral" : "negative";
+}
+
 function fillDistribution(root, rows, key) {
   if (!root) return;
   root.replaceChildren();
@@ -659,12 +663,52 @@ function fillDistribution(root, rows, key) {
     return;
   }
   const max = Math.max(1, ...rows.map((row) => Number(row.games) || 0));
-  rows.slice(0, 8).forEach((row) => {
+  rows.slice(0, 8).forEach((entry) => {
     const fragment = cloneTemplate("tpl-distribution-row");
-    const element = fragment.firstElementChild;
-    setText(element, "label", row[key]);
-    setText(element, "value", row.games);
-    setWidth(field(element, "bar"), (Number(row.games) / max) * 100);
+    const row = fragment.firstElementChild;
+    const role = key === "role";
+    const icon = field(row, "src");
+    const asset = role ? Assets.role(entry.role) : null;
+    if (role && asset?.src) {
+      setImage(icon, asset.src, entry.role);
+    } else if (!role && entry.champion) {
+      setImage(icon, Assets.champion(entry.champion, "16.1").src, entry.champion_name || entry.champion);
+    } else if (icon) {
+      icon.hidden = true;
+    }
+    setText(row, "label", role ? roleLabel(entry.role) : entry.champion_name || entry.champion);
+    setText(row, "games", number(entry.games) + " " + t("common.games"));
+    setText(row, "winrate", percent(entry.winrate_pct));
+    setText(row, "record", recordText(entry.wins, entry.losses));
+    field(row, "winrate")?.classList.add(winrateClass(entry.winrate_pct));
+    setWidth(field(row, "bar"), (Number(entry.games) / max) * 100);
+    root.append(fragment);
+  });
+}
+
+function roleLabel(role) {
+  return ({ TOP: "Top", JUNGLE: "Jungle", MIDDLE: "Mid", BOTTOM: "Bottom", UTILITY: "Support" })[role] || role || "—";
+}
+
+function fillChampionPerformance(root, champions) {
+  if (!root) return;
+  root.replaceChildren();
+  champions = asArray(champions).filter(Boolean);
+  if (!champions.length) {
+    createEmpty(root, "common.noChampions");
+    return;
+  }
+  const max = Math.max(1, ...champions.map((entry) => Number(entry.games) || 0));
+  champions.slice(0, 8).forEach((champion) => {
+    const fragment = cloneTemplate("tpl-champion-performance-row");
+    const row = fragment.firstElementChild;
+    setImage(field(row, "src"), Assets.champion(champion.champion, "16.1").src, champion.champion_name || champion.champion);
+    setText(row, "name", champion.champion_name || champion.champion);
+    setText(row, "details", number(champion.kda) + " KDA · " + number(champion.cs_per_min) + " CS/m");
+    setText(row, "winrate", percent(champion.winrate_pct));
+    setText(row, "record", recordText(champion.wins, champion.losses));
+    field(row, "winrate")?.classList.add(winrateClass(champion.winrate_pct));
+    setWidth(field(row, "bar"), (Number(champion.games) / max) * 100);
     root.append(fragment);
   });
 }
@@ -705,7 +749,7 @@ async function renderOverview() {
   $("#overview-timeline-empty").hidden = recentMatches.length > 0;
   renderTimeline($("#overview-timeline"), recentMatches);
   fillDistribution($("#role-distribution"), asArray(leaderboards.roles), "role");
-  fillDistribution($("#champion-distribution"), asArray(leaderboards.champions), "champion");
+  fillChampionPerformance($("#champion-distribution"), asArray(leaderboards.champions));
   const leaders = $("#overview-leaders");
   leaders.replaceChildren();
   const featured = asArray(leaderboards.players)
@@ -718,8 +762,15 @@ async function renderOverview() {
     row.href = playerHref(player.alias);
     setText(row, "rank", "#" + (index + 1));
     setText(row, "name", player.alias);
-    setText(row, "record", recordText(player.wins, player.losses));
+    setText(row, "record", recordText(player.wins, player.losses) + " · " + number(player.averages?.kda) + " KDA");
     setText(row, "value", percent(player.winrate_pct));
+    setText(row, "wilson", "W95 " + percent(player.wilson_min_95_pct));
+    field(row, "value")?.classList.add(winrateClass(player.winrate_pct));
+    const avatar = field(row, "avatar");
+    const profile = await load("players/" + encodeURIComponent(player.alias) + ".json").catch(() => null);
+    const identity = profile ? profileIdentity(profile, "16.1") : null;
+    if (identity?.src) setImage(avatar, identity.src, player.alias);
+    else avatar?.remove();
     leaders.append(fragment);
   });
   if (!featured.length) createEmpty(leaders, "common.noPlayers");
@@ -743,28 +794,17 @@ async function renderOverview() {
   });
   const recent = $("#recent-matches");
   recent.replaceChildren();
-  const matches = asArray(data.recent_matches).filter(Boolean);
+  const fullMatches = new Map(asArray(matchesData.matches).filter(Boolean).map((match) => [String(match.match_id), match]));
+  const matches = asArray(data.recent_matches).filter(Boolean).map((match) => {
+    const full = fullMatches.get(String(match.match_id));
+    return full ? { ...full, ...match, participants: asArray(full.participants), item_catalog: full.item_catalog || {} } : match;
+  });
   if (!matches.length) {
     createEmpty(recent, "common.noMatches");
   } else {
-    matches.slice(0, 8).forEach((match) => {
-      const fragment = cloneTemplate("tpl-recent-match");
-      const row = fragment.firstElementChild;
-      field(row, "result").replaceWith(createBadge(match.result));
-      setText(row, "matchId", match.match_id);
-      setText(row, "date", date(match.date_utc) + " · " + duration(match.duration_seconds));
-      setText(
-        row,
-        "players",
-        (match.acca_players || [])
-          .filter(Boolean)
-          .map((player) => player.alias)
-          .filter(Boolean)
-          .join(" · "),
-      );
-      setText(row, "champion", match.champion_name || match.champion || "");
-      recent.append(fragment);
-    });
+    await loadRunes(matches[0]?.patch || "16.1");
+    await Promise.all(matches.slice(0, 8).map(prepareMatchCatalog));
+    matches.slice(0, 8).forEach((match) => recent.append(appendMatchSummary(match)));
   }
 }
 
@@ -894,33 +934,38 @@ function fillDirectoryCard(entry) {
   const fragment = cloneTemplate("tpl-directory-player");
   const card = fragment.firstElementChild;
   card.href = playerHref(entry.alias);
-  const avatarImage = field(card, "avatar");
+  const avatar = field(card, "avatar");
   if (identity.src) {
-    setImage(avatarImage, identity.src, entry.alias);
-    avatarImage.addEventListener("error", () => {
-      if (identity.fallbackSrc && avatarImage.src !== identity.fallbackSrc) {
-        avatarImage.src = identity.fallbackSrc;
+    setImage(avatar, identity.src, entry.alias);
+    avatar.addEventListener("error", () => {
+      if (identity.fallbackSrc && avatar.src !== identity.fallbackSrc) {
+        avatar.src = identity.fallbackSrc;
         return;
       }
-      const fallback = document.createElement("span");
-      fallback.className = "identity-avatar-fallback";
-      fallback.textContent = entry.alias.slice(0, 2).toUpperCase();
-      avatarImage.replaceWith(fallback);
+      avatar.removeAttribute("src");
+      avatar.alt = entry.alias;
     }, { once: true });
   } else {
-    const fallback = document.createElement("span");
-    fallback.className = "identity-avatar-fallback";
-    fallback.textContent = entry.alias.slice(0, 2).toUpperCase();
-    avatarImage.replaceWith(fallback);
+    avatar.removeAttribute("src");
+    avatar.alt = entry.alias;
   }
   setText(card, "alias", entry.alias);
   setText(card, "riotIds", asArray(player.riot_ids).join(" · ") || "—");
-  setText(card, "role", roleName);
+  setText(card, "role", roleLabel(roleName));
+  const roleAsset = Assets.role(roleName);
+  setImage(field(card, "roleIcon"), roleAsset.src, roleName);
   setText(card, "games", number(performance.games) + " " + t("common.games"));
-  setText(card, "record", number(performance.wins) + " - " + number(performance.losses));
+  setText(card, "record", recordText(performance.wins, performance.losses));
   setText(card, "winrate", performance.games ? percent(performance.winrate_pct) : "—");
   setText(card, "wilson", performance.games ? percent(performance.wilson_min_95_pct) : "—");
-  setText(card, "kda", t("common.kdaSuffix") + " " + number(performance.averages?.kda));
+  setText(card, "kda", "KDA " + number(performance.averages?.kda));
+  field(card, "winrate")?.classList.add(winrateClass(performance.winrate_pct));
+  setWidth(field(card, "rateBar"), performance.games ? performance.winrate_pct : 0);
+  field(card, "kda")?.classList.add(
+    Number(performance.averages?.kda) >= 4 ? "kda-elite" :
+      Number(performance.averages?.kda) >= 3 ? "kda-strong" :
+        Number(performance.averages?.kda) >= 2 ? "kda-normal" : "kda-low",
+  );
   return fragment;
 }
 
