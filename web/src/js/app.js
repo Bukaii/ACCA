@@ -1470,7 +1470,7 @@ async function loadDirectory() {
   const params = new URLSearchParams(location.search);
   const initial =
     params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
-  if (initial) selectPlayer(initial, false);
+  if (initial) await selectPlayer(initial, false);\n  if (new URLSearchParams(location.search).get("captura") === "1" && activeProfile) {\n    document.documentElement.dataset.profileReady = "true";\n  }
 }
 
 function setProfileHeader(alias, profile) {
