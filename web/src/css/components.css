@@ -4261,8 +4261,18 @@ td {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.profile-utility-row[data-icon="destroyed"] .profile-utility-track i,
-.profile-utility-row[data-icon="score"] .profile-utility-track i,
+.profile-utility-row[data-icon="control"] .profile-utility-track i {
+  background: color-mix(in srgb, var(--violet) 18%, transparent);
+}
+
+.profile-utility-row[data-icon="destroyed"] .profile-utility-track i {
+  background: color-mix(in srgb, var(--loss) 18%, transparent);
+}
+
+.profile-utility-row[data-icon="score"] .profile-utility-track i {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
 .profile-utility-row[data-icon="turret"] .profile-utility-track i {
   background: color-mix(in srgb, var(--win) 18%, transparent);
 }
