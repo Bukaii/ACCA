@@ -7779,6 +7779,19 @@ td {
     gap: 2px;
     white-space: nowrap;
   }
+  .match-summary > .match-context-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    white-space: nowrap;
+  }
+
+  .match-summary > .match-context .match-duration,
+  .match-summary > .match-context .match-context-meta small {
+    white-space: nowrap;
+  }
+
 
   .match-summary > .match-champion {
     grid-column: 2;
@@ -7911,6 +7924,11 @@ td {
     gap: 10px;
     justify-self: end;
   }
+  .match-summary > .match-score .match-score-text {
+    align-items: flex-end;
+    text-align: right;
+  }
+
 
   .match-summary > .match-score .match-score-ring {
     width: 34px;
@@ -7927,6 +7945,10 @@ td {
     grid-template-columns: 44px minmax(165px, 1.3fr) 48px 185px minmax(110px, 0.9fr) minmax(110px, 0.9fr) minmax(160px, 1.2fr) 44px;
     align-items: center;
     gap: 8px;
+    width: 100%;
+    min-width: 980px;
+    box-sizing: border-box;
+    padding: 8px 12px;
   }
 
   .participant-columns-header > :nth-child(2) {
