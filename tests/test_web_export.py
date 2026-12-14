@@ -170,7 +170,8 @@ def test_builds_public_match_from_canonical_archives_without_private_ids():
     assert first["final_items"] == [6670, 1055, 3340, 0, 0, 0, 3340]
     assert first["summoner_spells"] == [4, 14]
     assert first["runes"] == {"primary_style": 8000, "keystone": 8005, "secondary_style": 8100}
-    assert document["participants"][0]["items"] == [{"id": 1055, "purchases": 1}]
+    assert {row["id"] for row in document["participants"][0]["items"]} == {1055, 3340, 6670}
+    assert next(row for row in document["participants"][0]["items"] if row["id"] == 1055)["purchases"] == 1
     assert document["builds"][0]["alias"] == "TestMember0"
     assert document["objectives"]["acca"]["dragon"]["kills"] == 2
     serialized = json.dumps(document, ensure_ascii=False)
