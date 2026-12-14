@@ -1325,6 +1325,11 @@ async function loadDirectory() {
             preferred_alias: entry.alias,
           };
         });
+        await Promise.all(
+          profile.matches
+            .filter((match) => asArray(match.participants).length)
+            .map(prepareMatchCatalog),
+        );
         const player = profile.player || (profile.player = {});
         player.alias = player.alias || entry.alias;
         player.riot_ids = asArray(player.riot_ids).length
