@@ -531,18 +531,6 @@ const Assets = (() => {
     });
   }
 
-  function style(id) {
-    const found = runeCatalog.styles.find((entry) => Number(entry.id) === Number(id));
-    if (!found?.icon) return emptySlot("rune-icon");
-    const description = plainDescription(found.description);
-    const node = image(
-      "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
-      "rune-icon",
-      found.name,
-    );
-    return withGameTooltip(node, { kind: "asset", name: found.name, description });
-  }
-
   function role(roleName) {
     const key = {
       TOP: "top",
@@ -604,7 +592,7 @@ const Assets = (() => {
     spellCatalog = new Map(Object.entries(data || {}));
   }
 
-  return { champion, item, spell, rune, style, role, objective, setRunes, setSpells, image, emptySlot };
+  return { champion, item, spell, rune, role, objective, setRunes, setSpells, image, emptySlot };
 })();
 
 const ITEM_STAT_DEFINITIONS = [
