@@ -20,7 +20,7 @@ _ITEM_CACHE: dict[str, dict[int, dict[str, Any]]] = {}
 
 
 def _load_ddragon_items(patch: str) -> dict[int, dict[str, Any]]:
-    match = re.match(r"(\\d+\\.\\d+)", str(patch))
+    match = re.match(r"(\d+\.\d+)", str(patch))
     patch = match.group(1) if match else str(patch)
     if patch in _ITEM_CACHE:
         return _ITEM_CACHE[patch]
