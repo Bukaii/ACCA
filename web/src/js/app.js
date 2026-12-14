@@ -1830,15 +1830,11 @@ function participantScore(participant) {
   );
 }
 
-function renderParticipant(participant, match, maxDamage, rank) {
+function renderParticipant(participant, match, maxDamage) {
   const fragment = cloneTemplate("tpl-participant-row");
   const row = fragment.firstElementChild;
   row.classList.toggle("is-active-player", Boolean(activeProfileAlias && participant.alias === activeProfileAlias));
   const patch = match.patch || "16.1";
-  setText(row, "rank", rank);
-  const rankNode = field(row, "rank");
-  rankNode.classList.toggle("mvp", rank === "MVP");
-  rankNode.classList.toggle("ace", rank === "ACE");
   const champion = Assets.champion(participant.champion_name || participant.champion, patch);
   setImage(field(row, "champion"), champion.src, participant.champion_name || "");
   const name = field(row, "name");
@@ -1872,22 +1868,6 @@ function renderParticipant(participant, match, maxDamage, rank) {
 function renderMatchDetail(match) {
   const fragment = cloneTemplate("tpl-match-detail");
   const participants = asArray(match.participants);
-  const ranked = participants.slice().sort((a, b) => participantScore(b) - participantScore(a));
-  const winner = participants.find((participant) => participant.win === true)?.team_id;
-  const firstWinner = ranked.find((participant) => participant.team_id === winner);
-  const firstLoser = ranked.find((participant) => participant.team_id !== winner);
-  const ordinal = (index) =>
-    index === 1 ? "2nd" : index === 2 ? "3rd" : index + 1 + "th";
-  const rankMap = new Map(
-    ranked.map((participant, index) => [
-      participant,
-      participant === firstWinner
-        ? t("common.mvp")
-        : participant === firstLoser
-          ? t("common.ace")
-          : ordinal(index),
-    ]),
-  );
   [100, 200].forEach((teamId) => {
     const team = fragment.querySelector('[data-team="' + teamId + '"]');
     if (!team) return;
@@ -1922,7 +1902,7 @@ function renderMatchDetail(match) {
       ...rows.map((player) => Number(player.damage_to_champions) || Number(player.damage) || 0),
     );
     rows.forEach((player) =>
-      host.append(renderParticipant(player, match, maxDamage, rankMap.get(player) || "—")),
+      host.append(renderParticipant(player, match, maxDamage)),
     );
   });
   return fragment;
