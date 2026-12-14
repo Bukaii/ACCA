@@ -481,8 +481,7 @@ async function load(path, fallback = {}) {
 async function loadOptional(path, fallback) {
   try {
     return await load(path, fallback);
-  } catch (error) {
-    console.warn("ACCA optional JSON unavailable; using derived data:", new URL(path, DATA_ROOT).href, error);
+  } catch {
     return typeof fallback === "function" ? fallback() : fallback;
   }
 }
@@ -1118,7 +1117,7 @@ function appendComparison(root, profile) {
   });
 }
 
-function appendMatchSummary(root, match, profileMode = false) {
+function appendMatchSummary(match, profileMode = false) {
   const templateId = profileMode ? "tpl-profile-match" : "tpl-match-row";
   const fragment = cloneTemplate(templateId);
   const row = fragment.firstElementChild;
