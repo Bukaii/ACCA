@@ -5880,6 +5880,9 @@ td {
 
 /* Mobile dashboard layout: keep match summaries and participant rows inside the viewport. */
 @media (max-width: 768px) {
+  .match-champion .match-runes {
+    display: none;
+  }
   .match-summary {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 44px auto;
@@ -7677,11 +7680,10 @@ td {
   .match-summary {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: 115px 175px 125px minmax(0, 1fr) 110px;
-    grid-template-rows: 48px 20px;
+    grid-template-columns: 110px 115px minmax(145px, 1fr) auto 95px;
     align-items: center;
-    gap: 3px 12px;
-    padding: 10px 16px;
+    gap: 14px;
+    padding: 12px 16px;
   }
   .match-summary-main,
   .match-summary-extras {
@@ -7689,7 +7691,7 @@ td {
   }
   .match-context {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1;
     min-width: 0;
     flex-direction: column;
     align-items: flex-start;
@@ -7711,19 +7713,42 @@ td {
   .match-champion {
     grid-column: 2;
     grid-row: 1;
+    position: relative;
     display: flex;
-    width: 175px;
-    height: 48px;
+    width: 115px;
+    height: 46px;
     min-width: 0;
+    flex: 0 0 115px;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 6px;
   }
   .match-champion .champion-icon {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
+    position: relative;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
     border-radius: 6px;
+  }
+  .match-champion .match-runes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .match-champion .match-spells,
+  .match-champion .match-rune-icons {
+    display: flex;
+    flex: 0 0 21px;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .match-champion .match-runes img {
+    display: block;
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    object-fit: contain;
   }
   .match-champion::before {
     content: attr(data-champion-level);
@@ -7741,15 +7766,7 @@ td {
     text-align: center;
   }
   .match-champion::after {
-    content: attr(data-champion-name);
-    display: block;
-    min-width: 0;
-    overflow: hidden;
-    color: #E5E7EB;
-    font-size: 11px;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    content: none;
   }
   .match-champion .match-role-icon {
     position: absolute;
@@ -7764,26 +7781,11 @@ td {
     border-radius: 50%;
     background: #111827;
   }
-  .match-runes {
-    grid-column: 2;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: repeat(4, 20px);
-    justify-content: start;
-    align-items: center;
-    gap: 5px;
-    padding-left: 56px;
-  }
-  .match-runes > img {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    object-fit: cover;
-  }
   .match-combat {
     grid-column: 3;
-    grid-row: 1 / span 2;
+    grid-row: 1;
     display: flex;
+    min-width: 0;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
@@ -7799,12 +7801,14 @@ td {
   }
   .match-build {
     grid-column: 4;
-    grid-row: 1 / span 2;
+    grid-row: 1;
     display: flex;
-    min-width: 0;
     align-items: center;
-    justify-content: flex-start;
     gap: 4px;
+    flex-shrink: 0;
+    width: auto;
+    min-width: max-content;
+    overflow: visible;
   }
   .match-build > * {
     width: 24px;
@@ -7815,7 +7819,8 @@ td {
   }
   .match-score {
     grid-column: 5;
-    grid-row: 1 / span 2;
+    grid-row: 1;
+    justify-self: end;
     display: flex;
     align-items: center;
     justify-content: flex-end;
