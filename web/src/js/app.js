@@ -1666,9 +1666,36 @@ function appendComparison(root, profile) {
   });
 }
 
-function appendMatchSummary(match, profileMode = false) {
-  const templateId = profileMode ? "tpl-profile-match" : "tpl-match-row";
-  const fragment = cloneTemplate(templateId);
+function renderBuild(container, participant, match, patch) {
+  if (!container) return;
+
+  const items = asArray(participant.final_items);
+  for (let index = 0; index < 7; index += 1) {
+    const slot = container.querySelector('[data-item-slot="' + index + '"]');
+    const itemId = Number(items[index]);
+    if (!slot || !Number.isFinite(itemId) || itemId <= 0) continue;
+
+    const asset = Assets.item(itemId, patch, match.item_catalog || {});
+    if (asset.tagName !== "IMG") continue;
+
+    asset.dataset.itemSlot = String(index);
+    asset.addEventListener(
+      "error",
+      () => {
+        const empty = document.createElement("div");
+        empty.className = "item-slot empty";
+        empty.dataset.itemSlot = String(index);
+        empty.setAttribute("aria-hidden", "true");
+        asset.replaceWith(empty);
+      },
+      { once: true },
+    );
+    slot.replaceWith(asset);
+  }
+}
+
+function appendMatchSummary(match) {
+  const fragment = cloneTemplate("tpl-match-row");
   const row = fragment.firstElementChild;
   const participants = asArray(match.participants).filter(Boolean);
   const own = participants.filter((participant) => participant?.is_acca);
@@ -1735,16 +1762,7 @@ function appendMatchSummary(match, profileMode = false) {
     );
     championGroup.append(runeContainer);
   }
-  const build = field(row, "build");
-  if (build) {
-    build.replaceChildren();
-    const items = asArray(primary.final_items);
-    for (let index = 0; index < 7; index += 1) {
-      const asset = Assets.item(items[index], patch, match.item_catalog || {});
-      asset.dataset.itemSlot = String(index);
-      build.append(asset);
-    }
-  }
+  renderBuild(field(row, "build"), primary, match, patch);
   const versus = field(row, "rival");
   if (versus) {
     setImage(
@@ -1841,33 +1859,7 @@ function renderParticipant(participant, match, maxDamage, rank) {
     const image = field(row, name);
     setAssetImage(image, asset);
   });
-  const items = asArray(participant.final_items);
-  for (let index = 0; index < 7; index += 1) {
-    const node = row.querySelector('[data-item-slot="' + index + '"]');
-    if (!node) continue;
-    const itemId = Number(items[index]);
-    const validItemId = Number.isFinite(itemId) && itemId > 0;
-    if (!validItemId) {
-      node.className = "item-slot empty";
-      node.removeAttribute("src");
-      node.removeAttribute("alt");
-      continue;
-    }
-    const asset = Assets.item(itemId, patch, match.item_catalog || {});
-    if (asset.tagName !== "IMG") {
-      node.className = "item-slot empty";
-      continue;
-    }
-    asset.dataset.itemSlot = String(index);
-    asset.addEventListener("error", () => {
-      const empty = document.createElement("div");
-      empty.className = "item-slot empty";
-      empty.dataset.itemSlot = String(index);
-      empty.setAttribute("aria-hidden", "true");
-      asset.replaceWith(empty);
-    }, { once: true });
-    node.replaceWith(asset);
-  }
+  renderBuild(row.querySelector(".match-build"), participant, match, patch);
   setText(row, "kills", number(participant.kills));
   setText(row, "deaths", number(participant.deaths));
   setText(row, "assists", number(participant.assists));
@@ -2020,7 +2012,7 @@ function renderProfileSummary(profile) {
       .slice(0, 10)
       .forEach((match) =>
         recentHistory.append(
-          appendMatchSummary({ ...match, preferred_alias: profile.player?.alias }, true),
+          appendMatchSummary({ ...match, preferred_alias: profile.player?.alias }),
         ),
       );
   return fragment;
@@ -2199,7 +2191,7 @@ function renderHistoryTab(profile) {
     );
     list.replaceChildren();
     if (!filtered.length) createEmpty(list, "common.noHistory");
-    else filtered.forEach((match) => list.append(appendMatchSummary(match, true)));
+    else filtered.forEach((match) => list.append(appendMatchSummary(match)));
   }
 
   search.addEventListener("input", render);
