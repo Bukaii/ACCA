@@ -4049,17 +4049,17 @@ tbody tr:last-child td {
   }
 
   .participant-detail {
-    grid-template-columns: 30px 28px minmax(85px, 1fr) 34px 144px 60px 64px minmax(70px, 1fr) 28px;
+    grid-template-columns: 26px 28px minmax(80px, 1fr) 34px 140px 58px 62px minmax(68px, 1fr) 26px;
     gap: 4px;
   }
 
   .participant-rank {
-    width: 30px;
+    width: 26px;
   }
 
   .participant-items {
-    width: 144px;
-    min-width: 144px;
+    width: 140px;
+    min-width: 140px;
     gap: 1px;
   }
 
