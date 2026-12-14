@@ -778,7 +778,9 @@ function profileAvatar(profile, patch) {
   const avatar = document.createElement("span");
   avatar.className = "identity-mark";
   const player = profile.player || {};
-  const iconId = Number(player.profile_icon_id ?? player.profileIconId ?? player.profile_icon ?? 0);
+  const iconId = Number(
+    player.profile_icon_id ?? player.profileIconId ?? player.profile_icon ?? player.profileIcon ?? 0,
+  );
   const mainChampion = asArray(profile.champions)[0]?.champion;
   const image = iconId > 0
     ? Assets.image(
@@ -1447,19 +1449,7 @@ function renderProfileSummary(profile) {
   appendUtility($('[data-list="utility"]', root), matches);
   setText(root, "utilityGames", matches.length + " " + t("profile.utilityGames"));
   setText(root, "observations", matches.length + " " + t("profile.observations"));
-  appendKpis($('[data-list="profileKpis"]', root), [
-    [performance.games ? percent(winrate) : "—", recordText(performance.wins, performance.losses)],
-    [
-      performance.games ? percent(performance.wilson_min_95_pct) : "—",
-      performance.games + " " + t("common.games"),
-    ],
-    [
-      performance.games ? number(averages.kda) : "—",
-      number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists),
-    ],
-    [number(averages.cs_per_min), number(averages.damage_per_min) + " " + t("stats.damagePerMin")],
-  ]);
-  appendComparison($('[data-list="comparison"]', root), profile);
+
   const recentHistory = $('[data-list="recentHistory"]', root);
   recentHistory.replaceChildren();
   if (!matches.length) createEmpty(recentHistory, "common.noHistory");
@@ -1538,6 +1528,9 @@ function renderChampionsTab(profile) {
       appendRate(field(row, "rate"), champion.winrate_pct);
       setText(row, "wilson", percent(champion.wilson_min_95_pct));
       setText(row, "kda", number(champion.kda) + " " + t("common.kdaSuffix"));
+      field(row, "kda").classList.toggle("kda-elite", Number(champion.kda) >= 4);
+      field(row, "kda").classList.toggle("kda-strong", Number(champion.kda) >= 3 && Number(champion.kda) < 4);
+      field(row, "kda").classList.toggle("kda-low", Number(champion.kda) < 2);
       setText(
         row,
         "kdaDetails",
@@ -1734,8 +1727,11 @@ async function renderItemsTab(profile) {
       rateValue.classList.add(item.winrate_pct >= 60 ? "positive" : item.winrate_pct >= 50 ? "neutral" : "negative");
       setText(row, "rate", percent(item.winrate_pct));
       setText(row, "record", item.wins != null ? recordText(item.wins, item.losses) : "—");
-      setText(row, "wilson", t("common.wilsonShort") + " " + percent(item.wilson_min_95_pct));
+      setText(row, "wilson", percent(item.wilson_min_95_pct));
       setText(row, "kda", number(item.kda));
+      field(row, "kda").classList.toggle("kda-elite", Number(item.kda) >= 4);
+      field(row, "kda").classList.toggle("kda-strong", Number(item.kda) >= 3 && Number(item.kda) < 4);
+      field(row, "kda").classList.toggle("kda-low", Number(item.kda) < 2);
       list.append(rowFragment);
     });
   }
