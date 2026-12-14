@@ -4237,7 +4237,7 @@ td {
 
 .participant-detail {
   display: grid;
-  grid-template-columns: 36px minmax(130px, 1.25fr) 46px minmax(0, 0.85fr) minmax(112px, 0.95fr) minmax(92px, 0.8fr) minmax(130px, 1.15fr) 40px;
+  grid-template-columns: 36px minmax(130px, 1.25fr) 46px minmax(158px, 1.1fr) minmax(112px, 0.95fr) minmax(92px, 0.8fr) minmax(130px, 1.15fr) 40px;
   align-items: center;
   gap: 7px;
   width: 100%;
@@ -4315,7 +4315,7 @@ td {
 .participant-items {
   display: flex;
   width: 100%;
-  min-width: 0;
+  min-width: 158px;
   align-items: center;
   gap: 3px;
   overflow: hidden;
@@ -4325,9 +4325,9 @@ td {
   display: block;
   width: 20px;
   height: 20px;
-  min-width: 0;
+  min-width: 20px;
   max-width: 20px;
-  flex: 1 1 20px;
+  flex: 0 0 20px;
   aspect-ratio: 1;
   border-radius: 3px;
   object-fit: cover;
@@ -4440,11 +4440,11 @@ td {
   .match-score-ring { width: 27px; height: 27px; flex-basis: 27px; }
 
   .participant-detail {
-    min-width: 760px;
-    grid-template-columns: 34px minmax(120px, 1.2fr) 42px minmax(0, 0.8fr) 106px 86px minmax(120px, 1fr) 36px;
+    min-width: 800px;
+    grid-template-columns: 34px minmax(120px, 1.2fr) 42px 158px 106px 86px minmax(120px, 1fr) 36px;
   }
 
-  .match-team { min-width: 760px; }
+  .match-team { min-width: 800px; }
 }
 
 @media (max-width: 768px) {
@@ -4491,6 +4491,4 @@ td {
   .team-total b { font-size: 10px; }
 
   .participant-detail {
-    min-width: 760px;
-  }
-}
+undefined
