@@ -143,6 +143,12 @@ const translations = {
   "profile.playedWith": "Jugado con",
   "profile.visionUtility": "Visión y utilidad",
   "profile.performancePerMatch": "Performance por partida",
+  "profile.recentMatches": "Últimas partidas",
+  "profile.viewAll": "Ver todas →",
+  "profile.metricKda": "KDA",
+  "profile.metricCs": "CS/m",
+  "profile.metricDamage": "Daño/m",
+  "profile.metricScore": "Score",
   "profile.radar": "Radar de rendimiento",
   "profile.groupComparison": "Comparativa con el grupo",
   "profile.teamsOfFive": "Equipos de cinco",
@@ -771,18 +777,36 @@ let groupAverages = {};
 function profileAvatar(profile, patch) {
   const avatar = document.createElement("span");
   avatar.className = "identity-mark";
-  const image = Assets.image(
-    "https://ddragon.leagueoflegends.com/cdn/" +
-      patchFor(patch) +
-      "/img/profileicon/" +
-      (Number(profile.player?.profile_icon_id) || 29) +
-      ".png",
-    "profile-icon",
-    "",
-  );
-  const level = document.createElement("i");
-  level.textContent = number(profile.player?.summoner_level || 0);
-  avatar.append(image, level);
+  const player = profile.player || {};
+  const iconId = Number(player.profile_icon_id ?? player.profileIconId ?? player.profile_icon ?? 0);
+  const mainChampion = asArray(profile.champions)[0]?.champion;
+  const image = iconId > 0
+    ? Assets.image(
+        "https://ddragon.leagueoflegends.com/cdn/" +
+          patchFor(patch) +
+          "/img/profileicon/" +
+          iconId +
+          ".png",
+        "profile-icon",
+        "",
+      )
+    : Assets.champion(mainChampion, patch);
+  if (image) {
+    image.classList.add("profile-avatar-image");
+    if (iconId > 0) {
+      image.addEventListener("error", () => {
+        const fallback = Assets.champion(mainChampion, patch);
+        image.src = fallback.src;
+      }, { once: true });
+    }
+    avatar.append(image);
+  }
+  const levelValue = Number(player.summoner_level ?? player.summonerLevel ?? 0);
+  if (levelValue > 0) {
+    const level = document.createElement("i");
+    level.textContent = number(levelValue);
+    avatar.append(level);
+  }
   return avatar;
 }
 
@@ -1741,20 +1765,25 @@ function renderProfileTab(tab) {
     $("#player-profile-content").replaceChildren(fragment);
     const matches = asArray(activeProfile.matches);
     $("#profile-performance-empty").hidden = matches.length > 0;
-    const radar = asArray(activeProfile.radar);
-    $("#profile-radar-empty").hidden = Boolean(radar.length);
+    const metricButtons = $$("[data-chart-metric]");
+    let selectedMetric = "kda";
+    const drawPerformance = () =>
+      renderTimeline($("#profile-performance-chart"), matches, selectedMetric);
+    metricButtons.forEach((button) =>
+      button.addEventListener("click", () => {
+        selectedMetric = button.dataset.chartMetric;
+        metricButtons.forEach((entry) => {
+          const selected = entry === button;
+          entry.classList.toggle("is-active", selected);
+          entry.setAttribute("aria-pressed", String(selected));
+        });
+        drawPerformance();
+      }),
+    );
     try {
-      renderTimeline($("#profile-performance-chart"), matches);
-      renderRadar($("#profile-radar"), radar, groupAverages, [
-        t("stats.kda"),
-        t("common.csPerMin"),
-        t("stats.goldPerMin"),
-        t("stats.damagePerMin"),
-        t("stats.vision"),
-        t("stats.kp"),
-      ]);
+      drawPerformance();
     } catch (error) {
-      console.warn("ACCA profile charts unavailable:", error);
+      console.warn("ACCA profile chart unavailable:", error);
     }
   } else if (tab === "champions") {
     renderChampionsTab(activeProfile);
