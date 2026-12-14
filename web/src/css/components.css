@@ -3999,7 +3999,7 @@ td {
   .match-score-ring { width: 36px; height: 36px; flex-basis: 36px; }
 
   .participant-detail {
-    grid-template-columns: 30px 8px minmax(135px, 1fr) 7px 42px 8px 97px 7px 78px 7px 78px 7px minmax(96px, 1fr);
+    grid-template-columns: 30px 8px minmax(135px, 1fr) 7px 42px 8px 97px 12px 78px 12px 78px 12px minmax(96px, 1fr);
     gap: 0;
     padding: 6px 9px;
   }
