@@ -4559,3 +4559,8 @@ tbody tr:last-child td {
 @media (max-width: 1100px) { .match-summary { min-width: 723px; } }
 @media (max-width: 900px) { .profile-left { width: 300px; min-width: 300px; flex-basis: 300px; } }
 @media (max-width: 700px) { .profile-left { width: 100%; min-width: 0; flex-basis: auto; } .match-summary { min-width: 723px; } .match-detail { overflow-x: auto; } .match-team { min-width: 760px; } }
+
+.player-profile-grid { grid-template-columns: 340px minmax(0, 1fr); }
+.team-total-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 900px) { .player-profile-grid { grid-template-columns: 300px minmax(0, 1fr); } }
+@media (max-width: 700px) { .player-profile-grid { grid-template-columns: 1fr; } }
