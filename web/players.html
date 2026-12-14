@@ -47,7 +47,13 @@
           <span class="identity-mark" id="player-avatar"></span>
           <div><p class="eyebrow" data-i18n="players.profile">PERFIL ACCA</p><h1 id="player-name">—</h1><p id="player-riot-id" class="muted">—</p><div id="player-tags" class="tag-row"></div></div>
         </div>
-        <div id="player-hero-stats" class="hero-stats"></div>
+        <div id="player-hero-stats" class="hero-stats">
+          <div class="metric-box"><span data-i18n="stats.winrate">Winrate</span><strong data-field="winrate"></strong><small data-field="winrateNote"></small></div>
+          <div class="metric-box"><span data-i18n="stats.wilson">Wilson 95%</span><strong data-field="wilson"></strong><small data-field="wilsonNote"></small></div>
+          <div class="metric-box"><span data-i18n="stats.kda">KDA</span><strong data-field="kda"></strong><small data-field="kdaNote"></small></div>
+          <div class="metric-box"><span data-i18n="stats.games">Partidas</span><strong data-field="games"></strong><small data-field="gamesNote"></small></div>
+          <div class="metric-box"><span data-i18n="stats.record">W - L</span><strong data-field="record"></strong><small data-field="recordNote"></small></div>
+        </div>
       </header>
       <nav class="player-tabs tabs" role="tablist" aria-label="Secciones del perfil">
         <button class="tab" data-tab="summary" aria-selected="true" data-i18n="tabs.summary">Resumen</button>
@@ -98,11 +104,23 @@
         <section class="panel"><div class="panel-head"><h2 data-i18n="profile.visionUtility">Visión y utilidad</h2><span class="meta" data-field="utilityGames"></span></div><div class="panel-body profile-utility-list" data-list="utility"></div></section>
       </aside>
       <div class="profile-right">
-        <div class="kpi-grid" data-list="profileKpis"></div>
+        <div class="kpi-grid" data-list="profileKpis">
+          <article class="kpi"><span class="kpi-label" data-i18n="stats.winrate">Winrate</span><strong class="kpi-value" data-field="winrate"></strong><p class="kpi-note" data-field="winrateNote"></p></article>
+          <article class="kpi"><span class="kpi-label" data-i18n="stats.wilson">Wilson 95%</span><strong class="kpi-value" data-field="wilson"></strong><p class="kpi-note" data-field="wilsonNote"></p></article>
+          <article class="kpi"><span class="kpi-label" data-i18n="stats.kda">KDA</span><strong class="kpi-value" data-field="kda"></strong><p class="kpi-note" data-field="kdaNote"></p></article>
+          <article class="kpi"><span class="kpi-label" data-i18n="stats.csPerMin">CS/min</span><strong class="kpi-value" data-field="cs"></strong><p class="kpi-note" data-field="csNote"></p></article>
+        </div>
         <section class="panel"><div class="panel-head"><h2 data-i18n="profile.performancePerMatch">Performance por partida</h2><span class="meta" data-field="observations"></span></div><div class="panel-body"><canvas id="profile-performance-chart" class="chart-area"></canvas><p id="profile-performance-empty" class="empty-inline" hidden data-i18n="common.noMatches">No hay partidas para mostrar.</p></div></section>
         <div class="profile-panels">
           <section class="panel"><div class="panel-head"><h2 data-i18n="profile.radar">Radar de rendimiento</h2></div><div class="panel-body"><canvas id="profile-radar" class="radar-chart"></canvas><p id="profile-radar-empty" class="empty-inline" hidden data-i18n="common.noMatches">No hay partidas para mostrar.</p><div id="profile-radar-legend" class="radar-legend"><span><i class="legend-dot"></i><span data-i18n="profile.player">Jugador</span></span><span><i class="legend-dot group"></i><span data-i18n="profile.group">Media grupo</span></span></div></div></section>
-          <section class="panel"><div class="panel-head"><h2 data-i18n="profile.groupComparison">Comparativa con el grupo</h2></div><div class="panel-body" data-list="comparison"></div></section>
+          <section class="panel"><div class="panel-head"><h2 data-i18n="profile.groupComparison">Comparativa con el grupo</h2></div><div class="panel-body profile-comparison" data-list="comparison">
+            <div class="summary-line"><span data-i18n="stats.kda">KDA</span><strong data-field="kda"></strong></div>
+            <div class="summary-line"><span data-i18n="stats.csPerMin">CS/min</span><strong data-field="cs"></strong></div>
+            <div class="summary-line"><span data-i18n="stats.goldPerMin">Oro/min</span><strong data-field="gold"></strong></div>
+            <div class="summary-line"><span data-i18n="stats.damagePerMin">Daño/min</span><strong data-field="damage"></strong></div>
+            <div class="summary-line"><span data-i18n="stats.visionPerMin">Visión/min</span><strong data-field="vision"></strong></div>
+            <div class="summary-line"><span data-i18n="stats.kp">KP%</span><strong data-field="kp"></strong></div>
+          </div></section>
         </div>
         <section class="panel"><div class="panel-head"><h2 data-i18n="tabs.history">Historial</h2><a class="section-link" href="./matches.html" data-i18n="common.allMatches">Todas las partidas</a></div><div class="match-list" data-list="recentHistory"></div></section>
       </div>
