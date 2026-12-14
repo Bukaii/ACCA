@@ -2035,8 +2035,6 @@ tbody tr:last-child td {
   gap:3px
 }
 
-.participant-detail .build-main .item-icon,.participant-detail .build-main .ic¢ëiºÛkºwµç_ºYhºÚn¶Æ¯yÛhþiíýø¥zÏÜ¢jh²*?¢ëiºßÛjÈ\j·lµÚ.¶ÜmFéÜjßæßßW¬ýÊ&¦"£ú.¶­ý¶¬Æ«vË]¢ëmÆÛh¾'°¶ºYhºÚn¶î±è^iÙõÓOæßßW¬ýÊ&¦"£ú.¶­ý¶¬Æ«vË]¢ëmÆßíj)g×M? {
-  ~)^³÷(,èºÚn·öÚ²­Û-v­·m¢øÂ«¶Ê
 
 /* Match detail: dense nine-column participant grid, no horizontal overflow. */
 .match-detail,.match-team{min-width:0;overflow:hidden}
@@ -2155,3 +2153,126 @@ tbody tr:last-child td {
 .profile-compact-row>img.profile-champion-icon{width:32px;height:32px}
 .profile-compact-row>img.profile-teammate-icon{width:30px;height:30px}
 .profile-role-row>.role-svg{width:18px;height:18px}
+
+
+/* Canvas charts are sized by the drawing layer and follow the available panel width. */
+.chart-area canvas,
+.radar-chart canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Hydrated directory and match rows. */
+.identity-avatar {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 9px;
+  object-fit: cover;
+  background: #172130;
+}
+
+.participant-profile {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.participant-profile img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.participant-profile i {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: #080C12;
+  color: #F8FAFC;
+  font: 700 7px var(--font-mono);
+  font-style: normal;
+}
+
+.participant-meta {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.participant-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.participant-meta small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.participant-meta .role-svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.profile-role-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.profile-role-tag .role-svg {
+  width: 13px;
+  height: 13px;
+}
+
+.item-row .item-cell {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.item-row .item-games,
+.item-row .item-winrate,
+.item-row .item-wilson,
+.item-row .item-kda {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.item-row .item-wilson {
+  justify-self: stretch;
+}
+
+.profile-compact-row > img.profile-champion-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.profile-compact-row > img.profile-teammate-icon {
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 700px) {
+  .participant-profile,
+  .participant-profile img {
+    width: 21px;
+    height: 21px;
+  }
+}
