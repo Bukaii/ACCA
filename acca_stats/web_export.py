@@ -80,6 +80,17 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
     matches = []
     player_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     identities: dict[str, dict[str, Any]] = {}
+    for registered in source.get("players") or []:
+        alias = _alias(registered.get("alias"))
+        riot_ids = sorted({
+            str(value).strip() for value in (registered.get("riot_ids") or [])
+            if value and str(value).strip()
+        })
+        riot_id = str(registered.get("riot_id") or "").strip() or (riot_ids[0] if riot_ids else None)
+        identities[alias] = {
+            "alias": alias, "riot_id": riot_id,
+            "riot_ids": riot_ids or ([riot_id] if riot_id else []),
+        }
     duos: dict[tuple[str, str], list[str]] = defaultdict(list)
     teams: dict[tuple[str, ...], list[str]] = defaultdict(list)
     champions: dict[str, list[str]] = defaultdict(list)
@@ -109,7 +120,15 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
                 "champion": champion, "role": role, **stats,
             }
             player_rows[alias].append(row)
-            identities.setdefault(alias, {"alias": alias, "riot_id": participant.get("riot_id")})
+            identity = identities.setdefault(alias, {
+                "alias": alias, "riot_id": participant.get("riot_id"),
+                "riot_ids": [participant.get("riot_id")] if participant.get("riot_id") else [],
+            })
+            riot_id = str(participant.get("riot_id") or "").strip()
+            if riot_id and riot_id not in identity["riot_ids"]:
+                identity["riot_ids"].append(riot_id)
+            if not identity.get("riot_id") and riot_id:
+                identity["riot_id"] = riot_id
             if champion:
                 champions[champion].append(result)
             if role != "UNKNOWN":
@@ -150,7 +169,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
     matches.sort(key=lambda row: (str(row.get("date_utc") or ""), row["match_id"]), reverse=True)
     player_docs = {}
     player_leaderboard = []
-    for alias, rows in sorted(player_rows.items()):
+    for alias in sorted(identities):
+        rows = player_rows.get(alias, [])
         rows.sort(key=lambda row: (str(row.get("date_utc") or ""), row["match_id"]))
         performance = _aggregate(rows)
         averages = performance["averages"]
@@ -200,7 +220,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
             "teams_of_five": sorted(team_rows, key=lambda row: (-row["games"], row["aliases"])),
             "matches": rows,
         }
-        player_leaderboard.append({"alias": alias, **performance})
+        if rows:
+            player_leaderboard.append({"alias": alias, **performance})
 
     def grouped_leaderboard(groups: dict[str, list[str]], field: str) -> list[dict[str, Any]]:
         rows = [
@@ -224,7 +245,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
     overview = {
         "schema_version": SCHEMA_VERSION, "generated_at": generated_at,
         "status": "READY" if matches else "EMPTY",
-        "matches_count": len(matches), "players_count": len(player_docs),
+        "matches_count": len(matches), "players_count": len(player_rows),
+        "registered_players_count": len(player_docs),
         "metrics": _aggregate(team_matches), "recent_matches": matches[:5],
     }
     leaderboards = {
@@ -232,6 +254,12 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
         "players": sorted(player_leaderboard, key=lambda row: (
             -row["wilson_min_95_pct"], -row["games"], row["alias"]
         )),
+        "registered_players": [
+            {"alias": alias, "riot_id": identity.get("riot_id"),
+             "riot_ids": identity.get("riot_ids") or [],
+             "games": len(player_rows.get(alias, []))}
+            for alias, identity in sorted(identities.items(), key=lambda item: item[0].casefold())
+        ],
         "champions": grouped_leaderboard(champions, "champion"),
         "roles": grouped_leaderboard(roles, "role"),
         "duos": [
