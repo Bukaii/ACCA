@@ -101,7 +101,7 @@
             <img class="match-role-icon" data-field="role" alt="" />
           </span>
           <span class="match-combat">
-            <b data-field="combat"> </b>
+            <b data-field="combat"><span data-field="kills"> </span> / <i data-field="deaths"> </i> / <span data-field="assists"> </span></b>
             <small data-field="kda"> </small>
             <small data-field="kp"> </small>
           </span>
@@ -168,7 +168,7 @@
                 <b data-field="inhibitor"> </b>
               </span>
             </div>
-            <span class="team-totals"><span class="team-total"><b data-field="kills"> </b><small data-i18n="stats.kills">Kills</small></span><span class="team-total"><b data-field="gold"> </b><small data-i18n="stats.totalGold">Oro total</small></span></span>
+            <span class="team-totals"><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 3 11 11M5 2l2 2-3 3-2-2M14 11l-2 3-2-2 3-3"/></svg><b data-field="kills"> </b><small data-i18n="stats.kills">Kills</small></span><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4v8M10 6H7a1 1 0 0 0 0 2h2a1 1 0 0 1 0 2H6"/></svg><b data-field="gold"> </b><small data-i18n="stats.totalGold">Oro total</small></span></span>
           </header>
           <div class="team-participants"></div>
         </section>
