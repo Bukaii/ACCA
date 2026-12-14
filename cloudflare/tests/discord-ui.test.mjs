@@ -13,8 +13,15 @@ import {
 test("registra los comandos visuales sin eliminar los comandos operativos", () => {
   assert.deepEqual(
     ACCA_COMMANDS.map(command => command.name),
-    ["acca", "ayuda", "partida", "jugador", "lista"]
+    ["acca", "ayuda", "partida", "jugador", "lista", "perfil"]
   );
+});
+
+test("el comando perfil solicita un alias y está disponible para generar la captura", () => {
+  const command = ACCA_COMMANDS.find(entry => entry.name === "perfil");
+  assert.ok(command);
+  assert.equal(command.options[0].name, "alias");
+  assert.equal(command.options[0].required, true);
 });
 
 test("el dashboard tiene identidad, jerarquía y navegación en dos niveles", () => {

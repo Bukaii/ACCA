@@ -1,3 +1,4 @@
+import puppeteer from "@cloudflare/puppeteer";
 import { discordPublicKeyMatches, verified } from "./discord-signature.mjs";
 import {
   ACCA_COMMANDS,
@@ -261,6 +262,75 @@ async function registerPlayer(env,aliasInput,riotInput) {
   const count=(await accountsRes.json()).length;
   return (existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización.");
 }
+async function sendProfileImage(env, interaction, alias) {
+  const appId = interaction.application_id;
+  const token = interaction.token;
+  const filename = "acca-perfil-" + alias.replace(/[^\p{L}\p{N}._-]/gu, "-").slice(0, 48) + ".png";
+  let browser;
+  try {
+    browser = await puppeteer.launch(env.BROWSER);
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1600, height: 1100, deviceScaleFactor: 1 });
+    const profileUrl = "https://acca-8k9.pages.dev/players.html?jugador="
+      + encodeURIComponent(alias) + "&captura=1";
+    await page.goto(profileUrl, { waitUntil: "networkidle2", timeout: 60000 });
+    await page.waitForSelector("#player-profile-view:not([hidden])", { timeout: 30000 });
+    await page.waitForFunction(
+      () => document.documentElement.dataset.profileReady === "true",
+      { timeout: 30000 }
+    );
+    await page.addStyleTag({ content: [
+      "html,body{width:1600px!important;min-width:1600px!important;background:#07090D!important;}",
+      ".site-header,.page-footer,.player-tabs,#player-directory-back,#page-status{display:none!important;}",
+      ".page-shell{width:100%!important;max-width:none!important;margin:0!important;padding:28px 36px!important;}",
+      "#player-profile-view{display:block!important;}",
+      "#player-profile-content{display:block!important;}",
+      ".profile-capture-stack{display:grid;gap:40px;}",
+      ".profile-capture-section{break-inside:avoid;}",
+      "*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}"
+    ].join("\n") });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      const images = Array.from(document.images);
+      images.forEach(image => { image.loading = "eager"; });
+      await Promise.all(images.map(image => {
+        if (image.complete) return Promise.resolve();
+        return new Promise(resolve => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+        });
+      }));
+    });
+    const image = await page.screenshot({ type: "png", fullPage: true });
+    const form = new FormData();
+    form.append("payload_json", JSON.stringify({
+      content: "Perfil ACCA de **" + alias + "**.",
+      attachments: [{ id: 0, filename }]
+    }));
+    form.append("files[0]", new Blob([image], { type: "image/png" }), filename);
+    const response = await fetch(
+      "https://discord.com/api/v10/webhooks/" + appId + "/" + token + "/messages/@original",
+      { method: "PATCH", body: form }
+    );
+    if (!response.ok) {
+      throw new Error("Discord attachment upload HTTP " + response.status);
+    }
+  } catch (error) {
+    console.error("ACCA profile image generation failed", String(error));
+    await fetch(
+      "https://discord.com/api/v10/webhooks/" + appId + "/" + token + "/messages/@original",
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: "No se pudo generar la imagen del perfil de **" + alias + "**. Revisá que el alias exista y volvé a intentar."
+        })
+      }
+    );
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+  }
+}
 async function listPlayers(env) {
   const [playersRes,accountsRes]=await Promise.all([
     supa(env,"/rest/v1/acca_players?select=alias_key,alias&order=alias.asc"),
@@ -339,7 +409,7 @@ export default {
       syncRegisteredProfiles(env)
     ]));
   },
-  async fetch(request,env) {
+  async fetch(request,env,ctx) {
     const url=new URL(request.url);
     if (request.method==="POST" && url.pathname==="/__register-commands") {
       const token=request.headers.get("X-ACCA-Registration-Key")||"";
@@ -397,6 +467,17 @@ export default {
       return json({type:4,data:{content:"Comando no reconocido.",flags:64}});
     if (interaction.data.name==="acca") return json(createDashboardResponse());
     if (interaction.data.name==="ayuda") return json(createHelpResponse());
+    if (interaction.data.name==="perfil") {
+      const alias=interaction.data.options?.find(x=>x.name==="alias")?.value;
+      if (!interaction.guild_id || !String(alias||"").trim()) {
+        return json({type:4,data:{content:"Indicá un alias válido dentro del servidor.",flags:64}});
+      }
+      if (!env.BROWSER) {
+        return json({type:4,data:{content:"La generación de imágenes todavía no está disponible.",flags:64}});
+      }
+      ctx.waitUntil(sendProfileImage(env,interaction,String(alias).trim()));
+      return json({type:5,data:{flags:64}});
+    }
     const allowed=(env.DISCORD_ALLOWED_ROLE_IDS||"").split(",").map(x=>x.trim()).filter(Boolean);
     const roles=interaction.member?.roles||[];
     const administrator=(BigInt(interaction.member?.permissions||"0")&8n)!==0n;

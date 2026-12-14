@@ -1,0 +1,1 @@
+{"name":"acca-discord-worker","private":true,"type":"module","dependencies":{"@cloudflare/puppeteer":"^1.0.0"}}
