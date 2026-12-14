@@ -93,8 +93,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         }
     duos: dict[tuple[str, str], list[str]] = defaultdict(list)
     teams: dict[tuple[str, ...], list[str]] = defaultdict(list)
-    champions: dict[str, list[str]] = defaultdict(list)
-    roles: dict[str, list[str]] = defaultdict(list)
+    champions: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    roles: dict[str, list[dict[str, Any]]] = defaultdict(list)
     player_items: dict[str, dict[str, dict[str, Any]]] = defaultdict(
         lambda: defaultdict(lambda: {"match_ids": set(), "purchases": 0})
     )
@@ -130,9 +130,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             if not identity.get("riot_id") and riot_id:
                 identity["riot_id"] = riot_id
             if champion:
-                champions[champion].append(result)
+                champions[champion].append({"result": result, "kda": stats["kda"]})
             if role != "UNKNOWN":
-                roles[role].append(result)
+                roles[role].append({"result": result, "kda": stats["kda"]})
             for item in participant.get("items") or []:
                 if isinstance(item, dict):
                     name = str(item.get("name") or item.get("id") or "").strip()
@@ -183,9 +183,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         role_groups: dict[str, list[str]] = defaultdict(list)
         for row in rows:
             if row["champion"]:
-                champion_groups[row["champion"]].append(row["result"])
+                champion_groups[row["champion"]].append(row)
             if row["role"] != "UNKNOWN":
-                role_groups[row["role"]].append(row["result"])
+                role_groups[row["role"]].append(row)
         duo_rows = [
             {"alias": pair[0] if pair[1] == alias else pair[1],
              **_record(len(values), values.count("VICTORIA"))}
@@ -209,11 +209,13 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 )}
             } for row in rows],
             "champions": [
-                {"champion": name, **_record(len(values), values.count("VICTORIA"))}
+                {"champion": name, **_record(len(values), sum(row["result"] == "VICTORIA" for row in values)),
+                 "kda": round(sum(row["kda"] for row in values) / len(values), 2)}
                 for name, values in sorted(champion_groups.items())
             ],
             "roles": [
-                {"role": name, **_record(len(values), values.count("VICTORIA"))}
+                {"role": name, **_record(len(values), sum(row["result"] == "VICTORIA" for row in values)),
+                 "kda": round(sum(row["kda"] for row in values) / len(values), 2)}
                 for name, values in sorted(role_groups.items())
             ],
             "items": sorted(items, key=lambda row: (-row["games"], row["item"])),
@@ -224,9 +226,11 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         if rows:
             player_leaderboard.append({"alias": alias, **performance})
 
-    def grouped_leaderboard(groups: dict[str, list[str]], field: str) -> list[dict[str, Any]]:
+    def grouped_leaderboard(groups: dict[str, list[dict[str, Any]]], field: str) -> list[dict[str, Any]]:
         rows = [
-            {field: name, **_record(len(values), values.count("VICTORIA"))}
+            {field: name,
+             **_record(len(values), sum(row["result"] == "VICTORIA" for row in values)),
+             "averages": {"kda": round(sum(row["kda"] for row in values) / len(values), 2)}}
             for name, values in groups.items() if values
         ]
         return sorted(rows, key=lambda row: (-row["wilson_min_95_pct"], -row["games"], row[field]))
