@@ -616,7 +616,7 @@ async function renderOverview() {
   fillDistribution($("#champion-distribution"), asArray(leaderboards.champions), "champion");
   const leaders = $("#overview-leaders");
   leaders.replaceChildren();
-  const featured = (leaderboards.players || [])
+  const featured = asArray(leaderboards.players)
     .slice()
     .sort((a, b) => Number(b.wilson_min_95_pct || 0) - Number(a.wilson_min_95_pct || 0))
     .slice(0, 5);
@@ -699,10 +699,12 @@ function profileAvatar(profile, patch) {
 }
 
 function fillDirectoryCard(entry) {
-  const profile = entry.profile;
+  const profile = entry.profile || {};
+  const player = profile.player || {};
   const performance = profile.performance || {};
-  const roleName = primaryRole(profile.roles);
-  const patch = profile.matches?.[0]?.patch || "16.1";
+  const roles = asArray(profile.roles);
+  const roleName = primaryRole(roles);
+  const patch = asArray(profile.matches)[0]?.patch || "16.1";
   const fragment = cloneTemplate("tpl-directory-player");
   const card = fragment.firstElementChild;
   card.href = playerHref(entry.alias);
@@ -711,12 +713,12 @@ function fillDirectoryCard(entry) {
     "https://ddragon.leagueoflegends.com/cdn/" +
       patchFor(patch) +
       "/img/profileicon/" +
-      (Number(profile.player.profile_icon_id) || 29) +
+      (Number(player.profile_icon_id) || 29) +
       ".png",
     entry.alias,
   );
   setText(card, "alias", entry.alias);
-  setText(card, "riotIds", (profile.player.riot_ids || []).join(" · ") || "—");
+  setText(card, "riotIds", asArray(player.riot_ids).join(" · ") || "—");
   setText(card, "role", roleName);
   setText(card, "games", number(performance.games) + " " + t("common.games"));
   setText(card, "record", number(performance.wins) + " - " + number(performance.losses));
@@ -732,8 +734,8 @@ function filterDirectory() {
     .toLocaleLowerCase("es");
   const role = $("#directory-role")?.value || "";
   const rows = directory.filter((entry) => {
-    const player = entry.profile.player;
-    const haystack = [entry.alias, ...(player.riot_ids || [])].join(" ").toLocaleLowerCase("es");
+    const player = entry.profile?.player || {};
+    const haystack = [entry.alias, ...asArray(player.riot_ids)].join(" ").toLocaleLowerCase("es");
     return (
       (!query || haystack.includes(query)) && (!role || primaryRole(entry.profile.roles) === role)
     );
@@ -758,10 +760,11 @@ async function loadDirectory() {
   await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
   directory = await Promise.all(
     asArray(leaderboards.registered_players).map(async (entry) => {
+      if (!entry?.alias) return null;
       try {
         return {
           alias: entry.alias,
-          profile: await load("players/" + encodeURIComponent(entry.alias) + ".json"),
+          profile: (await load("players/" + encodeURIComponent(entry.alias) + ".json")) || {},
         };
       } catch {
         return null;
@@ -784,13 +787,14 @@ async function loadDirectory() {
 
 function setProfileHeader(alias, profile) {
   const performance = profile.performance || {};
-  const roles = profile.roles || [];
-  const patch = profile.matches?.[0]?.patch || "16.1";
+  const player = profile.player || {};
+  const roles = asArray(profile.roles);
+  const patch = asArray(profile.matches)[0]?.patch || "16.1";
   $("#player-name").textContent = alias;
   const avatar = profileAvatar(profile, patch);
   avatar.id = "player-avatar";
   $("#player-avatar").replaceWith(avatar);
-  $("#player-riot-id").textContent = (profile.player.riot_ids || []).join(" · ") || "—";
+  $("#player-riot-id").textContent = asArray(player.riot_ids).join(" · ") || "—";
   const tags = $("#player-tags");
   tags.replaceChildren();
   const role = Assets.role(primaryRole(roles));
@@ -1587,11 +1591,12 @@ function renderProfileTab(tab) {
   if (tab === "summary") {
     const fragment = renderProfileSummary(activeProfile);
     $("#player-profile-content").replaceChildren(fragment);
-    const matches = activeProfile.matches || [];
+    const matches = asArray(activeProfile.matches);
     $("#profile-performance-empty").hidden = matches.length > 0;
-    $("#profile-radar-empty").hidden = Boolean(activeProfile.radar?.length);
+    const radar = asArray(activeProfile.radar);
+    $("#profile-radar-empty").hidden = Boolean(radar.length);
     renderTimeline($("#profile-performance-chart"), matches);
-    renderRadar($("#profile-radar"), activeProfile.radar || [], groupAverages, [
+    renderRadar($("#profile-radar"), radar, groupAverages, [
       t("stats.kda"),
       t("common.csPerMin"),
       t("stats.goldPerMin"),
