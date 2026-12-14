@@ -259,7 +259,7 @@ async function registerPlayer(env,aliasInput,riotInput) {
   });
   const accountsRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid&alias_key=eq."+encodeURIComponent(aliasKey));
   const count=(await accountsRes.json()).length;
-  return (existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+".";
+  return (existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización.");
 }
 async function listPlayers(env) {
   const [playersRes,accountsRes]=await Promise.all([
@@ -384,7 +384,7 @@ export default {
       const riotId=interaction.data.options?.find(x=>x.name==="riot_id")?.value;
       try {
         const result=await registerPlayer(env,alias,riotId);
-        return json({type:4,data:{content:result+" El perfil ya está actualizado en el registro ACCA.",flags:64}});
+        return json({type:4,data:{content:result,flags:64}});
       } catch(error) {
         console.error("Error registrando jugador",String(error));
         return json({type:4,data:{content:String(error.message||error).slice(0,190),flags:64}});
