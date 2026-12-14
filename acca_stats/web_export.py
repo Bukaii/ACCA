@@ -20,6 +20,8 @@ _ITEM_CACHE: dict[str, dict[int, dict[str, Any]]] = {}
 
 
 def _load_ddragon_items(patch: str) -> dict[int, dict[str, Any]]:
+    match = re.match(r"(\\d+\\.\\d+)", str(patch))
+    patch = match.group(1) if match else str(patch)
     if patch in _ITEM_CACHE:
         return _ITEM_CACHE[patch]
     for version in (patch,):
@@ -66,7 +68,7 @@ def _item_metadata(item_id: int, catalog: dict[int, dict[str, Any]]) -> dict[str
         "id": item_id,
         "name": str(raw.get("name") or f"Objeto desconocido ({item_id})"),
         "gold_total": gold_total,
-        "is_completed": not incomplete and (not bool(raw.get("into")) or gold_total >= 2000 or boots),
+        "is_completed": bool(raw) and not incomplete and (not bool(raw.get("into")) or gold_total >= 2000 or boots),
         "is_trinket": "Trinket" in tags or item_id in {3340, 3363, 3364, 2055},
     }
 
