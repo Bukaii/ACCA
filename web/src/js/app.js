@@ -25,7 +25,6 @@ const translations = {
   "common.ordinal": "º",
   "common.cs": "CS",
   "common.goldPerMin": "Oro/min",
-  "common.groupAverage": "Media del grupo",
   "common.visionPerMin": "Visión/min",
   "common.kpPercent": "KP%",
   "common.kdRatio": "K / D / A",
