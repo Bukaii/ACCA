@@ -222,6 +222,7 @@ const translations = {
   "common.sortBy": "Ordenar por",
   "common.champion": "CAMPEÓN",
   "common.teammate": "Compañero",
+  "profile.teammatesObserved": "Compañeros observados",
   "common.members": "Integrantes",
   "common.allMatches": "Todas las partidas",
   "tabs.summary": "Resumen",
@@ -2044,13 +2045,19 @@ function renderDuosTab(profile) {
   const host = $("#player-profile-content");
   host.replaceChildren(fragment);
   const duoRows = asArray(profile.duos).filter(Boolean);
+  const observedRows = asArray(profile.played_with).filter(Boolean);
+  const useObservedRows = !duoRows.length && observedRows.length > 0;
+  const visibleDuoRows = useObservedRows ? observedRows : duoRows;
   const teamRows = asArray(profile.teams_of_five).filter(Boolean);
   const search = $("#duos-search", host);
+  if (useObservedRows) {
+    setText(host, "duosTitle", t("profile.teammatesObserved"));
+  }
 
   function render() {
     const query = search.value.trim().toLocaleLowerCase("es");
-    const filteredDuos = duoRows.filter((entry) =>
-      String(entry.alias || "")
+    const filteredDuos = visibleDuoRows.filter((entry) =>
+      String(entry.alias || entry.riot_id || "")
         .toLocaleLowerCase("es")
         .includes(query),
     );
@@ -2066,11 +2073,15 @@ function renderDuosTab(profile) {
     filteredDuos.forEach((entry) => {
       const row = cloneTemplate("tpl-duo-row");
       const tr = row.firstElementChild;
-      setText(tr, "alias", entry.alias);
-      setText(tr, "games", entry.games);
-      setText(tr, "record", entry.wins + "-" + entry.losses);
+      setText(tr, "alias", entry.alias || entry.riot_id || t("common.account"));
+      setText(tr, "games", number(entry.games));
+      setText(tr, "record", recordText(entry.wins, entry.losses));
       appendRate(field(tr, "rate"), entry.winrate_pct);
-      setText(tr, "wilson", percent(entry.wilson_min_95_pct));
+      setText(
+        tr,
+        "wilson",
+        entry.wilson_min_95_pct == null ? "—" : percent(entry.wilson_min_95_pct),
+      );
       duos.append(row);
     });
 
