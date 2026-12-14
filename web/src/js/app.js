@@ -623,8 +623,6 @@ function setProfileHeader(alias, profile) {
   const avatar = profileAvatar(profile, patch);
   avatar.id = "player-avatar";
   $("#player-avatar").replaceWith(avatar);
-  const avatar = $("#player-profile-view .player-identity .identity-mark");
-  avatar.id = "player-avatar";
   $("#player-riot-id").textContent = (profile.player.riot_ids || []).join(" · ") || "—";
   const tags = $("#player-tags");
   tags.replaceChildren();
