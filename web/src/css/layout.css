@@ -850,3 +850,33 @@
     width: 100%;
   }
 }
+
+
+@media (min-width: 769px) {
+  .dashboard-grid,
+  .overview-grid,
+  .main-column,
+  .side-column,
+  .main-content,
+  .dashboard-main,
+  .match-list,
+  .match-accordion,
+  .match-summary,
+  .match-detail-host,
+  .match-detail,
+  .match-team,
+  .team-participants {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dashboard-grid,
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .match-detail {
+    overflow-x: hidden;
+  }
+}
