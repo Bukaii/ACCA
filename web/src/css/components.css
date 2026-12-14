@@ -6046,7 +6046,34 @@ td {
     white-space: nowrap;
   }
 
+  .match-team-bar {
+    height: auto;
+    min-height: 0;
+    padding: 9px 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    gap: 8px 12px;
+  }
+
+  .team-heading {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 12px;
+    text-align: center;
+  }
+
+  .team-objectives {
+    flex: 1 1 100%;
+    justify-content: center;
+    gap: 8px 12px;
+  }
+
   .participant-detail {
+    height: auto;
+    min-height: 0;
+    max-height: none;
     display: grid;
     grid-template-columns: 26px 26px minmax(0, 1fr) auto 68px 28px;
     align-items: center;
@@ -6113,13 +6140,22 @@ td {
     display: flex;
     align-items: center;
     gap: 2px;
+    width: auto;
     min-width: 0;
+    max-width: none;
+    overflow: visible;
     flex: 0 0 auto;
   }
 
-  .participant-items img {
+  .participant-items img,
+  .participant-items .item-icon,
+  .participant-items .icon-empty,
+  .participant-items .item-empty {
+    box-sizing: border-box;
     width: 18px;
     height: 18px;
+    min-width: 18px;
+    max-width: 18px;
     flex: 0 0 18px;
     border-radius: 3px;
   }
