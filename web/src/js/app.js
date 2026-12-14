@@ -1135,7 +1135,10 @@ async function renderOverview() {
   if (!matches.length) {
     createEmpty(recent, "common.noMatches");
   } else {
-    await loadRunes(matches[0]?.patch || "16.1");
+    await Promise.all([
+      loadRunes(matches[0]?.patch || "16.1"),
+      loadSpells(matches[0]?.patch || "16.1"),
+    ]);
     await Promise.all(matches.slice(0, 8).map(prepareMatchCatalog));
     matches.slice(0, 8).forEach((match) => recent.append(appendMatchSummary(match)));
   }
@@ -2429,7 +2432,10 @@ async function prepareMatchCatalog(match) {
 async function matches() {
   const data = await load("matches.json");
   allMatches = asArray(data.matches).filter(Boolean);
-  await loadRunes(allMatches[0]?.patch || "16.1");
+  await Promise.all([
+    loadRunes(allMatches[0]?.patch || "16.1"),
+    loadSpells(allMatches[0]?.patch || "16.1"),
+  ]);
   await Promise.all(allMatches.map(prepareMatchCatalog));
   $("#matches-count").textContent = allMatches.length + " " + t("common.games");
   filterMatches();
