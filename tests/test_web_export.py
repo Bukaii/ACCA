@@ -145,7 +145,8 @@ def riot_archive():
             "summoner1Id": 4, "summoner2Id": 14,
             "perks": {"styles": [{"description": "primaryStyle", "style": 8000,
                                    "selections": [{"perk": 8005}]},
-                                  {"description": "subStyle", "style": 8100, "selections": []}]},
+                                  {"description": "subStyle", "style": 8100,
+                                   "selections": [{"perk": 8138}, {"perk": 8135}]}]},
         })
         if index < 5:
             registered[puuid] = f"TestMember{index}"
@@ -186,7 +187,12 @@ def test_builds_public_match_from_canonical_archives_without_private_ids():
     assert first["profile_icon_id"] == 100 and first["summoner_level"] == 150
     assert first["final_items"] == [6670, 1055, 3340, 0, 0, 0, 3340]
     assert first["summoner_spells"] == [4, 14]
-    assert first["runes"] == {"primary_style": 8000, "keystone": 8005, "secondary_style": 8100}
+    assert first["runes"] == {
+        "primary_style": 8000,
+        "keystone": 8005,
+        "secondary_style": 8100,
+        "secondary_selections": [8138, 8135],
+    }
     assert {row["id"] for row in document["participants"][0]["items"]} == {1055, 3340, 6670}
     assert next(row for row in document["participants"][0]["items"] if row["id"] == 1055)["purchases"] == 1
     assert document["builds"][0]["alias"] == "TestMember0"
