@@ -880,3 +880,26 @@
     overflow-x: hidden;
   }
 }
+
+/* Match containers share the available page width; only the scoreboard scrolls when needed. */
+@media (min-width: 769px) {
+  .match-list,
+  .match-accordion,
+  .match-summary,
+  .match-detail-host,
+  .match-detail,
+  .match-team,
+  .team-participants,
+  .scoreboard-table {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .match-detail {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+  }
+}
