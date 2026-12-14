@@ -42,3 +42,8 @@ El comando `python -m acca_stats export-web --output data/web` lee directamente 
 ## Seguridad de la exportación
 
 El runner de `sync.yml` es el único contexto que utiliza `SUPABASE_SECRET_KEY`. El frontend y el artefacto de Pages solo reciben los JSON derivados. El workflow no ejecuta comandos de ingreso de partidas: `/partida` en Discord sigue siendo el único canal de registro. Los commits de snapshots no vuelven a disparar `sync.yml`, porque `data/web/**` no forma parte de sus filtros de `push`.
+
+
+## Marca visual del dashboard
+
+El logo definitivo del grupo debe subirse a `web/src/assets/logo-acca.png`. El header de las cuatro páginas está preparado para sustituir el isotipo SVG orbital temporal por esa imagen usando la ruta relativa `./src/assets/logo-acca.png`, compatible con GitHub Pages bajo `/ACCA/`. Hasta que se incorpore el PNG, se muestra el isotipo SVG temporal con tres esferas y anillo en degradado cian eléctrico.
