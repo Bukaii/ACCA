@@ -2,6 +2,18 @@ import json
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def mock_data_dragon(monkeypatch):
+    from acca_stats import web_export
+    catalog = {
+        1055: {"name": "Espada de Doran", "gold": {"total": 450}, "tags": ["Damage"], "into": ["6670"]},
+        6670: {"name": "Fuerza de la Trinidad", "gold": {"total": 3333}, "tags": ["Damage", "Health"], "into": []},
+        3340: {"name": "Tótem guardián", "gold": {"total": 0}, "tags": ["Trinket"], "into": []},
+    }
+    monkeypatch.setattr(web_export, "_load_ddragon_items", lambda patch: catalog)
+    web_export._ITEM_CACHE.clear()
+
 from acca_stats.web_export import build_match_document, build_web_data
 
 
@@ -50,6 +62,11 @@ def test_exports_contract_and_types(tmp_path):
     assert player["performance"]["wins"] == 1
     assert player["radar"] and player["time_series"][0]["match_id"] == "MATCH_1"
     assert player["items"][0]["games"] == 1
+    assert player["items"][0]["name"] == "Espada de Doran"
+    assert player["items"][0]["id"] == 1055
+    assert player["items"][0]["gold_total"] == 450
+    assert player["items"][0]["is_completed"] is False
+    assert player["items"][0]["winrate_pct"] == 100.0
     assert player["champions"][0]["kda"] == 5.0
     assert player["roles"][0]["kda"] == 5.0
     assert "puuid" not in player["player"]
@@ -99,14 +116,20 @@ def riot_archive():
     for index in range(10):
         puuid = f"private-puuid-{index}"
         team_id = 100 if index < 5 else 200
+        roles = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
         participants.append({
             "participantId": index + 1, "puuid": puuid, "teamId": team_id,
             "riotIdGameName": f"RiotName{index}", "riotIdTagline": "LAS",
-            "championName": f"Champion{index}", "teamPosition": "MIDDLE",
+            "championName": f"Champion{index}", "champLevel": 18, "teamPosition": roles[index % 5],
             "kills": 3 if index < 5 else 2, "deaths": 2, "assists": 5,
-            "totalDamageDealtToChampions": 12000, "goldEarned": 11000,
+            "totalDamageDealtToChampions": 12000, "totalDamageTaken": 15000, "goldEarned": 11000,
             "totalMinionsKilled": 170, "neutralMinionsKilled": 10,
-            "visionScore": 24,
+            "visionScore": 24, "wardsPlaced": 8, "wardsKilled": 2, "visionWardsBoughtInGame": 1,
+            "item0": 6670, "item1": 1055, "item2": 3340, "item3": 0, "item4": 0, "item5": 0, "item6": 3340,
+            "summoner1Id": 4, "summoner2Id": 14,
+            "perks": {"styles": [{"description": "primaryStyle", "style": 8000,
+                                   "selections": [{"perk": 8005}]},
+                                  {"description": "subStyle", "style": 8100, "selections": []}]},
         })
         if index < 5:
             registered[puuid] = f"TestMember{index}"
@@ -138,10 +161,19 @@ def test_builds_public_match_from_canonical_archives_without_private_ids():
     assert document["result"] == "VICTORIA"
     assert document["duration_seconds"] == 1800
     assert len(document["participants"]) == 5
+    assert len(document["participants_all"]) == 10
+    assert [row["role"] for row in document["participants_all"][:5]] == ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
+    assert [row["role"] for row in document["participants_all"][5:]] == ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
     assert len({row["alias"] for row in document["participants"]}) == 5
-    assert document["participants"][0]["items"] == [{"id": 1055, "purchases": 1}]
+    first = document["participants_all"][0]
+    assert first["is_acca"] is True and first["team_id"] == 100
+    assert first["final_items"] == [6670, 1055, 3340, 0, 0, 0, 3340]
+    assert first["summoner_spells"] == [4, 14]
+    assert first["runes"] == {"primary_style": 8000, "keystone": 8005, "secondary_style": 8100}
+    assert {row["id"] for row in document["participants"][0]["items"]} == {1055, 3340, 6670}
+    assert next(row for row in document["participants"][0]["items"] if row["id"] == 1055)["purchases"] == 1
     assert document["builds"][0]["alias"] == "TestMember0"
-    assert document["objectives"]["acca"]["dragon"]["kills"] == 2
+    assert document["objectives"]["acca"]["dragon"] == 2
     serialized = json.dumps(document, ensure_ascii=False)
     assert "private-puuid-" not in serialized
     assert '"puuid"' not in serialized
@@ -213,3 +245,33 @@ def test_registered_players_get_profiles_without_official_matches(tmp_path):
     assert no_games["matches"] == []
     assert no_games["champions"] == []
     assert no_riot["player"]["riot_id"] is None
+
+
+def test_item_metadata_and_ordering_uses_games_then_winrate(tmp_path):
+    first = match("ITEM_1", "VICTORIA")
+    second = match("ITEM_2", "DERROTA")
+    first["participants"][0]["items"] = [{"id": 1055, "purchases": 1}, {"id": 6670, "purchases": 1}]
+    second["participants"][0]["items"] = [{"id": 1055, "purchases": 2}]
+    build_web_data({"matches": [first, second]}, tmp_path)
+    player = read_json(tmp_path / "players" / "Member0.json")
+    assert [item["id"] for item in player["items"]] == [1055, 6670]
+    assert player["items"][0]["games"] == 2
+    assert player["items"][0]["purchases"] == 3
+    assert player["items"][0]["winrate_pct"] == 50.0
+    assert player["items"][1]["winrate_pct"] == 100.0
+
+
+def test_match_json_exports_ten_participants_and_public_fields(tmp_path):
+    match_data, timeline_data, registered = riot_archive()
+    document = build_match_document(match_data, timeline_data, registered)
+    build_web_data({"matches": [document]}, tmp_path)
+    exported = read_json(tmp_path / "matches.json")["matches"][0]
+    assert len(exported["participants"]) == 10
+    assert len(exported["acca_players"]) == 5
+    assert exported["participants"][0]["role"] == "TOP"
+    assert exported["participants"][0]["final_items"][0] == 6670
+    assert exported["participants"][0]["summoner_spells"] == [4, 14]
+    assert exported["participants"][0]["runes"]["keystone"] == 8005
+    serialized = json.dumps(exported, ensure_ascii=False)
+    assert "private-puuid-" not in serialized
+    assert '"puuid"' not in serialized

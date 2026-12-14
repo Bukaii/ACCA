@@ -5,6 +5,8 @@ import argparse
 import itertools
 import json
 import re
+import urllib.error
+import urllib.request
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,8 +14,75 @@ from typing import Any
 
 from .core import wilson
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 RESULTS = {"VICTORIA", "DERROTA"}
+_ITEM_CACHE: dict[str, dict[int, dict[str, Any]]] = {}
+
+
+def _load_ddragon_items(patch: str) -> dict[int, dict[str, Any]]:
+    match = re.match(r"(\d+\.\d+)", str(patch))
+    patch = match.group(1) if match else str(patch)
+    if patch in _ITEM_CACHE:
+        return _ITEM_CACHE[patch]
+    for version in (patch,):
+        for locale in ("es_MX", "en_US"):
+            url = f"https://ddragon.leagueoflegends.com/cdn/{version}.1/data/{locale}/item.json"
+            try:
+                with urllib.request.urlopen(url, timeout=8) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                result = {int(key): value for key, value in (payload.get("data") or {}).items()
+                          if str(key).isdigit()}
+                _ITEM_CACHE[patch] = result
+                return result
+            except (OSError, ValueError, urllib.error.URLError):
+                continue
+    try:
+        with urllib.request.urlopen("https://ddragon.leagueoflegends.com/api/versions.json", timeout=8) as response:
+            versions = json.loads(response.read().decode("utf-8"))
+        for version in versions[:3]:
+            for locale in ("es_MX", "en_US"):
+                url = f"https://ddragon.leagueoflegends.com/cdn/{version}/data/{locale}/item.json"
+                try:
+                    with urllib.request.urlopen(url, timeout=8) as response:
+                        payload = json.loads(response.read().decode("utf-8"))
+                    result = {int(key): value for key, value in (payload.get("data") or {}).items()
+                              if str(key).isdigit()}
+                    _ITEM_CACHE[patch] = result
+                    return result
+                except (OSError, ValueError, urllib.error.URLError):
+                    continue
+    except (OSError, ValueError, urllib.error.URLError):
+        pass
+    _ITEM_CACHE[patch] = {}
+    return {}
+
+
+def _item_metadata(item_id: int, catalog: dict[int, dict[str, Any]]) -> dict[str, Any]:
+    raw = catalog.get(item_id) or {}
+    gold = raw.get("gold") or {}
+    tags = raw.get("tags") or []
+    gold_total = _int(gold.get("total"))
+    boots = "Boots" in tags and gold_total >= 900
+    incomplete = any(tag in tags for tag in ("Consumable", "Trinket", "Vision"))
+    return {
+        "id": item_id,
+        "name": str(raw.get("name") or f"Objeto desconocido ({item_id})"),
+        "gold_total": gold_total,
+        "is_completed": bool(raw) and not incomplete and (not bool(raw.get("into")) or gold_total >= 2000 or boots),
+        "is_trinket": "Trinket" in tags or item_id in {3340, 3363, 3364, 2055},
+    }
+
+
+def _standard_role(player: dict[str, Any]) -> str:
+    role = str(player.get("teamPosition") or player.get("individualPosition") or player.get("role") or "").upper()
+    return {"TOP": "TOP", "JUNGLE": "JUNGLE", "MIDDLE": "MIDDLE", "MID": "MIDDLE",
+            "BOTTOM": "BOTTOM", "BOT": "BOTTOM", "UTILITY": "UTILITY", "SUPPORT": "UTILITY"}.get(role, "UNKNOWN")
+
+
+def _participant_order(row: dict[str, Any]) -> tuple[int, int]:
+    order = {"TOP": 0, "JUNGLE": 1, "MIDDLE": 2, "BOTTOM": 3, "UTILITY": 4}
+    return (_int(row.get("team_id")), order.get(row.get("role"), 5))
+
 
 
 
@@ -74,9 +143,10 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {**_record(games, wins), "averages": averages}
 
 
-def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_incomplete_roster: bool = False) -> dict[str, Any]:
+def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_incomplete_roster: bool = False, item_data_loader=None) -> dict[str, Any]:
     """Export complete official matches; incomplete mode is reserved for isolated previews."""
     generated_at = source.get("generated_at") or datetime.now(timezone.utc).isoformat()
+    item_data_loader = item_data_loader or _load_ddragon_items
     matches = []
     player_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     identities: dict[str, dict[str, Any]] = {}
@@ -96,7 +166,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
     champions: dict[str, list[dict[str, Any]]] = defaultdict(list)
     roles: dict[str, list[dict[str, Any]]] = defaultdict(list)
     player_items: dict[str, dict[str, dict[str, Any]]] = defaultdict(
-        lambda: defaultdict(lambda: {"match_ids": set(), "purchases": 0})
+        lambda: defaultdict(lambda: {"match_ids": set(), "purchases": 0, "results": [], "kda_values": []})
     )
 
     for raw in source.get("matches") or []:
@@ -109,15 +179,22 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         if len(set(aliases)) != len(aliases) or (len(aliases) != 5 and not allow_incomplete_roster):
             continue
         duration = _int(raw.get("duration_seconds"))
+        patch = str(raw.get("patch") or "")
+        catalog = item_data_loader(patch) if patch else {}
+        all_participants = raw.get("participants_all") or []
+        all_by_alias = {str(row.get("alias")): row for row in all_participants if row.get("alias")}
         match_players = []
         for participant, alias in zip(participants, aliases):
             stats = _stats(participant, duration)
             champion = str(participant.get("champion") or "")
             role = str(participant.get("role") or "UNKNOWN")
+            detailed = all_by_alias.get(alias, {})
             row = {
                 "match_id": match_id, "date_utc": raw.get("date_utc"),
-                "result": result, "duration_seconds": duration,
-                "champion": champion, "role": role, **stats,
+                "result": result, "duration_seconds": duration, "patch": raw.get("patch"),
+                "item_catalog": raw.get("item_catalog") or {},
+                "champion": champion, "role": role, "duration_seconds": duration, **stats,
+                **{key: detailed[key] for key in ("champion_name", "champion_level", "team_id", "final_items", "summoner_spells", "runes", "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken", "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards") if key in detailed},
             }
             player_rows[alias].append(row)
             identity = identities.setdefault(alias, {
@@ -134,21 +211,31 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             if role != "UNKNOWN":
                 roles[role].append({"result": result, "kda": stats["kda"]})
             for item in participant.get("items") or []:
-                if isinstance(item, dict):
-                    name = str(item.get("name") or item.get("id") or "").strip()
-                    purchases = max(1, _int(item.get("purchases", 1)))
-                else:
-                    name, purchases = str(item).strip(), 1
-                if name:
-                    item_row = player_items[alias][name]
-                    item_row["match_ids"].add(match_id)
-                    item_row["purchases"] += purchases
+                item_id = _int(item.get("id")) if isinstance(item, dict) else _int(item)
+                if item_id <= 0:
+                    continue
+                meta = _item_metadata(item_id, catalog)
+                purchases = max(0, _int(item.get("purchases", 1))) if isinstance(item, dict) else 1
+                item_row = player_items[alias][item_id]
+                item_row.update(meta)
+                item_row["match_ids"].add(match_id)
+                item_row["purchases"] += purchases
+                item_row["results"].append(result)
+                item_row["kda_values"].append(stats["kda"])
+            detailed = all_by_alias.get(alias, {})
             match_players.append({
                 "alias": alias, "riot_id": participant.get("riot_id"),
-                "champion": champion, "role": role,
+                "champion": champion, "champion_name": detailed.get("champion_name", champion),
+                "role": role, "team_id": detailed.get("team_id"),
+                "champion_level": detailed.get("champion_level", 0),
                 **{key: stats[key] for key in (
                     "kills", "deaths", "assists", "kda", "damage", "gold", "cs", "vision", "kill_participation_pct"
                 )},
+                **{key: detailed[key] for key in (
+                    "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken",
+                    "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards",
+                    "final_items", "summoner_spells", "runes"
+                ) if key in detailed},
             })
 
         team = tuple(sorted(aliases))
@@ -156,13 +243,18 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             teams[team].append(result)
             for pair in itertools.combinations(team, 2):
                 duos[pair].append(result)
+        item_ids_in_match = {_int(item) for person in (raw.get("participants_all") or []) for item in (person.get("final_items") or []) if _int(item) > 0}
+        item_ids_in_match.update(_int(item.get("id")) for person in participants for item in (person.get("items") or []) if isinstance(item, dict) and _int(item.get("id")) > 0)
         matches.append({
             "match_id": match_id, "date_utc": raw.get("date_utc"),
             "result": result, "duration_seconds": duration,
             "patch": raw.get("patch"), "mode": raw.get("mode"), "side": raw.get("side"),
             "composition_acca": raw.get("composition_acca"),
             "composition_rival": raw.get("composition_rival"),
-            "participants": match_players,
+            "participants": raw.get("participants_all") or match_players,
+            "acca_players": match_players,
+            "bans": raw.get("bans") or {"team_100": [], "team_200": []},
+            "item_catalog": {str(item_id): _item_metadata(item_id, catalog) for item_id in sorted(item_ids_in_match)},
             "objectives": raw.get("objectives") or {},
             "events": raw.get("events") or [], "builds": raw.get("builds") or [],
         })
@@ -196,8 +288,11 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             for team, values in teams.items() if alias in team
         ]
         items = [
-            {"item": name, "games": len(value["match_ids"]), "purchases": value["purchases"]}
-            for name, value in player_items[alias].items()
+            {**{key: value[key] for key in ("id", "name", "gold_total", "is_completed", "is_trinket")},
+             "games": len(value["match_ids"]), "purchases": value["purchases"],
+             **_record(len(value["results"]), value["results"].count("VICTORIA")),
+             "kda": round(sum(value["kda_values"]) / len(value["kda_values"]), 2) if value["kda_values"] else 0.0}
+            for value in player_items[alias].values()
         ]
         player_docs[alias] = {
             "schema_version": SCHEMA_VERSION, "generated_at": generated_at,
@@ -218,7 +313,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                  "kda": round(sum(row["kda"] for row in values) / len(values), 2)}
                 for name, values in sorted(role_groups.items())
             ],
-            "items": sorted(items, key=lambda row: (-row["games"], row["item"])),
+            "items": sorted(items, key=lambda row: (-row["games"], -row["winrate_pct"], -row["gold_total"], row["name"])),
             "duos": sorted(duo_rows, key=lambda row: (-row["games"], row["alias"])),
             "teams_of_five": sorted(team_rows, key=lambda row: (-row["games"], row["aliases"])),
             "matches": rows,
@@ -237,15 +332,15 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
 
     team_matches = [{
         "result": match["result"],
-        **{key: sum(player[key] for player in match["participants"]) for key in (
+        **{key: sum(player[key] for player in match.get("acca_players") or match["participants"]) for key in (
             "kills", "deaths", "assists", "damage", "gold", "cs", "vision"
         )},
-        "kda": sum(player["kda"] for player in match["participants"]) / max(1, len(match["participants"])),
-        "damage_per_min": sum(player["damage"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
-        "gold_per_min": sum(player["gold"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
-        "cs_per_min": sum(player["cs"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
-        "vision_per_min": sum(player["vision"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
-        "kill_participation_pct": sum(player.get("kill_participation_pct", 0) for player in match["participants"]) / max(1, len(match["participants"])),
+        "kda": sum(player["kda"] for player in (match.get("acca_players") or match["participants"])) / max(1, len(match.get("acca_players") or match["participants"])),
+        "damage_per_min": sum(player["damage"] for player in (match.get("acca_players") or match["participants"])) / max(match["duration_seconds"] / 60, 1 / 60),
+        "gold_per_min": sum(player["gold"] for player in (match.get("acca_players") or match["participants"])) / max(match["duration_seconds"] / 60, 1 / 60),
+        "cs_per_min": sum(player["cs"] for player in (match.get("acca_players") or match["participants"])) / max(match["duration_seconds"] / 60, 1 / 60),
+        "vision_per_min": sum(player["vision"] for player in (match.get("acca_players") or match["participants"])) / max(match["duration_seconds"] / 60, 1 / 60),
+        "kill_participation_pct": sum(player.get("kill_participation_pct", 0) for player in (match.get("acca_players") or match["participants"])) / max(1, len(match.get("acca_players") or match["participants"])),
     } for match in matches]
     overview = {
         "schema_version": SCHEMA_VERSION, "generated_at": generated_at,
@@ -276,11 +371,10 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             for team, values in sorted(teams.items(), key=lambda item: (-wilson(item[1].count("VICTORIA"), len(item[1])), -len(item[1]), item[0]))
         ],
         "items": [
-            {"item": name, "games": len({mid for alias in player_items
-                                         for mid in player_items[alias][name]["match_ids"]}),
-             "purchases": sum(player_items[alias][name]["purchases"] for alias in player_items
-                              if name in player_items[alias])}
-            for name in sorted({name for values in player_items.values() for name in values})
+            {"id": item_id, "name": next(value[item_id]["name"] for value in player_items.values() if item_id in value),
+             "games": len({mid for alias in player_items for mid in player_items[alias][item_id]["match_ids"]}),
+             "purchases": sum(player_items[alias][item_id]["purchases"] for alias in player_items if item_id in player_items[alias])}
+            for item_id in sorted({item_id for values in player_items.values() for item_id in values})
         ],
     }
     target = Path(output_dir)
@@ -324,19 +418,13 @@ if __name__ == "__main__":
 def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, Any],
                          registered_accounts: dict[str, str], *,
                          allow_incomplete_roster: bool = False) -> dict[str, Any] | None:
-    """Convert one archived Riot match into the public, allowlisted dashboard shape.
-
-    By default a match requires five distinct registered ACCA aliases. The
-    incomplete-roster switch is reserved for the isolated test preview only.
-    Raw Riot payloads and PUUIDs never leave this function.
-    """
+    """Convert Riot archives into an allowlisted public document without PUUIDs."""
     from datetime import datetime, timezone
 
     info = match_data.get("info") or {}
     participants = info.get("participants") or []
     if len(participants) != 10:
         return None
-
     teams: dict[Any, list[dict[str, Any]]] = defaultdict(list)
     for participant in participants:
         teams.setdefault(participant.get("teamId"), []).append(participant)
@@ -345,22 +433,19 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
     for team_id, team_players in teams.items():
         aliases = [registered_accounts.get(str(player.get("puuid") or "")) for player in team_players]
         aliases = [str(alias).strip() for alias in aliases if alias and str(alias).strip()]
-        valid_count = len(aliases) >= 1 if allow_incomplete_roster else len(aliases) == 5
-        if len(team_players) == 5 and valid_count and len(set(aliases)) == len(aliases):
+        valid = len(aliases) >= 1 if allow_incomplete_roster else len(aliases) == 5
+        if len(team_players) == 5 and valid and len(set(aliases)) == len(aliases):
             eligible.append((team_id, team_players, aliases))
     if allow_incomplete_roster:
         if not eligible:
             return None
         maximum = max(len(row[2]) for row in eligible)
         eligible = [row for row in eligible if len(row[2]) == maximum]
-    if len(eligible) != 1:
+    if len(eligible) != 1 or any(p.get("gameEndedInEarlySurrender") for p in participants):
         return None
-
     team_id, team_players, aliases = eligible[0]
-    own_players = ([player for player in team_players
-                    if registered_accounts.get(str(player.get("puuid") or ""))]
-                   if allow_incomplete_roster else team_players)
-    if any(player.get("gameEndedInEarlySurrender") for player in participants):
+    own_players = [p for p in team_players if registered_accounts.get(str(p.get("puuid") or ""))]
+    if not allow_incomplete_roster and len(own_players) != 5:
         return None
 
     team_info = {row.get("teamId"): row for row in info.get("teams") or []}
@@ -368,29 +453,22 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
     if "win" not in own_team:
         return None
     result = "VICTORIA" if own_team.get("win") is True else "DERROTA"
-
     duration = _int(info.get("gameDuration"))
     if duration > 100000:
         duration //= 1000
     if duration <= 0:
         return None
-
     creation = _num(info.get("gameCreation"))
-    date_utc = (datetime.fromtimestamp(creation / 1000, timezone.utc)
-                .isoformat().replace("+00:00", "Z") if creation > 0 else None)
+    date_utc = datetime.fromtimestamp(creation / 1000, timezone.utc).isoformat().replace("+00:00", "Z") if creation > 0 else None
     match_id = str((match_data.get("metadata") or {}).get("matchId") or "").strip()
     if not match_id:
         return None
 
-    team_kills = sum(_int(player.get("kills")) for player in team_players)
-    participant_alias = {
-        _int(player.get("participantId")): str(registered_accounts[str(player.get("puuid"))]).strip()
-        for player in own_players
-    }
+    team_kills = {tid: sum(_int(p.get("kills")) for p in players) for tid, players in teams.items()}
+    participant_alias = {_int(p.get("participantId")): registered_accounts.get(str(p.get("puuid") or "")) for p in participants}
     frames = (timeline_data.get("info") or {}).get("frames") or []
-    events = []
-    builds = []
-    purchases: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    events, builds = [], []
+    purchases: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))
     for frame in frames:
         for event in frame.get("events") or []:
             timestamp = _int(event.get("timestamp"))
@@ -398,73 +476,108 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
             item_id = _int(event.get("itemId"))
             event_type = str(event.get("type") or "")
             event_row = {
-                "minute": timestamp // 60000,
-                "second": (timestamp // 1000) % 60,
-                "type": event_type,
-                "actor_id": actor_id or None,
+                "minute": timestamp // 60000, "second": (timestamp // 1000) % 60,
+                "type": event_type, "actor_id": actor_id or None,
                 "victim_id": _int(event.get("victimId")) or None,
-                "assisting_ids": [int(value) for value in event.get("assistingParticipantIds") or []
-                                  if str(value).isdigit()],
+                "assisting_ids": [_int(v) for v in event.get("assistingParticipantIds") or [] if str(v).isdigit()],
                 "team_id": _int(event.get("teamId")) or None,
                 "objective": event.get("monsterType") or event.get("buildingType") or None,
                 "item_id": item_id or None,
             }
             events.append(event_row)
-            if event_type in ("ITEM_PURCHASED", "ITEM_SOLD", "ITEM_DESTROYED", "ITEM_UNDO"):
-                alias = participant_alias.get(actor_id)
-                if alias and item_id:
-                    builds.append({
-                        "alias": alias, "minute": event_row["minute"],
-                        "second": event_row["second"], "type": event_type,
-                        "item_id": item_id,
-                        "before_id": _int(event.get("beforeId")) or None,
-                        "after_id": _int(event.get("afterId")) or None,
-                    })
-                    if event_type == "ITEM_PURCHASED":
-                        purchases[alias][item_id] += 1
+            alias = participant_alias.get(actor_id)
+            if alias and item_id and event_type in ("ITEM_PURCHASED", "ITEM_SOLD", "ITEM_DESTROYED", "ITEM_UNDO"):
+                builds.append({"alias": alias, "minute": event_row["minute"], "second": event_row["second"],
+                               "type": event_type, "item_id": item_id,
+                               "before_id": _int(event.get("beforeId")) or None,
+                               "after_id": _int(event.get("afterId")) or None})
+                if event_type == "ITEM_PURCHASED":
+                    purchases[str(alias)][item_id] += 1
 
+    def public_participant(player: dict[str, Any]) -> dict[str, Any]:
+        pid = _int(player.get("participantId"))
+        alias = registered_accounts.get(str(player.get("puuid") or ""))
+        team = _int(player.get("teamId"))
+        kills, deaths, assists = (_int(player.get(key)) for key in ("kills", "deaths", "assists"))
+        cs = _int(player.get("totalMinionsKilled")) + _int(player.get("neutralMinionsKilled"))
+        minutes = max(duration / 60, 1 / 60)
+        styles = (player.get("perks") or {}).get("styles") or []
+        primary = next((style for style in styles if style.get("description") == "primaryStyle"), styles[0] if styles else {})
+        secondary = next((style for style in styles if style.get("description") == "subStyle"), styles[1] if len(styles) > 1 else {})
+        selections = primary.get("selections") or []
+        spells = [_int(player.get("summoner1Id")), _int(player.get("summoner2Id"))]
+        name = str(player.get("riotIdGameName") or player.get("summonerName") or "").strip()
+        tagline = str(player.get("riotIdTagline") or "").strip()
+        riot_id = f"{name}#{tagline}" if name and tagline else name or None
+        return {
+            "alias": str(alias).strip() if alias else None, "riot_id": riot_id,
+            "is_acca": bool(alias), "team_id": team, "win": (team_info.get(team) or {}).get("win") is True,
+            "champion_name": str(player.get("championName") or ""),
+            "champion_level": _int(player.get("champLevel")),
+            "role": _standard_role(player),
+            "kills": kills, "deaths": deaths, "assists": assists,
+            "kda": round((kills + assists) / max(deaths, 1), 2),
+            "kill_participation_pct": round(100 * (kills + assists) / team_kills.get(team, 1), 2) if team_kills.get(team) else 0.0,
+            "cs": cs, "cs_per_min": round(cs / minutes, 2),
+            "gold_earned": _int(player.get("goldEarned")),
+            "damage_to_champions": _int(player.get("totalDamageDealtToChampions")),
+            "damage_per_min": round(_int(player.get("totalDamageDealtToChampions")) / minutes, 2),
+            "damage_taken": _int(player.get("totalDamageTaken")),
+            "vision_score": _int(player.get("visionScore")),
+            "vision_per_min": round(_int(player.get("visionScore")) / minutes, 2),
+            "wards_placed": _int(player.get("wardsPlaced")), "wards_killed": _int(player.get("wardsKilled")),
+            "control_wards": _int(player.get("visionWardsBoughtInGame")),
+            "final_items": [_int(player.get(f"item{i}")) for i in range(7)],
+            "summoner_spells": spells,
+            "runes": {"primary_style": _int(primary.get("style")),
+                      "keystone": _int((selections[0] if selections else {}).get("perk")),
+                      "secondary_style": _int(secondary.get("style"))},
+        }
+
+    participants_all = [public_participant(p) for p in participants]
+    participants_all.sort(key=_participant_order)
     public_players = []
     for player in own_players:
         alias = str(registered_accounts[str(player.get("puuid"))]).strip()
-        kills = _int(player.get("kills"))
-        deaths = _int(player.get("deaths"))
-        assists = _int(player.get("assists"))
-        cs = _int(player.get("totalMinionsKilled")) + _int(player.get("neutralMinionsKilled"))
-        riot_name = str(player.get("riotIdGameName") or "").strip()
-        riot_tag = str(player.get("riotIdTagline") or "").strip()
-        riot_id = f"{riot_name}#{riot_tag}" if riot_name and riot_tag else None
+        public = next(row for row in participants_all if row["alias"] == alias)
+        kills, deaths, assists = public["kills"], public["deaths"], public["assists"]
+        riot_id = public["riot_id"]
+        final_item_ids = [value for value in public["final_items"] if value > 0]
+        item_ids = sorted(set(purchases[alias]) | set(final_item_ids))
+        items = [{"id": item_id, "purchases": purchases[alias].get(item_id, 0)}
+                 for item_id in item_ids]
         public_players.append({
-            "alias": alias, "riot_id": riot_id,
-            "champion": str(player.get("championName") or ""),
-            "role": str(player.get("teamPosition") or player.get("individualPosition") or "UNKNOWN"),
+            "alias": alias, "riot_id": riot_id, "champion": public["champion_name"], "role": public["role"],
             "kills": kills, "deaths": deaths, "assists": assists,
-            "damage": _int(player.get("totalDamageDealtToChampions")),
-            "gold": _int(player.get("goldEarned")), "cs": cs,
-            "vision": _int(player.get("visionScore")),
-            "kill_participation_pct": round(100 * (kills + assists) / team_kills, 2)
-                if team_kills else 0.0,
-            "items": [{"id": item, "purchases": count}
-                      for item, count in sorted(purchases[alias].items())],
+            "damage": public["damage_to_champions"], "gold": public["gold_earned"],
+            "cs": public["cs"], "vision": public["vision_score"],
+            "kill_participation_pct": public["kill_participation_pct"], "items": items,
         })
     public_players.sort(key=lambda row: row["alias"])
 
-    rival_players = [player for player in participants if player.get("teamId") != team_id]
-    rival_team_id = next((key for key in teams if key != team_id), None)
-    rival_info = team_info.get(rival_team_id) or {}
-    def objectives(team: dict[str, Any]) -> dict[str, dict[str, int]]:
+    def objectives(team: dict[str, Any]) -> dict[str, Any]:
         raw = team.get("objectives") or {}
-        return {str(name): {"kills": _int(value.get("kills"))}
-                for name, value in raw.items() if isinstance(value, dict)}
+        mapping = {"baron": "baron", "dragon": "dragon", "riftHerald": "herald",
+                   "horde": "voidgrubs", "tower": "tower", "inhibitor": "inhibitor"}
+        return {target: _int((raw.get(source) or {}).get("kills")) for source, target in mapping.items()}
 
+    team_100 = team_info.get(100) or {}
+    team_200 = team_info.get(200) or {}
+    bans = {}
+    for team_id, team in ((100, team_100), (200, team_200)):
+        bans[f"team_{team_id}"] = [_int(row.get("championId")) for row in team.get("bans") or [] if _int(row.get("championId")) > 0]
     version = str(info.get("gameVersion") or "")
     patch = ".".join(version.split(".")[:2]) if version else None
+    rival_team_id = 200 if team_id == 100 else 100
     return {
         "match_id": match_id, "date_utc": date_utc, "result": result,
-        "duration_seconds": duration, "patch": patch,
-        "mode": info.get("gameMode"), "side": "AZUL" if team_id == 100 else "ROJO",
+        "duration_seconds": duration, "patch": patch, "mode": info.get("gameMode"),
+        "side": "AZUL" if team_id == 100 else "ROJO",
         "composition_acca": " + ".join(sorted(str(p.get("championName") or "") for p in team_players)),
-        "composition_rival": " + ".join(sorted(str(p.get("championName") or "") for p in rival_players)),
-        "participants": public_players,
-        "objectives": {"acca": objectives(own_team), "rival": objectives(rival_info)},
+        "composition_rival": " + ".join(sorted(str(p.get("championName") or "") for p in teams.get(rival_team_id, []))),
+        "participants": public_players, "participants_all": participants_all,
+        "bans": bans,
+        "objectives": {"team_100": objectives(team_100), "team_200": objectives(team_200),
+                       "acca": objectives(own_team), "rival": objectives(team_info.get(rival_team_id) or {})},
         "events": events, "builds": builds,
     }
