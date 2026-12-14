@@ -136,6 +136,9 @@ const translations = {
   "search.global": "Buscar jugador / partida...",
   "profile.performance": "Rendimiento",
   "profile.championPerformance": "Rendimiento por campeón",
+  "profile.viewFullBreakdown": "VER DESGLOSE COMPLETO ▸",
+  "profile.visionTotal": "VISIÓN TOTAL",
+  "profile.winrateShort": "WR",
   "profile.rolePerformance": "Rendimiento por rol",
   "profile.playedWith": "Jugado con",
   "profile.visionUtility": "Visión y utilidad",
@@ -761,6 +764,7 @@ async function renderOverview() {
 
 let directory = [];
 let activeProfile = null;
+let activeProfileAlias = null;
 let activeTab = "summary";
 let groupAverages = {};
 
@@ -934,6 +938,7 @@ function selectPlayer(alias, push = true) {
     return;
   }
   activeProfile = entry.profile;
+  activeProfileAlias = alias;
   $("#player-directory-view").hidden = true;
   $("#player-profile-view").hidden = false;
   setProfileHeader(alias, activeProfile);
@@ -991,7 +996,9 @@ function appendProfileChampions(root, champions, patch) {
     );
     field(row, "winrate").textContent = percent(champion.winrate_pct);
     setText(row, "winsLosses", recordText(champion.wins, champion.losses));
-    field(row, "record").classList.add(champion.winrate_pct >= 50 ? "positive" : "negative");
+    const championRate = field(row, "winrate");
+    championRate.classList.add(champion.winrate_pct >= 60 ? "positive" : champion.winrate_pct >= 50 ? "neutral" : "negative");
+    row.style.setProperty("--share-pct", (Number(champion.games) / Math.max(1, ...champions.map((entry) => Number(entry.games) || 0)) * 100) + "%");
     root.append(fragment);
   });
 }
@@ -1007,23 +1014,25 @@ function appendProfileRoles(root, roles) {
   roles.forEach((role) => {
     const fragment = cloneTemplate("tpl-profile-role");
     const row = fragment.firstElementChild;
-    setWidth(field(row, "bar"), (Number(role.games) / maxGames) * 100);
     const icon = field(row, "src");
     const iconNode = Assets.role(role.role);
     if (iconNode.tagName === "IMG") {
       icon.src = iconNode.src;
       icon.alt = role.role;
     }
-    setText(row, "role", role.role);
+    const roleNames = { TOP: "Top", JUNGLE: "Jungle", MIDDLE: "Mid", BOTTOM: "Bottom", UTILITY: "Support" };
+    setText(row, "role", roleNames[role.role] || role.role);
     setText(row, "games", role.games + " " + t("common.games"));
-    setText(row, "record", percent(role.winrate_pct) + " · " + role.wins + "-" + role.losses);
-    field(row, "record").classList.add(role.winrate_pct >= 50 ? "positive" : "negative");
+    setText(row, "winrate", percent(role.winrate_pct));
+    setText(row, "record", recordText(role.wins, role.losses));
+    field(row, "winrate").classList.add(role.winrate_pct >= 60 ? "positive" : role.winrate_pct >= 50 ? "neutral" : "negative");
+    row.style.setProperty("--share-pct", (Number(role.games) / maxGames * 100) + "%");
     root.append(fragment);
   });
 }
 
 function appendProfileTeammates(root, teammates, patch) {
-  teammates = asArray(teammates).filter(Boolean);
+  teammates = asArray(teammates).filter((teammate) => teammate && Number(teammate.games) >= 2);
   root.replaceChildren();
   if (!teammates.length) {
     createEmpty(root, "common.noTeammates");
@@ -1045,7 +1054,7 @@ function appendProfileTeammates(root, teammates, patch) {
     setText(row, "games", teammate.games + " " + t("common.games"));
     field(row, "winrate").textContent = percent(teammate.winrate_pct);
     setText(row, "winsLosses", recordText(teammate.wins, teammate.losses));
-    field(row, "record").classList.add(teammate.winrate_pct >= 50 ? "positive" : "negative");
+    field(row, "winrate").classList.add(teammate.winrate_pct >= 60 ? "positive" : teammate.winrate_pct >= 50 ? "neutral" : "negative");
     root.append(fragment);
   });
 }
@@ -1058,29 +1067,28 @@ function appendUtility(root, matches) {
     return;
   }
   const definitions = [
-    ["stats.visionPlaced", "wards_placed"],
-    ["stats.controlWards", "control_wards"],
-    ["stats.wardsDestroyed", "wards_killed"],
-    ["stats.visionScore", "vision_score"],
-    ["stats.turrets", "turret_takedowns"],
+    ["stats.visionPlaced", "wards_placed", "ward"],
+    ["stats.controlWards", "control_wards", "control"],
+    ["stats.wardsDestroyed", "wards_killed", "destroyed"],
+    ["stats.visionScore", "vision_score", "score"],
+    ["stats.turrets", "turret_takedowns", "turret"],
   ];
   const total = (key) => matches.reduce((sum, match) => sum + (Number(match[key]) || 0), 0);
   const values = definitions.map(([, key]) => total(key));
   const max = Math.max(1, ...values);
-  definitions.forEach(([label, key], index) => {
+  definitions.forEach(([label, key, icon], index) => {
     const value = values[index];
     const fragment = cloneTemplate("tpl-profile-utility");
     const row = fragment.firstElementChild;
+    row.dataset.icon = icon;
     setText(row, "label", t(label));
     setText(row, "value", number(value));
-    setText(
-      row,
-      "average",
-      number(matches.length ? value / matches.length : 0) + " " + t("stats.partida"),
-    );
-    setWidth(field(row, "bar"), (value / max) * 100);
+    setText(row, "average", number(value / matches.length) + " / " + t("stats.partida"));
+    row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
     root.append(fragment);
   });
+  const totalVision = values[3];
+  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + number(totalVision / matches.length) + " / " + t("stats.partida"));
 }
 
 function appendKpis(root, values) {
@@ -1145,26 +1153,11 @@ function appendMatchSummary(match, profileMode = false) {
   setText(row, "duration", duration(match.duration_seconds));
   setText(row, "date", date(match.date_utc));
   row.title = match.match_id || "";
-  setText(
-    row,
-    "combat",
-    number(primary.kills) + " / " + number(primary.deaths) + " / " + number(primary.assists),
-  );
-  setText(
-    row,
-    "kda",
-    number(primary.kda) +
-      " " +
-      t("common.kdaSuffix") +
-      " · " +
-      number(primary.cs_per_min) +
-      " CS/m",
-  );
-  setText(
-    row,
-    "kp",
-    number(primary.kill_participation_pct) + "% KP",
-  );
+  setText(row, "kills", primary.kills);
+  setText(row, "deaths", primary.deaths);
+  setText(row, "assists", primary.assists);
+  setText(row, "kda", number(primary.kda) + " " + t("common.kdaSuffix"));
+  setText(row, "kp", number(primary.cs_per_min) + " CS/m · " + number(primary.kill_participation_pct) + "% KP");
   const champion = field(row, "champion");
   setImage(
     champion,
@@ -1179,8 +1172,8 @@ function appendMatchSummary(match, profileMode = false) {
   if (runeContainer) {
     runeContainer.replaceChildren(
       Assets.spell(primary.summoner_spells?.[0], patch),
-      Assets.rune(primary.runes?.keystone),
       Assets.spell(primary.summoner_spells?.[1], patch),
+      Assets.rune(primary.runes?.keystone),
       Assets.style(primary.runes?.secondary_style),
     );
   }
@@ -1211,18 +1204,20 @@ function appendMatchSummary(match, profileMode = false) {
   const winnerTeam = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winnerTeam);
   const firstLoser = ranked.find((participant) => participant.team_id !== winnerTeam);
-  setText(row, "score", participantScore(primary));
-  setText(
-    row,
-    "scoreRank",
-    !ranked.length
-      ? "—"
-      : primary === firstWinner
-        ? "MVP"
-        : primary === firstLoser
-          ? "ACE"
-          : primaryRank + "th",
-  );
+  const score = participantScore(primary);
+  setText(row, "score", score);
+  const rankLabel = !ranked.length ? "—" : primary === firstWinner ? "MVP" : primary === firstLoser ? "ACE" : primaryRank + "th";
+  setText(row, "scoreRank", rankLabel);
+  field(row, "scoreRank")?.classList.toggle("is-mvp", rankLabel === "MVP");
+  field(row, "scoreRank")?.classList.toggle("is-ace", rankLabel === "ACE");
+  const scoreRing = field(row, "scoreRing");
+  if (scoreRing) {
+    const circumference = 2 * Math.PI * 12;
+    scoreRing.style.strokeDasharray = String(circumference);
+    scoreRing.style.strokeDashoffset = String(circumference * (1 - score / 100));
+    scoreRing.style.stroke = score >= 80 ? "#F59E0B" : score >= 60 ? "#00D4FF" : "#6B7280";
+  }
+  row.classList.toggle("is-active-player", Boolean(activeProfileAlias && primary.alias === activeProfileAlias));
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -1245,6 +1240,7 @@ function participantScore(participant) {
 function renderParticipant(participant, match, maxDamage, rank) {
   const fragment = cloneTemplate("tpl-participant-row");
   const row = fragment.firstElementChild;
+  row.classList.toggle("is-active-player", Boolean(activeProfileAlias && participant.alias === activeProfileAlias));
   const patch = match.patch || "16.1";
   setText(row, "rank", rank);
   const rankNode = field(row, "rank");
@@ -1373,10 +1369,12 @@ function renderProfileSummary(profile) {
     .sort((a, b) => String(a.date_utc || "").localeCompare(String(b.date_utc || "")));
   const patch = matches[matches.length - 1]?.patch || "16.1";
   const winrate = Number(performance.winrate_pct) || 0;
-  const circumference = 2 * Math.PI * 27;
+  const circumference = 2 * Math.PI * 42;
   const ring = field(root, "ring");
   ring.style.strokeDasharray = String(circumference);
   ring.style.strokeDashoffset = String(circumference * (1 - winrate / 100));
+  ring.style.stroke = Number(performance.losses) > 0 ? "#00D4FF" : "#10B981";
+  ring.previousElementSibling.style.stroke = Number(performance.losses) > 0 ? "#EF4444" : "#1F2937";
   setText(root, "games", performance.games + " " + t("common.games").toUpperCase());
   setText(root, "winrate", percent(winrate));
   setText(root, "record", recordText(performance.wins, performance.losses));
@@ -1389,6 +1387,9 @@ function renderProfileSummary(profile) {
   setText(root, "cs", number(averages.cs_per_min));
   setText(root, "damage", number(averages.damage_per_min));
   setText(root, "streak", streakFor(matches));
+  const streakNode = field(root, "streak");
+  streakNode.classList.toggle("positive", streakNode.textContent.startsWith(t("common.winShort")));
+  streakNode.classList.toggle("negative", streakNode.textContent.startsWith(t("common.lossShort")));
   appendProfileChampions($('[data-list="champions"]', root), profile.champions, patch);
   appendProfileRoles($('[data-list="roles"]', root), profile.roles);
   appendProfileTeammates(
@@ -1906,7 +1907,11 @@ function enableTestMode() {
 }
 
 function bindPageInteractions() {
-  $$("[data-ranking]").forEach((button) => {
+  document.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-action]");
+    if (action?.dataset.action === "champions") renderProfileTab("champions");
+  });
+  $("[data-ranking]").forEach((button) => {
     button.addEventListener("click", () => {
       rankingTab = button.dataset.ranking;
       renderRanking();
@@ -1931,6 +1936,7 @@ function bindPageInteractions() {
   });
   $("#player-directory-back")?.addEventListener("click", () => {
     activeProfile = null;
+    activeProfileAlias = null;
     $("#player-profile-view").hidden = true;
     $("#player-directory-view").hidden = false;
     const url = new URL(location.href);

@@ -175,69 +175,49 @@
     <template id="tpl-profile-summary">
       <div class="player-profile-grid">
         <aside class="profile-left">
-          <section class="panel profile-performance">
-            <div class="panel-head">
+          <section class="panel profile-card profile-performance">
+            <header class="panel-head">
               <h2 data-i18n="profile.performance">Rendimiento</h2>
               <span class="meta" data-field="games"> </span>
-            </div>
+            </header>
             <div class="profile-performance-body">
               <div class="profile-winring">
-                <svg viewBox="0 0 64 64" aria-hidden="true">
-                  <circle cx="32" cy="32" r="27"></circle>
-                  <circle class="ring-value" cx="32" cy="32" r="27" data-field="ring"></circle>
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="42"></circle>
+                  <circle class="ring-value" cx="50" cy="50" r="42" data-field="ring"></circle>
                 </svg>
                 <strong data-field="winrate"> </strong>
-                <small data-i18n="stats.winrate"> Winrate </small>
                 <b data-field="record"> </b>
               </div>
               <div class="profile-performance-stats">
-                <div class="summary-line">
-                  <span data-i18n="stats.wilson"> Wilson 95% </span>
-                  <strong data-field="wilson"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.kda"> KDA </span>
-                  <strong data-field="kda"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.csPerMin"> CS/min </span>
-                  <strong data-field="cs"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.damagePerMin"> Daño/min </span>
-                  <strong data-field="damage"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.streak"> Racha </span>
-                  <strong data-field="streak"> </strong>
-                </div>
+                <div class="summary-line"><span data-i18n="stats.wilson">Wilson 95%</span><strong data-field="wilson"> </strong></div>
+                <div class="summary-line"><span data-i18n="stats.kda">KDA</span><strong data-field="kda"> </strong></div>
+                <div class="summary-line"><span data-i18n="stats.csPerMin">CS/min</span><strong data-field="cs"> </strong></div>
+                <div class="summary-line"><span data-i18n="stats.damagePerMin">Daño/min</span><strong data-field="damage"> </strong></div>
+                <div class="summary-line"><span data-i18n="stats.streak">Racha</span><strong data-field="streak"> </strong></div>
               </div>
             </div>
           </section>
-          <section class="panel">
-            <div class="panel-head">
-              <h2 data-i18n="profile.championPerformance">Rendimiento por campeón</h2>
-            </div>
-            <div class="panel-body profile-compact-list" data-list="champions"></div>
+          <section class="panel profile-card">
+            <header class="panel-head"><h2 data-i18n="profile.championPerformance">Rendimiento por campeón</h2></header>
+            <div class="profile-compact-list" data-list="champions"></div>
+            <button class="profile-card-footer" type="button" data-action="champions" data-i18n="profile.viewFullBreakdown">Ver desglose completo ▸</button>
           </section>
-          <section class="panel">
-            <div class="panel-head">
-              <h2 data-i18n="profile.rolePerformance">Rendimiento por rol</h2>
-            </div>
-            <div class="panel-body profile-role-list" data-list="roles"></div>
+          <section class="panel profile-card">
+            <header class="panel-head"><h2 data-i18n="profile.rolePerformance">Rendimiento por rol</h2></header>
+            <div class="profile-role-list" data-list="roles"></div>
           </section>
-          <section class="panel">
-            <div class="panel-head">
-              <h2 data-i18n="profile.playedWith">Jugado con</h2>
-            </div>
-            <div class="panel-body profile-compact-list" data-list="teammates"></div>
+          <section class="panel profile-card">
+            <header class="panel-head"><h2 data-i18n="profile.playedWith">Jugado con</h2></header>
+            <div class="profile-compact-list" data-list="teammates"></div>
           </section>
-          <section class="panel">
-            <div class="panel-head">
+          <section class="panel profile-card">
+            <header class="panel-head">
               <h2 data-i18n="profile.visionUtility">Visión y utilidad</h2>
               <span class="meta" data-field="utilityGames"> </span>
-            </div>
-            <div class="panel-body profile-utility-list" data-list="utility"></div>
+            </header>
+            <div class="profile-utility-list" data-list="utility"></div>
+            <footer class="profile-utility-total"><strong data-i18n="profile.visionTotal">Visión total</strong><span data-field="utilityTotal"> </span></footer>
           </section>
         </aside>
         <div class="profile-right">
@@ -352,50 +332,38 @@
       </div>
     </template>
     <template id="tpl-profile-champion">
-      <div class="profile-compact-row">
+      <div class="profile-compact-row profile-data-row">
+        <span class="profile-row-share"></span>
         <img class="profile-champion-icon" data-field="src" alt="" />
-        <span>
-          <strong data-field="name"> </strong>
-          <small data-field="details"> </small>
-        </span>
-        <b data-field="record" class="profile-rate">
-          <span data-field="winrate"> </span>
-          <small data-field="winsLosses"> </small>
-        </b>
+        <span class="profile-row-main"><strong data-field="name"> </strong><small data-field="details"> </small></span>
+        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="winsLosses"> </small></b>
       </div>
     </template>
     <template id="tpl-profile-role">
-      <div class="profile-role-row">
-        <span class="profile-role-bar">
-          <i data-field="bar"> </i>
-        </span>
-        <img class="role-svg" data-field="src" alt="" />
-        <strong data-field="role"> </strong>
-        <small data-field="games"> </small>
-        <b data-field="record"> </b>
+      <div class="profile-role-row profile-data-row">
+        <span class="profile-row-share"></span>
+        <span class="profile-role-icon"><img class="role-svg" data-field="src" alt="" /></span>
+        <span class="profile-row-main"><strong data-field="role"> </strong><small data-field="games"> </small></span>
+        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="record"> </small></b>
       </div>
     </template>
     <template id="tpl-profile-teammate">
-      <div class="profile-compact-row">
+      <div class="profile-compact-row profile-data-row">
         <img class="profile-teammate-icon" data-field="src" alt="" />
-        <span>
-          <strong data-field="name"> </strong>
-          <small data-field="games"> </small>
-        </span>
-        <b data-field="record">
-          <span data-field="winrate"> </span>
-          <small data-field="winsLosses"> </small>
-        </b>
+        <span class="profile-row-main"><strong data-field="name"> </strong><small data-field="games"> </small></span>
+        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="winsLosses"> </small></b>
       </div>
     </template>
     <template id="tpl-profile-utility">
-      <div class="profile-utility-row">
-        <span data-field="label"> </span>
-        <b data-field="value"> </b>
-        <small data-field="average"> </small>
-        <i>
-          <em data-field="bar"> </em>
-        </i>
+      <div class="profile-utility-row profile-data-row">
+        <span class="profile-row-share"></span>
+        <svg class="profile-utility-icon" data-icon="ward" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3 0-5 2.2-5 5.1 0 2.4 1.5 4.1 3.2 5.2L9 20h6l-1.2-6.7c1.7-1.1 3.2-2.8 3.2-5.2C17 5.2 15 3 12 3Z"/><path d="M9 20h6"/></svg>
+        <svg class="profile-utility-icon" data-icon="control" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 10-8 10L4 12 12 2Z"/><path d="M9 12h6"/></svg>
+        <svg class="profile-utility-icon" data-icon="destroyed" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10h5"/></svg>
+        <svg class="profile-utility-icon" data-icon="score" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 3 2.5 7.5L12 12l-2.5-1.5L12 3ZM12 12l5 5"/></svg>
+        <svg class="profile-utility-icon" data-icon="turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21h14M7 21l1-9h8l1 9M8 12l1-7h6l1 7M10 5V2h4v3"/></svg>
+        <span class="profile-utility-label" data-field="label"> </span>
+        <span class="profile-utility-value"><b data-field="value"> </b><small data-field="average"> </small></span>
       </div>
     </template>
     <template id="tpl-items-tab">
@@ -628,18 +596,15 @@
       <details class="match-accordion">
         <summary class="match-summary">
           <span class="match-context">
-            <span class="match-context-top">
-              <b class="match-result" data-field="result"> </b>
-              <b class="match-duration" data-field="duration"> </b>
-            </span>
-            <small data-field="date"> </small>
+            <b class="match-result" data-field="result"> </b>
+            <span class="match-context-meta"><b class="match-duration" data-field="duration"> </b><small data-field="date"> </small></span>
           </span>
           <span class="match-champion">
             <img class="champion-icon" data-field="champion" alt="" />
             <img class="match-role-icon" data-field="role" alt="" />
           </span>
           <span class="match-combat">
-            <b data-field="combat"> </b>
+            <b data-field="combat"><span data-field="kills"> </span> / <i data-field="deaths"> </i> / <span data-field="assists"> </span></b>
             <small data-field="kda"> </small>
             <small data-field="kp"> </small>
           </span>
@@ -653,10 +618,8 @@
             </span>
           </span>
           <span class="match-score">
-            <span>
-              <b data-field="score"> </b>
-              <small data-field="scoreRank"> </small>
-            </span>
+            <span><b data-field="score"> </b><small data-field="scoreRank"> </small></span>
+            <svg class="match-score-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"></circle><circle class="match-score-ring-value" cx="16" cy="16" r="12" data-field="scoreRing"></circle></svg>
             <i class="match-chevron" aria-hidden="true">▾</i>
           </span>
         </summary>
@@ -678,8 +641,10 @@
         </div>
         <section class="match-team" data-team="100">
           <header class="match-team-bar">
-            <span class="team-result" data-field="result"> </span>
-            <strong data-field="side"> </strong>
+            <div class="team-heading">
+              <span class="team-result" data-field="result"> </span>
+              <strong data-field="side"> </strong>
+            </div>
             <div class="team-objectives">
               <span title="Barones" data-i18n-title="objectives.baron">
                 <img class="objective-svg" data-objective="baron" alt="" />
@@ -706,21 +671,16 @@
                 <b data-field="inhibitor"> </b>
               </span>
             </div>
-            <span class="team-total">
-              <b data-field="kills"> </b>
-              <small data-i18n="stats.kills"> Kills </small>
-            </span>
-            <span class="team-total">
-              <b data-field="gold"> </b>
-              <small data-i18n="stats.totalGold"> Oro total </small>
-            </span>
+            <span class="team-totals"><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 3 11 11M5 2l2 2-3 3-2-2M14 11l-2 3-2-2 3-3"/></svg><b data-field="kills"> </b><small data-i18n="stats.kills">Kills</small></span><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4v8M10 6H7a1 1 0 0 0 0 2h2a1 1 0 0 1 0 2H6"/></svg><b data-field="gold"> </b><small data-i18n="stats.totalGold">Oro total</small></span></span>
           </header>
           <div class="team-participants"></div>
         </section>
         <section class="match-team" data-team="200">
           <header class="match-team-bar">
-            <span class="team-result" data-field="result"> </span>
-            <strong data-field="side"> </strong>
+            <div class="team-heading">
+              <span class="team-result" data-field="result"> </span>
+              <strong data-field="side"> </strong>
+            </div>
             <div class="team-objectives">
               <span title="Barones" data-i18n-title="objectives.baron">
                 <img class="objective-svg" data-objective="baron" alt="" />
@@ -747,14 +707,7 @@
                 <b data-field="inhibitor"> </b>
               </span>
             </div>
-            <span class="team-total">
-              <b data-field="kills"> </b>
-              <small data-i18n="stats.kills"> Kills </small>
-            </span>
-            <span class="team-total">
-              <b data-field="gold"> </b>
-              <small data-i18n="stats.totalGold"> Oro total </small>
-            </span>
+            <span class="team-totals"><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 3 11 11M5 2l2 2-3 3-2-2M14 11l-2 3-2-2 3-3"/></svg><b data-field="kills"> </b><small data-i18n="stats.kills">Kills</small></span><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4v8M10 6H7a1 1 0 0 0 0 2h2a1 1 0 0 1 0 2H6"/></svg><b data-field="gold"> </b><small data-i18n="stats.totalGold">Oro total</small></span></span>
           </header>
           <div class="team-participants"></div>
         </section>

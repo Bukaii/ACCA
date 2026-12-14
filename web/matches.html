@@ -93,18 +93,15 @@
       <details class="match-accordion">
         <summary class="match-summary">
           <span class="match-context">
-            <span class="match-context-top">
-              <b class="match-result" data-field="result"> </b>
-              <b class="match-duration" data-field="duration"> </b>
-            </span>
-            <small data-field="date"> </small>
+            <b class="match-result" data-field="result"> </b>
+            <span class="match-context-meta"><b class="match-duration" data-field="duration"> </b><small data-field="date"> </small></span>
           </span>
           <span class="match-champion">
             <img class="champion-icon" data-field="champion" alt="" />
             <img class="match-role-icon" data-field="role" alt="" />
           </span>
           <span class="match-combat">
-            <b data-field="combat"> </b>
+            <b data-field="combat"><span data-field="kills"> </span> / <i data-field="deaths"> </i> / <span data-field="assists"> </span></b>
             <small data-field="kda"> </small>
             <small data-field="kp"> </small>
           </span>
@@ -118,10 +115,8 @@
             </span>
           </span>
           <span class="match-score">
-            <span>
-              <b data-field="score"> </b>
-              <small data-field="scoreRank"> </small>
-            </span>
+            <span><b data-field="score"> </b><small data-field="scoreRank"> </small></span>
+            <svg class="match-score-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"></circle><circle class="match-score-ring-value" cx="16" cy="16" r="12" data-field="scoreRing"></circle></svg>
             <i class="match-chevron" aria-hidden="true">▾</i>
           </span>
         </summary>
@@ -143,8 +138,10 @@
         </div>
         <section class="match-team" data-team="100">
           <header class="match-team-bar">
-            <span class="team-result" data-field="result"> </span>
-            <strong data-field="side"> </strong>
+            <div class="team-heading">
+              <span class="team-result" data-field="result"> </span>
+              <strong data-field="side"> </strong>
+            </div>
             <div class="team-objectives">
               <span title="Barones" data-i18n-title="objectives.baron">
                 <img class="objective-svg" data-objective="baron" alt="" />
@@ -171,14 +168,7 @@
                 <b data-field="inhibitor"> </b>
               </span>
             </div>
-            <span class="team-total">
-              <b data-field="kills"> </b>
-              <small data-i18n="stats.kills"> Kills </small>
-            </span>
-            <span class="team-total">
-              <b data-field="gold"> </b>
-              <small data-i18n="stats.totalGold"> Oro total </small>
-            </span>
+            <span class="team-totals"><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 3 11 11M5 2l2 2-3 3-2-2M14 11l-2 3-2-2 3-3"/></svg><b data-field="kills"> </b><small data-i18n="stats.kills">Kills</small></span><span class="team-total"><svg class="team-total-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4v8M10 6H7a1 1 0 0 0 0 2h2a1 1 0 0 1 0 2H6"/></svg><b data-field="gold"> </b><small data-i18n="stats.totalGold">Oro total</small></span></span>
           </header>
           <div class="team-participants"></div>
         </section>
