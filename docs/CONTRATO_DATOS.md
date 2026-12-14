@@ -1,4 +1,4 @@
-# ACCA — contrato de datos (v2)
+# ACCA — contrato de datos (v3)
 
 ## 1. Fuente de verdad y responsabilidades
 
@@ -20,7 +20,7 @@ Si falta algún jugador, hay alias repetidos, cuentas sin resolver o ambigüedad
 ## 3. Convenciones comunes
 
 - JSON UTF-8, nombres de propiedades `snake_case`, sin comentarios ni valores `NaN`/Infinity.
-- `schema_version` es un entero. La versión vigente de este contrato es `2`.
+- `schema_version` es un entero. La versión vigente de este contrato es `3`.
 - Fechas: ISO 8601 UTC; `generated_at` puede ser `null` en snapshots iniciales aún no generados.
 - Identificadores de partida, aliases, Riot IDs, nombres de campeones/objetos y parches son texto.
 - Contadores y duraciones son enteros no negativos; tasas, promedios y métricas pueden ser decimales.
@@ -102,12 +102,12 @@ Un archivo por alias real, con el alias exacto codificado como nombre de archivo
 - `performance: Performance`.
 - `radar: { metric: string, value: number }[]`: promedios de KDA, participación en asesinatos, daño/min, oro/min, CS/min y visión/min. Son valores observados, no percentiles normalizados.
 - `time_series: { match_id, date_utc, result, kda, damage, gold, cs, vision }[]`: una observación por partida, en orden cronológico.
-- `champions[]`: `champion`, `champion_name`, `games`, `wins`, `losses`, `winrate_pct`, `wilson_min_95_pct`, `kda`, `avg_kills`, `avg_deaths`, `avg_assists`, `cs_per_min`, `gold_per_min`, `damage_per_min`, `kill_participation_pct` y `main_role`. Los promedios se calculan sobre las partidas del campeón; `main_role` es el rol más frecuente y los empates se resuelven alfabéticamente.
+- `champions[]`: `champion`, `champion_name`, `games`, `wins`, `losses`, `winrate_pct`, `wilson_min_95_pct`, `wilson_lower_pct`, `kda`, `avg_kills`, `avg_deaths`, `avg_assists`, `cs_per_min`, `gold_per_min`, `damage_per_min`, `kill_participation_pct` y `main_role`. Los promedios se calculan sobre las partidas del campeón; `main_role` es el rol más frecuente y los empates se resuelven alfabéticamente.
 - `roles: { role, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese rol.
 - `items: { id, name, gold_total, is_completed, is_trinket, games, purchases, wins, losses, winrate_pct, wilson_min_95_pct, wilson_lower_pct, kda }[]`: metadatos de Data Dragon por parche, partidas donde apareció, compras observadas, resultados y KDA medio. Orden: `games` desc., `winrate_pct` desc., `gold_total` desc. y `name` asc. `purchases` puede ser 0 si solo se conoce el inventario final. `wilson_lower_pct` es un alias compatible del mismo límite inferior que `wilson_min_95_pct`.
 - `duos: { alias, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañero en partidas compartidas.
 - `teams_of_five: { aliases: string[5], games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
-- `matches: PlayerMatch[]`: historial del jugador con `match_id`, `date_utc`, `result`, `duration_seconds`, `champion`, `champion_name`, `role` y métricas individuales. Cada entrada incluye `participants[]` (hasta diez participantes públicos con la lista permitida de `matches.json`) e `item_catalog` para desplegar el enfrentamiento completo.
+- `matches: PlayerMatch[]`: historial del jugador con `match_id`, `date_utc`, `result`, `duration_seconds`, `champion`, `champion_name`, `role` y métricas individuales. Cada entrada incluye `participants[]` (los diez participantes públicos con la lista permitida de `matches.json`), `item_catalog`, `objectives`, `bans`, `mode` y `side` para desplegar el enfrentamiento completo. Ninguna fila incluye PUUID.
 
 ### 5.3 `matches.json`
 

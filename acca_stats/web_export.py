@@ -14,7 +14,7 @@ from typing import Any
 
 from .core import wilson
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 RESULTS = {"VICTORIA", "DERROTA"}
 _ITEM_CACHE: dict[str, dict[int, dict[str, Any]]] = {}
 
@@ -206,6 +206,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                                  for item_id in {_int(v) for person in all_participants
                                                   for v in (person.get("final_items") or []) if _int(v) > 0}},
                 "participants": public_match_participants,
+                "objectives": raw.get("objectives") or {},
+                "bans": raw.get("bans") or {"team_100": [], "team_200": []},
+                "mode": raw.get("mode"), "side": raw.get("side"),
                 "champion": champion, "champion_name": detailed.get("champion_name", champion),
                 "role": role, "duration_seconds": duration, **stats,
                 **{key: detailed[key] for key in ("champion_level", "team_id", "final_items", "summoner_spells", "runes", "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken", "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards") if key in detailed},
@@ -322,6 +325,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 {
                     "champion": name, "champion_name": name,
                     **_record(len(values), sum(row["result"] == "VICTORIA" for row in values)),
+                    "wilson_lower_pct": round(wilson(sum(row["result"] == "VICTORIA" for row in values), len(values)), 2),
                     "kda": round(sum(_num(row.get("kda")) for row in values) / len(values), 2),
                     "avg_kills": round(sum(_num(row.get("kills")) for row in values) / len(values), 2),
                     "avg_deaths": round(sum(_num(row.get("deaths")) for row in values) / len(values), 2),
@@ -338,7 +342,14 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                          )), default="UNKNOWN"
                     ),
                 }
-                for name, values in sorted(champion_groups.items())
+                for name, values in sorted(
+                    champion_groups.items(),
+                    key=lambda item: (
+                        -len(item[1]),
+                        -sum(row["result"] == "VICTORIA" for row in item[1]) / len(item[1]),
+                        item[0],
+                    ),
+                )
             ],
             "roles": [
                 {"role": name, **_record(len(values), sum(row["result"] == "VICTORIA" for row in values)),
