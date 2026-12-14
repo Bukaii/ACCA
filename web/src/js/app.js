@@ -1387,7 +1387,10 @@ async function loadDirectory() {
     ? leaderboards.registered_players
     : asArray(playerIndex.players);
   groupAverages = overviewData.metrics?.averages || {};
-  await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
+  await Promise.all([
+    loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1"),
+    loadSpells(overviewData.recent_matches?.[0]?.patch || "16.1"),
+  ]);
   const fullMatches = new Map(
     asArray(matchesData.matches)
       .filter(Boolean)
