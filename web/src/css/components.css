@@ -3463,29 +3463,57 @@ td {
 }
 
 .match-runes {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(2, 20px);
+  grid-template-rows: repeat(2, 20px);
+  gap: 2px;
+  width: 42px;
+  min-width: 42px;
 }
 
-.match-runes .match-spells,
-.match-runes .match-rune-icons {
-  display: grid;
-  grid-template-columns: 19px;
+.match-summary .match-runes {
+  grid-template-columns: repeat(3, 19px);
   grid-template-rows: repeat(2, 19px);
-  gap: 3px;
-  flex: 0 0 19px;
+  width: 61px;
+  min-width: 61px;
+}
+
+.match-summary .match-runes > :nth-child(1) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.match-summary .match-runes > :nth-child(2) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.match-summary .match-runes > :nth-child(3) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.match-summary .match-runes > :nth-child(4) {
+  grid-column: 3;
+  grid-row: 1;
 }
 
 .match-runes img,
 .match-runes .icon-empty,
 .match-runes .rune-fallback {
   display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.match-summary .match-runes img,
+.match-summary .match-runes .icon-empty,
+.match-summary .match-runes .rune-fallback {
   width: 19px;
   height: 19px;
   border-radius: 4px;
-  object-fit: cover;
 }
 
 .match-combat {
@@ -3877,24 +3905,7 @@ td {
   object-fit: contain;
 }
 
-.participant-detail > .match-runes {
-  display: grid;
-  grid-template-columns: repeat(2, 20px);
-  grid-template-rows: repeat(2, 20px);
-  gap: 2px;
-  width: 42px;
-  min-width: 42px;
-}
 
-.participant-detail > .match-runes img,
-.participant-detail > .match-runes .icon-empty,
-.participant-detail > .match-runes .rune-fallback {
-  display: block;
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
-  object-fit: cover;
-}
 
 .match-build > .item-slot.empty {
   width: 22px;
@@ -3996,11 +4007,15 @@ td {
   }
 
   .match-champion > .champion-icon { width: 40px; height: 40px; flex-basis: 40px; }
-  .match-runes .match-spells { grid-template-columns: 17px; grid-template-rows: repeat(2, 17px); flex-basis: 17px; }
-  .match-runes .match-rune-icons { grid-template-columns: repeat(2, 17px); grid-template-rows: 17px; width: 37px; height: 17px; flex-basis: 37px; }
-  .match-runes img,
-  .match-runes .icon-empty,
-  .match-runes .rune-fallback { width: 17px; height: 17px; }
+  .match-summary .match-runes {
+    grid-template-columns: repeat(3, 17px);
+    grid-template-rows: repeat(2, 17px);
+    width: 55px;
+    min-width: 55px;
+  }
+  .match-summary .match-runes img,
+  .match-summary .match-runes .icon-empty,
+  .match-summary .match-runes .rune-fallback { width: 17px; height: 17px; }
   .match-summary .match-build { transform: scale(0.9); transform-origin: center; }
   .match-versus-portrait,
   .match-versus-portrait > img[data-field="rival"] { width: 32px; height: 32px; }
@@ -4407,24 +4422,7 @@ td {
   color: var(--muted);
 }
 
-.match-runes {
-  display: grid;
-  grid-template-columns: repeat(3, 19px);
-  grid-template-rows: repeat(2, 19px);
-  gap: 2px;
-  width: 61px;
-  min-width: 61px;
-}
 
-.match-runes .match-rune-icons {
-  display: grid;
-  grid-template-columns: repeat(2, 19px);
-  grid-template-rows: 19px;
-  gap: 3px;
-  width: 41px;
-  height: 19px;
-  flex: 0 0 41px;
-}
 
 
 .game-tooltip-stat--FlatPhysicalDamageMod { color: #F28C78; }
