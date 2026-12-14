@@ -19,11 +19,12 @@ function table(headers, rows) {
 function status(message) { const node = $("#page-status"); if (node) node.textContent = message; }
 async function overviewPage() {
   const data = await load("overview.json");
+  const hasSample = data.metrics.games > 0;
   const values = [
     ["Partidas oficiales", data.matches_count, "Roster ACCA completo"],
     ["Jugadores", data.players_count, "Con actividad registrada"],
-    ["Winrate", number(data.metrics.winrate_pct) + "%", number(data.metrics.games) + " partidas"],
-    ["Límite inferior Wilson 95%", number(data.metrics.wilson_min_95_pct) + "%", "Incertidumbre de la muestra"],
+    ["Winrate", hasSample ? number(data.metrics.winrate_pct) + "%" : "—", hasSample ? number(data.metrics.games) + " partidas" : "Sin muestra"],
+    ["Límite inferior Wilson 95%", hasSample ? number(data.metrics.wilson_min_95_pct) + "%" : "—", hasSample ? "Intervalo de confianza al 95%" : "Sin muestra"],
   ];
   $("#overview-kpis").innerHTML = values.map(([label, value, note]) =>
     '<div class="kpi"><span class="kpi-label">' + escapeHtml(label) + '</span><strong class="kpi-value">' +
