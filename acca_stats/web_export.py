@@ -183,11 +183,13 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             stats = _stats(participant, duration)
             champion = str(participant.get("champion") or "")
             role = str(participant.get("role") or "UNKNOWN")
+            detailed = all_by_alias.get(alias, {})
             row = {
                 "match_id": match_id, "date_utc": raw.get("date_utc"),
                 "result": result, "duration_seconds": duration, "patch": raw.get("patch"),
                 "item_catalog": raw.get("item_catalog") or {},
                 "champion": champion, "role": role, "duration_seconds": duration, **stats,
+                **{key: detailed[key] for key in ("champion_name", "champion_level", "team_id", "final_items", "summoner_spells", "runes", "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken", "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards") if key in detailed},
             }
             player_rows[alias].append(row)
             identity = identities.setdefault(alias, {
