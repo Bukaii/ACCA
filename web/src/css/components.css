@@ -9000,3 +9000,24 @@ td {
     flex: 0 0 auto;
   }
 }
+
+
+@media (min-width: 769px) and (max-width: 1050px) {
+  .match-accordion {
+    overflow-x: auto;
+  }
+
+  .match-summary {
+    min-width: 594px;
+  }
+
+  .match-detail {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .match-team {
+    width: 655px;
+    min-width: 655px;
+  }
+}
