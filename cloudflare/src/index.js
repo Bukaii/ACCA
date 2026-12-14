@@ -360,8 +360,14 @@ export default {
       if (!env.ACCA_REGISTRATION_KEY || token.length<32 || token!==env.ACCA_REGISTRATION_KEY)
         return new Response("Unauthorized",{status:401});
       try {
-        const guilds=await registerCommands(env);
-        return json({ok:true,registered:ACCA_COMMANDS.map(command=>command.name),guilds});
+        const registration=await registerCommands(env);
+        return json({
+          ok:true,
+          registered:ACCA_COMMANDS.map(command=>command.name),
+          guilds:registration.guilds,
+          publicKeyMatches:registration.publicKeyMatches,
+          ...(registration.publicKeyMatches?{}:{expectedPublicKey:registration.expectedPublicKey})
+        });
       } catch (error) {
         console.error("Discord command registration failed",String(error));
         return new Response(JSON.stringify({ok:false,error:String(error).slice(0,300)}),{status:502,headers:{"Content-Type":"application/json"}});
