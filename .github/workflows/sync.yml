@@ -17,6 +17,11 @@ on:
         options: [export-web, test-pending]
         default: export-web
         required: true
+      match_ids:
+        description: "IDs Riot separados por espacios (solo test-pending)"
+        type: string
+        required: false
+        default: "LA2_1638964338"
 
 permissions:
   contents: read
@@ -47,11 +52,13 @@ jobs:
           SUPABASE_URL: https://nbariaodntfhgnldusmq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python -m acca_stats export-web
-      - name: Regenerar vista aislada de partida pendiente
+      - name: Regenerar vista aislada de partidas pendientes
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'test-pending' }}
         env:
           SUPABASE_URL: https://nbariaodntfhgnldusmq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: python -m acca_stats test-pending
+          MATCH_IDS: ${{ inputs.match_ids }}
+        run: python -m acca_stats test-pending --match-ids $MATCH_IDS
       - name: Actualizar snapshots del dashboard
         run: |
           set -euo pipefail

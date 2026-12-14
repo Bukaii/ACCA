@@ -6,7 +6,8 @@ import sys
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 from . import supabase_archive
-from .web_export import _int, build_web_data, build_match_document, registered_profile_metadata
+from .web_export import build_web_data, build_match_document, registered_profile_metadata
+
 
 def write_web_snapshots(documents, output="data/web", players=None):
     """Write public snapshots while avoiding timestamp-only commits."""
@@ -34,7 +35,6 @@ def write_web_snapshots(documents, output="data/web", players=None):
     return result
 
 
-
 def export_web_from_supabase(output="data/web"):
     """Regenerate public dashboard snapshots from canonical archived Supabase matches."""
     if not supabase_archive.configured():
@@ -60,6 +60,11 @@ def export_web_from_supabase(output="data/web"):
         for player in players_response.json() if player.get("alias_key") and player.get("alias")
     }
     riot_ids_by_alias = {}
+    for account in account_rows:
+        alias_key = str(account.get("alias_key") or "")
+        riot_id = str(account.get("riot_id") or "").strip()
+        if alias_key in player_aliases and riot_id:
+            riot_ids_by_alias.setdefault(alias_key, set()).add(riot_id)
     profiles_by_alias = registered_profile_metadata(account_rows, player_aliases)
     public_players = [
         {
@@ -95,12 +100,17 @@ def main():
     export_web = sub.add_parser("export-web", help="Genera JSON públicos desde datos procesados o Supabase")
     export_web.add_argument("--input", help="JSON local de partidas procesadas; si se omite, lee los archivos canónicos de Supabase")
     export_web.add_argument("--output", default="data/web", help="Directorio de salida")
-    sub.add_parser("test-pending", help="Regenera la vista aislada de la partida pendiente de prueba")
+    test_pending = sub.add_parser("test-pending", help="Regenera vistas aisladas de partidas pendientes")
+    test_pending.add_argument(
+        "--match-ids", nargs="+",
+        default=["LA2_1638964338"],
+        help="IDs Riot Match-V5 que se incluirán únicamente en data/web-test",
+    )
     args = parser.parse_args()
     try:
         if args.command == "test-pending":
-            from .test_pending_bypass import export_pending_match
-            export_pending_match()
+            from .test_pending_bypass import export_pending_matches
+            export_pending_matches(args.match_ids)
         elif args.input:
             with open(args.input, encoding="utf-8") as source_file:
                 source = json.load(source_file)
@@ -111,3 +121,7 @@ def main():
     except Exception as exc:
         print(f"ERROR: {type(exc).__name__}: {exc!r}", file=sys.stderr)
         raise SystemExit(1) from exc
+
+
+if __name__ == "__main__":
+    main()
