@@ -1548,12 +1548,6 @@ function appendUtility(root, matches) {
     setText(row, "value", number(value));
     setText(row, "average", formatAverage(value / matches.length) + " / " + t("stats.partida"));
     setWidth(field(row, "bar"), (value / max) * 100);
-    const progress = field(row, "bar");
-    if (progress) {
-      progress.style.background = index >= 2
-        ? "rgba(16, 185, 129, 0.16)"
-        : "rgba(0, 212, 255, 0.16)";
-    }
     root.append(fragment);
   });
   const totalVision = values[3];
