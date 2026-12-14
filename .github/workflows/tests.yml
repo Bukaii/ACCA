@@ -38,6 +38,9 @@ jobs:
       - name: Validar JavaScript de Cloudflare
         run: |
           node --check cloudflare/src/index.js
+          node --check cloudflare/src/discord-ui.mjs
+          node --check cloudflare/tests/discord-ui.test.mjs
+          node --test cloudflare/tests/*.test.mjs
           node --check web/src/js/app.js
           node --check web/src/js/charts.js
           node --input-type=module --check < web/src/js/app.js
