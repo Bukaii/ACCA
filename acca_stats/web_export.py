@@ -223,7 +223,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 "mode": raw.get("mode"), "side": raw.get("side"),
                 "champion": champion, "champion_name": detailed.get("champion_name", champion),
                 "role": role, "duration_seconds": duration, **stats,
-                **{key: detailed[key] for key in ("champion_level", "team_id", "profile_icon_id", "summoner_level", "final_items", "summoner_spells", "runes", "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken", "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards") if key in detailed},
+                **{key: detailed[key] for key in ("champion_level", "team_id", "profile_icon_id", "summoner_level", "final_items", "summoner_spells", "runes", "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken", "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards", "turret_takedowns") if key in detailed},
             }
             player_rows[alias].append(row)
             identity = identities.setdefault(alias, {
@@ -231,6 +231,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 "riot_ids": [participant.get("riot_id")] if participant.get("riot_id") else [],
             })
             riot_id = str(participant.get("riot_id") or "").strip()
+            identity["profile_icon_id"] = _profile_icon(detailed or participant)
+            identity["summoner_level"] = _summoner_level(detailed or participant)
             if riot_id and riot_id not in identity["riot_ids"]:
                 identity["riot_ids"].append(riot_id)
             if not identity.get("riot_id") and riot_id:
@@ -437,7 +439,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         "registered_players": [
             {"alias": alias, "riot_id": identity.get("riot_id"),
              "riot_ids": identity.get("riot_ids") or [],
-             "games": len(player_rows.get(alias, []))}
+             "games": len(player_rows.get(alias, [])),
+             "profile_icon_id": _int(identity.get("profile_icon_id")),
+             "summoner_level": _int(identity.get("summoner_level"))}
             for alias, identity in sorted(identities.items(), key=lambda item: item[0].casefold())
         ],
         "champions": grouped_leaderboard(champions, "champion"),
@@ -468,6 +472,10 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         "count": len(matches), "matches": matches,
     })
     _write_json(target / "leaderboards.json", leaderboards)
+    _write_json(target / "players" / "index.json", {
+        "schema_version": SCHEMA_VERSION, "generated_at": generated_at,
+        "count": len(identities), "players": leaderboards["registered_players"],
+    })
     for alias, document in player_docs.items():
         _write_json(target / "players" / f"{alias}.json", document)
     return {"overview": overview, "matches": matches,
@@ -591,6 +599,8 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
         riot_id = f"{name}#{tagline}" if name and tagline else name or None
         return {
             "alias": str(alias).strip() if alias else None, "riot_id": riot_id,
+            "profile_icon_id": _int(player.get("profileIcon")),
+            "summoner_level": _int(player.get("summonerLevel")),
             "is_acca": bool(alias), "team_id": team, "win": (team_info.get(team) or {}).get("win") is True,
             "champion_name": str(player.get("championName") or ""),
             "champion_level": _int(player.get("champLevel")),
@@ -627,7 +637,8 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
         items = [{"id": item_id, "purchases": purchases[alias].get(item_id, 0)}
                  for item_id in item_ids]
         public_players.append({
-            "alias": alias, "riot_id": riot_id, "champion": public["champion_name"], "role": public["role"],
+            "alias": alias, "riot_id": riot_id, "profile_icon_id": public["profile_icon_id"],
+            "summoner_level": public["summoner_level"], "champion": public["champion_name"], "role": public["role"],
             "kills": kills, "deaths": deaths, "assists": assists,
             "damage": public["damage_to_champions"], "gold": public["gold_earned"],
             "cs": public["cs"], "vision": public["vision_score"],
