@@ -205,15 +205,15 @@ const translations = {
 };
 
 function applyTranslations(root = document) {
-  $("[data-i18n]", root).forEach((node) => {
+  $$("[data-i18n]", root).forEach((node) => {
     const label = node.querySelector(":scope > span");
     if (label) label.textContent = t(node.dataset.i18n);
     else node.textContent = t(node.dataset.i18n);
   });
-  $("[data-i18n-placeholder]", root).forEach((node) => {
+  $$("[data-i18n-placeholder]", root).forEach((node) => {
     node.placeholder = t(node.dataset.i18nPlaceholder);
   });
-  $("[data-i18n-title]", root).forEach((node) => {
+  $$("[data-i18n-title]", root).forEach((node) => {
     node.title = t(node.dataset.i18nTitle);
   });
 }
@@ -663,7 +663,7 @@ function fillDistribution(root, rows, key) {
 
 function fillKpis(root, values) {
   if (!root) return;
-  $(".kpi", root).forEach((card, index) => {
+  $$(".kpi", root).forEach((card, index) => {
     const [value, note] = values[index] || ["—", ""];
     setText(card, "value", value);
     setText(card, "note", note);
@@ -1071,7 +1071,7 @@ function appendUtility(root, matches) {
 }
 
 function appendKpis(root, values) {
-  $(".kpi", root).forEach((card, index) => {
+  $$(".kpi", root).forEach((card, index) => {
     const [value, note] = values[index] || ["—", ""];
     setText(card, "value", value);
     setText(card, "note", note);
@@ -1326,7 +1326,7 @@ function renderMatchDetail(match) {
     setText(team, "side", t(teamId === 100 ? "common.blueSide" : "common.redSide"));
     const objectives = match.objectives?.["team_" + teamId] || {};
     Object.entries(objectives).forEach(([key, value]) => setText(team, key, value));
-    $("[data-objective]", team).forEach((icon) => {
+    $$("[data-objective]", team).forEach((icon) => {
       const asset = Assets.objective(icon.dataset.objective, teamId);
       setImage(icon, asset.src, "");
     });
