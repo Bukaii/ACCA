@@ -1666,6 +1666,23 @@ function appendComparison(root, profile) {
   });
 }
 
+function renderRunes(container, participant, patch) {
+  if (!container) return;
+
+  const spells = asArray(participant.summoner_spells);
+  const runes = participant.runes || {};
+  const assets = [
+    ["spellOne", Assets.spell(spells[0], patch)],
+    ["keystone", Assets.rune(runes.keystone)],
+    ["spellTwo", Assets.spell(spells[1], patch)],
+    ["secondaryStyle", Assets.style(runes.secondary_style)],
+  ];
+
+  assets.forEach(([name, asset]) => {
+    setAssetImage(field(container, name), asset);
+  });
+}
+
 function renderBuild(container, participant, match, patch) {
   if (!container) return;
 
@@ -1753,15 +1770,8 @@ function appendMatchSummary(match) {
   const roleAsset = Assets.role(primary.role);
   setImage(role, roleAsset.src, primary.role || "");
   const runeContainer = field(row, "runes");
-  if (runeContainer && championGroup) {
-    runeContainer.replaceChildren(
-      Assets.spell(primary.summoner_spells?.[0], patch),
-      Assets.rune(primary.runes?.keystone),
-      Assets.spell(primary.summoner_spells?.[1], patch),
-      Assets.style(primary.runes?.secondary_style),
-    );
-    championGroup.append(runeContainer);
-  }
+  renderRunes(runeContainer, primary, patch);
+  if (runeContainer && championGroup) championGroup.append(runeContainer);
   renderBuild(field(row, "build"), primary, match, patch);
   const versus = field(row, "rival");
   if (versus) {
@@ -1844,21 +1854,7 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const roleIcon = Assets.role(participant.role);
   setImage(field(row, "roleIcon"), roleIcon.src, participant.role || "");
   setText(row, "riotId", participant.riot_id || t("common.account"));
-  const spells = asArray(participant.summoner_spells);
-  const runes = participant.runes || {};
-  const spellOne = Assets.spell(spells[0], patch);
-  const spellTwo = Assets.spell(spells[1], patch);
-  const keystone = Assets.rune(runes.keystone);
-  const secondaryStyle = Assets.style(runes.secondary_style);
-  [
-    ["spellOne", spellOne],
-    ["spellTwo", spellTwo],
-    ["keystone", keystone],
-    ["secondaryStyle", secondaryStyle],
-  ].forEach(([name, asset]) => {
-    const image = field(row, name);
-    setAssetImage(image, asset);
-  });
+  renderRunes(field(row, "runes"), participant, patch);
   renderBuild(row.querySelector(".match-build"), participant, match, patch);
   setText(row, "kills", number(participant.kills));
   setText(row, "deaths", number(participant.deaths));
