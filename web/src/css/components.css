@@ -3800,7 +3800,7 @@ td {
 
 .participant-detail {
   display: grid;
-  grid-template-columns: 32px minmax(0, 190px) 42px 97px 78px 78px 100px;
+  grid-template-columns: 32px minmax(190px, 1fr) 42px 97px 78px 78px 100px;
   align-items: center;
   column-gap: 12px;
   row-gap: 0;
@@ -4000,7 +4000,7 @@ td {
   .match-score-ring { width: 36px; height: 36px; flex-basis: 36px; }
 
   .participant-detail {
-    grid-template-columns: 30px minmax(0, 170px) 42px 97px 78px 78px 100px;
+    grid-template-columns: 30px minmax(170px, 1fr) 42px 97px 78px 78px 100px;
     column-gap: 12px;
     row-gap: 0;
     padding: 6px 9px;
