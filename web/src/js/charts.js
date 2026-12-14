@@ -123,18 +123,23 @@ export function renderTimeline(canvas, series = [], metric = "kda", tooltipEleme
   canvas.__timelineTooltipElement = tooltipElement;
 
   function showNearestPoint(event) {
+    const activePoints = canvas.__timelinePoints || [];
+    const activeLabels = canvas.__timelineLabels || [];
+    if (!activePoints.length) return;
     const bounds = canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
-    const nearest = points.reduce((best, point, index) => {
+    const nearest = activePoints.reduce((best, point, index) => {
       const distance = Math.abs(point.x - x);
       return distance < best.distance ? { index, distance } : best;
     }, { index: 0, distance: Infinity });
-    const label = tooltipLabels[nearest.index];
+    const label = activeLabels[nearest.index];
+    if (!label) return;
     canvas.title = label;
     canvas.setAttribute("aria-label", label);
-    if (tooltipElement) {
-      tooltipElement.textContent = label;
-      tooltipElement.hidden = false;
+    const activeTooltip = canvas.__timelineTooltipElement;
+    if (activeTooltip) {
+      activeTooltip.textContent = label;
+      activeTooltip.hidden = false;
     }
   }
 
