@@ -620,7 +620,9 @@ function setProfileHeader(alias, profile) {
   const roles = profile.roles || [];
   const patch = profile.matches?.[0]?.patch || "16.1";
   $("#player-name").textContent = alias;
-  $("#player-avatar").replaceWith(profileAvatar(profile, patch));
+  const avatar = profileAvatar(profile, patch);
+  avatar.id = "player-avatar";
+  $("#player-avatar").replaceWith(avatar);
   const avatar = $("#player-profile-view .player-identity .identity-mark");
   avatar.id = "player-avatar";
   $("#player-riot-id").textContent = (profile.player.riot_ids || []).join(" · ") || "—";
