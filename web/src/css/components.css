@@ -7734,6 +7734,7 @@ td {
     display: flex;
     align-items: center;
     gap: 6px;
+    width: auto;
     min-width: 0;
   }
   .match-champion .match-spells,
@@ -7889,5 +7890,52 @@ td {
   .profile-utility-value small {
     font-size: 11px;
     white-space: nowrap;
+  }
+}
+
+
+/* Keep the player sidebar inside its bounded desktop grid track. */
+@media (min-width: 769px) {
+  .player-profile-grid {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  }
+  .player-profile-grid > .profile-left {
+    width: auto;
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+  }
+  .profile-left > .profile-card,
+  .profile-left > .panel,
+  .profile-left .profile-card,
+  .profile-left .profile-card .panel-body,
+  .profile-left .panel,
+  .profile-left .panel-body {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .profile-left .profile-card *,
+  .profile-left .panel * {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .profile-left .profile-card svg,
+  .profile-left .panel svg,
+  .profile-left canvas,
+  .profile-left svg {
+    max-width: 100%;
+  }
+  .profile-left .profile-utility-row,
+  .profile-left .profile-utility-total,
+  .profile-left .profile-role-row,
+  .profile-left .profile-row-share,
+  .profile-left .profile-performance-row,
+  .profile-left .champion-row,
+  .profile-left .role-row {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
 }
