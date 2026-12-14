@@ -3800,7 +3800,7 @@ td {
 
 .participant-detail {
   display: grid;
-  grid-template-columns: 32px minmax(150px, 1.5fr) 42px 97px max-content minmax(78px, 0.85fr) minmax(110px, 1.15fr);
+  grid-template-columns: 32px minmax(150px, 1fr) 42px 97px 78px 78px minmax(110px, 1fr);
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -3870,6 +3870,10 @@ td {
   object-fit: contain;
 }
 
+.participant-detail > .match-build {
+  margin-left: -12px;
+}
+
 .match-build > .item-slot.empty {
   width: 22px;
   height: 22px;
@@ -3921,8 +3925,8 @@ td {
 
 .participant-damage .damage-track {
   display: block;
-  width: 68%;
-  max-width: 160px;
+  width: 100%;
+  max-width: none;
   height: 5px;
   overflow: hidden;
   border-radius: 4px;
@@ -3971,9 +3975,13 @@ td {
   .match-score-ring { width: 27px; height: 27px; flex-basis: 27px; }
 
   .participant-detail {
-    grid-template-columns: 30px minmax(135px, 1.45fr) 42px 97px max-content minmax(72px, 0.85fr) minmax(96px, 1.15fr);
+    grid-template-columns: 30px minmax(135px, 1fr) 42px 97px 78px 78px minmax(96px, 1fr);
     gap: 7px;
     padding: 6px 9px;
+  }
+
+  .participant-detail > .match-build {
+    margin-left: -7px;
   }
 }
 
