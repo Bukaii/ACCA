@@ -1,4 +1,3 @@
-import {publishPlayers,publishMatch,validateAccaRoster} from "./sheets.js";
 // ACCA Discord ingress + asynchronous Riot archiver.
 // Secrets: DISCORD_PUBLIC_KEY, RIOT_API_KEY, SUPABASE_SECRET_KEY.
 // Variables: SUPABASE_URL, DISCORD_ALLOWED_ROLE_IDS (comma-separated).
@@ -13,6 +12,20 @@ async function verified(request, body, key) {
     const publicKey=await crypto.subtle.importKey("raw",hex(key),{name:"Ed25519"},false,["verify"]);
     return crypto.subtle.verify("Ed25519",publicKey,hex(sig),new TextEncoder().encode(ts+body));
   } catch { return false; }
+}
+export function validateAccaRoster(match,accounts) {
+  const byPuuid=new Map(accounts.map(a=>[a.puuid,a.alias_key]));
+  const teams=new Map([[100,new Set()],[200,new Set()]]);
+  for(const p of match.info?.participants||[]) {
+    const alias=byPuuid.get(p.puuid);
+    if(alias) teams.get(p.teamId)?.add(alias);
+  }
+  const counts=[...teams].map(([team,aliases])=>({team,count:aliases.size}));
+  const complete=counts.filter(x=>x.count===5);
+  if(complete.length===1) return {valid:true,teamId:complete[0].team,count:5};
+  if(complete.length>1) return {valid:false,count:5,reason:"Ambos equipos tienen 5 jugadores ACCA; no se puede determinar el equipo oficial."};
+  const max=Math.max(...counts.map(x=>x.count));
+  return {valid:false,count:max,reason:"Faltan "+(5-max)+" jugadores ACCA registrados en el mismo equipo ("+max+"/5). Registralos con /jugador."};
 }
 function normalize(raw) {
   let id=String(raw||"").trim().toUpperCase();
@@ -223,18 +236,6 @@ export default {
         return new Response(JSON.stringify({ok:false,error:String(error).slice(0,300)}),{status:502,headers:{"Content-Type":"application/json"}});
       }
     }
-    if(request.method==="POST" && url.pathname==="/__publish") {
-      const token=request.headers.get("X-ACCA-Registration-Key")||"";
-      if(!env.ACCA_REGISTRATION_KEY||token!==env.ACCA_REGISTRATION_KEY)
-        return new Response("Unauthorized",{status:401});
-      try {
-        await publishMatch(env);
-        return json({ok:true,published:true});
-      } catch(e) {
-        console.error("Immediate Sheets publish failed",String(e));
-        return json({ok:false,error:String(e).slice(0,300)},502);
-      }
-    }
     if (request.method!=="POST") return new Response("ACCA Discord Bot");
     const body=await request.text();
     if (!await verified(request,body,env.DISCORD_PUBLIC_KEY)) return new Response("Unauthorized",{status:401});
@@ -264,8 +265,7 @@ export default {
       const riotId=interaction.data.options?.find(x=>x.name==="riot_id")?.value;
       try {
         const result=await registerPlayer(env,alias,riotId);
-        await env.ACCA_QUEUE.send({type:"players"});
-        return json({type:4,data:{content:result+" Actualizando Google Sheets.",flags:64}});
+        return json({type:4,data:{content:result+" El perfil ya está actualizado en el registro ACCA.",flags:64}});
       } catch(error) {
         console.error("Error registrando jugador",String(error));
         return json({type:4,data:{content:String(error.message||error).slice(0,190),flags:64}});
@@ -285,7 +285,7 @@ export default {
             return json({type:4,data:{content:"Partida "+id+" pendiente: "+check.reason,flags:64}});
           }
         }
-        return json({type:4,data:{content:"La partida "+id+" ya está publicada y tiene 5 jugadores ACCA registrados.",flags:64}});
+        return json({type:4,data:{content:"La partida "+id+" ya está archivada y estará disponible en la web tras la sincronización.",flags:64}});
       }
       if (current?.status==="PROCESANDO")
         return json({type:4,data:{content:"La partida "+id+" ya está en proceso.",flags:64}});
@@ -308,15 +308,6 @@ export default {
   },
   async queue(batch,env) {
     for(const msg of batch.messages) {
-      if(msg.body.type==="players") {
-        try { await publishPlayers(env); msg.ack(); }
-        catch(e) {
-          console.error("Error publicando jugadores en Sheets",String(e));
-          if(msg.attempts>=5) msg.ack();
-          else msg.retry({delaySeconds:Math.min(120,10*msg.attempts)});
-        }
-        continue;
-      }
       const {id,appId,token}=msg.body;
       try {
         const previous=await getJob(env,id);
@@ -336,19 +327,18 @@ export default {
           msg.ack();
           continue;
         }
-        await publishMatch(env);
-        await setJob(env,id,{status:"ARCHIVADA",error_message:null});
-        await followup(env,appId,token,"Partida "+id+" archivada y estadísticas publicadas en Google Sheets.");
+        await setJob(env,id,{status:"ARCHIVADA",archived_at:previous?.archived_at||new Date().toISOString(),error_message:null});
+        await followup(env,appId,token,"Partida "+id+" archivada correctamente. Estará disponible en la web tras la próxima sincronización.");
         msg.ack();
       } catch(e) {
-        console.error("Error procesando o publicando partida",id,String(e));
+        console.error("Error procesando partida",id,String(e));
         if([400,403,404].includes(e.status)) {
           await setJob(env,id,{status:"ERROR",error_message:String(e).slice(0,160)});
           await followup(env,appId,token,"No se pudo descargar "+id+": "+String(e));
           msg.ack();
         } else if(msg.attempts>=5) {
-          await setJob(env,id,{status:"PENDIENTE",error_message:"Publicación pendiente: "+String(e).slice(0,120)});
-          await followup(env,appId,token,"Partida "+id+" archivada, pero falló la publicación. La sincronización periódica volverá a intentarlo.");
+          await setJob(env,id,{status:"PENDIENTE",error_message:"Procesamiento pendiente: "+String(e).slice(0,120)});
+          await followup(env,appId,token,"No se pudo completar el procesamiento de "+id+". La cola volverá a intentarlo automáticamente.");
           msg.ack();
         } else {
           msg.retry({delaySeconds:Math.min(120,Math.max(10,e.retryAfter||10*msg.attempts))});

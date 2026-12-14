@@ -1,7 +1,7 @@
 """Temporary preview of one archived pending match without the five-account ACCA gate.
 
 The preview is isolated under data/web-test and never changes canonical Supabase
-jobs, official snapshots, Google Sheets, or the Riot archive.
+jobs, official snapshots, or the Riot archive.
 """
 from __future__ import annotations
 

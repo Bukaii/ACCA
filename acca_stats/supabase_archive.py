@@ -79,7 +79,7 @@ def store_pair(match_id, match, timeline):
     return row
 
 def list_match_ids():
-    """Read the private PostgreSQL index, not a Google Sheets RAW tab."""
+    """Read the private PostgreSQL index of archived Riot matches."""
     if not configured():
         raise RuntimeError("Faltan credenciales de Supabase")
     url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/acca_match_archives"

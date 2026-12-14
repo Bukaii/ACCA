@@ -2,13 +2,11 @@
 
 ACCA registra las partidas oficiales de **League of Legends** del grupo y reúne las estadísticas generales e individuales.
 
-El registro se realiza desde Discord. Las estadísticas se consultan en el dashboard y en Google Sheets; no es necesario editar las hojas manualmente.
+El registro se realiza desde Discord. Las estadísticas se consultan únicamente en el dashboard web del grupo.
 
 ## Estadísticas
 
 - [**Dashboard de ACCA**](https://bukaii.github.io/ACCA/): explorá el rendimiento general, los perfiles de jugadores, las partidas y las clasificaciones.
-- [**Estadísticas generales**](https://docs.google.com/spreadsheets/d/1_QVHhGoob2hDig1JDTmJttAQIIL9CKS4ea69_ozWNQc/edit): partidas, resultados, campeones, composiciones y estadísticas del grupo.
-- [**Perfiles de jugadores**](https://docs.google.com/spreadsheets/d/1y-1FHI4jFyAm9c1m0pz9nnfuAZ7xch0aKDvGgbLP4_A/edit): buscá tu alias en la pestaña **JUGADORES** y abrí el perfil para consultar rendimiento, campeones, roles, objetos e historial.
 
 ## Comandos de Discord
 
@@ -53,7 +51,7 @@ ACCA comprueba que haya **cinco jugadores ACCA distintos en el mismo equipo**. S
 
 Las partidas pendientes se vuelven a comprobar automáticamente cada cinco minutos. También podés repetir `/partida` con el mismo ID para solicitar una nueva comprobación inmediata. El registro es idempotente: no duplica una partida ya recibida.
 
-Cuando se identifican los cinco jugadores, la partida se procesa y sus estadísticas se publican. Si ya estaba publicada, el bot informa que existe y evita duplicarla.
+Cuando se identifican los cinco jugadores, la partida se procesa y sus estadísticas se publican. Si ya estaba archivada, el bot informa que existe y evita duplicarla.
 
 ## Preguntas frecuentes
 
@@ -75,4 +73,4 @@ Revisá la respuesta de `/partida`. Si informa un error de procesamiento, compar
 
 ---
 
-Las estadísticas se actualizan automáticamente. No necesitás ejecutar acciones de GitHub ni modificar las hojas para consultar los resultados.
+Las estadísticas se actualizan automáticamente. No necesitás ejecutar acciones de GitHub ni modificar archivos para consultar los resultados.

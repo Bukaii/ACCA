@@ -1,5 +1,5 @@
-name: "[ACCA] Sincronizar estadísticas"
-run-name: "ACCA · Sincronización · ${{ inputs.operation || 'automática' }}"
+name: "[ACCA] Sincronizar dashboard"
+run-name: "ACCA · Exportación web · ${{ github.event_name }} · ${{ github.ref_name }}"
 
 on:
   push:
@@ -10,31 +10,17 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
-    inputs:
-      operation:
-        description: "Operación que se ejecutará"
-        required: true
-        default: "sync"
-        type: choice
-        options:
-          - sync
-          - rebuild
-          - players
-          - init
-          - check
-          - export-web
-          - test-pending
 
 permissions:
   contents: read
 
 concurrency:
-  group: acca-sheets-sync
+  group: acca-web-sync
   cancel-in-progress: false
 
 jobs:
-  sync:
-    name: Publicar estadísticas
+  export-web:
+    name: Exportar dashboard web
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -42,52 +28,27 @@ jobs:
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
-
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Instalar dependencias
         run: python -m pip install -r requirements.txt
-
-      - name: Ejecutar operación
+      - name: Exportar JSON públicos desde Supabase
         env:
           SUPABASE_URL: https://nbariaodntfhgnldusmq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
-          GOOGLE_SHEET_ID_PLAYERS: ${{ secrets.GOOGLE_SHEET_ID_PLAYERS }}
-          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
-          OPERATION: ${{ inputs.operation }}
-        run: |
-          set -euo pipefail
-          OPERATION="${OPERATION:-sync}"
-
-          case "$OPERATION" in
-            sync|rebuild|players|init|check|export-web|test-pending)
-              python -m acca_stats "$OPERATION"
-              ;;
-            *)
-              echo "::error::Operación no válida: $OPERATION"
-              exit 1
-              ;;
-          esac
-
+        run: python -m acca_stats export-web
       - name: Actualizar snapshots del dashboard
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/web/
-          if [ -d data/web-test ]; then
-            git add data/web-test/
-          fi
-
           if git diff --cached --quiet; then
             echo "Los datos del dashboard no cambiaron."
             exit 0
           fi
-
           git commit -m "Update ACCA dashboard data snapshots"
           TARGET_BRANCH="${GITHUB_REF_NAME}"
           git fetch origin "$TARGET_BRANCH"

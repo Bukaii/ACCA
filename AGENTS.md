@@ -7,22 +7,22 @@ Lee este archivo completo antes de analizar, planificar o modificar el repositor
 - El registro operativo se realiza desde Discord mediante `/partida`, `/jugador` y `/lista`; conserva sus contratos, respuestas y comportamiento.
 - El sistema archiva los payloads originales de Riot comprimidos como `match.json.gz` y `timeline.json.gz`, junto con metadata, en Supabase.
 - Calcula métricas grupales e individuales: KDA, winrate, límite inferior del intervalo de Wilson al 95 %, roles, campeones, dúos, equipos de cinco, objetos, eventos, compras y builds.
-- Publica salidas derivadas en Google Sheets y, en la evolución prevista, en un dashboard web analítico para el grupo mediante GitHub Pages.
+- Publica salidas derivadas en JSON públicos consumidos por un dashboard web analítico para el grupo mediante GitHub Pages.
 - El dashboard debe ser personalizable y permitir explorar, filtrar y comparar rendimiento; no debe alterar ni convertirse en fuente de datos canónica.
 
 ## Arquitectura y contratos
 - Sigue [`docs/CONTRATO_DATOS.md`](docs/CONTRATO_DATOS.md) como contrato de datos. Si una implementación y este documento discrepan, identifica la discrepancia y actualiza el contrato mediante un cambio explícito; no inventes compatibilidad.
-- Los archivos originales comprimidos en Supabase y los registros canónicos `RAW_*`, `acca_match_archives` y `acca_player_accounts` constituyen la fuente de verdad según el modelo vigente. Las hojas visibles de Google Sheets, vistas SQL, agregados y JSON consumidos por el dashboard son salidas derivadas y regenerables.
-- No reconstruyas ni reemplaces payloads originales a partir de reportes, hojas, vistas o JSON derivados. Conserva la trazabilidad entre partida, participantes, cuentas y archivos archivados.
+- Supabase/Postgres y Storage son la única fuente canónica. Los JSON de `data/web/` son salidas derivadas y regenerables; el dashboard en GitHub Pages es la única salida de visualización.
+- No reconstruyas ni reemplaces payloads originales a partir de reportes, vistas o JSON derivados. Conserva la trazabilidad entre partida, participantes, cuentas y archivos archivados.
 - Una partida oficial ACCA requiere exactamente cinco jugadores ACCA distintos identificados sin ambigüedad en el mismo equipo de Riot. Si faltan jugadores, hay cuentas sin resolver o existe ambigüedad, conserva la partida como `PENDIENTE`; no la incorpores a estadísticas oficiales hasta resolverlo.
 - Los reintentos y reprocesamientos deben ser idempotentes: volver a enviar un ID no debe duplicar partidas, participantes, archivos ni métricas.
-- Mantén separado el ingreso de partidas desde Discord/Cloudflare del proceso de publicación de reportes desde Supabase. No habilites el ingreso manual de partidas desde el workflow de sincronización de Sheets.
-- Mantén intacta la integración Discord → Cloudflare Worker/Queues → Supabase y la publicación inmediata o programada hacia Google Sheets. No sustituyas servicios, cambies responsabilidades ni alteres comandos, bindings, endpoints, nombres de secretos o formatos sin una necesidad demostrada y aprobación explícita.
-- No expongas `SUPABASE_SECRET_KEY`, `RIOT_API_KEY`, credenciales de Google, tokens de Discord/Cloudflare ni ningún otro secreto en frontend, archivos públicos, logs, fixtures, documentación o commits. Usa secretos de GitHub Actions y secretos/bindings del Worker según corresponda.
+- Mantén separado el ingreso desde Discord/Cloudflare del proceso programado que exporta JSON públicos desde Supabase. No habilites el ingreso manual de partidas desde el workflow de sincronización.
+- Mantén el flujo Discord → Cloudflare Worker/Queues → Riot API → Supabase y la exportación programada hacia `data/web/*.json`. No sustituyas servicios ni alteres contratos operativos sin una necesidad demostrada.
+- No expongas `SUPABASE_SECRET_KEY`, `RIOT_API_KEY`, tokens de Discord/Cloudflare ni ningún otro secreto en frontend, archivos públicos, logs, fixtures, documentación o commits. Usa secretos de GitHub Actions y secretos/bindings del Worker según corresponda.
 - El frontend solo puede consumir datos públicos expresamente preparados para el dashboard. Nunca debe recibir claves privilegiadas ni consultar tablas privadas directamente con credenciales elevadas.
 
 ## Organización del repositorio
-- Respeta las responsabilidades de `acca_stats/` (cálculo y publicación de estadísticas), `cloudflare/` (Worker, recepción/procesamiento y conexiones operativas), `tests/` (pruebas), `docs/` (contratos y documentación) y `web/` (interfaz estática para GitHub Pages).
+- Respeta las responsabilidades de `acca_stats/` (cálculo y exportación de estadísticas públicas), `cloudflare/` (Worker, recepción/procesamiento y conexiones operativas), `tests/` (pruebas), `docs/` (contratos y documentación) y `web/` (interfaz estática para GitHub Pages).
 - `web/` es la capa de presentación; no traslades allí lógica privilegiada ni conviertas sus archivos publicados en almacenamiento canónico.
 - Antes de crear carpetas, mover módulos o renombrar rutas, inspecciona la estructura real y reutiliza la organización existente. No inventes archivos, módulos, workflows o endpoints como si ya existieran.
 - En GitHub Pages, construye las rutas de recursos y navegación de forma compatible con despliegues bajo subpaths del repositorio. No asumas que el sitio se sirve desde `/`; comprueba también enlaces internos, assets, fetch de JSON y rutas de navegación.
@@ -47,7 +47,7 @@ Lee este archivo completo antes de analizar, planificar o modificar el repositor
 
 ## Documentación y mantenimiento
 - Actualiza `docs/CONTRATO_DATOS.md` cuando cambien nombres, tipos, claves, estados, relaciones, reglas de elegibilidad o responsabilidades de las fuentes de datos.
-- Documenta las decisiones de arquitectura y los formatos publicados para que Python, Worker, Sheets y dashboard compartan el mismo contrato.
+- Documenta las decisiones de arquitectura y los formatos publicados para que Python, Worker y dashboard compartan el mismo contrato.
 - Mantén el README orientado a los integrantes del grupo: comandos, registro de cuentas, partidas pendientes y acceso a estadísticas. No lo conviertas en documentación interna para desarrolladores.
 - Realiza cambios acotados y compatibles. No hagas refactors ajenos a la tarea ni elimines datos históricos o capacidades existentes sin autorización explícita.
 

@@ -75,26 +75,12 @@ jobs:
       - name: Validar sintaxis del Worker
         run: |
           node --check cloudflare/src/index.js
-          node --check cloudflare/src/sheets.js
 
       - name: Desplegar Worker y bindings
         working-directory: cloudflare
         run: |
           export CLOUDFLARE_ACCOUNT_ID="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
           npx --yes wrangler@4 deploy
-
-      - name: Configurar credenciales de Google Sheets
-        working-directory: cloudflare
-        env:
-          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$GOOGLE_CREDENTIALS_JSON" ]]; then
-            echo "::error::Falta GOOGLE_CREDENTIALS_JSON para publicar en Google Sheets."
-            exit 1
-          fi
-          export CLOUDFLARE_ACCOUNT_ID="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
-          printf %s "$GOOGLE_CREDENTIALS_JSON" | npx --yes wrangler@4 secret put GOOGLE_CREDENTIALS_JSON
 
       - name: Registrar y verificar comandos de Discord
         working-directory: cloudflare
@@ -119,18 +105,3 @@ jobs:
             exit 1
           fi
           echo "Comandos de Discord registrados y verificados."
-          PUBLISH_STATUS=000
-          for attempt in {1..6}; do
-            PUBLISH_STATUS=$(curl --max-time 90 -sS -o /tmp/acca-publish.json -w '%{http_code}' \
-              -X POST 'https://acca-discord-bot.lyanosongbo8.workers.dev/__publish' \
-              -H "X-ACCA-Registration-Key: $REGISTRATION_KEY") || PUBLISH_STATUS=000
-            if [[ "$PUBLISH_STATUS" == "200" ]] && jq -e '.ok == true' /tmp/acca-publish.json >/dev/null; then break; fi
-            echo "Intento de publicación en Sheets $attempt: HTTP $PUBLISH_STATUS."
-            sleep 5
-          done
-          if [[ "$PUBLISH_STATUS" != "200" ]] || ! jq -e '.ok == true' /tmp/acca-publish.json >/dev/null; then
-            echo "::error::Falló la publicación inmediata de Google Sheets."
-            cat /tmp/acca-publish.json
-            exit 1
-          fi
-          echo "Reportes de partidas y jugadores publicados en Google Sheets."
