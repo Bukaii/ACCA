@@ -53,7 +53,7 @@ const translations = {
   "spells.clarity": "Claridad",
   "spells.ignite": "Ignición",
   "spells.barrier": "Barrera",
-  "spells.snowball": "Marca"
+  "spells.snowball": "Marca",
   "tooltip.itemStats": "Atributos",
   "itemStats.attackDamage": "Daño de ataque",
   "itemStats.abilityPower": "Poder de habilidad",
