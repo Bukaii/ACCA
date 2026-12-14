@@ -1,36 +1,148 @@
-# ACCA — contrato de datos (v1)
+# ACCA — contrato de datos (v2)
 
-## Principio
-Las pestañas `RAW_*` son las tablas canónicas y exportables; las pestañas visibles son vistas derivadas, no una segunda fuente de verdad. Nunca guardar textos de presentación ni encabezados de sección dentro de una tabla RAW. Nunca borrar históricos al regenerar una vista.
+## 1. Fuente de verdad y responsabilidades
 
-## Claves y relaciones
-- `RAW_PARTIDAS.MATCH_ID`: clave primaria estable de Riot, texto, formato `LA2_1638914973`. Un registro por partida.
-- `RAW_JUGADORES.(MATCH_ID, PARTICIPANTE_ID)`: clave compuesta, un registro por participante. `PUUID` identifica la cuenta independientemente del Riot ID visible.
-- `RAW_DETALLE.(MATCH_ID, PUUID)`: métricas detalladas por participante.
-- `RAW_EQUIPOS.(MATCH_ID, EQUIPO_ID)`: objetivos por lado (100 o 200).
-- `RAW_EVENTOS`: eventos cronológicos; para una migración SQL añadir `EVENTO_ID` estable o clave de origen (MATCH_ID + índice de evento).
-- `RAW_BUILDS`: eventos de compra; para SQL añadir `EVENTO_ID` estable o índice.
-- `RAW_RIOT_ARCHIVO.(MATCH_ID, TIPO, PARTE)`: payload original comprimido, reversible; nunca eliminar por regenerar reportes.
-- `JUGADORES.ALIAS`: identificador lógico del miembro ACCA; `PUUID` es el identificador técnico de Riot.
-- `IDENTIDADES.(ALIAS, RIOT_ID, REGION)`: Riot IDs adicionales o históricos, una fila por ID, sin duplicar la persona. `PUUID` se resuelve automáticamente. Si cambia solo el nombre de una misma cuenta, el PUUID sigue siendo el mismo. Si cambia de cuenta, cada PUUID se asocia explícitamente al alias.
+- Los payloads originales de Riot se conservan comprimidos en el bucket privado de Supabase Storage `acca-riot-json` como `<MATCH_ID>/match.json.gz` y `<MATCH_ID>/timeline.json.gz`. `acca_match_archives` mantiene su índice y hashes; `acca_player_accounts` y las tablas de registro mantienen la relación entre cuentas Riot y alias ACCA.
+- Supabase/Postgres y Storage son la fuente canónica. Las hojas visibles de Google Sheets, las vistas/agregados y los JSON de `data/web/` son salidas derivadas y regenerables. Las antiguas pestañas `RAW_*` de Sheets, cuando existan como compatibilidad histórica, no prevalecen sobre los archivos originales ni sobre los registros canónicos de Supabase.
+- El ingreso oficial continúa siendo Discord → Cloudflare Worker/Queues → Riot API → Supabase. La publicación de Sheets y la exportación web consumen datos ya archivados/procesados; no se introduce un segundo ingreso de partidas.
+- El exportador web recibe un documento estructurado con partidas procesadas. No lee secretos ni conecta directamente a servicios externos. La preparación de ese documento debe realizarse en un entorno confiable que ya tenga acceso a los datos canónicos.
 
-## Tipos
-- IDs, versiones/parches, regiones, aliases, PUUID: **texto**, nunca número decimal.
-- `FECHA_UTC`: UTC en formato ISO 8601 o `YYYY-MM-DD HH:MM:SS` documentado; preferir ISO al migrar.
-- Duraciones y contadores: enteros; tasas y métricas: decimales sin separadores de miles.
-- `ES_ACCA`, `EQUIPO_ACCA`: `SI` / `NO`; resultados: `VICTORIA`, `DERROTA`, `REMAKE`.
-- `BANS_ACCA` / `BANS_RIVAL`: IDs numéricos de campeones separados por `|` **solo en RAW**. Las vistas resuelven los nombres.
-- `N_ACCA`: cantidad de miembros ACCA del lado elegido, de 1 a 5; no confundir con número de participantes de la partida (10).
-- `COMPOSICION_ACCA` y `COMPOSICION_RIVAL`: cinco campeones del equipo; no confundir con el subconjunto de jugadores ACCA.
+## 2. Elegibilidad de partidas oficiales
 
-## Exportación SQL
-Importar en orden: `JUGADORES` / `IDENTIDADES` → `RAW_PARTIDAS` → `RAW_JUGADORES`, `RAW_EQUIPOS` → `RAW_DETALLE`, `RAW_BUILDS`, `RAW_EVENTOS`. Usar upsert por claves estables, no por número de fila ni nombre de pestaña visible.
+Una partida se incluye en estadísticas oficiales y en el dashboard únicamente cuando:
+1. Hay exactamente cinco alias ACCA distintos identificados.
+2. Los cinco pertenecen al mismo equipo de Riot en esa partida.
+3. La identidad de las cuentas y el equipo no son ambiguos.
+4. El resultado es `VICTORIA` o `DERROTA`.
 
-## Separación de interfaz
-- `REGISTRO` es entrada manual de IDs de partida; `PARTIDAS_PENDIENTES` conserva el estado técnico de la cola.
-- `CAMPEONES`, `RESUMEN`, `EQUIPOS`, `COMPOSICIONES`, `RENDIMIENTO` y `PARTICIPACIONES` son vistas calculadas.
-- `CAMPEONES_LEGACY` es copia histórica del diseño mixto previo a su normalización.
-- `PARTIDAS_MANUALES` es una pestaña heredada retirada de la navegación, no se debe usar para nuevas entradas.
+Si falta algún jugador, hay alias repetidos, cuentas sin resolver o ambigüedad entre equipos, la partida permanece `PENDIENTE` en el flujo operativo y no se exporta como partida oficial. Los remakes tampoco se incluyen en métricas de victoria/derrota. El exportador descarta entradas que no cumplan el mínimo estructural; no resuelve identidades ni cambia estados operativos.
 
-## Calidad de datos
-Verificar que cada partida procesada tenga exactamente diez filas en `RAW_JUGADORES`, una en `RAW_PARTIDAS`, composición de cinco campeones por lado, fecha UTC válida, duración numérica, y un archivo `MATCH` en `RAW_RIOT_ARCHIVO`. Las vistas deben actualizarse desde RAW y mantener bandas de color hasta la última fila.
+## 3. Convenciones comunes
+
+- JSON UTF-8, nombres de propiedades `snake_case`, sin comentarios ni valores `NaN`/Infinity.
+- `schema_version` es un entero. La versión inicial de estos documentos es `1`.
+- Fechas: ISO 8601 UTC; `generated_at` puede ser `null` en snapshots iniciales aún no generados.
+- Identificadores de partida, aliases, Riot IDs, nombres de campeones/objetos y parches son texto.
+- Contadores y duraciones son enteros no negativos; tasas, promedios y métricas pueden ser decimales.
+- Los porcentajes se expresan en escala 0–100 y se nombran con sufijo `_pct`.
+- `games`, `wins`, `losses`, `winrate_pct` y `wilson_min_95_pct` describen el mismo conjunto de partidas. `wilson_min_95_pct` es el límite inferior del intervalo de confianza de Wilson bilateral al 95 %, calculado sobre victorias/partidas válidas. Con cero partidas todos los contadores y porcentajes son 0; no se presenta ese cero como rendimiento observado.
+- Los arrays vacíos significan que no hay observaciones. No se insertan jugadores, partidas, campeones ni métricas de demostración.
+
+## 4. Entrada del exportador
+
+El archivo indicado con `python -m acca_stats export-web --input <archivo.json> [--output data/web]` contiene:
+
+```json
+{
+  "generated_at": "2026-01-01T00:00:00Z",
+  "matches": [
+    {
+      "match_id": "ID_RIOT",
+      "date_utc": "2026-01-01T00:00:00Z",
+      "result": "VICTORIA",
+      "duration_seconds": 1800,
+      "patch": "VERSIÓN",
+      "mode": "CLASSIC",
+      "side": "AZUL",
+      "composition_acca": null,
+      "composition_rival": null,
+      "participants": [
+        {
+          "alias": "ALIAS_REAL",
+          "riot_id": null,
+          "champion": "CAMPEÓN",
+          "role": "MIDDLE",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "damage": 0,
+          "gold": 0,
+          "cs": 0,
+          "vision": 0,
+          "kill_participation_pct": 0,
+          "items": []
+        }
+      ],
+      "objectives": {},
+      "events": [],
+      "builds": []
+    }
+  ]
+}
+```
+
+El ejemplo describe la forma, no datos reales para publicar. Cada partida exportable debe traer cinco participantes con aliases únicos. Los campos opcionales ausentes se representan con `null`, `{}` o `[]` según el tipo.
+
+## 5. Archivos públicos de `data/web/`
+
+### 5.1 `overview.json`
+
+Objeto raíz:
+- `schema_version: integer`
+- `generated_at: string | null`
+- `status: "EMPTY" | "READY"`
+- `matches_count: integer`: partidas oficiales incluidas.
+- `players_count: integer`: aliases con al menos una partida oficial.
+- `metrics: Performance`: rendimiento agregado del equipo ACCA.
+- `recent_matches: Match[]`: hasta cinco partidas oficiales más recientes.
+
+`Performance`:
+- `games`, `wins`, `losses`: enteros.
+- `winrate_pct`, `wilson_min_95_pct`: números 0–100.
+- `averages`: objeto con `kills`, `deaths`, `assists`, `damage`, `gold`, `cs`, `vision`, `kda`, `damage_per_min`, `gold_per_min`, `cs_per_min`, `vision_per_min` y `kill_participation_pct`.
+
+### 5.2 `players/<ALIAS>.json`
+
+Un archivo por alias real, con el alias exacto codificado como nombre de archivo. No se crean perfiles de ejemplo.
+
+- `schema_version`, `generated_at`.
+- `player: { alias: string, riot_id: string | null }`. No publicar PUUID ni identificadores privados de cuenta.
+- `performance: Performance`.
+- `radar: { metric: string, value: number }[]`: promedios de KDA, participación en asesinatos, daño/min, oro/min, CS/min y visión/min. Son valores observados, no percentiles normalizados.
+- `time_series: { match_id, date_utc, result, kda, damage, gold, cs, vision }[]`: una observación por partida, en orden cronológico.
+- `champions: { champion, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
+- `roles: { role, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
+- `items: { item, games, purchases }[]`: partidas donde apareció el objeto y compras/eventos contabilizados según la entrada procesada.
+- `duos: { alias, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañero en partidas compartidas.
+- `teams_of_five: { aliases: string[5], games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
+- `matches: PlayerMatch[]`: historial del jugador con `match_id`, `date_utc`, `result`, `duration_seconds`, `champion`, `role` y métricas individuales.
+
+### 5.3 `matches.json`
+
+Objeto raíz:
+- `schema_version`, `generated_at`, `count: integer`.
+- `matches: Match[]`, ordenadas de más reciente a más antigua.
+
+Cada `Match` contiene `match_id`, `date_utc`, `result`, `duration_seconds`, `patch`, `mode`, `side`, `composition_acca`, `composition_rival`, `participants`, `objectives`, `events` y `builds`.
+Cada participante público contiene `alias`, `riot_id`, `champion`, `role`, `kills`, `deaths`, `assists`, `kda`, `damage`, `gold`, `cs` y `vision`. No se exportan PUUID ni payloads Riot completos.
+
+`events`, `builds` y `objectives` contienen exclusivamente datos procesados aptos para publicación. No se deben copiar objetos completos de Riot si incluyen campos internos o datos no necesarios.
+
+### 5.4 `leaderboards.json`
+
+Objeto raíz con `schema_version`, `generated_at` y:
+- `players[]`: `alias` + `Performance`.
+- `champions[]`: `champion` + registro de partidas.
+- `roles[]`: `role` + registro de partidas.
+- `duos[]`: `aliases: string[2]` + registro de partidas compartidas.
+- `teams_of_five[]`: `aliases: string[5]` + registro de partidas compartidas.
+- `items[]`: `item`, `games`, `purchases`.
+
+Los rankings se ordenan de forma determinista. Para rankings de resultados, priorizar `wilson_min_95_pct`, luego tamaño de muestra y finalmente nombre. La UI debe mostrar el tamaño de muestra junto al porcentaje.
+
+## 6. Estado vacío (cero partidas)
+
+Los cuatro documentos globales deben existir y ser JSON válido aunque no haya partidas:
+- `overview.json`: `status: "EMPTY"`, contadores en 0, `metrics.games/wins/losses` y porcentajes en 0, promedios en 0 y `recent_matches: []`.
+- `matches.json`: `count: 0`, `matches: []`.
+- `leaderboards.json`: todos los arrays vacíos.
+- No se crea ningún `players/<ALIAS>.json` sin partidas oficiales.
+- La web debe comunicar “Todavía no hay partidas oficiales registradas” o un estado vacío equivalente. No debe mostrar datos de ejemplo ni confundir cero observaciones con 0 % de rendimiento medido.
+
+## 7. Seguridad y publicación
+
+- `SUPABASE_SECRET_KEY`, `RIOT_API_KEY`, credenciales JSON de Google, tokens de Discord/Cloudflare y cualquier secreto están prohibidos en frontend, JSON públicos, HTML, JavaScript, artefactos de Pages, logs, fixtures y commits.
+- El frontend estático no lee variables de entorno privadas, no llama a Supabase privado y no solicita credenciales. Solo descarga `data/web/*.json` publicados expresamente.
+- No publicar PUUID, payloads Riot completos, timelines crudos, tokens ni datos de autenticación. Publicar solo campos derivados necesarios para analítica del grupo.
+- GitHub Actions debe mantener secretos únicamente en el contexto del job confiable que prepara datos privados. El artefacto público contiene solo `web/` y `data/web/`.
+- No se modifica el contrato de Discord, Cloudflare Worker/Queues ni la publicación actual de Google Sheets al incorporar este exportador.
