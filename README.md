@@ -6,7 +6,7 @@ El registro se realiza desde Discord. Las estadísticas se consultan únicamente
 
 ## Estadísticas
 
-- [**Dashboard de ACCA**](https://bukaii.github.io/ACCA/): explorá el rendimiento general, los perfiles de jugadores, las partidas y las clasificaciones.
+- [**Dashboard de ACCA**](https://acca-8k9.pages.dev/): explorá el rendimiento general, los perfiles de jugadores, las partidas y las clasificaciones.
 
 ## Comandos de Discord
 
