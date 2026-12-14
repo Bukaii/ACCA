@@ -1132,12 +1132,12 @@ function appendUtility(root, matches) {
     row.dataset.icon = icon;
     setText(row, "label", t(label));
     setText(row, "value", number(value));
-    setText(row, "average", new Intl.NumberFormat("es-UY", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / matches.length) + " / " + t("stats.partida"));
+    setText(row, "average", new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / matches.length) + " / " + t("stats.partida"));
     row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
     root.append(fragment);
   });
   const totalVision = values[3];
-  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + new Intl.NumberFormat("es-UY", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(totalVision / matches.length) + " / " + t("stats.partida"));
+  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(totalVision / matches.length) + " / " + t("stats.partida"));
 }
 
 function appendKpis(root, values) {
