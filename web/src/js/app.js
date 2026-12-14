@@ -8,6 +8,9 @@ const t = (key) => translations[key] || key;
 
 const translations = {
   "common.empty": "Sin observaciones oficiales.",
+  "common.groupAverage": "Media del grupo",
+  "common.official": "Oficiales",
+  "common.results": "Resultados",
   "common.noMatches": "No hay partidas para mostrar.",
   "common.noPlayers": "No hay jugadores para mostrar.",
   "common.noItems": "No hay objetos para este filtro.",
@@ -167,7 +170,9 @@ function cloneTemplate(id) {
   if (!template) {
     throw new Error("Missing HTML template: " + id);
   }
-  return template.content.cloneNode(true);
+  const fragment = template.content.cloneNode(true);
+  applyTranslations(fragment);
+  return fragment;
 }
 
 function field(root, name) {
@@ -663,7 +668,7 @@ function appendProfileChampions(root, champions, patch) {
       "/img/champion/" + encodeURIComponent(champion.champion) + ".png", champion.champion);
     setText(row, "name", champion.champion_name || champion.champion);
     setText(row, "details", number(champion.kda) + " KDA · " + number(champion.cs_per_min) + " CS/m");
-    setText(field(row, "winrate"), "textContent", percent(champion.winrate_pct));
+    field(row, "winrate").textContent = percent(champion.winrate_pct);
     setText(row, "winsLosses", champion.wins + "W - " + champion.losses + "L");
     field(row, "record").classList.add(champion.winrate_pct >= 50 ? "positive" : "negative");
     root.append(fragment);
@@ -708,7 +713,7 @@ function appendProfileTeammates(root, teammates, patch) {
       "/img/profileicon/" + (Number(teammate.profile_icon_id) || 29) + ".png", "");
     setText(row, "name", teammate.alias || teammate.riot_id || t("common.account"));
     setText(row, "games", teammate.games + " " + t("common.games"));
-    setText(field(row, "winrate"), "textContent", percent(teammate.winrate_pct));
+    field(row, "winrate").textContent = percent(teammate.winrate_pct);
     setText(row, "winsLosses", teammate.wins + "W - " + teammate.losses + "L");
     field(row, "record").classList.add(teammate.winrate_pct >= 50 ? "positive" : "negative");
     root.append(fragment);
@@ -882,9 +887,10 @@ function renderMatchDetail(match) {
   const winner = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winner);
   const firstLoser = ranked.find((participant) => participant.team_id !== winner);
+  const ordinal = (index) => index === 1 ? "2nd" : index === 2 ? "3rd" : (index + 1) + "th";
   const rankMap = new Map(ranked.map((participant, index) => [
     participant,
-    participant === firstWinner ? "MVP" : participant === firstLoser ? "ACE" : (index + 1) + "th"
+    participant === firstWinner ? "MVP" : participant === firstLoser ? "ACE" : ordinal(index)
   ]));
   [100, 200].forEach((teamId) => {
     const team = fragment.querySelector('[data-team="' + teamId + '"]');
@@ -897,6 +903,10 @@ function renderMatchDetail(match) {
     setText(team, "side", t(teamId === 100 ? "common.blueSide" : "common.redSide"));
     const objectives = match.objectives?.["team_" + teamId] || {};
     Object.entries(objectives).forEach(([key, value]) => setText(team, key, value));
+    $("[data-objective]", team).forEach((icon) => {
+      const asset = Assets.objective(icon.dataset.objective, teamId);
+      setImage(icon, asset.src, "");
+    });
     const kills = rows.reduce((sum, player) => sum + (Number(player.kills) || 0), 0);
     const gold = rows.reduce((sum, player) => sum + (Number(player.gold_earned) || Number(player.gold) || 0), 0);
     setText(team, "kills", kills);
