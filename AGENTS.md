@@ -7,7 +7,7 @@ Lee este archivo completo antes de analizar, planificar o modificar el repositor
 - El registro operativo se realiza desde Discord mediante `/partida`, `/jugador` y `/lista`; conserva sus contratos, respuestas y comportamiento.
 - El sistema archiva los payloads originales de Riot comprimidos como `match.json.gz` y `timeline.json.gz`, junto con metadata, en Supabase.
 - Calcula métricas grupales e individuales: KDA, winrate, límite inferior del intervalo de Wilson al 95 %, roles, campeones, dúos, equipos de cinco, objetos, eventos, compras y builds.
-- Publica salidas derivadas en JSON públicos consumidos por un dashboard web analítico para el grupo mediante GitHub Pages.
+- Publica salidas derivadas en JSON públicos consumidos por un dashboard web analítico para el grupo mediante Cloudflare Pages.
 - El dashboard debe ser personalizable y permitir explorar, filtrar y comparar rendimiento; no debe alterar ni convertirse en fuente de datos canónica.
 
 ## Arquitectura y contratos
@@ -25,7 +25,7 @@ Lee este archivo completo antes de analizar, planificar o modificar el repositor
 - Respeta las responsabilidades de `acca_stats/` (cálculo y exportación de estadísticas públicas), `cloudflare/` (Worker, recepción/procesamiento y conexiones operativas), `tests/` (pruebas), `docs/` (contratos y documentación) y `web/` (interfaz estática para GitHub Pages).
 - `web/` es la capa de presentación; no traslades allí lógica privilegiada ni conviertas sus archivos publicados en almacenamiento canónico.
 - Antes de crear carpetas, mover módulos o renombrar rutas, inspecciona la estructura real y reutiliza la organización existente. No inventes archivos, módulos, workflows o endpoints como si ya existieran.
-- En GitHub Pages, construye las rutas de recursos y navegación de forma compatible con despliegues bajo subpaths del repositorio. No asumas que el sitio se sirve desde `/`; comprueba también enlaces internos, assets, fetch de JSON y rutas de navegación.
+- Cloudflare Pages sirve el dashboard desde la raíz del dominio del proyecto. Mantén rutas relativas coherentes para páginas, assets y JSON; no conserves workarounds de GitHub Pages ni prefijos del nombre del repositorio.
 - Mantén separados los datos originales, las transformaciones, los agregados y la presentación. Evita duplicar cálculos entre Python, Worker y frontend cuando exista una única capa responsable.
 
 ### Reglas de frontend (web/)
@@ -47,8 +47,8 @@ Lee este archivo completo antes de analizar, planificar o modificar el repositor
 ## Calidad, pruebas y validaciones
 - Antes de cerrar cambios, ejecuta las pruebas unitarias de Python con `pytest` (o `python -m pytest -q`) y corrige regresiones introducidas.
 - Para JavaScript de Cloudflare y scripts relacionados, ejecuta `node --check` sobre los archivos modificados y los puntos de entrada aplicables.
-- Comprueba que los workflows existentes `.github/workflows/tests.yml`, `.github/workflows/sync.yml` y `.github/workflows/deploy-cloudflare.yml` sigan siendo válidos y coherentes con los cambios. No los sustituyas por workflows simplificados.
-- Cuando se incorpore el workflow de GitHub Pages, valida también su build, rutas bajo subpath, artefacto publicado y despliegue; no afirmes que existe mientras no esté creado.
+- Comprueba que los workflows existentes `.github/workflows/tests.yml`, `.github/workflows/sync.yml` y `.github/workflows/deploy-cloudflare.yml` y `.github/workflows/deploy-dashboard.yml` sigan siendo válidos y coherentes con los cambios. No los sustituyas por workflows simplificados.
+- Valida el workflow de publicación en Cloudflare Pages: build, JSON, recursos locales y despliegue; no dependas de acciones, permisos ni artefactos de GitHub Pages.
 - Añade o actualiza pruebas para idempotencia, partidas pendientes, identificación de los cinco miembros, integridad de archivos comprimidos, cálculos estadísticos y serialización del JSON público cuando esas áreas cambien.
 - No declares una validación ejecutada si no se ejecutó. Distingue pruebas locales, CI y verificaciones manuales; informa claramente de cualquier validación bloqueada o no disponible.
 
