@@ -59,6 +59,9 @@
   </template>
   <template id="tpl-match-detail">
     <div class="match-detail">
+      <div class="participant-columns-header">
+        <span data-i18n="matches.rank">Puesto</span><span data-i18n="common.champion">Campeón</span><span data-i18n="common.player">Jugador / línea</span><span data-i18n="matches.spellsRunes">Hechizos / runas</span><span data-i18n="items.object">Objetos</span><span data-i18n="matches.combat">Combate</span><span data-i18n="matches.participationFarm">KP / CS</span><span data-i18n="stats.damage">Daño</span><span data-i18n="matches.score">Score</span>
+      </div>
       <section class="match-team" data-team="100">
         <header class="match-team-bar">
           <span class="team-result" data-field="result"></span><strong data-field="side"></strong>
@@ -107,6 +110,7 @@
     </div>
   </template>
   <template id="tpl-match-empty"><p class="empty-inline" data-i18n="empty.matches">No hay partidas que coincidan con los filtros.</p></template>
+  <template id="tpl-test-mode"><aside class="test-mode-banner"><strong data-i18n="common.testMode">VISTA DE PRUEBA · NO OFICIAL</strong><span data-i18n="common.testDetails">Datos parciales aislados de las estadísticas oficiales.</span></aside></template>
   <template id="tpl-empty-inline"><p class="empty-inline" data-i18n="common.empty">Sin observaciones oficiales.</p></template>
 </body>
 </html>
