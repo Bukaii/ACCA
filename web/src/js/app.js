@@ -858,10 +858,24 @@ async function loadDirectory() {
     asArray(registeredPlayers).map(async (entry) => {
       if (!entry?.alias) return null;
       try {
-        return {
-          alias: entry.alias,
-          profile: (await load("players/" + encodeURIComponent(entry.alias) + ".json")) || {},
-        };
+        const profile = (await load("players/" + encodeURIComponent(entry.alias) + ".json")) || {};
+        const fullMatches = new Map(
+          asArray(matchesData.matches)
+            .filter(Boolean)
+            .map((match) => [String(match.match_id), match]),
+        );
+        profile.matches = asArray(profile.matches).map((playerMatch) => {
+          const fullMatch = fullMatches.get(String(playerMatch.match_id));
+          if (!fullMatch) return playerMatch;
+          return {
+            ...fullMatch,
+            ...playerMatch,
+            participants: asArray(fullMatch.participants),
+            acca_players: asArray(fullMatch.acca_players),
+            preferred_alias: entry.alias,
+          };
+        });
+        return { alias: entry.alias, profile };
       } catch {
         return null;
       }
