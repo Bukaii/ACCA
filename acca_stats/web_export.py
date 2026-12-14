@@ -267,8 +267,11 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             for team, values in teams.items() if alias in team
         ]
         items = [
-            {"item": name, "games": len(value["match_ids"]), "purchases": value["purchases"]}
-            for name, value in player_items[alias].items()
+            {**{key: value[key] for key in ("id", "name", "gold_total", "is_completed", "is_trinket")},
+             "games": len(value["match_ids"]), "purchases": value["purchases"],
+             **_record(len(value["results"]), value["results"].count("VICTORIA")),
+             "kda": round(sum(value["kda_values"]) / len(value["kda_values"]), 2) if value["kda_values"] else 0.0}
+            for value in player_items[alias].values()
         ]
         player_docs[alias] = {
             "schema_version": SCHEMA_VERSION, "generated_at": generated_at,
@@ -289,7 +292,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                  "kda": round(sum(row["kda"] for row in values) / len(values), 2)}
                 for name, values in sorted(role_groups.items())
             ],
-            "items": sorted(items, key=lambda row: (-row["games"], row["item"])),
+            "items": sorted(items, key=lambda row: (-row["games"], -row["winrate_pct"], -row["gold_total"], row["name"])),
             "duos": sorted(duo_rows, key=lambda row: (-row["games"], row["alias"])),
             "teams_of_five": sorted(team_rows, key=lambda row: (-row["games"], row["aliases"])),
             "matches": rows,
@@ -347,11 +350,10 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             for team, values in sorted(teams.items(), key=lambda item: (-wilson(item[1].count("VICTORIA"), len(item[1])), -len(item[1]), item[0]))
         ],
         "items": [
-            {"item": name, "games": len({mid for alias in player_items
-                                         for mid in player_items[alias][name]["match_ids"]}),
-             "purchases": sum(player_items[alias][name]["purchases"] for alias in player_items
-                              if name in player_items[alias])}
-            for name in sorted({name for values in player_items.values() for name in values})
+            {"id": item_id, "name": next(value[item_id]["name"] for value in player_items.values() if item_id in value),
+             "games": len({mid for alias in player_items for mid in player_items[alias][item_id]["match_ids"]}),
+             "purchases": sum(player_items[alias][item_id]["purchases"] for alias in player_items if item_id in player_items[alias])}
+            for item_id in sorted({item_id for values in player_items.values() for item_id in values})
         ],
     }
     target = Path(output_dir)
