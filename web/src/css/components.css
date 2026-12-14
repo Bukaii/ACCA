@@ -8233,3 +8233,30 @@ td {
     white-space: nowrap;
   }
 }
+
+
+/* Allow the scoreboard to compress below wide desktop sizes without clipping Score. */
+@media (min-width: 769px) {
+  .participant-columns-header,
+  .participant-detail {
+    grid-template-columns:
+      38px
+      minmax(0, 1.25fr)
+      42px
+      minmax(0, 1.1fr)
+      minmax(0, 0.85fr)
+      minmax(0, 0.9fr)
+      minmax(0, 1.1fr)
+      36px;
+  }
+
+  .participant-detail > .participant-items > * {
+    width: 21px;
+    height: auto;
+    min-width: 0;
+    max-width: 21px;
+    max-height: 21px;
+    flex: 1 1 21px;
+    aspect-ratio: 1;
+  }
+}
