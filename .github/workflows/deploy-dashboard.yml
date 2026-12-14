@@ -56,6 +56,7 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import json
+          import re
           import shutil
           from pathlib import Path
 
@@ -92,8 +93,16 @@ jobs:
               page_path = site / page
               if not page_path.is_file():
                   raise SystemExit(f"Falta la página requerida: {page}")
-              for path in site.rglob("*.json"):
-                  json.loads(path.read_text(encoding="utf-8"))
+              content = page_path.read_text(encoding="utf-8")
+              for target in re.findall(r'(?:href|src)="([^"]+)"', content):
+                  if target.startswith(("https://", "http://", "mailto:", "#")):
+                      continue
+                  local = page_path.parent / target.split("#")[0].split("?")[0]
+                  if not local.exists():
+                      raise SystemExit(f"{page}: referencia local rota: {target}")
+
+          for path in site.rglob("*.json"):
+              json.loads(path.read_text(encoding="utf-8"))
 
           required = (
               "src/css/tokens.css",
