@@ -232,12 +232,14 @@ async function registerPlayer(env,aliasInput,riotInput) {
     puuid:account.puuid,alias_key:aliasKey,riot_id:canonical,riot_ids:ids,
     updated_at:new Date().toISOString()
   };
+  Object.assign(accountValues, {
+    platform_region:platform,
+    profile_updated_at:new Date().toISOString()
+  });
   if (profile) {
     Object.assign(accountValues, {
-      platform_region:platform,
       profile_icon_id:profile.profile_icon_id,
-      summoner_level:profile.summoner_level,
-      profile_updated_at:new Date().toISOString()
+      summoner_level:profile.summoner_level
     });
   }
   await supa(env,"/rest/v1/acca_player_accounts?on_conflict=puuid",{
