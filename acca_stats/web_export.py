@@ -179,8 +179,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             "kda", "kill_participation_pct", "damage_per_min",
             "gold_per_min", "cs_per_min", "vision_per_min"
         )] if rows else [])
-        champion_groups: dict[str, list[str]] = defaultdict(list)
-        role_groups: dict[str, list[str]] = defaultdict(list)
+        champion_groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        role_groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for row in rows:
             if row["champion"]:
                 champion_groups[row["champion"]].append(row)
