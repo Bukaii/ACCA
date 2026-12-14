@@ -1,6 +1,130 @@
-const NS="http://www.w3.org/2000/svg";
-const el=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n;};
-const fmt=v=>new Intl.NumberFormat("es-UY",{maximumFractionDigits:1}).format(Number(v)||0);
-const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-export function renderTimeline(root,series=[]){root.innerHTML="";if(!series.length){root.innerHTML='<div class="empty-inline"><strong>Sin historial para graficar</strong>El gráfico aparecerá cuando existan partidas oficiales.</div>';return;}const width=900,height=250,left=48,right=20,top=22,bottom=36,iw=width-left-right,ih=height-top-bottom,values=series.map(x=>Number(x.kda)||0),max=Math.max(1,...values)*1.18,svg=el("svg",{viewBox:`0 0 ${width} ${height}`,role:"img","aria-label":"KDA por partida"});for(let i=0;i<=4;i++){const v=max*(1-i/4),y=top+ih*i/4;svg.append(el("line",{x1:left,y1:y,x2:width-right,y2:y,class:"chart-grid"}));const t=el("text",{x:left-9,y:y+3,"text-anchor":"end",class:"chart-label"});t.textContent=fmt(v);svg.append(t);}const step=iw/series.length,tipData=[];series.forEach((item,i)=>{const x=left+step*(i+.5),v=values[i],barH=v/max*ih,y=top+ih-barH,win=item.result==="VICTORIA",bar=el("rect",{x:x-Math.max(3,Math.min(15,step*.28)),y,width:Math.max(6,Math.min(30,step*.56)),height:Math.max(1,barH),rx:3,fill:win?"#22C55E":"#EF4444",class:"chart-bar",tabindex:0,role:"img","aria-label":`${item.match_id}: ${fmt(v)} KDA`});bar.dataset.index=i;svg.append(bar);if(i%Math.max(1,Math.ceil(series.length/12))===0||i===series.length-1){const t=el("text",{x,y:height-12,"text-anchor":"middle",class:"chart-label"});t.textContent=String(i+1);svg.append(t);}tipData.push({x,y,item,v});});root.append(svg);const tip=document.createElement("div");tip.className="chart-tooltip";root.append(tip);const show=(i,event)=>{const x=tipData[i];if(!x)return;tip.innerHTML='<strong>'+esc(x.item.result||"Partida")+' · '+fmt(x.v)+' KDA</strong>'+esc(x.item.match_id||"")+'<br>'+esc(x.item.date_utc||"");tip.style.display="block";const box=root.getBoundingClientRect();tip.style.left=Math.max(4,Math.min(box.width-155,(event?.clientX?event.clientX-box.left:box.width/2)+8))+"px";tip.style.top="8px";};svg.querySelectorAll("[data-index]").forEach(node=>{const i=Number(node.dataset.index);node.addEventListener("pointerenter",e=>show(i,e));node.addEventListener("focus",()=>show(i));node.addEventListener("blur",()=>tip.style.display="none");node.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")tip.style.display="none";});});}
-export function renderRadar(root,playerRadar=[],groupAverages={}){root.innerHTML="";const axes=[["KDA","kda"],["CS/min","cs_per_min"],["Oro/min","gold_per_min"],["Daño/min","damage_per_min"],["Visión","vision_per_min"],["KP%","kill_participation_pct"]],map=new Map((playerRadar||[]).map(x=>[String(x.metric).toLowerCase(),Number(x.value)||0])),values=axes.map(([,k])=>map.get(k)||0),group=axes.map(([,k])=>Number(groupAverages[k])||0),maxima=values.map((v,i)=>Math.max(v,group[i],.01)),normalize=a=>a.map((v,i)=>Math.max(0,Math.min(1,v/maxima[i]))),pv=normalize(values),gv=normalize(group),w=600,h=390,cx=300,cy=190,r=125,svg=el("svg",{viewBox:`0 0 ${w} ${h}`,role:"img","aria-label":"Comparación de seis métricas"});for(let ring=1;ring<=4;ring++){const pts=axes.map((_,i)=>{const a=-Math.PI/2+i*Math.PI/3;return[cx+Math.cos(a)*r*ring/4,cy+Math.sin(a)*r*ring/4];});svg.append(el("polygon",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",class:"chart-grid"}));}const coords=a=>a.map((v,i)=>{const angle=-Math.PI/2+i*Math.PI/3;return[cx+Math.cos(angle)*r*v,cy+Math.sin(angle)*r*v];});axes.forEach(([label],i)=>{const a=-Math.PI/2+i*Math.PI/3,x=cx+Math.cos(a)*(r+28),y=cy+Math.sin(a)*(r+28),t=el("text",{x,y,"text-anchor":"middle",class:"chart-label"});t.textContent=label;svg.append(t);});const polygon=(a,color)=>el("polygon",{points:coords(a).map(p=>p.join(",")).join(" "),fill:color,stroke:color,"stroke-width":2,"fill-opacity":.16});svg.append(polygon(gv,"#8B5CF6"),polygon(pv,"#00D4FF"));root.append(svg);const legend=root.parentElement?.querySelector(".radar-legend");if(legend)legend.innerHTML='<span><i class="legend-dot"></i>Jugador</span><span><i class="legend-dot group"></i>Media grupo</span>';}
+const numberFormat = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 });
+
+function contextFor(canvas) {
+  if (!canvas) return null;
+  const ratio = window.devicePixelRatio || 1;
+  const width = Math.max(320, canvas.clientWidth || 600);
+  const height = Number(canvas.dataset.height) || 250;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  canvas.style.height = height + "px";
+  const context = canvas.getContext("2d");
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.clearRect(0, 0, width, height);
+  return { context, width, height };
+}
+
+function drawText(context, text, x, y, align = "center") {
+  context.textAlign = align;
+  context.fillStyle = "#94A3B8";
+  context.font = "10px 'JetBrains Mono', monospace";
+  context.fillText(text, x, y);
+}
+
+export function renderTimeline(canvas, series = []) {
+  const surface = contextFor(canvas);
+  if (!surface) return;
+  const { context, width, height } = surface;
+  const left = 44;
+  const right = 16;
+  const top = 18;
+  const bottom = 30;
+  const chartWidth = width - left - right;
+  const chartHeight = height - top - bottom;
+  if (!series.length) return;
+  const values = series.map((entry) => Number(entry.kda) || 0);
+  const maximum = Math.max(1, ...values) * 1.15;
+
+  for (let index = 0; index <= 4; index += 1) {
+    const y = top + chartHeight * index / 4;
+    context.strokeStyle = "#27313F";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(left, y);
+    context.lineTo(width - right, y);
+    context.stroke();
+    drawText(context, numberFormat.format(maximum * (1 - index / 4)), left - 8, y + 3, "right");
+  }
+
+  const step = chartWidth / series.length;
+  const barWidth = Math.max(4, Math.min(24, step * 0.55));
+  series.forEach((entry, index) => {
+    const value = values[index];
+    const barHeight = Math.max(1, value / maximum * chartHeight);
+    const x = left + step * index + (step - barWidth) / 2;
+    const y = top + chartHeight - barHeight;
+    context.fillStyle = entry.result === "VICTORIA" ? "#22C55E" : "#EF4444";
+    context.beginPath();
+    context.roundRect(x, y, barWidth, barHeight, 3);
+    context.fill();
+    if (index % Math.max(1, Math.ceil(series.length / 12)) === 0 || index === series.length - 1) {
+      drawText(context, String(index + 1), x + barWidth / 2, height - 10);
+    }
+  });
+}
+
+export function renderRadar(canvas, playerRadar = [], groupAverages = {}) {
+  const surface = contextFor(canvas);
+  if (!surface) return;
+  const { context, width, height } = surface;
+  const axes = [
+    ["KDA", "kda"],
+    ["CS/min", "cs_per_min"],
+    ["Oro/min", "gold_per_min"],
+    ["Daño/min", "damage_per_min"],
+    ["Visión", "vision_per_min"],
+    ["KP%", "kill_participation_pct"]
+  ];
+  const values = new Map((playerRadar || []).map((entry) => [
+    String(entry.metric).toLowerCase(), Number(entry.value) || 0
+  ]));
+  const player = axes.map(([, key]) => values.get(key) || 0);
+  const group = axes.map(([, key]) => Number(groupAverages[key]) || 0);
+  const maxima = player.map((value, index) => Math.max(value, group[index], 0.01));
+  const normalizedPlayer = player.map((value, index) => Math.min(1, value / maxima[index]));
+  const normalizedGroup = group.map((value, index) => Math.min(1, value / maxima[index]));
+  const centerX = width / 2;
+  const centerY = height / 2 + 4;
+  const radius = Math.min(width * 0.28, height * 0.32);
+  const point = (index, value) => {
+    const angle = -Math.PI / 2 + index * Math.PI / 3;
+    return [centerX + Math.cos(angle) * radius * value, centerY + Math.sin(angle) * radius * value];
+  };
+
+  for (let ring = 1; ring <= 4; ring += 1) {
+    context.beginPath();
+    axes.forEach((axis, index) => {
+      const [x, y] = point(index, ring / 4);
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.closePath();
+    context.strokeStyle = "#27313F";
+    context.stroke();
+  }
+
+  function polygon(values, color) {
+    context.beginPath();
+    values.forEach((value, index) => {
+      const [x, y] = point(index, value);
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.closePath();
+    context.fillStyle = color;
+    context.globalAlpha = 0.15;
+    context.fill();
+    context.globalAlpha = 1;
+    context.strokeStyle = color;
+    context.lineWidth = 2;
+    context.stroke();
+  }
+
+  polygon(normalizedGroup, "#8B5CF6");
+  polygon(normalizedPlayer, "#00D4FF");
+  axes.forEach(([label], index) => {
+    const angle = -Math.PI / 2 + index * Math.PI / 3;
+    drawText(context, label, centerX + Math.cos(angle) * (radius + 22),
+      centerY + Math.sin(angle) * (radius + 22));
+  });
+}
