@@ -581,3 +581,56 @@
     overflow-x: auto;
   }
 }
+
+
+/* Readability and compact profile header */
+.eyebrow {
+  color: #9CA3AF;
+  font-size: 10px;
+}
+.muted {
+  color: #9CA3AF;
+  font-size: 13px;
+}
+.meta {
+  color: #9CA3AF;
+  font-size: 12px;
+  font-weight: 600;
+}
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 5px 10px;
+  border: 1px solid #263042;
+  border-radius: 6px;
+  background: #121826;
+  color: #E5E7EB;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.section-link:hover {
+  border-color: #334155;
+  background: #172033;
+  color: #F8FAFC;
+}
+.page-status {
+  color: #9CA3AF;
+  font-size: 12px;
+}
+.page-footer {
+  color: #9CA3AF;
+  font-size: 11px;
+}
+.player-hero {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px 20px;
+}
+.player-identity h1 {
+  font-size: 24px;
+}

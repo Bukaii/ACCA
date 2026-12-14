@@ -3,10 +3,16 @@ const numberFormat = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 }
 function contextFor(canvas) {
   if (!canvas) return null;
   const ratio = window.devicePixelRatio || 1;
-  const width = Math.max(1, canvas.clientWidth || canvas.parentElement?.clientWidth || 600);
+  const bounds = canvas.getBoundingClientRect();
+  const width = Math.max(
+    1,
+    Math.round(bounds.width || canvas.clientWidth || canvas.parentElement?.clientWidth || 600),
+  );
   const height = Number(canvas.dataset.height) || 250;
   canvas.width = width * ratio;
   canvas.height = height * ratio;
+  canvas.style.display = "block";
+  canvas.style.width = "100%";
   canvas.style.height = height + "px";
   const context = canvas.getContext("2d");
   if (!context) return null;
@@ -15,10 +21,18 @@ function contextFor(canvas) {
   return { context, width, height };
 }
 
-function drawText(context, text, x, y, align = "center") {
+function drawText(
+  context,
+  text,
+  x,
+  y,
+  align = "center",
+  color = "#94A3B8",
+  fontSize = 10,
+) {
   context.textAlign = align;
-  context.fillStyle = "#94A3B8";
-  context.font = "10px 'JetBrains Mono', monospace";
+  context.fillStyle = color;
+  context.font = "600 " + fontSize + "px 'JetBrains Mono', monospace";
   context.fillText(text, x, y);
 }
 
@@ -27,9 +41,9 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
   const surface = contextFor(canvas);
   if (!surface) return;
   const { context, width, height } = surface;
-  const left = 12;
-  const right = 12;
-  const top = 18;
+  const left = 42;
+  const right = 16;
+  const top = 24;
   const bottom = 28;
   const chartWidth = Math.max(1, width - left - right);
   const chartHeight = Math.max(1, height - top - bottom);
@@ -61,6 +75,20 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
     )));
   });
   const maximum = Math.max(1, ...values) * 1.12;
+  const metricLabels = {
+    kda: "KDA",
+    cs_per_min: "CS/m",
+    damage_per_min: "Daño/m",
+    score: "Score",
+  };
+  canvas.title = values
+    .map((value, index) => {
+      const matchDate = series[index].date_utc
+        ? new Date(series[index].date_utc).toLocaleDateString("es-UY")
+        : "Partida " + (index + 1);
+      return matchDate + " · " + metricLabels[metric] + ": " + numberFormat.format(value);
+    })
+    .join("\n");
   const points = values.map((value, index) => ({
     x: left + (series.length === 1 ? chartWidth / 2 : (chartWidth * index) / (series.length - 1)),
     y: top + chartHeight - (value / maximum) * chartHeight,
@@ -74,7 +102,15 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
     context.moveTo(left, y);
     context.lineTo(width - right, y);
     context.stroke();
-    drawText(context, numberFormat.format(maximum * (1 - index / 4)), left + 1, y - 5, "left");
+    drawText(
+      context,
+      numberFormat.format(maximum * (1 - index / 4)),
+      left - 8,
+      y - 5,
+      "right",
+      "#9CA3AF",
+      10,
+    );
   }
 
   const gradient = context.createLinearGradient(0, top, 0, top + chartHeight);
@@ -106,12 +142,23 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
 
   points.forEach((point, index) => {
     context.beginPath();
-    context.arc(point.x, point.y, 3, 0, Math.PI * 2);
+    context.arc(point.x, point.y, series.length === 1 ? 4 : 3, 0, Math.PI * 2);
     context.fillStyle = "#00D4FF";
     context.fill();
     context.strokeStyle = "#0B111B";
     context.lineWidth = 1.5;
     context.stroke();
+    if (series.length === 1) {
+      drawText(
+        context,
+        numberFormat.format(values[index]),
+        point.x,
+        Math.max(top + 13, point.y - 13),
+        "center",
+        "#E5E7EB",
+        12,
+      );
+    }
     if (index % Math.max(1, Math.ceil(series.length / 12)) === 0 || index === series.length - 1) {
       drawText(context, String(index + 1), point.x, height - 8);
     }
