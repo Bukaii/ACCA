@@ -452,14 +452,10 @@ function fillDistribution(root, rows, key) {
 
 function fillKpis(root, values) {
   if (!root) return;
-  root.replaceChildren();
-  values.forEach(([label, value, note]) => {
-    const fragment = cloneTemplate("tpl-kpi");
-    const element = fragment.firstElementChild;
-    setText(element, "label", label);
-    setText(element, "value", value);
-    setText(element, "note", note);
-    root.append(fragment);
+  $(".kpi", root).forEach((card, index) => {
+    const [value, note] = values[index] || ["—", ""];
+    setText(card, "value", value);
+    setText(card, "note", note);
   });
 }
 
@@ -470,10 +466,10 @@ async function overview() {
   const averages = metrics.averages || {};
   $("#generated-at").textContent = data.generated_at ? date(data.generated_at) : "—";
   fillKpis($("#overview-kpis"), [
-    [t("stats.games"), number(metrics.games), t("common.matches")],
-    [t("stats.winrate"), percent(metrics.winrate_pct), recordText(metrics.wins, metrics.losses)],
-    [t("stats.wilson"), percent(metrics.wilson_min_95_pct), t("stats.winrate")],
-    [t("stats.kda"), number(averages.kda), number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)]
+    [number(metrics.games), t("common.matches")],
+    [percent(metrics.winrate_pct), recordText(metrics.wins, metrics.losses)],
+    [percent(metrics.wilson_min_95_pct), t("stats.winrate")],
+    [number(averages.kda), number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)]
   ]);
   const recentMatches = data.recent_matches || [];
   $("#overview-timeline-empty").hidden = recentMatches.length > 0;
@@ -642,25 +638,19 @@ function setProfileHeader(alias, profile) {
   games.textContent = performance.games + " " + t("common.games");
   tags.append(roleTag, record, games);
   const heroStats = $("#player-hero-stats");
-  heroStats.replaceChildren();
-  [
-    [t("stats.winrate"), performance.games ? percent(performance.winrate_pct) : "—", performance.games + " " + t("common.games")],
-    [t("stats.wilson"), performance.games ? percent(performance.wilson_min_95_pct) : "—", t("stats.winrate")],
-    [t("stats.kda"), performance.games ? number(performance.averages?.kda) : "—", "K / D / A"],
-    [t("stats.games"), performance.games, t("common.official") || ""],
-    [t("stats.record"), performance.wins + " - " + performance.losses, t("common.results") || ""]
-  ].forEach(([label, value, note]) => {
-    const box = document.createElement("div");
-    box.className = "metric-box";
-    const name = document.createElement("span");
-    name.textContent = label;
-    const amount = document.createElement("strong");
-    amount.textContent = value;
-    const detail = document.createElement("small");
-    detail.textContent = note;
-    box.append(name, amount, detail);
-    heroStats.append(box);
-  });
+  const heroValues = {
+    winrate: performance.games ? percent(performance.winrate_pct) : "—",
+    winrateNote: performance.games + " " + t("common.games"),
+    wilson: performance.games ? percent(performance.wilson_min_95_pct) : "—",
+    wilsonNote: t("stats.winrate"),
+    kda: performance.games ? number(performance.averages?.kda) : "—",
+    kdaNote: t("common.kdRatio"),
+    games: performance.games,
+    gamesNote: t("common.official"),
+    record: recordText(performance.wins, performance.losses),
+    recordNote: t("common.results")
+  };
+  Object.entries(heroValues).forEach(([key, value]) => setText(heroStats, key, value));
 }
 
 function selectPlayer(alias, push = true) {
@@ -796,28 +786,27 @@ function appendUtility(root, matches) {
 }
 
 function appendKpis(root, values) {
-  root.replaceChildren();
-  values.forEach(([label, value, note]) => {
-    const fragment = cloneTemplate("tpl-profile-kpi");
-    const row = fragment.firstElementChild;
-    setText(row, "label", label);
-    setText(row, "value", value);
-    setText(row, "note", note);
-    root.append(fragment);
+  $(".kpi", root).forEach((card, index) => {
+    const [value, note] = values[index] || ["—", ""];
+    setText(card, "value", value);
+    setText(card, "note", note);
   });
 }
 
 function appendComparison(root, profile) {
-  root.replaceChildren();
   const averages = profile.performance?.averages || {};
-  const definitions = [
-    [t("stats.kda"), "kda"], [t("stats.csPerMin"), "cs_per_min"], [t("stats.goldPerMin"), "gold_per_min"],
-    [t("stats.damagePerMin"), "damage_per_min"], [t("stats.visionPerMin"), "vision_per_min"],
-    [t("stats.kp"), "kill_participation_pct"]
-  ];
-  definitions.forEach(([label, key]) => root.append(createMetric(
-    label, number(averages[key]), t("common.groupAverage") + ": " + number(groupAverages[key])
-  )));
+  const values = {
+    kda: averages.kda,
+    cs: averages.cs_per_min,
+    gold: averages.gold_per_min,
+    damage: averages.damage_per_min,
+    vision: averages.vision_per_min,
+    kp: averages.kill_participation_pct
+  };
+  Object.entries(values).forEach(([key, value]) => {
+    const node = field(root, key);
+    if (node) node.textContent = number(value) + " · " + number(groupAverages[key === "kp" ? "kill_participation_pct" : key === "cs" ? "cs_per_min" : key === "gold" ? "gold_per_min" : key === "damage" ? "damage_per_min" : key === "vision" ? "vision_per_min" : "kda"]);
+  });
 }
 
 function appendMatchSummary(root, match, profileMode = false) {
@@ -1356,13 +1345,10 @@ function renderRanking() {
     });
   }
   const summary = $("#ranking-summary");
-  summary.replaceChildren();
-  [
-    [t("common.visibleEntities"), number(rows.length)],
-    [t("common.sampleMatches"), number(rows.reduce((sum, entry) => sum + (Number(entry.games) || 0), 0))],
-    [t("common.wins"), number(rows.reduce((sum, entry) => sum + (Number(entry.wins) || 0), 0))],
-    [t("common.order"), $("#ranking-sort").selectedOptions[0].textContent]
-  ].forEach(([label, value]) => summary.append(createMetric(label, value, "")));
+  setText(summary, "entities", number(rows.length));
+  setText(summary, "games", number(rows.reduce((sum, entry) => sum + (Number(entry.games) || 0), 0)));
+  setText(summary, "wins", number(rows.reduce((sum, entry) => sum + (Number(entry.wins) || 0), 0)));
+  setText(summary, "order", $("#ranking-sort").selectedOptions[0].textContent);
   fillDistribution($("#ranking-roles"), rankingData.roles || [], "role");
 }
 
