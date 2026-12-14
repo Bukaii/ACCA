@@ -274,8 +274,7 @@
   max-width: 100%;
 }
 .profile-left .panel .profile-utility-row,
-.profile-left .panel .profile-role-row,
-.profile-left .panel .profile-row-share,
+.profile-left .panel .profile-data-row,
 .profile-left .panel .profile-performance-row,
 .profile-left .panel .champion-row,
 .profile-left .panel .role-row {
