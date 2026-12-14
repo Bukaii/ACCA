@@ -11,6 +11,10 @@ const translations = {
   "common.groupAverage": "Media del grupo",
   "common.official": "Oficiales",
   "common.results": "Resultados",
+  "common.groupAverage": "Media del grupo",
+  "profile.player": "Jugador",
+  "profile.group": "Media grupo",
+  "rankings.sample": "Muestra",
   "common.csPerMin": "CS/m",
   "common.gold": "oro",
   "common.kdaSuffix": "KDA",
@@ -1163,7 +1167,7 @@ function renderProfileTab(tab) {
     $("#profile-performance-empty").hidden = matches.length > 0;
     $("#profile-radar-empty").hidden = Boolean(activeProfile.radar?.length);
     renderTimeline($("#profile-performance-chart"), matches);
-    renderRadar($("#profile-radar"), activeProfile.radar || [], groupAverages);
+    renderRadar($("#profile-radar"), activeProfile.radar || [], groupAverages, [t("stats.kda"), t("common.csPerMin"), t("stats.goldPerMin"), t("stats.damagePerMin"), t("stats.vision"), t("stats.kp")]);
   } else if (tab === "champions") {
     renderChampionsTab(activeProfile);
   } else if (tab === "duos") {
@@ -1286,6 +1290,8 @@ function renderRanking() {
   $("#ranking-sample").textContent = rows.length + " " + t("common.records").toUpperCase();
   $$("[data-ranking]").forEach((button) =>
     button.setAttribute("aria-selected", String(button.dataset.ranking === rankingTab)));
+  const header = cloneTemplate("tpl-ranking-head-" + rankingTab);
+  $("#ranking-head").replaceChildren(header);
   const body = $("#ranking-body");
   body.replaceChildren();
   if (!rows.length) {
@@ -1293,13 +1299,16 @@ function renderRanking() {
     body.append(empty);
   } else {
     rows.forEach((entry, index) => {
-      const fragment = cloneTemplate("tpl-ranking-row");
+      const fragment = cloneTemplate("tpl-ranking-row-" + rankingTab);
       const row = fragment.firstElementChild;
       const label = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
       const link = field(row, "href");
-      link.textContent = label;
-      if (rankingTab === "players") link.href = playerHref(label);
-      else link.removeAttribute("href");
+      if (link) {
+        link.textContent = label;
+        link.href = playerHref(label);
+      } else {
+        setText(row, "name", label);
+      }
       setText(row, "rank", "#" + (index + 1));
       field(row, "rank").classList.add(["first", "second", "third"][index] || "");
       setText(row, "games", entry.games ?? "—");
@@ -1307,6 +1316,7 @@ function renderRanking() {
       setText(row, "kda", entry.averages?.kda == null ? "—" : number(entry.averages.kda));
       setText(row, "rate", percent(entry.winrate_pct));
       setText(row, "wilson", percent(entry.wilson_min_95_pct));
+      setText(row, "sample", entry.games ?? "—");
       body.append(fragment);
     });
   }
