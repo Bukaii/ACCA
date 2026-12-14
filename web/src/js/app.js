@@ -1489,12 +1489,7 @@ function appendMatchSummary(match, profileMode = false) {
     Assets.champion(championName, patch).src,
     championName,
   );
-  setText(row, "level", primary.champion_level || "—");
   const championGroup = champion?.closest(".match-champion");
-  if (championGroup) {
-    championGroup.dataset.championName = championName;
-    championGroup.dataset.championLevel = primary.champion_level || "";
-  }
   const role = field(row, "role");
   const roleAsset = Assets.role(primary.role);
   setImage(role, roleAsset.src, primary.role || "");
@@ -1549,12 +1544,11 @@ function appendMatchSummary(match, profileMode = false) {
   setText(row, "score", score);
   const rankLabel = !ranked.length ? "—" : primary === firstWinner ? "MVP" : primary === firstLoser ? "ACE" : primaryRank + "th";
   setText(row, "scoreRank", rankLabel);
-  field(row, "scoreRank")?.classList.toggle("is-mvp", rankLabel === "MVP");
-  field(row, "scoreRank")?.classList.toggle("is-ace", rankLabel === "ACE");
   const scoreRank = field(row, "scoreRank");
   if (scoreRank) {
     scoreRank.className = "match-performance-tag";
-    field(row, "combat")?.closest(".match-combat")?.append(scoreRank);
+    scoreRank.classList.toggle("is-mvp", rankLabel === "MVP");
+    scoreRank.classList.toggle("is-ace", rankLabel === "ACE");
   }
   const scoreRing = field(row, "scoreRing");
   if (scoreRing) {
@@ -1565,23 +1559,7 @@ function appendMatchSummary(match, profileMode = false) {
   }
   row.classList.toggle("is-active-player", Boolean(activeProfileAlias && primary.alias === activeProfileAlias));
   const summary = row.querySelector(".match-summary");
-  if (summary) {
-    const context = summary.querySelector(".match-context");
-    const combat = summary.querySelector(".match-combat");
-    const championGroup = summary.querySelector(".match-champion");
-    const scoreGroup = summary.querySelector(".match-score");
-    const versusGroup = summary.querySelector(".match-versus");
-    const queueLabel =
-      match.queue_name ||
-      match.queue_label ||
-      match.game_mode_label ||
-      match.game_mode ||
-      "";
-    if (queueLabel) context.dataset.mode = String(queueLabel);
-    if (versusGroup && scoreGroup) scoreGroup.prepend(versusGroup);
-    summary.classList.add("match-summary-grid");
-    summary.replaceChildren(context, championGroup, combat, build, scoreGroup);
-  }
+  if (summary) summary.classList.add("match-summary-grid");
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
