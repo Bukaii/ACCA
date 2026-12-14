@@ -102,8 +102,8 @@ Un archivo por alias real, con el alias exacto codificado como nombre de archivo
 - `performance: Performance`.
 - `radar: { metric: string, value: number }[]`: promedios de KDA, participación en asesinatos, daño/min, oro/min, CS/min y visión/min. Son valores observados, no percentiles normalizados.
 - `time_series: { match_id, date_utc, result, kda, damage, gold, cs, vision }[]`: una observación por partida, en orden cronológico.
-- `champions: { champion, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
-- `roles: { role, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
+- `champions: { champion, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese campeón.
+- `roles: { role, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese rol.
 - `items: { item, games, purchases }[]`: partidas donde apareció el objeto y compras/eventos contabilizados según la entrada procesada.
 - `duos: { alias, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañero en partidas compartidas.
 - `teams_of_five: { aliases: string[5], games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
@@ -125,8 +125,8 @@ Cada participante público contiene `alias`, `riot_id`, `champion`, `role`, `kil
 Objeto raíz con `schema_version`, `generated_at` y:
 - `players[]`: `alias` + `Performance`, solo aliases con al menos una partida oficial (para rankings).
 - `registered_players[]`: `alias`, `riot_id`, `riot_ids[]` y `games`, para el selector y la lista de perfiles; incluye todos los aliases de `acca_players`.
-- `champions[]`: `champion` + registro de partidas.
-- `roles[]`: `role` + registro de partidas.
+- `champions[]`: `champion` + registro de partidas y `averages.kda`.
+- `roles[]`: `role` + registro de partidas y `averages.kda`.
 - `duos[]`: `aliases: string[2]` + registro de partidas compartidas.
 - `teams_of_five[]`: `aliases: string[5]` + registro de partidas compartidas.
 - `items[]`: `item`, `games`, `purchases`.
