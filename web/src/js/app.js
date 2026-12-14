@@ -1615,7 +1615,7 @@ function appendUtility(root, matches) {
   const total = (key) => matches.reduce((sum, match) => sum + (Number(match[key]) || 0), 0);
   const values = definitions.map(([, key]) => total(key));
   const max = Math.max(1, ...values);
-  definitions.forEach(([label, key, icon]) => {
+  definitions.forEach(([label, key, icon], index) => {
     const value = values[index];
     const fragment = cloneTemplate("tpl-profile-utility");
     const row = fragment.firstElementChild;
