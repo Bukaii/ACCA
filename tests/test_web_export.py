@@ -244,3 +244,33 @@ def test_registered_players_get_profiles_without_official_matches(tmp_path):
     assert no_games["matches"] == []
     assert no_games["champions"] == []
     assert no_riot["player"]["riot_id"] is None
+
+
+def test_item_metadata_and_ordering_uses_games_then_winrate(tmp_path):
+    first = match("ITEM_1", "VICTORIA")
+    second = match("ITEM_2", "DERROTA")
+    first["participants"][0]["items"] = [{"id": 1055, "purchases": 1}, {"id": 6670, "purchases": 1}]
+    second["participants"][0]["items"] = [{"id": 1055, "purchases": 2}]
+    build_web_data({"matches": [first, second]}, tmp_path)
+    player = read_json(tmp_path / "players" / "Member0.json")
+    assert [item["id"] for item in player["items"]] == [1055, 6670]
+    assert player["items"][0]["games"] == 2
+    assert player["items"][0]["purchases"] == 3
+    assert player["items"][0]["winrate_pct"] == 50.0
+    assert player["items"][1]["winrate_pct"] == 100.0
+
+
+def test_match_json_exports_ten_participants_and_public_fields(tmp_path):
+    match_data, timeline_data, registered = riot_archive()
+    document = build_match_document(match_data, timeline_data, registered)
+    build_web_data({"matches": [document]}, tmp_path)
+    exported = read_json(tmp_path / "matches.json")["matches"][0]
+    assert len(exported["participants"]) == 10
+    assert len(exported["acca_players"]) == 5
+    assert exported["participants"][0]["role"] == "TOP"
+    assert exported["participants"][0]["final_items"][0] == 6670
+    assert exported["participants"][0]["summoner_spells"] == [4, 14]
+    assert exported["participants"][0]["runes"]["keystone"] == 8005
+    serialized = json.dumps(exported, ensure_ascii=False)
+    assert "private-puuid-" not in serialized
+    assert '"puuid"' not in serialized
