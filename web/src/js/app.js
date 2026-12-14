@@ -1473,12 +1473,18 @@ function appendMatchSummary(match, profileMode = false) {
   setText(row, "cs", number(primary.cs_per_min));
   setText(row, "kp", number(primary.kill_participation_pct) + "%");
   const champion = field(row, "champion");
+  const championName = primary.champion_name || primary.champion || "";
   setImage(
     champion,
-    Assets.champion(primary.champion_name || primary.champion, patch).src,
-    primary.champion_name || primary.champion,
+    Assets.champion(championName, patch).src,
+    championName,
   );
   setText(row, "level", primary.champion_level || "—");
+  const championGroup = champion?.closest(".match-champion");
+  if (championGroup) {
+    championGroup.dataset.championName = championName;
+    championGroup.dataset.championLevel = primary.champion_level || "";
+  }
   const role = field(row, "role");
   const roleAsset = Assets.role(primary.role);
   setImage(role, roleAsset.src, primary.role || "");
