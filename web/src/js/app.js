@@ -483,10 +483,102 @@ const Assets = (() => {
 })();
 
 async function load(path, fallback = {}) {
-  const response = await fetch(new URL(path, DATA_ROOT), { cache: "no-cache" });
-  if (!response.ok) throw new Error(path + " (" + response.status + ")");
+  const url = new URL(path, DATA_ROOT);
+  const response = await fetch(url, { cache: "no-cache" });
+  if (!response.ok) {
+    console.error("ACCA JSON request failed:", url.href, response.status, response.statusText);
+    throw new Error(path + " (" + response.status + ")");
+  }
   const data = await response.json();
   return data ?? fallback;
+}
+
+async function loadOptional(path, fallback) {
+  try {
+    return await load(path, fallback);
+  } catch (error) {
+    console.warn("ACCA optional JSON unavailable; using derived data:", new URL(path, DATA_ROOT).href, error);
+    return typeof fallback === "function" ? fallback() : fallback;
+  }
+}
+
+function deriveTestLeaderboards(matchesData, overviewData) {
+  const matches = asArray(matchesData?.matches);
+  const players = new Map();
+  const champions = new Map();
+  const roles = new Map();
+  const duos = new Map();
+  const teams = new Map();
+  const registered = new Map();
+
+  matches.forEach((match) => {
+    asArray(match.acca_players).filter((player) => player?.alias).forEach((player) => {
+      const update = (map, key, initial) => {
+        const row = map.get(key) || initial;
+        row.games += 1;
+        row.wins += match.result === "VICTORIA" ? 1 : 0;
+        row.losses += match.result === "DERROTA" ? 1 : 0;
+        if (row.averages) row.averages.kda += Number(player.kda) || 0;
+        map.set(key, row);
+      };
+      update(players, player.alias, { alias: player.alias, games: 0, wins: 0, losses: 0, winrate_pct: 0, wilson_min_95_pct: 0, averages: { kda: 0 } });
+      const champion = player.champion_name || player.champion;
+      if (champion) update(champions, champion, { champion, games: 0, wins: 0, losses: 0, winrate_pct: 0, wilson_min_95_pct: 0, averages: { kda: 0 } });
+      if (player.role) update(roles, player.role, { role: player.role, games: 0, wins: 0, losses: 0 });
+      registered.set(player.alias, { alias: player.alias, riot_id: player.riot_id, riot_ids: player.riot_id ? [player.riot_id] : [], games: 0 });
+    });
+    const accaPlayers = asArray(match.acca_players).filter((player) => player?.alias);
+    if (accaPlayers.length >= 2) {
+      for (let index = 0; index < accaPlayers.length; index += 1) {
+        for (let next = index + 1; next < accaPlayers.length; next += 1) {
+          const aliases = [accaPlayers[index].alias, accaPlayers[next].alias].sort();
+          const key = aliases.join(" + ");
+          const row = duos.get(key) || { aliases, games: 0, wins: 0, losses: 0 };
+          row.games += 1;
+          row.wins += match.result === "VICTORIA" ? 1 : 0;
+          row.losses += match.result === "DERROTA" ? 1 : 0;
+          duos.set(key, row);
+        }
+      }
+    }
+    if (accaPlayers.length === 5) {
+      const aliases = accaPlayers.map((player) => player.alias).sort();
+      const key = aliases.join(" + ");
+      const row = teams.get(key) || { aliases, games: 0, wins: 0, losses: 0 };
+      row.games += 1;
+      row.wins += match.result === "VICTORIA" ? 1 : 0;
+      row.losses += match.result === "DERROTA" ? 1 : 0;
+      teams.set(key, row);
+    }
+  });
+
+  const finish = (map) => [...map.values()].map((row) => {
+    row.winrate_pct = row.games ? (row.wins / row.games) * 100 : 0;
+    if (row.averages) row.averages.kda = row.games ? row.averages.kda / row.games : 0;
+    const n = row.games;
+    if (n) {
+      const p = row.wins / n;
+      const z = 1.96;
+      const denominator = 1 + (z * z) / n;
+      const center = p + (z * z) / (2 * n);
+      const margin = z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n);
+      row.wilson_min_95_pct = Math.max(0, (center - margin) / denominator) * 100;
+    }
+    return row;
+  });
+  asArray(overviewData?.registered_players).forEach((entry) => {
+    if (entry?.alias && !registered.has(entry.alias)) registered.set(entry.alias, entry);
+  });
+  return {
+    players: finish(players),
+    registered_players: [...registered.values()],
+    champions: finish(champions),
+    roles: finish(roles),
+    duos: finish(duos),
+    teams_of_five: finish(teams),
+    items: [],
+    test_mode: true,
+  };
 }
 
 function asArray(value) {
@@ -594,10 +686,14 @@ function fillKpis(root, values) {
 }
 
 async function renderOverview() {
-  const [overview, leaderboardsData] = await Promise.all([
+  const [overview, matchesData] = await Promise.all([
     load("overview.json"),
-    load("leaderboards.json"),
+    load("matches.json"),
   ]);
+  const leaderboardsData = await loadOptional(
+    "leaderboards.json",
+    () => deriveTestLeaderboards(matchesData, overview),
+  );
   const data = overview || {};
   const leaderboards = leaderboardsData || {};
   const metrics = data.metrics || {};
@@ -757,14 +853,24 @@ function filterDirectory() {
 }
 
 async function loadDirectory() {
-  const [leaderboards, overviewData] = await Promise.all([
-    load("leaderboards.json"),
+  const [overviewData, matchesData] = await Promise.all([
     load("overview.json"),
+    load("matches.json"),
   ]);
+  const leaderboards = await loadOptional(
+    "leaderboards.json",
+    () => deriveTestLeaderboards(matchesData, overviewData),
+  );
+  const playerIndex = await loadOptional("players/index.json", () => ({
+    players: leaderboards.registered_players,
+  }));
+  const registeredPlayers = asArray(leaderboards.registered_players).length
+    ? leaderboards.registered_players
+    : asArray(playerIndex.players);
   groupAverages = overviewData.metrics?.averages || {};
   await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
   directory = await Promise.all(
-    asArray(leaderboards.registered_players).map(async (entry) => {
+    asArray(registeredPlayers).map(async (entry) => {
       if (!entry?.alias) return null;
       try {
         return {
@@ -1602,9 +1708,11 @@ async function renderItemsTab(profile) {
 
 function renderProfileTab(tab) {
   if (!activeProfile) return;
-  $$("[data-tab]").forEach((button) =>
-    button.setAttribute("aria-selected", String(button.dataset.tab === tab)),
-  );
+  $("[data-tab]").forEach((button) => {
+    const active = button.dataset.tab === tab;
+    button.setAttribute("aria-selected", String(active));
+    button.classList.toggle("is-active", active);
+  });
   if (tab === "summary") {
     const fragment = renderProfileSummary(activeProfile);
     $("#player-profile-content").replaceChildren(fragment);
@@ -1765,12 +1873,13 @@ function renderRanking() {
       const right = sort === "kda" ? b.averages?.kda : b[sort];
       return Number(right || 0) - Number(left || 0);
     });
-  $("#ranking-total").textContent = rows.length + " " + t("common.records");
   $("#ranking-title").textContent = t(rankingTitles[rankingTab]);
-  $("#ranking-sample").textContent = rows.length + " " + t("common.records").toUpperCase();
-  $$("[data-ranking]").forEach((button) =>
-    button.setAttribute("aria-selected", String(button.dataset.ranking === rankingTab)),
-  );
+  $("#ranking-sample").textContent = rows.length + " " + t("common.records");
+  $("[data-ranking]").forEach((button) => {
+    const active = button.dataset.ranking === rankingTab;
+    button.setAttribute("aria-selected", String(active));
+    button.classList.toggle("is-active", active);
+  });
   const header = cloneTemplate("tpl-ranking-head-" + rankingTab);
   $("#ranking-head").replaceChildren(header);
   const body = $("#ranking-body");

@@ -168,7 +168,8 @@
   color: var(--text);
 }
 
-.tab[aria-selected="true"] {
+.tab[aria-selected="true"],
+.tab.is-active {
   color: var(--text);
   border-color: var(--accent);
 }

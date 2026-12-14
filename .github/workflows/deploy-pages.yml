@@ -85,8 +85,13 @@ jobs:
           shutil.copytree("web", site)
           shutil.copytree(data, site / "data" / "web", dirs_exist_ok=True)
           test_data = Path("data/web-test")
-          if test_data.exists():
-              shutil.copytree(test_data, site / "data" / "web-test", dirs_exist_ok=True)
+          if not test_data.is_dir():
+              raise SystemExit("Falta data/web-test; el modo de prueba no puede publicarse.")
+          shutil.copytree(test_data, site / "data" / "web-test", dirs_exist_ok=True)
+          for name in ("overview.json", "matches.json"):
+              target = site / "data" / "web-test" / name
+              if not target.is_file():
+                  raise SystemExit(f"Falta el JSON de prueba publicado: {target}")
           (site / ".nojekyll").touch()
 
           pages = ("index.html", "players.html", "matches.html", "leaderboards.html")
