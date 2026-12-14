@@ -676,7 +676,9 @@
 }
 .player-identity h1 {
   font-size: 25px;
-}.player-profile-grid,
+}
+
+.player-profile-grid,
 .profile-left,
 .profile-right,
 .profile-right > .panel,
@@ -799,20 +801,25 @@
 }
 
 
+/* Keep dashboard grids and match containers inside their parent tracks. */
 @media (min-width: 769px) {
-}
-
-
-/* Prevent dashboard and scoreboard grid children from expanding their tracks. */
-@media (min-width: 769px) {.main-content,
-.dashboard-main,
-.dashboard-grid,
-.dashboard-grid > *,
-.overview-grid,
-.overview-grid > *,
-.main-column,
-.side-column,
-.match-card {
+  .main-content,
+  .dashboard-main,
+  .dashboard-grid,
+  .dashboard-grid > *,
+  .overview-grid,
+  .overview-grid > *,
+  .main-column,
+  .side-column,
+  .match-card,
+  .match-list,
+  .match-accordion,
+  .match-summary,
+  .match-detail-host,
+  .match-detail,
+  .match-team,
+  .team-participants,
+  .scoreboard-table {
     min-width: 0;
     max-width: 100%;
     box-sizing: border-box;
@@ -821,30 +828,9 @@
   .dashboard-grid,
   .overview-grid {
     width: 100%;
-  }
-}
-
-
-@media (min-width: 769px) {.dashboard-grid,
-.overview-grid,
-.main-column,
-.side-column,
-.main-content,
-.dashboard-main,
-.match-list {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  .dashboard-grid,
-  .overview-grid {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
-}
 
-/* Match containers share the available page width; only the scoreboard scrolls when needed. */
-@media (min-width: 769px) {
   .match-list,
   .match-accordion,
   .match-summary,
@@ -854,9 +840,6 @@
   .team-participants,
   .scoreboard-table {
     width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
   }
 
   .match-detail {
