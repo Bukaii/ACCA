@@ -4072,6 +4072,11 @@ td {
   padding: 0;
 }
 
+.panel-body.profile-data-list {
+  gap: 0;
+  padding: 0;
+}
+
 .profile-data-row {
   position: relative;
   display: flex;
