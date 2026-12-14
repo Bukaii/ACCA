@@ -48,7 +48,12 @@
         </div>
       </section>
       <aside class="side-column">
-        <section class="panel"><div class="panel-head"><h2 data-i18n="rankings.sampleSummary">Resumen de muestra</h2></div><div id="ranking-summary" class="panel-body compact"></div></section>
+        <section class="panel"><div class="panel-head"><h2 data-i18n="rankings.sampleSummary">Resumen de muestra</h2></div><div id="ranking-summary" class="panel-body compact">
+            <div class="summary-line"><span data-i18n="common.visibleEntities">Entidades visibles</span><strong data-field="entities"></strong></div>
+            <div class="summary-line"><span data-i18n="common.sampleMatches">Partidas de muestra</span><strong data-field="games"></strong></div>
+            <div class="summary-line"><span data-i18n="common.wins">Victorias</span><strong data-field="wins"></strong></div>
+            <div class="summary-line"><span data-i18n="common.order">Orden</span><strong data-field="order"></strong></div>
+          </div></section>
         <section class="panel"><div class="panel-head"><h2 data-i18n="common.roles">Roles del grupo</h2></div><div id="ranking-roles" class="panel-body compact"></div></section>
         <section class="panel"><div class="panel-head"><h2 data-i18n="stats.wilson">Wilson 95%</h2></div><div class="panel-body compact"><p class="help-copy" data-i18n="rankings.wilsonHelp">Límite inferior del intervalo de confianza bilateral de Wilson al 95 %. Reduce el peso aparente de porcentajes obtenidos con pocas partidas. Siempre debe leerse junto al tamaño de muestra.</p></div></section>
       </aside>
