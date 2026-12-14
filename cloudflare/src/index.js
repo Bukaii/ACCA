@@ -289,7 +289,9 @@ async function sendProfileImage(env, interaction, alias) {
     ].join("\n") });
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all(Array.from(document.images).map(image => {\n        image.loading = "eager";
+      const images = Array.from(document.images);
+      images.forEach(image => { image.loading = "eager"; });
+      await Promise.all(images.map(image => {
         if (image.complete) return Promise.resolve();
         return new Promise(resolve => {
           image.addEventListener("load", resolve, { once: true });
