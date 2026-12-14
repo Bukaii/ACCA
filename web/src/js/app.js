@@ -756,6 +756,9 @@ async function renderOverview() {
     .slice()
     .sort((a, b) => Number(b.wilson_min_95_pct || 0) - Number(a.wilson_min_95_pct || 0))
     .slice(0, 5);
+  const featuredProfiles = await Promise.all(featured.map((player) =>
+    load("players/" + encodeURIComponent(player.alias) + ".json").catch(() => null),
+  ));
   featured.forEach((player, index) => {
     const fragment = cloneTemplate("tpl-overview-leader");
     const row = fragment.firstElementChild;
@@ -767,7 +770,7 @@ async function renderOverview() {
     setText(row, "wilson", "W95 " + percent(player.wilson_min_95_pct));
     field(row, "value")?.classList.add(winrateClass(player.winrate_pct));
     const avatar = field(row, "avatar");
-    const profile = await load("players/" + encodeURIComponent(player.alias) + ".json").catch(() => null);
+    const profile = featuredProfiles[index];
     const identity = profile ? profileIdentity(profile, "16.1") : null;
     if (identity?.src) setImage(avatar, identity.src, player.alias);
     else avatar?.remove();
@@ -2018,28 +2021,25 @@ const rankingTitles = {
 let rankingData = {};
 let rankingTab = "players";
 
+let rankingProfiles = new Map();
+
+function kdaClass(value) {
+  const score = Number(value);
+  return score >= 4 ? "kda-elite" : score >= 3 ? "kda-strong" : score >= 2 ? "kda-normal" : "kda-low";
+}
+
 function renderRanking() {
-  const key =
-    rankingTab === "players" ? "alias" : rankingTab === "champions" ? "champion" : "aliases";
+  const key = rankingTab === "players" ? "alias" : rankingTab === "champions" ? "champion" : "aliases";
   const sort = $("#ranking-sort").value;
   const query = $("#dashboard-search").value.toLocaleLowerCase("es");
-  const rows = asArray(rankingData[rankingTab])
-    .filter(Boolean)
-    .filter((entry) => {
-      const value = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
-      return (
-        !query ||
-        String(value || "")
-          .toLocaleLowerCase("es")
-          .includes(query)
-      );
-    })
-    .slice()
-    .sort((a, b) => {
-      const left = sort === "kda" ? a.averages?.kda : a[sort];
-      const right = sort === "kda" ? b.averages?.kda : b[sort];
-      return Number(right || 0) - Number(left || 0);
-    });
+  const rows = asArray(rankingData[rankingTab]).filter(Boolean).filter((entry) => {
+    const value = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
+    return !query || String(value || "").toLocaleLowerCase("es").includes(query);
+  }).slice().sort((a, b) => {
+    const left = sort === "kda" ? a.averages?.kda : a[sort];
+    const right = sort === "kda" ? b.averages?.kda : b[sort];
+    return Number(right || 0) - Number(left || 0);
+  });
   $("#ranking-title").textContent = t(rankingTitles[rankingTab]);
   $("#ranking-sample").textContent = rows.length + " " + t("common.records");
   $$("[data-ranking]").forEach((button) => {
@@ -2047,31 +2047,62 @@ function renderRanking() {
     button.setAttribute("aria-selected", String(active));
     button.classList.toggle("is-active", active);
   });
-  const header = cloneTemplate("tpl-ranking-head-" + rankingTab);
-  $("#ranking-head").replaceChildren(header);
+  $("#ranking-head").replaceChildren(cloneTemplate("tpl-ranking-head-" + rankingTab));
   const body = $("#ranking-body");
   body.replaceChildren();
   if (!rows.length) {
-    const empty = cloneTemplate("tpl-ranking-empty");
-    body.append(empty);
+    body.append(cloneTemplate("tpl-ranking-empty"));
   } else {
     rows.forEach((entry, index) => {
       const fragment = cloneTemplate("tpl-ranking-row-" + rankingTab);
       const row = fragment.firstElementChild;
       const label = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
+      setText(row, "name", label);
       const link = field(row, "href");
       if (link) {
         link.textContent = label;
         link.href = playerHref(label);
-      } else {
-        setText(row, "name", label);
+      }
+      const profile = rankingProfiles.get(label);
+      const identity = profile ? profileIdentity(profile, "16.1") : null;
+      const avatar = field(row, "avatar");
+      if (avatar && identity?.src) setImage(avatar, identity.src, label);
+      else if (avatar) avatar.remove();
+      if (rankingTab === "champions") {
+        const champion = field(row, "avatar");
+        if (champion) setImage(champion, Assets.champion(entry.champion, "16.1").src, entry.champion_name || entry.champion);
+      }
+      if (rankingTab === "players") {
+        setText(row, "role", roleLabel(primaryRole(asArray(profile?.roles))));
+        const roleIcon = Assets.role(primaryRole(asArray(profile?.roles)));
+        setImage(field(row, "roleIcon"), roleIcon.src, primaryRole(asArray(profile?.roles)));
+      }
+      if (rankingTab === "duos" || rankingTab === "teams_of_five") {
+        const aliases = asArray(entry.aliases);
+        const avatarHost = field(row, "avatars");
+        if (avatarHost) {
+          aliases.slice(0, 5).forEach((alias) => {
+            const member = rankingProfiles.get(alias);
+            const memberIdentity = member ? profileIdentity(member, "16.1") : null;
+            if (!memberIdentity?.src) return;
+            const image = document.createElement("img");
+            image.src = memberIdentity.src;
+            image.alt = alias;
+            image.title = alias;
+            avatarHost.append(image);
+          });
+        }
       }
       setText(row, "rank", "#" + (index + 1));
-      field(row, "rank").classList.add(["first", "second", "third"][index] || "");
+      field(row, "rank")?.classList.add(["first", "second", "third"][index] || "");
       setText(row, "games", entry.games ?? "—");
-      setText(row, "record", entry.wins != null ? entry.wins + "-" + entry.losses : "—");
+      setText(row, "record", entry.wins != null ? recordText(entry.wins, entry.losses) : "—");
+      const kda = field(row, "kda");
       setText(row, "kda", entry.averages?.kda == null ? "—" : number(entry.averages.kda));
+      kda?.classList.add(kdaClass(entry.averages?.kda));
       setText(row, "rate", percent(entry.winrate_pct));
+      setWidth(field(row, "rateBar"), entry.winrate_pct);
+      field(row, "rate")?.classList.add(winrateClass(entry.winrate_pct));
       setText(row, "wilson", percent(entry.wilson_min_95_pct));
       setText(row, "sample", entry.games ?? "—");
       body.append(fragment);
@@ -2079,11 +2110,7 @@ function renderRanking() {
   }
   const summary = $("#ranking-summary");
   setText(summary, "entities", number(rows.length));
-  setText(
-    summary,
-    "games",
-    number(rows.reduce((sum, entry) => sum + (Number(entry.games) || 0), 0)),
-  );
+  setText(summary, "games", number(rows.reduce((sum, entry) => sum + (Number(entry.games) || 0), 0)));
   setText(summary, "wins", number(rows.reduce((sum, entry) => sum + (Number(entry.wins) || 0), 0)));
   setText(summary, "order", $("#ranking-sort").selectedOptions[0].textContent);
   fillDistribution($("#ranking-roles"), asArray(rankingData.roles), "role");
@@ -2091,11 +2118,22 @@ function renderRanking() {
 
 async function leaderboards() {
   rankingData = (await load("leaderboards.json")) || {};
-  ["players", "registered_players", "champions", "roles", "duos", "teams_of_five", "items"].forEach(
-    (key) => {
-      rankingData[key] = asArray(rankingData[key]);
-    },
-  );
+  ["players", "registered_players", "champions", "roles", "duos", "teams_of_five", "items"].forEach((key) => {
+    rankingData[key] = asArray(rankingData[key]);
+  });
+  const aliases = new Set([
+    ...asArray(rankingData.players).map((entry) => entry.alias),
+    ...asArray(rankingData.duos).flatMap((entry) => asArray(entry.aliases)),
+    ...asArray(rankingData.teams_of_five).flatMap((entry) => asArray(entry.aliases)),
+  ].filter(Boolean));
+  const profiles = await Promise.all([...aliases].map(async (alias) => {
+    try {
+      return [alias, await load("players/" + encodeURIComponent(alias) + ".json")];
+    } catch {
+      return [alias, null];
+    }
+  }));
+  rankingProfiles = new Map(profiles.filter(([, profile]) => profile));
   renderRanking();
 }
 
