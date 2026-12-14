@@ -1112,11 +1112,18 @@ function appendMatchSummary(root, match, profileMode = false) {
   const primaryRank = Math.max(1, ranked.findIndex((participant) => participant === primary) + 1);
   const winnerTeam = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winnerTeam);
+  const firstLoser = ranked.find((participant) => participant.team_id !== winnerTeam);
   setText(row, "score", participantScore(primary));
   setText(
     row,
     "scoreRank",
-    !ranked.length ? "—" : primary === firstWinner ? "MVP" : primaryRank + "th",
+    !ranked.length
+      ? "—"
+      : primary === firstWinner
+        ? "MVP"
+        : primary === firstLoser
+          ? "ACE"
+          : primaryRank + "th",
   );
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
