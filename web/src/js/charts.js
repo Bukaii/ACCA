@@ -63,23 +63,14 @@ export function renderTimeline(canvas, series = []) {
   });
 }
 
-export function renderRadar(canvas, playerRadar = [], groupAverages = {}) {
+export function renderRadar(canvas, playerRadar = [], groupAverages = {}, axisLabels = []) {
   const surface = contextFor(canvas);
   if (!surface) return;
   const { context, width, height } = surface;
-  const axes = [
-    ["KDA", "kda"],
-    ["CS/min", "cs_per_min"],
-    ["Oro/min", "gold_per_min"],
-    ["Daño/min", "damage_per_min"],
-    ["Visión", "vision_per_min"],
-    ["KP%", "kill_participation_pct"]
-  ];
-  const values = new Map((playerRadar || []).map((entry) => [
-    String(entry.metric).toLowerCase(), Number(entry.value) || 0
-  ]));
-  const player = axes.map(([, key]) => values.get(key) || 0);
-  const group = axes.map(([, key]) => Number(groupAverages[key]) || 0);
+  const axes = ["kda", "cs_per_min", "gold_per_min", "damage_per_min", "vision_per_min", "kill_participation_pct"];
+  const values = new Map((playerRadar || []).map((entry) => [String(entry.metric).toLowerCase(), Number(entry.value) || 0]));
+  const player = axes.map((key) => values.get(key) || 0);
+  const group = axes.map((key) => Number(groupAverages[key]) || 0);
   const maxima = player.map((value, index) => Math.max(value, group[index], 0.01));
   const normalizedPlayer = player.map((value, index) => Math.min(1, value / maxima[index]));
   const normalizedGroup = group.map((value, index) => Math.min(1, value / maxima[index]));
@@ -122,9 +113,9 @@ export function renderRadar(canvas, playerRadar = [], groupAverages = {}) {
 
   polygon(normalizedGroup, "#8B5CF6");
   polygon(normalizedPlayer, "#00D4FF");
-  axes.forEach(([label], index) => {
+  axes.forEach((key, index) => {
     const angle = -Math.PI / 2 + index * Math.PI / 3;
-    drawText(context, label, centerX + Math.cos(angle) * (radius + 22),
+    drawText(context, axisLabels[index] || key, centerX + Math.cos(angle) * (radius + 22),
       centerY + Math.sin(angle) * (radius + 22));
   });
 }
