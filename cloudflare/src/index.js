@@ -280,26 +280,25 @@ async function listPlayers(env) {
     const entry=byAlias.get(account.alias_key);
     if(entry && account.riot_id) entry.ids.add(account.riot_id);
   }
-  if(!players.length) return ["Todavía no hay jugadores registrados."];
-  const lines=Array.from(byAlias.values()).map(({alias,ids})=>
-    "**"+alias+"** — "+(ids.size?[...ids].join(", "):"Sin Riot ID vinculado"));
-  const pages=[],heading="**Jugadores ACCA ("+players.length+")**";
-  let page=heading;
-  for(const line of lines) {
-    if((page+"\n"+line).length>1900) {
-      pages.push(page);
-      page="**Jugadores ACCA (continuación)**";
-    }
-    page+="\n"+line;
-  }
-  pages.push(page);
-  return pages;
+  return Array.from(byAlias.values()).map(({alias,ids})=>({alias,ids:[...ids]}));
 }
 async function followup(env,appId,token,message) {
   if (!appId||!token) return;
+  const pending=message.includes("pendiente");
+  const failed=message.includes("No se pudo");
+  const archived=message.includes("archivada correctamente");
   const res=await fetch("https://discord.com/api/v10/webhooks/"+appId+"/"+token,{
     method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({content:message,allowed_mentions:{parse:[]}})
+    body:JSON.stringify({
+      embeds:[{
+        color:failed?0xef4444:pending?0xf59e0b:archived?0x22c55e:0x00d4ff,
+        author:{name:"ACCA  •  COMPETITIVE HUB"},
+        title:failed?"Procesamiento interrumpido":pending?"Partida pendiente":archived?"Partida archivada":"Actualización de partida",
+        description:message,
+        footer:{text:"ACCA  /  LEAGUE OF LEGENDS ANALYTICS"}
+      }],
+      allowed_mentions:{parse:[]}
+    })
   });
   if (!res.ok) console.error("Discord followup HTTP",res.status);
 }
