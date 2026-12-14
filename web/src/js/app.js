@@ -468,7 +468,7 @@ const Assets = (() => {
   }
 
   function setRunes(data) {
-    const styles = data || [];
+    const styles = asArray(data);
     runeCatalog = {
       styles,
       keystones: new Map(
@@ -609,11 +609,11 @@ async function renderOverview() {
       number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists),
     ],
   ]);
-  const recentMatches = data.recent_matches || [];
+  const recentMatches = asArray(data.recent_matches);
   $("#overview-timeline-empty").hidden = recentMatches.length > 0;
   renderTimeline($("#overview-timeline"), recentMatches);
-  fillDistribution($("#role-distribution"), leaderboards.roles || [], "role");
-  fillDistribution($("#champion-distribution"), leaderboards.champions || [], "champion");
+  fillDistribution($("#role-distribution"), asArray(leaderboards.roles), "role");
+  fillDistribution($("#champion-distribution"), asArray(leaderboards.champions), "champion");
   const leaders = $("#overview-leaders");
   leaders.replaceChildren();
   const featured = (leaderboards.players || [])
@@ -651,7 +651,7 @@ async function renderOverview() {
   });
   const recent = $("#recent-matches");
   recent.replaceChildren();
-  const matches = data.recent_matches || [];
+  const matches = asArray(data.recent_matches);
   if (!matches.length) {
     createEmpty(recent, "common.noMatches");
   } else {
@@ -757,7 +757,7 @@ async function loadDirectory() {
   groupAverages = overviewData.metrics?.averages || {};
   await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
   directory = await Promise.all(
-    (leaderboards.registered_players || []).map(async (entry) => {
+    asArray(leaderboards.registered_players).map(async (entry) => {
       try {
         return {
           alias: entry.alias,
@@ -1046,9 +1046,8 @@ function appendMatchSummary(root, match, profileMode = false) {
       " " +
       t("common.kdaSuffix") +
       " · " +
-      number(primary.cs) +
-      " " +
-      t("common.cs"),
+      number(primary.cs_per_min) +
+      " CS/m",
   );
   setText(
     row,
@@ -1077,9 +1076,12 @@ function appendMatchSummary(root, match, profileMode = false) {
   const build = field(row, "build");
   if (build) {
     build.replaceChildren();
-    (primary.final_items || [])
-      .slice(0, 7)
-      .forEach((id) => build.append(Assets.item(id, patch, match.item_catalog || {})));
+    const items = asArray(primary.final_items);
+    for (let index = 0; index < 7; index += 1) {
+      const asset = Assets.item(items[index], patch, match.item_catalog || {});
+      asset.dataset.itemSlot = String(index);
+      build.append(asset);
+    }
   }
   const versus = field(row, "rival");
   if (versus)
@@ -1094,15 +1096,11 @@ function appendMatchSummary(root, match, profileMode = false) {
     setImage(rivalRole, rivalRoleAsset.src, rival?.role || "");
   }
   const ranked = participants.slice().sort((a, b) => participantScore(b) - participantScore(a));
-  const primaryRank = ranked.findIndex((participant) => participant === primary) + 1;
+  const primaryRank = Math.max(1, ranked.findIndex((participant) => participant === primary) + 1);
+  const winnerTeam = participants.find((participant) => participant.win === true)?.team_id;
+  const firstWinner = ranked.find((participant) => participant.team_id === winnerTeam);
   setText(row, "score", participantScore(primary));
-  setText(
-    row,
-    "scoreRank",
-    primary === ranked.find((participant) => participant.team_id === primary.team_id && participant.win)
-      ? "MVP"
-      : primaryRank + "th",
-  );
+  setText(row, "scoreRank", primary === firstWinner ? "MVP" : primaryRank + "th");
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -1192,11 +1190,7 @@ function renderMatchDetail(match) {
   const firstWinner = ranked.find((participant) => participant.team_id === winner);
   const firstLoser = ranked.find((participant) => participant.team_id !== winner);
   const ordinal = (index) =>
-    index === 1
-      ? "2" + t("common.ordinal")
-      : index === 2
-        ? "3" + t("common.ordinal")
-        : index + 1 + t("common.ordinal");
+    index === 1 ? "2nd" : index === 2 ? "3rd" : index + 1 + "th";
   const rankMap = new Map(
     ranked.map((participant, index) => [
       participant,
@@ -1211,7 +1205,7 @@ function renderMatchDetail(match) {
     const team = fragment.querySelector('[data-team="' + teamId + '"]');
     if (!team) return;
     const rows = participants
-      .filter((participant) => Number(participant.team_id) === teamId)
+      .filter((participant) => participant && Number(participant.team_id) === teamId)
       .sort(
         (a, b) =>
           ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"].indexOf(a.role) -
