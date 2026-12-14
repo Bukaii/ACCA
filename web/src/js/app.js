@@ -6,7 +6,7 @@ const icon=(name)=>{const paths={swords:'<path d="m4 4 7 7m-4-7 4 4m5 5 4 4m-1-7
 const empty=(title,detail="Todavía no hay datos oficiales para mostrar.")=>'<div class="empty-inline"><strong>'+esc(title)+'</strong>'+esc(detail)+'</div>';
 if(TEST_MODE){
   document.querySelector(".page-shell")?.insertAdjacentHTML("afterbegin",'<aside class="test-mode-banner"><strong>VISTA DE PRUEBA · NO OFICIAL</strong><span>LA2_1638964338 · Solo se incluyen integrantes ACCA identificados. No modifica estadísticas oficiales.</span></aside>');
-  document.querySelectorAll(".site-header nav a").forEach(link=>{const url=new URL(link.href);url.searchParams.set("test","1");link.href=url.href;});
+  document.querySelectorAll(".site-header nav a,.site-header .brand").forEach(link=>{const url=new URL(link.href);url.searchParams.set("test","1");link.href=url.href;});
 }
 async function load(path){const r=await fetch(ROOT+"/"+path,{cache:"no-cache"});if(!r.ok)throw Error("No se pudo cargar "+path);return r.json();}
 function table(head,rows,message="Todavía no hay datos para mostrar.",minWidth=""){return '<table'+(minWidth?' style="min-width:'+minWidth+'px"':'')+'><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join(""):'<tr><td colspan="'+head.length+'">'+empty("Sin observaciones",message)+'</td></tr>')+'</tbody></table>';}

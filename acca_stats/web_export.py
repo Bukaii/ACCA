@@ -322,8 +322,9 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
                          allow_incomplete_roster: bool = False) -> dict[str, Any] | None:
     """Convert one archived Riot match into the public, allowlisted dashboard shape.
 
-    A match is returned only when exactly one Riot team contains five distinct
-    registered ACCA aliases. Raw Riot payloads and PUUIDs never leave this function.
+    By default a match requires five distinct registered ACCA aliases. The
+    incomplete-roster switch is reserved for the isolated test preview only.
+    Raw Riot payloads and PUUIDs never leave this function.
     """
     from datetime import datetime, timezone
 

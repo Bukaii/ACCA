@@ -78,7 +78,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/web/ data/web-test/
+          git add data/web/
+          if [ -d data/web-test ]; then
+            git add data/web-test/
+          fi
 
           if git diff --cached --quiet; then
             echo "Los datos del dashboard no cambiaron."
