@@ -158,6 +158,13 @@ const translations = {
   "overview.history": "MATCH HISTORY",
   "overview.recent": "Últimas partidas",
   "overview.registry": "Registro ACCA",
+  "overview.leaders": "Líderes destacados",
+  "common.player": "Jugador / línea",
+  "matches.rank": "Puesto",
+  "matches.spellsRunes": "Hechizos / runas",
+  "matches.combat": "Combate",
+  "matches.participationFarm": "KP / CS",
+  "matches.score": "Score",
   "common.viewAll": "Ver todas",
   "common.viewProfile": "Ver perfil →",
   "common.roles": "Roles",
@@ -473,6 +480,22 @@ async function overview() {
   renderTimeline($("#overview-timeline"), recentMatches);
   fillDistribution($("#role-distribution"), leaderboards.roles || [], "role");
   fillDistribution($("#champion-distribution"), leaderboards.champions || [], "champion");
+  const leaders = $("#overview-leaders");
+  leaders.replaceChildren();
+  const featured = (leaderboards.players || []).slice().sort((a, b) =>
+    Number(b.wilson_min_95_pct || 0) - Number(a.wilson_min_95_pct || 0)).slice(0, 5);
+  featured.forEach((player, index) => {
+    const fragment = cloneTemplate("tpl-overview-leader");
+    const row = fragment.firstElementChild;
+    row.href = playerHref(player.alias);
+    setText(row, "rank", "#" + (index + 1));
+    setText(row, "name", player.alias);
+    setText(row, "record", recordText(player.wins, player.losses));
+    setText(row, "value", percent(player.winrate_pct));
+    leaders.append(fragment);
+  });
+  if (!featured.length) createEmpty(leaders, "common.noPlayers");
+
   const context = $("#overview-context");
   context.replaceChildren();
   const rows = [
@@ -1356,13 +1379,7 @@ async function leaderboards() {
 
 function enableTestMode() {
   if (!TEST_MODE) return;
-  const banner = document.createElement("aside");
-  banner.className = "test-mode-banner";
-  const title = document.createElement("strong");
-  title.textContent = t("common.testMode");
-  const description = document.createElement("span");
-  description.textContent = t("common.testDetails");
-  banner.append(title, description);
+  const banner = cloneTemplate("tpl-test-mode");
   $(".page-shell").prepend(banner);
   $$(".site-header nav a, .site-header .brand").forEach((anchor) => {
     const url = new URL(anchor.href);
