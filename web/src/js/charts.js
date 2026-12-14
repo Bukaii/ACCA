@@ -13,6 +13,8 @@ function contextFor(canvas) {
   canvas.height = height * ratio;
   canvas.style.display = "block";
   canvas.style.width = "100%";
+  canvas.style.maxWidth = "100%";
+  canvas.style.minWidth = "0";
   canvas.style.height = height + "px";
   const context = canvas.getContext("2d");
   if (!context) return null;
