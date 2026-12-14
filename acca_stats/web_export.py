@@ -173,6 +173,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         identities[alias] = {
             "alias": alias, "riot_id": riot_id,
             "riot_ids": riot_ids or ([riot_id] if riot_id else []),
+            "profile_icon_id": _profile_icon(registered),
+            "summoner_level": _summoner_level(registered),
         }
     duos: dict[tuple[str, str], list[str]] = defaultdict(list)
     teams: dict[tuple[str, ...], list[str]] = defaultdict(list)
@@ -239,8 +241,10 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 "riot_ids": [participant.get("riot_id")] if participant.get("riot_id") else [],
             })
             riot_id = str(participant.get("riot_id") or "").strip()
-            identity["profile_icon_id"] = _profile_icon(detailed or participant)
-            identity["summoner_level"] = _summoner_level(detailed or participant)
+            if _profile_icon(identity) <= 0:
+                identity["profile_icon_id"] = _profile_icon(detailed or participant)
+            if _summoner_level(identity) <= 0:
+                identity["summoner_level"] = _summoner_level(detailed or participant)
             if riot_id and riot_id not in identity["riot_ids"]:
                 identity["riot_ids"].append(riot_id)
             if not identity.get("riot_id") and riot_id:
@@ -307,8 +311,11 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         rows = player_rows.get(alias, [])
         rows.sort(key=lambda row: (str(row.get("date_utc") or ""), row["match_id"]))
         if rows:
-            identities[alias]["profile_icon_id"] = _int(rows[-1].get("profile_icon_id"))
-            identities[alias]["summoner_level"] = _int(rows[-1].get("summoner_level"))
+            latest = rows[-1]
+            if _profile_icon(identities[alias]) <= 0:
+                identities[alias]["profile_icon_id"] = _profile_icon(latest)
+            if _summoner_level(identities[alias]) <= 0:
+                identities[alias]["summoner_level"] = _summoner_level(latest)
         performance = _aggregate(rows)
         averages = performance["averages"]
         radar = ([{"metric": key, "value": averages[key]} for key in (
