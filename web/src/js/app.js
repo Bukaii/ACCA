@@ -774,77 +774,111 @@ let activeProfileAlias = null;
 let activeTab = "summary";
 let groupAverages = {};
 
-function positiveNumber(...values) {
-  return values
-    .map((value) => Number(value))
-    .find((value) => Number.isFinite(value) && value > 0) || 0;
+function latestProfileMatch(profile) {
+  return asArray(profile.matches)
+    .filter(Boolean)
+    .slice()
+    .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0] || null;
 }
 
-function profileAvatarDetails(profile, patch) {
+function latestProfileParticipant(profile, match = latestProfileMatch(profile)) {
+  const alias = profile.player?.alias;
+  const riotIds = asArray(profile.player?.riot_ids);
+  return asArray(match?.participants).find(
+    (participant) =>
+      participant.alias === alias || (participant.riot_id && riotIds.includes(participant.riot_id)),
+  ) || null;
+}
+
+function firstPositiveNumber(...values) {
+  return values.map(Number).find((value) => Number.isFinite(value) && value > 0) || 0;
+}
+
+function profileIdentity(profile, patch) {
   const player = profile.player || {};
-  const participant = profile.latest_participant || {};
-  const iconId = positiveNumber(
+  const latestMatch = latestProfileMatch(profile);
+  const latestParticipant = latestProfileParticipant(profile, latestMatch);
+  const iconId = firstPositiveNumber(
     player.profile_icon_id,
     player.profileIconId,
     player.profile_icon,
     player.profileIcon,
-    participant.profile_icon_id,
-    participant.profileIconId,
-    participant.profile_icon,
-    participant.profileIcon,
+    player.profileIconID,
+    profile.profile_icon_id,
+    profile.profileIconId,
+    profile.profileIcon,
+    profile.profileIconID,
+    latestParticipant?.profile_icon_id,
+    latestParticipant?.profileIconId,
+    latestParticipant?.profile_icon,
+    latestParticipant?.profileIcon,
+    latestParticipant?.profileIconID,
   );
-  const champion = participant.champion_name || participant.champion || "";
-  const level = positiveNumber(
+  const level = firstPositiveNumber(
     player.summoner_level,
     player.summonerLevel,
     player.level,
     player.account_level,
     player.accountLevel,
-    participant.summoner_level,
-    participant.summonerLevel,
-    participant.level,
-    participant.account_level,
-    participant.accountLevel,
+    profile.summoner_level,
+    profile.summonerLevel,
+    profile.level,
+    profile.accountLevel,
+    latestParticipant?.summoner_level,
+    latestParticipant?.summonerLevel,
+    latestParticipant?.level,
+    latestParticipant?.accountLevel,
   );
-  const championImage = champion ? Assets.champion(champion, patch) : null;
-  const source = iconId > 0
+  const championName =
+    latestParticipant?.champion_name ||
+    latestParticipant?.championName ||
+    latestParticipant?.champion ||
+    latestMatch?.champion_name ||
+    latestMatch?.championName ||
+    latestMatch?.champion ||
+    "";
+  const champion = championName ? Assets.champion(championName, patch) : null;
+  const fallbackSrc = champion?.src || "";
+  const src = iconId > 0
     ? "https://ddragon.leagueoflegends.com/cdn/" +
       patchFor(patch) +
       "/img/profileicon/" +
       iconId +
       ".png"
-    : championImage?.src || "";
-  return { iconId, champion, level, source };
+    : fallbackSrc;
+  return { iconId, level, championName, src, fallbackSrc };
 }
 
 function profileAvatar(profile, patch) {
   const avatar = document.createElement("span");
   avatar.className = "identity-mark";
-  const details = profileAvatarDetails(profile, patch);
-  const image = details.iconId > 0
-    ? Assets.image(details.source, "profile-icon", "")
-    : details.champion
-      ? Assets.champion(details.champion, patch)
-      : null;
-  if (image) {
-    image.classList.add("profile-avatar-image");
-    if (details.iconId > 0 && details.champion) {
-      image.addEventListener("error", () => {
-        const fallback = Assets.champion(details.champion, patch);
-        if (fallback?.src) image.src = fallback.src;
-        else image.remove();
-      }, { once: true });
-    }
+  const identity = profileIdentity(profile, patch);
+  if (identity.src) {
+    const image = document.createElement("img");
+    image.className = "profile-avatar-image";
+    image.src = identity.src;
+    image.alt = "";
+    image.addEventListener("error", () => {
+      if (identity.iconId > 0 && identity.fallbackSrc && image.src !== identity.fallbackSrc) {
+        image.src = identity.fallbackSrc;
+        return;
+      }
+      const initials = document.createElement("span");
+      initials.className = "identity-avatar-fallback";
+      initials.textContent = String(profile.player?.alias || "?").slice(0, 2).toUpperCase();
+      image.replaceWith(initials);
+    }, { once: true });
     avatar.append(image);
   } else {
-    avatar.textContent = String(profile.player?.alias || "").slice(0, 1).toUpperCase();
+    const initials = document.createElement("span");
+    initials.className = "identity-avatar-fallback";
+    initials.textContent = String(profile.player?.alias || "?").slice(0, 2).toUpperCase();
+    avatar.append(initials);
   }
   const level = document.createElement("i");
-  level.hidden = details.level <= 0;
-  if (!level.hidden) {
-    level.textContent = number(details.level);
-    avatar.append(level);
-  }
+  level.hidden = identity.level <= 0;
+  if (!level.hidden) level.textContent = number(identity.level);
+  avatar.append(level);
   return avatar;
 }
 
@@ -854,15 +888,31 @@ function fillDirectoryCard(entry) {
   const performance = profile.performance || {};
   const roles = asArray(profile.roles);
   const roleName = primaryRole(roles);
-  const latestMatch = asArray(profile.matches)
-    .slice()
-    .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0];
+  const latestMatch = latestProfileMatch(profile);
   const patch = latestMatch?.patch || "16.1";
+  const identity = profileIdentity(profile, patch);
   const fragment = cloneTemplate("tpl-directory-player");
   const card = fragment.firstElementChild;
   card.href = playerHref(entry.alias);
-  const avatarDetails = profileAvatarDetails(profile, patch);
-  setImage(field(card, "avatar"), avatarDetails.source, entry.alias);
+  const avatarImage = field(card, "avatar");
+  if (identity.src) {
+    setImage(avatarImage, identity.src, entry.alias);
+    avatarImage.addEventListener("error", () => {
+      if (identity.fallbackSrc && avatarImage.src !== identity.fallbackSrc) {
+        avatarImage.src = identity.fallbackSrc;
+        return;
+      }
+      const fallback = document.createElement("span");
+      fallback.className = "identity-avatar-fallback";
+      fallback.textContent = entry.alias.slice(0, 2).toUpperCase();
+      avatarImage.replaceWith(fallback);
+    }, { once: true });
+  } else {
+    const fallback = document.createElement("span");
+    fallback.className = "identity-avatar-fallback";
+    fallback.textContent = entry.alias.slice(0, 2).toUpperCase();
+    avatarImage.replaceWith(fallback);
+  }
   setText(card, "alias", entry.alias);
   setText(card, "riotIds", asArray(player.riot_ids).join(" · ") || "—");
   setText(card, "role", roleName);
@@ -937,44 +987,57 @@ async function loadDirectory() {
           };
         });
         const player = profile.player || (profile.player = {});
-        const latestMatch = profile.matches
-          .slice()
-          .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0];
-        const riotIds = [
-          ...asArray(player.riot_ids),
-          player.riot_id,
-        ].filter(Boolean);
-        const latestParticipant = asArray(latestMatch?.participants).find(
-          (participant) =>
-            participant.alias === entry.alias || riotIds.includes(participant.riot_id),
-        );
-        profile.latest_participant = latestParticipant || null;
-        if (!positiveNumber(
+        player.alias = player.alias || entry.alias;
+        player.riot_ids = asArray(player.riot_ids).length
+          ? player.riot_ids
+          : asArray(entry.riot_ids).length
+            ? entry.riot_ids
+            : entry.riot_id
+              ? [entry.riot_id]
+              : [];
+        player.profile_icon_id = firstPositiveNumber(
           player.profile_icon_id,
           player.profileIconId,
           player.profile_icon,
           player.profileIcon,
-        )) {
-          player.profile_icon_id = positiveNumber(
-            latestParticipant?.profile_icon_id,
-            latestParticipant?.profileIconId,
-            latestParticipant?.profile_icon,
-            latestParticipant?.profileIcon,
-          );
-        }
-        if (!positiveNumber(
+          profile.profile_icon_id,
+          profile.profileIconId,
+          profile.profileIcon,
+          entry.profile_icon_id,
+          entry.profileIconId,
+        );
+        player.summoner_level = firstPositiveNumber(
           player.summoner_level,
           player.summonerLevel,
           player.level,
           player.account_level,
           player.accountLevel,
-        )) {
-          player.summoner_level = positiveNumber(
-            latestParticipant?.summoner_level,
-            latestParticipant?.summonerLevel,
-            latestParticipant?.level,
-            latestParticipant?.account_level,
-            latestParticipant?.accountLevel,
+          profile.summoner_level,
+          profile.summonerLevel,
+          profile.level,
+          profile.accountLevel,
+          entry.summoner_level,
+          entry.summonerLevel,
+          entry.level,
+          entry.account_level,
+          entry.accountLevel,
+        );
+        const latestMatch = latestProfileMatch(profile);
+        const latestParticipant = latestProfileParticipant(profile, latestMatch);
+        if (!(player.profile_icon_id > 0) && latestParticipant) {
+          player.profile_icon_id = firstPositiveNumber(
+            latestParticipant.profile_icon_id,
+            latestParticipant.profileIconId,
+            latestParticipant.profile_icon,
+            latestParticipant.profileIcon,
+          );
+        }
+        if (!(player.summoner_level > 0) && latestParticipant) {
+          player.summoner_level = firstPositiveNumber(
+            latestParticipant.summoner_level,
+            latestParticipant.summonerLevel,
+            latestParticipant.level,
+            latestParticipant.accountLevel,
           );
         }
         return { alias: entry.alias, profile };
@@ -992,12 +1055,9 @@ async function loadDirectory() {
 }
 
 function setProfileHeader(alias, profile) {
-  const performance = profile.performance || {};
   const player = profile.player || {};
   const roles = asArray(profile.roles);
-  const patch = asArray(profile.matches)
-    .slice()
-    .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0]?.patch || "16.1";
+  const patch = latestProfileMatch(profile)?.patch || "16.1";
   $("#player-name").textContent = alias;
   const avatar = profileAvatar(profile, patch);
   avatar.id = "player-avatar";
@@ -1009,13 +1069,7 @@ function setProfileHeader(alias, profile) {
   const roleTag = document.createElement("span");
   roleTag.className = "badge profile-role-tag";
   roleTag.append(role, document.createTextNode(primaryRole(roles)));
-  const record = document.createElement("span");
-  record.className = "badge";
-  record.textContent = recordText(performance.wins, performance.losses);
-  const games = document.createElement("span");
-  games.className = "badge";
-  games.textContent = performance.games + " " + t("common.games");
-  tags.append(roleTag, record, games);
+  tags.append(roleTag);
 }
 
 function selectPlayer(alias, push = true) {
@@ -1146,6 +1200,13 @@ function appendProfileTeammates(root, teammates, patch) {
   });
 }
 
+function formatAverage(value) {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(Number(value) || 0);
+}
+
 function appendUtility(root, matches) {
   matches = asArray(matches).filter(Boolean);
   root.replaceChildren();
@@ -1170,12 +1231,12 @@ function appendUtility(root, matches) {
     row.dataset.icon = icon;
     setText(row, "label", t(label));
     setText(row, "value", number(value));
-    setText(row, "average", new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / matches.length) + " / " + t("stats.partida"));
+    setText(row, "average", formatAverage(value / matches.length) + " / " + t("stats.partida"));
     row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
     root.append(fragment);
   });
   const totalVision = values[3];
-  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(totalVision / matches.length) + " / " + t("stats.partida"));
+  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + formatAverage(totalVision / matches.length) + " / " + t("stats.partida"));
 }
 
 function appendKpis(root, values) {
