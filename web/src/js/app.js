@@ -1470,7 +1470,8 @@ async function loadDirectory() {
   const params = new URLSearchParams(location.search);
   const initial =
     params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
-  if (initial) await selectPlayer(initial, false);\n  if (new URLSearchParams(location.search).get("captura") === "1" && activeProfile) {\n    document.documentElement.dataset.profileReady = "true";\n  }
+  if (initial) await selectPlayer(initial, false);
+  if (new URLSearchParams(location.search).get("captura") === "1" && activeProfile) {\n    await renderProfileCapture();\n    document.documentElement.dataset.profileReady = "true";\n  }
 }
 
 function setProfileHeader(alias, profile) {
@@ -2346,6 +2347,36 @@ function renderProfileTab(tab) {
   } else {
     renderItemsTab(activeProfile);
   }
+}
+
+async function renderProfileCapture() {
+  const content = $("#player-profile-content");
+  const stack = document.createElement("div");
+  stack.className = "profile-capture-stack";
+  const tabs = [
+    ["summary", "tabs.summary"],
+    ["champions", "tabs.champions"],
+    ["duos", "tabs.duos"],
+    ["history", "tabs.history"],
+    ["items", "tabs.items"]
+  ];
+
+  for (const [tab, label] of tabs) {
+    if (tab === "items") await renderItemsTab(activeProfile);
+    else renderProfileTab(tab);
+
+    const section = document.createElement("section");
+    section.className = "profile-capture-section";
+    const heading = document.createElement("h2");
+    heading.className = "eyebrow";
+    heading.textContent = t(label);
+    const snapshot = content.cloneNode(true);
+    snapshot.removeAttribute("id");
+    section.append(heading, snapshot);
+    stack.append(section);
+  }
+
+  content.replaceChildren(stack);
 }
 
 async function players() {
