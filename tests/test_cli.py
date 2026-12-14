@@ -23,6 +23,13 @@ class FakeWorksheet:
     def update(self, range_name, values, value_input_option=None):
         self.rows = [list(row) for row in values]
 
+    def batch_clear(self, ranges):
+        for cell_range in ranges:
+            start = int(cell_range.split(":", 1)[0][1:])
+            end = int(cell_range.split(":", 1)[1].split(":", 1)[0][1:])
+            for row_index in range(start - 1, min(end, len(self.rows))):
+                self.rows[row_index] = []
+
 
 class FakeBook:
     def __init__(self, worksheets):
