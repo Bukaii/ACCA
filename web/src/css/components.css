@@ -1681,7 +1681,7 @@ tbody tr:last-child td {
 
 .profile-compact-row {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-width: 0;
