@@ -26,7 +26,7 @@
 .icon-empty.item-icon.tiny{width:24px;height:24px}
 .icon-empty.item-large{width:36px;height:36px;border-radius:6px}
 .match-accordion{min-width:0}
-.match-summary{grid-template-columns:185px 52px 58px 130px minmax(150px,1fr) 52px;align-items:center;gap:12px;min-width:0}
+.match-summary{grid-template-columns:185px 52px 58px 130px minmax(150px,1fr) 70px;align-items:center;gap:12px;min-width:0}
 .match-summary>*{min-width:0}
 .match-champion{width:52px;min-width:52px}
 .match-runes{width:58px;min-width:58px;justify-content:center}
@@ -46,7 +46,7 @@
 .player-match-row>*{min-width:0}
 .item-analytics-row{min-width:0}
 @media(max-width:1050px){
- .match-summary{grid-template-columns:minmax(125px,1.1fr) 52px 58px 112px minmax(130px,1fr) 48px;gap:8px;padding:12px}
+ .match-summary{grid-template-columns:minmax(125px,1.1fr) 52px 58px 112px minmax(130px,1fr) 62px;gap:8px;padding:12px}
  .match-combat{width:auto}
  .build-main{grid-template-columns:repeat(3,24px);grid-template-rows:repeat(2,24px);gap:3px}
  .build-main .item-icon,.build-main .icon-empty{width:24px;height:24px}
