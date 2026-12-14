@@ -74,8 +74,8 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {**_record(games, wins), "averages": averages}
 
 
-def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, Any]:
-    """Export only complete official matches; incomplete/ambiguous rosters are ignored."""
+def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_incomplete_roster: bool = False) -> dict[str, Any]:
+    """Export complete official matches; incomplete mode is reserved for isolated previews."""
     generated_at = source.get("generated_at") or datetime.now(timezone.utc).isoformat()
     matches = []
     player_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -103,10 +103,10 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
         match_id = str(raw.get("match_id") or "").strip()
         result = str(raw.get("result") or "").upper()
         participants = raw.get("participants") or []
-        if not match_id or result not in RESULTS or len(participants) != 5:
+        if not match_id or result not in RESULTS or (len(participants) != 5 and not allow_incomplete_roster):
             continue
         aliases = [_alias(player.get("alias")) for player in participants]
-        if len(set(aliases)) != 5:
+        if len(set(aliases)) != len(aliases) or (len(aliases) != 5 and not allow_incomplete_roster):
             continue
         duration = _int(raw.get("duration_seconds"))
         match_players = []
@@ -152,9 +152,10 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
             })
 
         team = tuple(sorted(aliases))
-        teams[team].append(result)
-        for pair in itertools.combinations(team, 2):
-            duos[pair].append(result)
+        if len(team) == 5:
+            teams[team].append(result)
+            for pair in itertools.combinations(team, 2):
+                duos[pair].append(result)
         matches.append({
             "match_id": match_id, "date_utc": raw.get("date_utc"),
             "result": result, "duration_seconds": duration,
@@ -235,12 +236,12 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
         **{key: sum(player[key] for player in match["participants"]) for key in (
             "kills", "deaths", "assists", "damage", "gold", "cs", "vision"
         )},
-        "kda": sum(player["kda"] for player in match["participants"]) / 5,
+        "kda": sum(player["kda"] for player in match["participants"]) / max(1, len(match["participants"])),
         "damage_per_min": sum(player["damage"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
         "gold_per_min": sum(player["gold"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
         "cs_per_min": sum(player["cs"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
         "vision_per_min": sum(player["vision"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
-        "kill_participation_pct": sum(player.get("kill_participation_pct", 0) for player in match["participants"]) / 5,
+        "kill_participation_pct": sum(player.get("kill_participation_pct", 0) for player in match["participants"]) / max(1, len(match["participants"])),
     } for match in matches]
     overview = {
         "schema_version": SCHEMA_VERSION, "generated_at": generated_at,
@@ -317,7 +318,8 @@ if __name__ == "__main__":
 
 
 def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, Any],
-                         registered_accounts: dict[str, str]) -> dict[str, Any] | None:
+                         registered_accounts: dict[str, str], *,
+                         allow_incomplete_roster: bool = False) -> dict[str, Any] | None:
     """Convert one archived Riot match into the public, allowlisted dashboard shape.
 
     A match is returned only when exactly one Riot team contains five distinct
@@ -338,12 +340,21 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
     for team_id, team_players in teams.items():
         aliases = [registered_accounts.get(str(player.get("puuid") or "")) for player in team_players]
         aliases = [str(alias).strip() for alias in aliases if alias and str(alias).strip()]
-        if len(team_players) == 5 and len(aliases) == 5 and len(set(aliases)) == 5:
+        valid_count = len(aliases) >= 1 if allow_incomplete_roster else len(aliases) == 5
+        if len(team_players) == 5 and valid_count and len(set(aliases)) == len(aliases):
             eligible.append((team_id, team_players, aliases))
+    if allow_incomplete_roster:
+        if not eligible:
+            return None
+        maximum = max(len(row[2]) for row in eligible)
+        eligible = [row for row in eligible if len(row[2]) == maximum]
     if len(eligible) != 1:
         return None
 
-    team_id, own_players, aliases = eligible[0]
+    team_id, team_players, aliases = eligible[0]
+    own_players = ([player for player in team_players
+                    if registered_accounts.get(str(player.get("puuid") or ""))]
+                   if allow_incomplete_roster else team_players)
     if any(player.get("gameEndedInEarlySurrender") for player in participants):
         return None
 
@@ -366,7 +377,7 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
     if not match_id:
         return None
 
-    team_kills = sum(_int(player.get("kills")) for player in own_players)
+    team_kills = sum(_int(player.get("kills")) for player in team_players)
     participant_alias = {
         _int(player.get("participantId")): str(registered_accounts[str(player.get("puuid"))]).strip()
         for player in own_players
@@ -446,7 +457,7 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
         "match_id": match_id, "date_utc": date_utc, "result": result,
         "duration_seconds": duration, "patch": patch,
         "mode": info.get("gameMode"), "side": "AZUL" if team_id == 100 else "ROJO",
-        "composition_acca": " + ".join(sorted(str(p.get("championName") or "") for p in own_players)),
+        "composition_acca": " + ".join(sorted(str(p.get("championName") or "") for p in team_players)),
         "composition_rival": " + ".join(sorted(str(p.get("championName") or "") for p in rival_players)),
         "participants": public_players,
         "objectives": {"acca": objectives(own_team), "rival": objectives(rival_info)},

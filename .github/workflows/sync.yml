@@ -23,6 +23,7 @@ on:
           - init
           - check
           - export-web
+          - test-pending
 
 permissions:
   contents: read
@@ -63,7 +64,7 @@ jobs:
           OPERATION="${OPERATION:-sync}"
 
           case "$OPERATION" in
-            sync|rebuild|players|init|check|export-web)
+            sync|rebuild|players|init|check|export-web|test-pending)
               python -m acca_stats "$OPERATION"
               ;;
             *)
@@ -77,7 +78,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/web/
+          git add data/web/ data/web-test/
 
           if git diff --cached --quiet; then
             echo "Los datos del dashboard no cambiaron."
@@ -85,6 +86,7 @@ jobs:
           fi
 
           git commit -m "Update ACCA dashboard data snapshots"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          TARGET_BRANCH="${GITHUB_REF_NAME}"
+          git fetch origin "$TARGET_BRANCH"
+          git rebase "origin/$TARGET_BRANCH"
+          git push origin "HEAD:$TARGET_BRANCH"

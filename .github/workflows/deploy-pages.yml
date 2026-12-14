@@ -6,6 +6,7 @@ on:
     paths:
       - "web/**"
       - "data/web/**"
+      - "data/web-test/**"
       - ".github/workflows/deploy-pages.yml"
   push:
     branches: [main]
@@ -82,6 +83,9 @@ jobs:
           site = Path("_site")
           shutil.copytree("web", site)
           shutil.copytree(data, site / "data" / "web", dirs_exist_ok=True)
+          test_data = Path("data/web-test")
+          if test_data.exists():
+              shutil.copytree(test_data, site / "data" / "web-test", dirs_exist_ok=True)
           (site / ".nojekyll").touch()
 
           pages = ("index.html", "players.html", "matches.html", "leaderboards.html")
