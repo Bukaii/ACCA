@@ -1621,7 +1621,13 @@ tbody tr:last-child td {
 }
 
 .match-summary > * {
+  grid-column: auto;
+  grid-row: auto;
   min-width: 0;
+}
+
+.match-summary > .match-runes {
+  display: grid;
 }
 
 .match-champion {
@@ -3726,6 +3732,7 @@ tbody tr:last-child td {
 
 .match-team-bar {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
@@ -3751,7 +3758,9 @@ tbody tr:last-child td {
 
 .team-objectives {
   display: flex;
+  order: 0;
   flex: 1 1 auto;
+  flex-basis: auto;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -3803,6 +3812,7 @@ tbody tr:last-child td {
   gap: 6px;
   box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   height: 36px;
   min-height: 36px;
   max-height: 36px;
@@ -3818,6 +3828,8 @@ tbody tr:last-child td {
 }
 
 .participant-detail > * {
+  grid-column: auto;
+  grid-row: auto;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
