@@ -300,6 +300,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
     for alias in sorted(identities):
         rows = player_rows.get(alias, [])
         rows.sort(key=lambda row: (str(row.get("date_utc") or ""), row["match_id"]))
+        if rows:
+            identities[alias]["profile_icon_id"] = _int(rows[-1].get("profile_icon_id"))
+            identities[alias]["summoner_level"] = _int(rows[-1].get("summoner_level"))
         performance = _aggregate(rows)
         averages = performance["averages"]
         radar = ([{"metric": key, "value": averages[key]} for key in (
