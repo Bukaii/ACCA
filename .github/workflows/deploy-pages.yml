@@ -1,33 +1,48 @@
-name: Deploy ACCA GitHub Pages
+name: "[ACCA] Publicar dashboard · GitHub Pages"
+run-name: "ACCA · Dashboard · ${{ github.event_name }} · ${{ github.ref_name }}"
+
 on:
   pull_request:
-    paths: ['web/**', 'data/web/**', '.github/workflows/deploy-pages.yml']
+    paths:
+      - "web/**"
+      - "data/web/**"
+      - ".github/workflows/deploy-pages.yml"
   push:
     branches: [main]
-    paths: ['web/**', 'data/web/**', '.github/workflows/deploy-pages.yml']
+    paths:
+      - "web/**"
+      - "data/web/**"
+      - ".github/workflows/deploy-pages.yml"
   workflow_run:
-    workflows: ["Sincronizar ACCA"]
+    workflows: ["[ACCA] Sincronizar estadísticas"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
-  group: github-pages
+  group: acca-github-pages
   cancel-in-progress: true
+
 jobs:
   build:
+    name: Validar y construir dashboard
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     outputs:
       publish: ${{ steps.publish.outputs.changed }}
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - name: Obtener código
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Detect snapshot changes from scheduled sync
+
+      - name: Detectar cambios de datos
         id: publish
         if: github.event_name == 'workflow_run'
         run: |
@@ -39,50 +54,76 @@ jobs:
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/configure-pages@v5
-      - name: Validate data, relative links and build artifact
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Validar JavaScript del dashboard
         run: |
-          set -euo pipefail
           node --input-type=module --check < web/src/js/app.js
           node --input-type=module --check < web/src/js/charts.js
+
+      - name: Validar datos y construir artefacto
+        run: |
+          set -euo pipefail
           python - <<'PY'
-          import json, re, shutil
+          import json
+          import re
+          import shutil
           from pathlib import Path
-          root = Path(".")
+
           data = Path("data/web")
           for name in ("overview.json", "matches.json", "leaderboards.json"):
               json.loads((data / name).read_text(encoding="utf-8"))
+
           for path in (data / "players").glob("*.json"):
               json.loads(path.read_text(encoding="utf-8"))
+
           site = Path("_site")
           shutil.copytree("web", site)
           shutil.copytree(data, site / "data" / "web", dirs_exist_ok=True)
           (site / ".nojekyll").touch()
+
           pages = ("index.html", "players.html", "matches.html", "leaderboards.html")
           for page in pages:
-              assert (site / page).is_file(), page
-              content = (site / page).read_text(encoding="utf-8")
+              page_path = site / page
+              assert page_path.is_file(), page
+              content = page_path.read_text(encoding="utf-8")
               for target in re.findall(r'(?:href|src)="([^"]+)"', content):
                   if target.startswith(("https://", "http://", "mailto:", "#")):
                       continue
-                  local = (site / page).parent / target.split("#")[0].split("?")[0]
-                  assert local.exists(), f"{page}: broken relative reference {target}"
-          for required in ("src/css/tokens.css", "src/css/layout.css", "src/css/components.css", "src/js/app.js", "src/js/charts.js"):
-              assert (site / required).is_file(), required
+                  local = page_path.parent / target.split("#")[0].split("?")[0]
+                  assert local.exists(), f"{page}: referencia rota: {target}"
+
+          required = (
+              "src/css/tokens.css",
+              "src/css/layout.css",
+              "src/css/components.css",
+              "src/js/app.js",
+              "src/js/charts.js",
+          )
+          for path in required:
+              assert (site / path).is_file(), path
+
           for path in site.rglob("*.json"):
               json.loads(path.read_text(encoding="utf-8"))
           PY
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Publicar artefacto de Pages
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
   deploy:
+    name: Desplegar dashboard
     if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || needs.build.outputs.publish == 'true')
     needs: build
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Publicar en GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

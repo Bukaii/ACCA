@@ -1,61 +1,78 @@
-# ACCA — Bot de Discord
+# ACCA
 
-El bot de ACCA permite registrar jugadores y partidas de **League of Legends**. Las estadísticas se actualizan automáticamente y se pueden consultar en Google Sheets.
+ACCA registra las partidas oficiales de **League of Legends** del grupo y reúne las estadísticas generales e individuales.
 
-## Comandos
+El registro se realiza desde Discord. Las estadísticas se consultan en el dashboard y en Google Sheets; no es necesario editar las hojas manualmente.
 
-| Comando | ¿Para qué sirve? |
+## Estadísticas
+
+- [**Dashboard de ACCA**](https://bukaii.github.io/ACCA/): explorá el rendimiento general, los perfiles de jugadores, las partidas y las clasificaciones.
+- [**Estadísticas generales**](https://docs.google.com/spreadsheets/d/1_QVHhGoob2hDig1JDTmJttAQIIL9CKS4ea69_ozWNQc/edit): partidas, resultados, campeones, composiciones y estadísticas del grupo.
+- [**Perfiles de jugadores**](https://docs.google.com/spreadsheets/d/1y-1FHI4jFyAm9c1m0pz9nnfuAZ7xch0aKDvGgbLP4_A/edit): buscá tu alias en la pestaña **JUGADORES** y abrí el perfil para consultar rendimiento, campeones, roles, objetos e historial.
+
+## Comandos de Discord
+
+| Comando | Función |
 | --- | --- |
-| `/jugador` | Registrar un jugador o agregarle otra cuenta de Riot. |
-| `/lista` | Ver los jugadores registrados y sus cuentas. |
-| `/partida` | Agregar una partida al historial de ACCA. |
+| `/jugador` | Registrar un jugador o vincular otra cuenta de Riot. |
+| `/lista` | Consultar los jugadores registrados y sus cuentas. |
+| `/partida` | Registrar una partida mediante su ID. |
 
-### 1. Registrar un jugador — `/jugador`
+### Registrar un jugador — `/jugador`
 
-Escribí `/jugador` en Discord y completá:
+Indicá:
 
-- **alias:** el nombre con el que se identificará al jugador dentro de ACCA.
-- **riot_id:** su Riot ID completo, con el `#` y la etiqueta.
+- **alias:** nombre con el que se identifica al jugador en ACCA.
+- **riot_id:** Riot ID completo, incluido el `#` y la etiqueta.
 
-**Ejemplo:**
+Ejemplo:
 
-`/jugador alias:LoL riot_id:League#LAS`
+```
+/jugador alias:LoL riot_id:League#LAS
+```
 
-Si alguien juega con varias cuentas, repetí el comando usando **el mismo alias** y el Riot ID de la otra cuenta. Así sus estadísticas se agrupan en un solo perfil.
+Si un jugador utiliza varias cuentas, repetí el comando con el mismo alias y el nuevo Riot ID. Las cuentas quedarán vinculadas al mismo perfil.
 
-El bot confirma el registro y comienza a actualizar las hojas.
+### Consultar jugadores — `/lista`
 
-### 2. Ver los jugadores — `/lista`
+Muestra los alias registrados y las cuentas de Riot vinculadas. No requiere parámetros.
 
-Escribí `/lista` para consultar quiénes están registrados y qué cuentas de Riot tienen vinculadas.
+### Registrar una partida — `/partida`
 
-No hace falta completar ningún dato.
+Indicá el ID numérico de una partida que corresponda al grupo.
 
-### 3. Agregar una partida — `/partida`
+Ejemplo:
 
-Al terminar una partida que corresponda registrar en ACCA, escribí `/partida` e indicá su **ID de partida**.
+```
+/partida id:1638964338
+```
 
-**Ejemplo:**
+Para partidas del servidor LAS alcanza con ingresar el número del ID.
 
-`/partida id:1638964338`
+ACCA comprueba que haya **cinco jugadores ACCA distintos en el mismo equipo**. Si faltan jugadores o no se pueden identificar sin ambigüedad, la partida queda **PENDIENTE** y no se incorpora a las estadísticas oficiales.
 
-Para partidas del servidor LAS también podés ingresar únicamente el número del ID.
+Las partidas pendientes se vuelven a comprobar automáticamente cada cinco minutos. También podés repetir `/partida` con el mismo ID para solicitar una nueva comprobación inmediata. El registro es idempotente: no duplica una partida ya recibida.
 
-El bot primero confirma que recibió la partida y comprueba si hay **5 jugadores distintos de ACCA registrados en el mismo equipo**. Si faltan jugadores, la partida queda **PENDIENTE**, indicando cuántos faltan. No se suma a las estadísticas hasta completar los cinco.\n\nEl bot vuelve a comprobar las partidas pendientes automáticamente cada cinco minutos. También podés volver a usar `/partida` con el mismo ID para comprobarlo en ese momento, sin duplicar la partida. Cuando se completa el equipo, se publican las estadísticas automáticamente.
-
-Si la partida ya fue publicada y sigue teniendo los cinco jugadores registrados, el bot te lo indica y evita volver a agregarla.
-
-## ¿Dónde veo las estadísticas?
-
-- [**Estadísticas generales de ACCA**](https://docs.google.com/spreadsheets/d/1_QVHhGoob2hDig1JDTmJttAQIIL9CKS4ea69_ozWNQc/edit): partidas, resultados, campeones, composiciones y otras estadísticas del grupo.
-- [**Perfiles de jugadores**](https://docs.google.com/spreadsheets/d/1y-1FHI4jFyAm9c1m0pz9nnfuAZ7xch0aKDvGgbLP4_A/edit): buscá tu alias en la pestaña **JUGADORES** y abrí tu perfil para consultar tu rendimiento, campeones, roles, objetos e historial.
-
-Las estadísticas se actualizan automáticamente; no tenés que editar las hojas.
+Cuando se identifican los cinco jugadores, la partida se procesa y sus estadísticas se publican. Si ya estaba publicada, el bot informa que existe y evita duplicarla.
 
 ## Preguntas frecuentes
 
-**¿Puedo registrar más de una cuenta?** Sí. Usá `/jugador` con el mismo alias y otro Riot ID.
+**¿Puedo vincular más de una cuenta de Riot?**
 
-**¿Qué pasa si escribo mal un Riot ID?** El bot te avisa si no encuentra la cuenta. Revisá el nombre y lo que aparece después del `#`.
+Sí. Usá `/jugador` con el mismo alias y el nuevo Riot ID.
 
-**¿Qué hago si una partida no aparece?** Esperá a que termine el procesamiento y revisá la respuesta del bot. Si indica un error, avisá a un administrador con el ID de la partida.
+**¿Qué pasa si el Riot ID está mal escrito?**
+
+El bot informa que no pudo encontrar la cuenta. Revisá el nombre y la etiqueta que aparece después de `#`.
+
+**¿Por qué una partida figura como pendiente?**
+
+Porque todavía no se identificaron cinco jugadores ACCA distintos en el mismo equipo. El bot indica el motivo y vuelve a comprobarla automáticamente.
+
+**¿Qué hago si una partida no aparece?**
+
+Revisá la respuesta de `/partida`. Si informa un error de procesamiento, compartí el ID con un administrador.
+
+---
+
+Las estadísticas se actualizan automáticamente. No necesitás ejecutar acciones de GitHub ni modificar las hojas para consultar los resultados.
