@@ -285,6 +285,8 @@ async function sendProfileImage(env, interaction, alias) {
       ".page-shell{width:100%!important;max-width:none!important;margin:0!important;padding:28px 36px!important;}",
       "#player-profile-view{display:block!important;}",
       "#player-profile-content{display:block!important;}",
+      ".profile-capture-stack{display:grid;gap:40px;}",
+      ".profile-capture-section{break-inside:avoid;}",
       "*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}"
     ].join("\n") });
     await page.evaluate(async () => {
