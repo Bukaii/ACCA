@@ -375,14 +375,25 @@ export default {
     const roles=interaction.member?.roles||[];
     const administrator=(BigInt(interaction.member?.permissions||"0")&8n)!==0n;
     if (!interaction.guild_id||!(administrator||allowed.some(role=>roles.includes(role))))
-      return json({type:4,data:{content:"No tenés permiso para registrar partidas.",flags:64}});
+      return json(createOperationResponse({
+        title:"Acceso restringido",
+        status:"PERMISOS INSUFICIENTES",
+        description:"Tu cuenta no tiene autorización para ejecutar esta operación.",
+        detail:"Solicitá acceso a un administrador del servidor.",
+        color:0xef4444
+      }));
     if (interaction.data.name==="lista") {
       try {
         const players=await listPlayers(env);
         return json(createPlayerListResponse(players));
       } catch(error) {
         console.error("Error listando jugadores",String(error));
-        return json({type:4,data:{content:"No se pudo consultar la lista de jugadores.",flags:64}});
+        return json(createOperationResponse({
+          title:"Directorio no disponible",
+          status:"ERROR DE CONSULTA",
+          description:"No se pudo recuperar el directorio de jugadores. Intentá nuevamente.",
+          color:0xef4444
+        }));
       }
     }
     if (interaction.data.name==="jugador") {
