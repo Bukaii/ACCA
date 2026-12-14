@@ -66,7 +66,9 @@ def test_exports_contract_and_types(tmp_path):
     assert player["items"][0]["id"] == 1055
     assert player["items"][0]["gold_total"] == 450
     assert player["items"][0]["is_completed"] is False
-    assert player["items"][0]["winrate_pct"] == 100.0\n    assert player["items"][0]["wins"] == 1 and player["items"][0]["losses"] == 0\n    assert player["items"][0]["wilson_lower_pct"] == player["items"][0]["wilson_min_95_pct"]
+    assert player["items"][0]["winrate_pct"] == 100.0
+    assert player["items"][0]["wins"] == 1 and player["items"][0]["losses"] == 0
+    assert player["items"][0]["wilson_lower_pct"] == player["items"][0]["wilson_min_95_pct"]
     assert player["champions"][0]["kda"] == 5.0
     assert player["roles"][0]["kda"] == 5.0
     assert "puuid" not in player["player"]
@@ -176,7 +178,8 @@ def test_builds_public_match_from_canonical_archives_without_private_ids():
     assert document["objectives"]["acca"]["dragon"] == 2
     serialized = json.dumps(document, ensure_ascii=False)
     assert "private-puuid-" not in serialized
-    assert '"puuid"' not in serialized\n    assert all("puuid" not in row for row in document["participants_all"])
+    assert '"puuid"' not in serialized
+    assert all("puuid" not in row for row in document["participants_all"])
 
 
 def test_public_match_export_rejects_incomplete_or_ambiguous_rosters():
