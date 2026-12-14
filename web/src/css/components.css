@@ -1962,21 +1962,7 @@ tbody tr:last-child td {
   }
 }
 
-.profile-compact-row > img.profile-champion-icon {
-  width: 38px;
-  height: 38px;
-  background: transparent;
-}
 
-.profile-compact-row > img.profile-teammate-icon {
-  width: 30px;
-  height: 30px;
-}
-
-.profile-role-row > .role-svg {
-  width: 18px;
-  height: 18px;
-}
 
 /* Canvas charts are sized by the drawing layer and follow the available panel width. */
 .chart-area canvas,
@@ -2082,15 +2068,7 @@ tbody tr:last-child td {
   justify-self: stretch;
 }
 
-.profile-compact-row > img.profile-champion-icon {
-  width: 32px;
-  height: 32px;
-}
 
-.profile-compact-row > img.profile-teammate-icon {
-  width: 30px;
-  height: 30px;
-}
 
 @media (max-width: 700px) {
   .participant-profile,
@@ -2228,20 +2206,22 @@ tbody tr:last-child td {
 .profile-performance-stats .summary-line span { color: #9CA3AF; }
 .profile-performance-stats .summary-line strong { color: #F3F4F6; font: 700 11px var(--font-mono); }
 .profile-compact-list, .profile-role-list, .profile-utility-list { display: flex; flex-direction: column; gap: 0; padding: 0; }
-.profile-data-row { position: relative; box-sizing: border-box; height: 52px; min-height: 52px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #141B29; overflow: hidden; }
+.profile-data-row { position: relative; box-sizing: border-box; height: 56px; min-height: 56px; padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #141B29; overflow: hidden; background: transparent; }
 .profile-data-row:last-child { border-bottom: 0; }
-.profile-row-share { position: absolute; left: 0; top: 0; bottom: 0; width: var(--share-pct, 0%); background: rgba(255, 255, 255, 0.035); pointer-events: none; }
+.profile-row-share { position: absolute; left: 0; top: 0; bottom: 0; width: var(--share-pct, 0%); background: linear-gradient(90deg, rgba(0, 212, 255, 0.085), rgba(0, 212, 255, 0.025)); pointer-events: none; }
 .profile-row-main { position: relative; z-index: 1; display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
-.profile-row-main strong { overflow: hidden; color: #F3F4F6; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.profile-row-main small { color: #94A3B8; font-size: 11px; }
-.profile-data-row > img { position: relative; z-index: 1; width: 38px; height: 38px; flex: none; border-radius: 6px; object-fit: cover; background: transparent; }
-.profile-row-stats { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: #F3F4F6; font: 700 13px var(--font-mono); white-space: nowrap; }
-.profile-row-stats > span { display: flex; align-items: baseline; gap: 3px; }
-.profile-row-stats > span small { color: #94A3B8; font: 11px var(--font-sans); }
-.profile-row-stats > small { color: #6B7280; font: 11px var(--font-sans); }
-.profile-role-row { height: 52px; min-height: 52px; padding: 6px 14px; display: flex; }
-.profile-role-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 6px; background: transparent; }
-.profile-role-icon img { width: 24px; height: 24px; object-fit: contain; }
+.profile-row-main strong { overflow: hidden; color: #F3F4F6; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.profile-row-main small { color: #A3AEC0; font-size: 12px; }
+.profile-data-row > img { position: relative; z-index: 1; width: 40px; height: 40px; flex: none; border-radius: 6px; object-fit: cover; background: transparent; }
+.profile-card .profile-compact-row > img.profile-champion-icon { width: 44px; height: 44px; background: transparent; border: 0; }
+.profile-card .profile-compact-row > img.profile-teammate-icon { width: 34px; height: 34px; background: transparent; border: 0; }
+.profile-row-stats { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: #F3F4F6; font: 700 14px var(--font-mono); white-space: nowrap; }
+.profile-row-stats > span { display: flex; align-items: baseline; gap: 4px; }
+.profile-row-stats > span small { color: #A3AEC0; font: 12px var(--font-sans); }
+.profile-row-stats > small { color: #8491A5; font: 11px var(--font-sans); }
+.profile-role-row { height: 56px; min-height: 56px; padding: 7px 14px; display: flex; }
+.profile-role-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 6px; background: transparent; }
+.profile-role-icon img { width: 28px; height: 28px; object-fit: contain; background: transparent; }
 .profile-role-row .profile-row-main { margin-left: 0; }
 .profile-role-row .profile-row-stats { min-width: 58px; }
 .profile-utility-row { height: 42px; min-height: 42px; padding: 5px 14px; display: flex; }
@@ -2275,22 +2255,22 @@ tbody tr:last-child td {
 .profile-row-stats .neutral { color: #F3F4F6 !important; }
 .profile-row-stats .negative { color: #F97316 !important; }
 
-.profile-card [data-list="teammates"] .profile-data-row { height: 44px; min-height: 44px; }
-.profile-data-row .profile-teammate-icon { width: 28px; height: 28px; }
+.profile-card [data-list="teammates"] .profile-data-row { height: 48px; min-height: 48px; }
+.profile-card [data-list="teammates"] .profile-teammate-icon { width: 34px; height: 34px; }
 .profile-utility-row { position: relative; }
 
 
 /* Profile analytics and compact match rows */
-.profile-chart-panel .panel-body { min-width: 0; }
+.profile-chart-panel .panel-body { min-width: 0; padding: 18px 24px; }
 .profile-chart-wrap {
   position: relative;
   width: 100%;
-  height: 250px;
+  height: 280px;
 }
 .profile-chart-wrap .chart-area {
   display: block;
   width: 100%;
-  height: 250px;
+  height: 280px;
   min-height: 0;
 }
 .profile-chart-controls {
@@ -2299,12 +2279,12 @@ tbody tr:last-child td {
   gap: 5px;
 }
 .chart-metric-pill {
-  padding: 6px 10px;
+  padding: 7px 11px;
   border: 1px solid #263042;
   border-radius: 999px;
   background: #121826;
-  color: #94A3B8;
-  font: 600 11px var(--font-mono);
+  color: #A3AEC0;
+  font: 600 12px var(--font-mono);
   cursor: pointer;
 }
 .chart-metric-pill.is-active,
@@ -3151,7 +3131,17 @@ td {
 }
 
 .profile-card .profile-data-row {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+.profile-card [data-list="teammates"] .empty-inline {
+  display: grid;
+  min-height: 72px;
+  place-items: center;
+  padding: 16px 18px;
+  color: #A3AEC0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .profile-card .profile-data-row:last-child {
@@ -3162,8 +3152,7 @@ td {
   background: transparent;
 }
 
-.profile-card .role-performance-icon,
-.profile-card .profile-role-icon {
+.profile-card .role-performance-icon {
   background: transparent;
 }
 
@@ -3214,8 +3203,7 @@ td {
   background: transparent;
 }
 
-.role-performance-icon,
-.profile-role-icon {
+.role-performance-icon {
   background: transparent;
 }
 
@@ -3236,7 +3224,6 @@ td {
   box-shadow: none;
 }
 
-.panel .profile-row-share,
 .panel .profile-role-row .profile-role-bar,
 .panel .performance-row-fill {
   background: transparent;
@@ -3642,9 +3629,6 @@ td {
 .panel .bar-fill {
   background: rgba(0, 212, 255, 0.16);
   box-shadow: none;
-}
-.panel .profile-row-share {
-  background: rgba(255, 255, 255, 0.035);
 }
 .panel .profile-role-row .profile-role-bar {
   background: rgba(56, 189, 248, 0.055);

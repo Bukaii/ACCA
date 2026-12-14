@@ -39,7 +39,7 @@ const translations = {
   "common.noItems": "No hay objetos para este filtro.",
   "common.noChampions": "Sin campeones observados.",
   "common.noRoles": "Sin roles observados.",
-  "common.noTeammates": "Sin compañeros registrados.",
+  "common.noTeammates": "No hay compañeros con 2 o más partidas juntos.",
   "common.noData": "No hay datos para esta clasificación.",
   "common.noMatchesFilter": "No hay partidas que coincidan con los filtros.",
   "empty.matches": "No hay partidas que coincidan con los filtros.",
@@ -114,7 +114,7 @@ const translations = {
   "profile.noGames": "El jugador todavía no tiene partidas oficiales.",
   "profile.noChampions": "El jugador todavía no tiene partidas oficiales.",
   "profile.noRadar": "Sin muestra para radar.",
-  "profile.noTeammates": "Sin compañeros observados.",
+  "profile.noTeammates": "No hay compañeros con 2 o más partidas juntos.",
   "profile.noRoles": "Sin roles observados.",
   "profile.utilityGames": "PARTIDAS",
   "profile.observations": "OBSERVACIONES",
@@ -355,6 +355,18 @@ const Assets = (() => {
   };
   let runeCatalog = { styles: [], keystones: new Map() };
 
+  function plainDescription(value) {
+    return String(value || "")
+      .replace(/<br\s*\/?\s*>/gi, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function image(src, className, alt = "", title = "") {
     const node = document.createElement("img");
     node.className = className;
@@ -396,7 +408,12 @@ const Assets = (() => {
     }
     const meta = catalog?.[String(itemId)] || {};
     const label = meta.name || String(itemId);
-    const title = label + " · " + number(meta.gold_total || 0) + " oro";
+    const description = plainDescription(meta.description || meta.plaintext);
+    const title = [
+      label,
+      description,
+      number(meta.gold_total || 0) + " oro",
+    ].filter(Boolean).join("\n");
     return image(
       "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/item/" + itemId + ".png",
       className,
@@ -428,7 +445,7 @@ const Assets = (() => {
           "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
           "rune-icon",
           found.name,
-          found.name,
+          [found.name, plainDescription(found.longDesc || found.shortDesc)].filter(Boolean).join("\n"),
         )
       : emptySlot("rune-icon");
   }
@@ -440,7 +457,7 @@ const Assets = (() => {
           "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
           "rune-icon",
           found.name,
-          found.name,
+          [found.name, plainDescription(found.description)].filter(Boolean).join("\n"),
         )
       : emptySlot("rune-icon");
   }
@@ -2186,6 +2203,7 @@ async function prepareMatchCatalog(match) {
         ...current,
         id: Number(id),
         name: current.name || raw.name,
+        description: current.description || raw.description || raw.plaintext || "",
         gold_total: Number(current.gold_total) || Number(raw.gold?.total) || 0,
         is_completed:
           current.is_completed ?? (!raw.into?.length || Number(raw.gold?.total) >= 2000),

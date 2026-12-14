@@ -8,7 +8,7 @@ function contextFor(canvas) {
     1,
     Math.round(bounds.width || canvas.clientWidth || canvas.parentElement?.clientWidth || 600),
   );
-  const height = Number(canvas.dataset.height) || 250;
+  const height = Number(canvas.dataset.height) || 280;
   canvas.width = width * ratio;
   canvas.height = height * ratio;
   canvas.style.display = "block";
@@ -25,8 +25,8 @@ function contextFor(canvas) {
 
 function drawText(context, text, x, y, align = "center") {
   context.textAlign = align;
-  context.fillStyle = "#94A3B8";
-  context.font = "12px 'JetBrains Mono', monospace";
+  context.fillStyle = "#AAB6C8";
+  context.font = "13px 'JetBrains Mono', monospace";
   context.fillText(text, x, y);
 }
 
@@ -66,10 +66,10 @@ export function renderTimeline(canvas, series = [], metric = "kda", tooltipEleme
   if (!surface) return;
 
   const { context, width, height } = surface;
-  const left = 48;
-  const right = 18;
+  const left = 54;
+  const right = 22;
   const top = 30;
-  const bottom = 34;
+  const bottom = 42;
   const chartWidth = Math.max(1, width - left - right);
   const chartHeight = Math.max(1, height - top - bottom);
   const metricLabels = {
@@ -83,6 +83,7 @@ export function renderTimeline(canvas, series = [], metric = "kda", tooltipEleme
     value: timelineMetricValue(entry, metric),
   })).filter((item) => item.value !== null);
 
+  canvas.dataset.hasPoints = String(pointsData.length > 0);
   if (!pointsData.length) {
     canvas.removeAttribute("title");
     canvas.__timelinePoints = [];
@@ -233,10 +234,14 @@ export function renderTimeline(canvas, series = [], metric = "kda", tooltipEleme
       );
       context.textBaseline = "alphabetic";
     } else if (
-      index % Math.max(1, Math.ceil(points.length / 12)) === 0 ||
+      index % Math.max(1, Math.ceil(points.length / 8)) === 0 ||
       index === points.length - 1
     ) {
-      drawText(context, String(index + 1), point.x, height - 8);
+      const entry = pointsData[index].entry;
+      const label = entry.date_utc
+        ? new Date(entry.date_utc).toLocaleDateString("es-UY", { day: "2-digit", month: "2-digit" })
+        : String(index + 1);
+      drawText(context, label, point.x, height - 9);
     }
   });
 }
