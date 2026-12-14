@@ -77,7 +77,7 @@ function button(label, customId, style = 2, emoji = null) {
 function navRows(active = "overview") {
   return [
     { type: 1, components: [
-      button("Inicio", "acca:home", active === "overview" ? 1 : 2, "⌂"),
+      button("Inicio", "acca:home", active === "overview" ? 1 : 2, "🏠"),
       ...SECTION_LABELS.slice(0, 2).map(([key, label, emoji]) => button(label, "acca:help:" + key, active === key ? 1 : 2, emoji)),
       button("Estadísticas", "acca:help:statistics", active === "statistics" ? 1 : 2, "📊")
     ] },
@@ -108,7 +108,7 @@ function dashboardData() {
         button("Estadísticas", "acca:help:statistics", 2, "📊")
       ] },
       { type: 1, components: [
-        button("Guía y comandos", "acca:help:overview", 2, "⌘"),
+        button("Guía y comandos", "acca:help:overview", 2, "📖"),
         button("Administración", "acca:help:administration", 2, "⚙️")
       ] }
     ],
