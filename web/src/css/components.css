@@ -4511,7 +4511,7 @@ td {
   min-width: 61px;
 }
 
-.match-rune-icons {
+.match-runes .match-rune-icons {
   display: grid;
   grid-template-columns: repeat(2, 19px);
   grid-template-rows: repeat(2, 19px);
