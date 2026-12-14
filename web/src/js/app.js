@@ -820,10 +820,10 @@ async function renderOverview() {
       selectedOverviewMetric,
       $("#overview-timeline-tooltip"),
     );
-  $("[data-overview-metric]").forEach((button) => {
+  $$("[data-overview-metric]").forEach((button) => {
     button.addEventListener("click", () => {
       selectedOverviewMetric = button.dataset.overviewMetric;
-      $("[data-overview-metric]").forEach((entry) => {
+      $$("[data-overview-metric]").forEach((entry) => {
         const active = entry === button;
         entry.classList.toggle("is-active", active);
         entry.setAttribute("aria-pressed", String(active));
