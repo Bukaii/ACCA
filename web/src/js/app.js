@@ -1685,7 +1685,7 @@ async function renderItemsTab(profile) {
 
 function renderProfileTab(tab) {
   if (!activeProfile) return;
-  $("[data-tab]").forEach((button) => {
+  $$("[data-tab]").forEach((button) => {
     const active = button.dataset.tab === tab;
     button.setAttribute("aria-selected", String(active));
     button.classList.toggle("is-active", active);
@@ -1817,7 +1817,7 @@ function renderRanking() {
     });
   $("#ranking-title").textContent = t(rankingTitles[rankingTab]);
   $("#ranking-sample").textContent = rows.length + " " + t("common.records");
-  $("[data-ranking]").forEach((button) => {
+  $$("[data-ranking]").forEach((button) => {
     const active = button.dataset.ranking === rankingTab;
     button.setAttribute("aria-selected", String(active));
     button.classList.toggle("is-active", active);
@@ -1886,7 +1886,7 @@ function enableTestMode() {
 }
 
 function bindPageInteractions() {
-  $("[data-ranking]").forEach((button) => {
+  $$("[data-ranking]").forEach((button) => {
     button.addEventListener("click", () => {
       rankingTab = button.dataset.ranking;
       renderRanking();
@@ -1898,10 +1898,10 @@ function bindPageInteractions() {
   $("#match-search")?.addEventListener("input", filterMatches);
   $("#match-result")?.addEventListener("change", filterMatches);
   $("#match-role")?.addEventListener("change", filterMatches);
-  $("[data-tab]").forEach((button) => {
+  $$("[data-tab]").forEach((button) => {
     button.addEventListener("click", () => {
       activeTab = button.dataset.tab;
-      $("[data-tab]").forEach((tab) => {
+      $$("[data-tab]").forEach((tab) => {
         const active = tab === button;
         tab.setAttribute("aria-selected", String(active));
         tab.classList.toggle("is-active", active);
