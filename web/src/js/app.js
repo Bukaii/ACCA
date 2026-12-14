@@ -1420,6 +1420,7 @@ function streakFor(matches) {
 }
 
 function appendProfileRows(root, sourceRows, kind, patch, emptyKey, limit) {
+  if (!root) return;
   const rows = asArray(sourceRows).filter(Boolean);
   root.replaceChildren();
   if (!rows.length) {
