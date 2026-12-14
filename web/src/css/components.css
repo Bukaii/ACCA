@@ -7872,3 +7872,17 @@ td {
     display: none;
   }
 }
+
+
+@media (min-width: 769px) {
+  .profile-utility-list {
+    padding-right: 14px;
+  }
+  .profile-utility-total {
+    padding-right: 14px;
+  }
+  .profile-utility-value small {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
