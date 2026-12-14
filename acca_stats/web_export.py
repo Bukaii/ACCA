@@ -176,6 +176,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         duration = _int(raw.get("duration_seconds"))
         patch = str(raw.get("patch") or "")
         catalog = item_data_loader(patch) if patch else {}
+        all_participants = raw.get("participants_all") or []
+        all_by_alias = {str(row.get("alias")): row for row in all_participants if row.get("alias")}
         match_players = []
         for participant, alias in zip(participants, aliases):
             stats = _stats(participant, duration)
@@ -212,12 +214,20 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 item_row["purchases"] += purchases
                 item_row["results"].append(result)
                 item_row["kda_values"].append(stats["kda"])
+            detailed = all_by_alias.get(alias, {})
             match_players.append({
                 "alias": alias, "riot_id": participant.get("riot_id"),
-                "champion": champion, "role": role,
+                "champion": champion, "champion_name": detailed.get("champion_name", champion),
+                "role": role, "team_id": detailed.get("team_id"),
+                "champion_level": detailed.get("champion_level", 0),
                 **{key: stats[key] for key in (
                     "kills", "deaths", "assists", "kda", "damage", "gold", "cs", "vision", "kill_participation_pct"
                 )},
+                **{key: detailed[key] for key in (
+                    "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken",
+                    "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards",
+                    "final_items", "summoner_spells", "runes"
+                ) if key in detailed},
             })
 
         team = tuple(sorted(aliases))
