@@ -22,6 +22,7 @@ function drawText(context, text, x, y, align = "center") {
 }
 
 export function renderTimeline(canvas, series = []) {
+  series = Array.isArray(series) ? series.filter(Boolean) : [];
   const surface = contextFor(canvas);
   if (!surface) return;
   const { context, width, height } = surface;
@@ -64,6 +65,9 @@ export function renderTimeline(canvas, series = []) {
 }
 
 export function renderRadar(canvas, playerRadar = [], groupAverages = {}, axisLabels = []) {
+  playerRadar = Array.isArray(playerRadar) ? playerRadar.filter(Boolean) : [];
+  groupAverages = groupAverages && typeof groupAverages === "object" ? groupAverages : {};
+  axisLabels = Array.isArray(axisLabels) ? axisLabels : [];
   const surface = contextFor(canvas);
   if (!surface) return;
   const { context, width, height } = surface;
