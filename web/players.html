@@ -179,16 +179,16 @@
           </section>
           <section class="panel profile-card">
             <header class="panel-head"><h2 data-i18n="profile.championPerformance">Rendimiento por campeón</h2></header>
-            <div class="profile-compact-list" data-list="champions"></div>
+            <div class="profile-data-list" data-list="champions"></div>
             <button class="profile-card-footer" type="button" data-action="champions" data-i18n="profile.viewFullBreakdown">Ver desglose completo ▸</button>
           </section>
           <section class="panel profile-card">
             <header class="panel-head"><h2 data-i18n="profile.rolePerformance">Rendimiento por rol</h2></header>
-            <div class="profile-role-list" data-list="roles"></div>
+            <div class="profile-data-list" data-list="roles"></div>
           </section>
           <section class="panel profile-card">
             <header class="panel-head"><h2 data-i18n="profile.playedWith">Jugado con</h2></header>
-            <div class="profile-compact-list" data-list="teammates"></div>
+            <div class="profile-data-list" data-list="teammates"></div>
           </section>
           <section class="panel profile-card">
             <header class="panel-head">
@@ -203,11 +203,11 @@
           <section class="panel profile-chart-panel">
             <div class="panel-head">
               <h2 data-i18n="profile.performancePerMatch">Performance por partida</h2>
-              <div class="profile-chart-controls" role="group" aria-label="Métrica del gráfico">
-                <button type="button" class="chart-metric-pill is-active" data-chart-metric="kda" aria-pressed="true" data-i18n="profile.metricKda">KDA</button>
-                <button type="button" class="chart-metric-pill" data-chart-metric="cs_per_min" aria-pressed="false" data-i18n="profile.metricCs">CS/m</button>
-                <button type="button" class="chart-metric-pill" data-chart-metric="damage_per_min" aria-pressed="false" data-i18n="profile.metricDamage">Daño/m</button>
-                <button type="button" class="chart-metric-pill" data-chart-metric="score" aria-pressed="false" data-i18n="profile.metricScore">Score</button>
+              <div class="control-group" role="group" aria-label="Métrica del gráfico">
+                <button type="button" class="control-pill is-active" data-chart-metric="kda" aria-pressed="true" data-i18n="profile.metricKda">KDA</button>
+                <button type="button" class="control-pill" data-chart-metric="cs_per_min" aria-pressed="false" data-i18n="profile.metricCs">CS/m</button>
+                <button type="button" class="control-pill" data-chart-metric="damage_per_min" aria-pressed="false" data-i18n="profile.metricDamage">Daño/m</button>
+                <button type="button" class="control-pill" data-chart-metric="score" aria-pressed="false" data-i18n="profile.metricScore">Score</button>
               </div>
             </div>
             <div class="panel-body">
@@ -230,27 +230,21 @@
         </div>
       </div>
     </template>
-    <template id="tpl-profile-champion">
-      <div class="profile-compact-row profile-data-row">
-        <span class="profile-row-share"></span>
-        <img class="profile-champion-icon" data-field="src" alt="" />
-        <span class="profile-row-main"><strong data-field="name"> </strong><small data-field="details"> </small></span>
-        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="winsLosses"> </small></b>
-      </div>
-    </template>
-    <template id="tpl-profile-role">
-      <div class="profile-role-row profile-data-row">
-        <span class="profile-row-share"></span>
-        <span class="profile-role-icon"><img class="role-svg" data-field="src" alt="" /></span>
-        <span class="profile-row-main"><strong data-field="role"> </strong><small data-field="games"> </small></span>
-        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="record"> </small></b>
-      </div>
-    </template>
-    <template id="tpl-profile-teammate">
-      <div class="profile-compact-row profile-data-row">
-        <img class="profile-teammate-icon" data-field="src" alt="" />
-        <span class="profile-row-main"><strong data-field="name"> </strong><small data-field="games"> </small></span>
-        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="winsLosses"> </small></b>
+    <template id="tpl-profile-data-row">
+      <div class="profile-data-row">
+        <span class="profile-row-share" data-field="bar"></span>
+        <img class="profile-data-icon" data-field="src" alt="" />
+        <span class="profile-row-main">
+          <strong data-field="name"> </strong>
+          <small data-field="details"> </small>
+        </span>
+        <b class="profile-row-stats">
+          <span>
+            <span data-field="winrate"> </span>
+            <small data-i18n="profile.winrateShort">WR</small>
+          </span>
+          <small data-field="record"> </small>
+        </b>
       </div>
     </template>
     <template id="tpl-profile-utility">
@@ -280,21 +274,21 @@
             placeholder="Buscar objeto por nombre"
             data-i18n-placeholder="items.search"
           />
-          <div class="item-type-filters">
+          <div class="control-group">
             <button
               type="button"
-              data-item-filter="completed"
+              class="control-pill" data-item-filter="completed"
               aria-pressed="true"
               data-i18n="items.completed"
             >
               Objetos finales
             </button>
-            <button type="button" data-item-filter="all" aria-pressed="false" data-i18n="items.all">
+            <button type="button" class="control-pill" data-item-filter="all" aria-pressed="false" data-i18n="items.all">
               Todos
             </button>
             <button
               type="button"
-              data-item-filter="components"
+              class="control-pill" data-item-filter="components"
               aria-pressed="false"
               data-i18n="items.components"
             >
