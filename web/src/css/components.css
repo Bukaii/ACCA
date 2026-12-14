@@ -3961,8 +3961,7 @@ td {
 
 .participant-damage > b {
   display: block;
-  width: 42%;
-  max-width: 100px;
+  width: 100%;
   overflow: hidden;
   color: var(--muted);
   font: 11px var(--font-mono);
