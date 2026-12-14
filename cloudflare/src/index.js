@@ -2,6 +2,8 @@ import {
   ACCA_COMMANDS,
   createDashboardResponse,
   createHelpResponse,
+  createOperationResponse,
+  createPlayerListResponse,
   handleNavigationInteraction
 } from "./discord-ui.mjs";
 // ACCA Discord ingress + asynchronous Riot archiver.
@@ -278,26 +280,25 @@ async function listPlayers(env) {
     const entry=byAlias.get(account.alias_key);
     if(entry && account.riot_id) entry.ids.add(account.riot_id);
   }
-  if(!players.length) return ["Todavía no hay jugadores registrados."];
-  const lines=Array.from(byAlias.values()).map(({alias,ids})=>
-    "**"+alias+"** — "+(ids.size?[...ids].join(", "):"Sin Riot ID vinculado"));
-  const pages=[],heading="**Jugadores ACCA ("+players.length+")**";
-  let page=heading;
-  for(const line of lines) {
-    if((page+"\n"+line).length>1900) {
-      pages.push(page);
-      page="**Jugadores ACCA (continuación)**";
-    }
-    page+="\n"+line;
-  }
-  pages.push(page);
-  return pages;
+  return Array.from(byAlias.values()).map(({alias,ids})=>({alias,ids:[...ids]}));
 }
 async function followup(env,appId,token,message) {
   if (!appId||!token) return;
+  const pending=message.includes("pendiente");
+  const failed=message.includes("No se pudo");
+  const archived=message.includes("archivada correctamente");
   const res=await fetch("https://discord.com/api/v10/webhooks/"+appId+"/"+token,{
     method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({content:message,allowed_mentions:{parse:[]}})
+    body:JSON.stringify({
+      embeds:[{
+        color:failed?0xef4444:pending?0xf59e0b:archived?0x22c55e:0x00d4ff,
+        author:{name:"ACCA  •  COMPETITIVE HUB"},
+        title:failed?"Procesamiento interrumpido":pending?"Partida pendiente":archived?"Partida archivada":"Actualización de partida",
+        description:message,
+        footer:{text:"ACCA  /  LEAGUE OF LEGENDS ANALYTICS"}
+      }],
+      allowed_mentions:{parse:[]}
+    })
   });
   if (!res.ok) console.error("Discord followup HTTP",res.status);
 }
@@ -374,17 +375,25 @@ export default {
     const roles=interaction.member?.roles||[];
     const administrator=(BigInt(interaction.member?.permissions||"0")&8n)!==0n;
     if (!interaction.guild_id||!(administrator||allowed.some(role=>roles.includes(role))))
-      return json({type:4,data:{content:"No tenés permiso para registrar partidas.",flags:64}});
+      return json(createOperationResponse({
+        title:"Acceso restringido",
+        status:"PERMISOS INSUFICIENTES",
+        description:"Tu cuenta no tiene autorización para ejecutar esta operación.",
+        detail:"Solicitá acceso a un administrador del servidor.",
+        color:0xef4444
+      }));
     if (interaction.data.name==="lista") {
       try {
-        const pages=await listPlayers(env);
-        return json({type:4,data:{
-          embeds:pages.slice(0,10).map(description=>({description})),
-          flags:64,allowed_mentions:{parse:[]}
-        }});
+        const players=await listPlayers(env);
+        return json(createPlayerListResponse(players));
       } catch(error) {
         console.error("Error listando jugadores",String(error));
-        return json({type:4,data:{content:"No se pudo consultar la lista de jugadores.",flags:64}});
+        return json(createOperationResponse({
+          title:"Directorio no disponible",
+          status:"ERROR DE CONSULTA",
+          description:"No se pudo recuperar el directorio de jugadores. Intentá nuevamente.",
+          color:0xef4444
+        }));
       }
     }
     if (interaction.data.name==="jugador") {
@@ -392,10 +401,20 @@ export default {
       const riotId=interaction.data.options?.find(x=>x.name==="riot_id")?.value;
       try {
         const result=await registerPlayer(env,alias,riotId);
-        return json({type:4,data:{content:result,flags:64}});
+        return json(createOperationResponse({
+          title:"Cuenta vinculada",
+          status:"OPERACIÓN COMPLETADA",
+          description:result,
+          color:0x22c55e
+        }));
       } catch(error) {
         console.error("Error registrando jugador",String(error));
-        return json({type:4,data:{content:String(error.message||error).slice(0,190),flags:64}});
+        return json(createOperationResponse({
+          title:"No se pudo vincular la cuenta",
+          status:"OPERACIÓN RECHAZADA",
+          description:String(error.message||error).slice(0,500),
+          color:0xef4444
+        }));
       }
     }
     const id=normalize(interaction.data.options?.find(x=>x.name==="id")?.value);
@@ -411,16 +430,38 @@ export default {
           if(!check.valid) {
             await setJob(env,id,{status:"PENDIENTE",error_message:check.reason});
             await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token,type:"recheck"});
-            return json({type:4,data:{content:"Partida "+id+" pendiente: "+check.reason,flags:64}});
+            return json(createOperationResponse({
+              title:"Partida pendiente",
+              status:"VALIDACIÓN INCOMPLETA",
+              description:"La partida "+id+" fue archivada, pero todavía no cumple el roster oficial de ACCA.",
+              detail:check.reason,
+              color:0xf59e0b
+            }));
           }
         }
-        return json({type:4,data:{content:"La partida "+id+" ya está archivada y estará disponible en la web tras la sincronización.",flags:64}});
+        return json(createOperationResponse({
+          title:"Partida ya archivada",
+          status:"ARCHIVO VERIFICADO",
+          description:id+" ya está almacenada. Estará disponible en el dashboard tras la sincronización.",
+          color:0x22c55e
+        }));
       }
       if (current?.status==="PROCESANDO")
-        return json({type:4,data:{content:"La partida "+id+" ya está en proceso.",flags:64}});
+        return json(createOperationResponse({
+          title:"Partida en proceso",
+          status:"PROCESAMIENTO ACTIVO",
+          description:id+" ya está siendo procesada.",
+          color:0xf59e0b
+        }));
       if (current?.status==="PENDIENTE" && current.archived_at) {
         await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token,type:"recheck"});
-        return json({type:4,data:{content:"Volviendo a verificar los 5 jugadores ACCA de "+id+". "+(current.error_message||""),flags:64}});
+        return json(createOperationResponse({
+          title:"Revisión de partida",
+          status:"VALIDACIÓN EN CURSO",
+          description:"Se está volviendo a verificar el roster ACCA de "+id+".",
+          detail:current.error_message||"",
+          color:0xf59e0b
+        }));
       }
       await setJob(env,id,{status:"PENDIENTE",requested_by:interaction.member?.user?.id||null,discord_application_id:interaction.application_id,error_message:null});
       try {
@@ -429,10 +470,21 @@ export default {
         await setJob(env,id,{status:"ERROR",error_message:"No se pudo encolar el trabajo"});
         throw error;
       }
-      return json({type:4,data:{content:"Partida "+id+" recibida. Descarga en curso.",flags:64}});
+      return json(createOperationResponse({
+        title:"Partida recibida",
+        status:"DESCARGA INICIADA",
+        description:id+" ingresó a la cola de procesamiento.",
+        detail:"Se descargarán y archivarán los datos originales de partida y timeline.",
+        color:0x00d4ff
+      }));
     } catch(e) {
       console.error("Error encolando",String(e));
-      return json({type:4,data:{content:"No se pudo encolar la partida. Intentá nuevamente.",flags:64}});
+      return json(createOperationResponse({
+        title:"No se pudo registrar la partida",
+        status:"ERROR DE PROCESAMIENTO",
+        description:"No fue posible enviar la partida a la cola. Intentá nuevamente.",
+        color:0xef4444
+      }));
     }
   },
   async queue(batch,env) {

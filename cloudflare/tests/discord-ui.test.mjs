@@ -5,6 +5,8 @@ import {
   ACCA_COMMANDS,
   createDashboardResponse,
   createHelpResponse,
+  createOperationResponse,
+  createPlayerListResponse,
   handleNavigationInteraction
 } from "../src/discord-ui.mjs";
 
@@ -15,35 +17,71 @@ test("registra los comandos visuales sin eliminar los comandos operativos", () =
   );
 });
 
-test("el panel principal incluye un embed y navegación por botones", () => {
+test("el dashboard tiene identidad, jerarquía y navegación en dos niveles", () => {
   const response = createDashboardResponse();
+  const embed = response.data.embeds[0];
 
   assert.equal(response.type, 4);
-  assert.equal(response.data.embeds.length, 1);
-  assert.equal(response.data.components[0].components.length, 5);
+  assert.equal(embed.author.name, "ACCA  •  COMPETITIVE HUB");
+  assert.match(embed.description, /CENTRO DE CONTROL/);
+  assert.equal(embed.fields.length, 3);
+  assert.ok(embed.fields.every(field => field.inline));
+  assert.equal(response.data.components.length, 2);
+  assert.equal(response.data.components[0].components.length, 3);
+  assert.equal(response.data.components[1].components.length, 2);
   assert.equal(response.data.allowed_mentions.parse.length, 0);
 });
 
-test("la ayuda inicial contiene las secciones principales", () => {
+test("la ayuda cambia el contenido y resalta la sección activa", () => {
   const response = createHelpResponse();
   const embed = response.data.embeds[0];
 
   assert.equal(response.type, 4);
-  assert.equal(embed.title, "Centro de ayuda");
-  assert.match(embed.fields.map(field => field.value).join("\n"), /\/partida/);
-  assert.match(embed.fields.map(field => field.value).join("\n"), /\/jugador/);
-});
+  assert.equal(embed.title, "ACCA · Panel principal");
+  assert.equal(embed.fields.length, 3);
 
-test("los botones actualizan el mensaje original a la sección seleccionada", () => {
-  const response = handleNavigationInteraction({
+  const statistics = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:statistics" },
     user: { id: "user-1" },
     message: { interaction_metadata: { user: { id: "user-1" } } }
   });
 
-  assert.equal(response.type, 7);
-  assert.equal(response.data.embeds[0].title, "Ayuda · Estadísticas");
+  assert.equal(statistics.type, 7);
+  assert.equal(statistics.data.embeds[0].title, "Estadísticas");
+  assert.equal(statistics.data.embeds[0].color, 0x00d4ff);
+  assert.equal(statistics.data.components[0].components[3].style, 1);
+});
+
+test("el directorio presenta jugadores en campos estructurados y pagina", () => {
+  const response = createPlayerListResponse([
+    { alias: "Bukai_", ids: ["Bukai#JP1", "Bukai#LA2"] },
+    { alias: "Player2", ids: [] }
+  ]);
+
+  assert.equal(response.type, 4);
+  assert.equal(response.data.flags, 64);
+  assert.equal(response.data.embeds[0].fields.length, 2);
+  assert.match(response.data.embeds[0].fields[0].value, /Bukai#JP1/);
+  assert.match(response.data.embeds[0].fields[1].value, /Sin Riot ID/);
+});
+
+test("el directorio vacío tiene un estado vacío explícito", () => {
+  const response = createPlayerListResponse([]);
+  assert.match(response.data.embeds[0].description, /SIN REGISTROS/);
+});
+
+test("las respuestas operativas usan estado y color semántico", () => {
+  const response = createOperationResponse({
+    title: "Partida recibida",
+    status: "DESCARGA INICIADA",
+    description: "LA2_123",
+    color: 0x00d4ff
+  });
+
+  assert.equal(response.data.embeds[0].color, 0x00d4ff);
+  assert.match(response.data.embeds[0].description, /DESCARGA INICIADA/);
+  assert.equal(response.data.flags, 64);
 });
 
 test("los botones no permiten que otro usuario controle el panel", () => {
