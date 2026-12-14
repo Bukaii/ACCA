@@ -4307,3 +4307,100 @@ tbody tr:last-child td {
 .match-history {
   padding: 0;
 }
+
+
+/* Preserve the fixed summary columns against earlier responsive declarations. */
+.match-summary > .match-context {
+  width: 96px;
+  min-width: 96px;
+}
+
+.match-summary > .match-champion {
+  width: 52px;
+  min-width: 52px;
+}
+
+.match-summary > .match-combat {
+  width: 125px;
+  min-width: 0;
+}
+
+.match-summary > .match-runes {
+  display: grid;
+  width: 42px;
+  min-width: 42px;
+}
+
+.match-summary > .match-build {
+  width: 110px;
+  min-width: 110px;
+  overflow: hidden;
+}
+
+.match-summary > .match-versus {
+  width: 64px;
+  min-width: 64px;
+}
+
+.match-summary > .match-score {
+  width: 72px;
+  min-width: 72px;
+}
+
+@media (max-width: 900px) {
+  .match-summary > .match-context {
+    width: 72px;
+    min-width: 72px;
+  }
+
+  .match-summary > .match-champion {
+    width: 40px;
+    min-width: 40px;
+  }
+
+  .match-summary > .match-combat {
+    width: auto;
+  }
+
+  .match-summary > .match-build {
+    width: 96px;
+    min-width: 96px;
+  }
+
+  .match-summary > .match-versus {
+    width: 48px;
+    min-width: 48px;
+  }
+}
+
+@media (max-width: 560px) {
+  .match-summary > .match-context {
+    width: 48px;
+    min-width: 48px;
+  }
+
+  .match-summary > .match-champion {
+    width: 24px;
+    min-width: 24px;
+  }
+
+  .match-summary > .match-runes {
+    display: grid;
+    width: 28px;
+    min-width: 28px;
+  }
+
+  .match-summary > .match-build {
+    width: 72px;
+    min-width: 72px;
+  }
+
+  .match-summary > .match-versus {
+    width: 34px;
+    min-width: 34px;
+  }
+
+  .match-summary > .match-versus > small {
+    display: block;
+  }
+}
