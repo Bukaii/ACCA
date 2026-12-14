@@ -1012,7 +1012,6 @@ function appendProfileRoles(root, roles) {
   roles.forEach((role) => {
     const fragment = cloneTemplate("tpl-profile-role");
     const row = fragment.firstElementChild;
-    setWidth(field(row, "bar"), (Number(role.games) / maxGames) * 100);
     const icon = field(row, "src");
     const iconNode = Assets.role(role.role);
     if (iconNode.tagName === "IMG") {
@@ -1171,8 +1170,8 @@ function appendMatchSummary(match, profileMode = false) {
   if (runeContainer) {
     runeContainer.replaceChildren(
       Assets.spell(primary.summoner_spells?.[0], patch),
-      Assets.rune(primary.runes?.keystone),
       Assets.spell(primary.summoner_spells?.[1], patch),
+      Assets.rune(primary.runes?.keystone),
       Assets.style(primary.runes?.secondary_style),
     );
   }
