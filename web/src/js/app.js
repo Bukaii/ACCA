@@ -644,6 +644,18 @@ function recordText(wins, losses) {
   return number(wins) + t("common.winShort") + " - " + number(losses) + t("common.lossShort");
 }
 
+function roleLabel(role) {
+  const labels = {
+    TOP: "Top",
+    JUNGLE: "Jungle",
+    MIDDLE: "Mid",
+    BOTTOM: "Bottom",
+    UTILITY: "Support",
+  };
+  const normalized = String(role || "").trim().toUpperCase();
+  return labels[normalized] || (normalized ? String(role) : "—");
+}
+
 function primaryRole(roles = []) {
   return asArray(roles)
     .filter(Boolean)
