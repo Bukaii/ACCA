@@ -189,6 +189,9 @@ const translations = {
   "overview.history": "MATCH HISTORY",
   "overview.recent": "Últimas partidas",
   "overview.registry": "Registro ACCA",
+  "overview.registryPlayers": "JUGADORES",
+  "overview.registryMatches": "PARTIDAS",
+  "overview.registryRecords": "REGISTROS",
   "overview.leaders": "Líderes destacados",
   "common.player": "Jugador / línea",
   "matches.rank": "Puesto",
@@ -864,20 +867,17 @@ async function renderOverview() {
 
   const context = $("#overview-context");
   context.replaceChildren();
-  const rows = [
-    [t("common.visibleEntities"), number(data.players_count)],
-    [t("common.games"), number(data.matches_count)],
-    [t("common.records"), number(data.registered_players_count)],
+  const registry = [
+    ["overview.registryPlayers", data.players_count],
+    ["overview.registryMatches", data.matches_count],
+    ["overview.registryRecords", data.registered_players_count],
   ];
-  rows.forEach(([label, value]) => {
-    const row = document.createElement("div");
-    row.className = "summary-line";
-    const name = document.createElement("span");
-    name.textContent = label;
-    const amount = document.createElement("strong");
-    amount.textContent = value;
-    row.append(name, amount);
-    context.append(row);
+  registry.forEach(([label, value]) => {
+    const fragment = cloneTemplate("tpl-overview-registry-kpi");
+    const cell = fragment.firstElementChild;
+    setText(cell, "value", number(value));
+    setText(cell, "label", t(label));
+    context.append(fragment);
   });
   const recent = $("#recent-matches");
   recent.replaceChildren();
