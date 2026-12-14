@@ -39,7 +39,17 @@ const translations = {
   "common.noItems": "No hay objetos para este filtro.",
   "common.noChampions": "Sin campeones observados.",
   "common.noRoles": "Sin roles observados.",
-  "common.noTeammates": "No hay compañeros con 2 o más partidas juntos.",
+  "common.noTeammates": "Sin compañeros observados.",
+  "tooltip.cost": "Costo",
+  "tooltip.itemStats": "Atributos",
+  "itemStats.attackDamage": "Daño de ataque",
+  "itemStats.abilityPower": "Poder de habilidad",
+  "itemStats.health": "Vida",
+  "itemStats.armor": "Armadura",
+  "itemStats.magicResist": "Resistencia mágica",
+  "itemStats.attackSpeed": "Velocidad de ataque",
+  "itemStats.movementSpeed": "Velocidad de movimiento",
+  "itemStats.abilityHaste": "Aceleración de habilidad",
   "common.noData": "No hay datos para esta clasificación.",
   "common.noMatchesFilter": "No hay partidas que coincidan con los filtros.",
   "empty.matches": "No hay partidas que coincidan con los filtros.",
@@ -202,11 +212,17 @@ const translations = {
   "common.viewAll": "Ver todas",
   "common.viewProfile": "Ver perfil →",
   "common.roles": "Roles",
+  "roles.top": "Top",
+  "roles.jungle": "Jungle",
+  "roles.middle": "Mid",
+  "roles.bottom": "Bottom",
+  "roles.utility": "Support",
   "common.frequentChampions": "Campeones frecuentes",
   "common.sort": "Ordenar",
   "common.sortBy": "Ordenar por",
   "common.champion": "CAMPEÓN",
   "common.teammate": "Compañero",
+  "profile.teammatesObserved": "Compañeros observados",
   "common.members": "Integrantes",
   "common.allMatches": "Todas las partidas",
   "tabs.summary": "Resumen",
@@ -271,6 +287,23 @@ function setImage(node, src, alt = "") {
   node.src = src || "";
   node.alt = alt;
   node.hidden = !src;
+}
+
+function setAssetImage(node, asset) {
+  if (!node || !asset) return;
+  setImage(node, asset.src, asset.alt);
+  if (asset.dataset.gameTooltip) {
+    node.dataset.gameTooltip = asset.dataset.gameTooltip;
+    node.tabIndex = 0;
+    node.setAttribute("aria-describedby", "game-tooltip");
+    node.removeAttribute("title");
+  } else {
+    delete node.dataset.gameTooltip;
+    node.removeAttribute("tabindex");
+    node.removeAttribute("aria-describedby");
+    if (asset.title) node.title = asset.title;
+    else node.removeAttribute("title");
+  }
 }
 
 function setWidth(node, value) {
@@ -359,6 +392,7 @@ const Assets = (() => {
     return String(value || "")
       .replace(/<br\s*\/?\s*>/gi, " ")
       .replace(/<[^>]*>/g, " ")
+      .replace(/\{\{[^}]+\}\}/g, " ")
       .replace(/&nbsp;/gi, " ")
       .replace(/&amp;/gi, "&")
       .replace(/&quot;/gi, '"')
@@ -398,6 +432,14 @@ const Assets = (() => {
     );
   }
 
+  function withGameTooltip(node, data) {
+    node.dataset.gameTooltip = JSON.stringify(data);
+    node.tabIndex = 0;
+    node.setAttribute("aria-describedby", "game-tooltip");
+    node.removeAttribute("title");
+    return node;
+  }
+
   function item(id, patch, catalog, className = "item-icon") {
     const itemId = Number(id) || 0;
     if (!itemId) {
@@ -409,17 +451,19 @@ const Assets = (() => {
     const meta = catalog?.[String(itemId)] || {};
     const label = meta.name || String(itemId);
     const description = plainDescription(meta.description || meta.plaintext);
-    const title = [
-      label,
-      description,
-      number(meta.gold_total || 0) + " oro",
-    ].filter(Boolean).join("\n");
-    return image(
+    const gold = Number(meta.gold_total ?? meta.gold?.total) || 0;
+    const node = image(
       "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/item/" + itemId + ".png",
       className,
       label,
-      title,
     );
+    return withGameTooltip(node, {
+      kind: "item",
+      name: label,
+      description,
+      gold,
+      stats: meta.stats || {},
+    });
   }
 
   function spell(id, patch) {
@@ -440,26 +484,26 @@ const Assets = (() => {
 
   function rune(id) {
     const found = runeCatalog.keystones.get(Number(id));
-    return found?.icon
-      ? image(
-          "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
-          "rune-icon",
-          found.name,
-          [found.name, plainDescription(found.longDesc || found.shortDesc)].filter(Boolean).join("\n"),
-        )
-      : emptySlot("rune-icon");
+    if (!found?.icon) return emptySlot("rune-icon");
+    const description = plainDescription(found.longDesc || found.shortDesc);
+    const node = image(
+      "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
+      "rune-icon",
+      found.name,
+    );
+    return withGameTooltip(node, { kind: "asset", name: found.name, description });
   }
 
   function style(id) {
     const found = runeCatalog.styles.find((entry) => Number(entry.id) === Number(id));
-    return found?.icon
-      ? image(
-          "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
-          "rune-icon",
-          found.name,
-          [found.name, plainDescription(found.description)].filter(Boolean).join("\n"),
-        )
-      : emptySlot("rune-icon");
+    if (!found?.icon) return emptySlot("rune-icon");
+    const description = plainDescription(found.description);
+    const node = image(
+      "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
+      "rune-icon",
+      found.name,
+    );
+    return withGameTooltip(node, { kind: "asset", name: found.name, description });
   }
 
   function role(roleName) {
@@ -517,6 +561,137 @@ const Assets = (() => {
 
   return { champion, item, spell, rune, style, role, objective, setRunes, image, emptySlot };
 })();
+
+const GAME_STAT_ICON_ROOT =
+  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/statmods/";
+
+const ITEM_STAT_DEFINITIONS = [
+  ["FlatPhysicalDamageMod", "itemStats.attackDamage", "statmodsadaptiveforceicon.png"],
+  ["FlatMagicDamageMod", "itemStats.abilityPower", "statmodsadaptiveforceicon.png"],
+  ["FlatHPPoolMod", "itemStats.health", "statmodshealthplusicon.png"],
+  ["PercentHPPoolMod", "itemStats.health", "statmodshealthscalingicon.png", true],
+  ["FlatArmorMod", "itemStats.armor", "statmodsarmoricon.png"],
+  ["FlatSpellBlockMod", "itemStats.magicResist", "statmodsmagicresicon.png"],
+  ["PercentAttackSpeedMod", "itemStats.attackSpeed", "statmodsattackspeedicon.png", true],
+  ["PercentMovementSpeedMod", "itemStats.movementSpeed", "statmodsmovementspeedicon.png", true],
+  ["FlatHasteMod", "itemStats.abilityHaste", "statmodscdrscalingicon.png"],
+];
+
+function initializeGameTooltips() {
+  const tooltip = document.getElementById("game-tooltip");
+  if (!tooltip) return;
+  tooltip.hidden = true;
+
+  let activeTrigger = null;
+
+  function addText(parent, tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = value;
+    parent.append(node);
+    return node;
+  }
+
+  function position(event, trigger) {
+    const bounds = trigger.getBoundingClientRect();
+    const x = event?.clientX ?? bounds.left + bounds.width / 2;
+    const y = event?.clientY ?? bounds.bottom;
+    const gap = 14;
+    const rect = tooltip.getBoundingClientRect();
+    const left = Math.max(12, Math.min(x + gap, window.innerWidth - rect.width - 12));
+    const top = y + rect.height + gap > window.innerHeight
+      ? Math.max(12, y - rect.height - gap)
+      : Math.max(12, y + gap);
+    tooltip.style.left = left + "px";
+    tooltip.style.top = top + "px";
+  }
+
+  function show(trigger, event) {
+    let data;
+    try {
+      data = JSON.parse(trigger.dataset.gameTooltip || "{}");
+    } catch {
+      return;
+    }
+    if (!data.name) return;
+
+    tooltip.replaceChildren();
+    const header = document.createElement("div");
+    header.className = "game-tooltip-header";
+    const icon = document.createElement("img");
+    icon.src = trigger.currentSrc || trigger.src || "";
+    icon.alt = "";
+    header.append(icon);
+    addText(header, "strong", "game-tooltip-title", data.name);
+    tooltip.append(header);
+
+    if (data.kind === "item") {
+      const gold = Number(data.gold) || 0;
+      addText(
+        tooltip,
+        "div",
+        "game-tooltip-cost",
+        t("tooltip.cost") + ": " + number(gold) + " " + t("common.gold"),
+      );
+
+      const stats = document.createElement("div");
+      stats.className = "game-tooltip-stats";
+      ITEM_STAT_DEFINITIONS.forEach(([key, labelKey, iconName, isPercent]) => {
+        const rawValue = Number(data.stats?.[key]) || 0;
+        if (!rawValue) return;
+        const stat = document.createElement("span");
+        stat.className = "game-tooltip-stat";
+        const statIcon = document.createElement("img");
+        statIcon.src = GAME_STAT_ICON_ROOT + iconName;
+        statIcon.alt = "";
+        stat.append(statIcon);
+        const value = isPercent ? Math.round(rawValue * 100) + "%" : number(rawValue);
+        addText(stat, "span", "", t(labelKey) + " +" + value);
+        stats.append(stat);
+      });
+      if (stats.childElementCount) {
+        addText(tooltip, "strong", "game-tooltip-section-title", t("tooltip.itemStats"));
+        tooltip.append(stats);
+      }
+    }
+
+    if (data.description) {
+      addText(tooltip, "p", "game-tooltip-description", data.description);
+    }
+
+    activeTrigger = trigger;
+    tooltip.hidden = false;
+    position(event, trigger);
+  }
+
+  function hide(trigger) {
+    if (trigger && activeTrigger !== trigger) return;
+    activeTrigger = null;
+    tooltip.hidden = true;
+  }
+
+  document.addEventListener("pointerover", (event) => {
+    const trigger = event.target.closest("[data-game-tooltip]");
+    if (trigger) show(trigger, event);
+  });
+  document.addEventListener("pointermove", (event) => {
+    if (activeTrigger) position(event, activeTrigger);
+  });
+  document.addEventListener("pointerout", (event) => {
+    const trigger = event.target.closest("[data-game-tooltip]");
+    if (trigger && !trigger.contains(event.relatedTarget)) hide(trigger);
+  });
+  document.addEventListener("focusin", (event) => {
+    const trigger = event.target.closest("[data-game-tooltip]");
+    if (trigger) show(trigger, null);
+  });
+  document.addEventListener("focusout", (event) => {
+    const trigger = event.target.closest("[data-game-tooltip]");
+    if (trigger) hide(trigger);
+  });
+}
+
+initializeGameTooltips();
 
 async function load(path, fallback = {}) {
   const url = new URL(path, DATA_ROOT);
@@ -686,16 +861,21 @@ function recordText(wins, losses) {
   return number(wins) + t("common.winShort") + " - " + number(losses) + t("common.lossShort");
 }
 
+const ROLE_TRANSLATION_KEYS = {
+  TOP: "roles.top",
+  JUNGLE: "roles.jungle",
+  MIDDLE: "roles.middle",
+  BOTTOM: "roles.bottom",
+  UTILITY: "roles.utility",
+};
+
 function roleLabel(role) {
-  const labels = {
-    TOP: "Top",
-    JUNGLE: "Jungle",
-    MIDDLE: "Mid",
-    BOTTOM: "Bottom",
-    UTILITY: "Support",
-  };
   const normalized = String(role || "").trim().toUpperCase();
-  return labels[normalized] || (normalized ? String(role) : "—");
+  return ROLE_TRANSLATION_KEYS[normalized]
+    ? t(ROLE_TRANSLATION_KEYS[normalized])
+    : normalized
+      ? String(role)
+      : "—";
 }
 
 function primaryRole(roles = []) {
@@ -708,28 +888,8 @@ function winrateClass(value) {
   return Number(value) >= 60 ? "positive" : Number(value) >= 50 ? "neutral" : "negative";
 }
 
-function fillDistribution(root, rows, key) {
-  if (!root) return;
-  root.replaceChildren();
-  rows = asArray(rows).filter(Boolean);
-  if (!rows.length) {
-    createEmpty(root, "common.empty");
-    return;
-  }
-  const maxGames = Math.max(1, ...rows.map((entry) => Number(entry.games) || 0));
-  rows.slice(0, 8).forEach((entry) => {
-    const fragment = cloneTemplate("tpl-profile-role");
-    const row = fragment.firstElementChild;
-    const icon = Assets.role(entry.role);
-    setImage(field(row, "src"), icon.src, entry.role);
-    setText(row, "role", roleLabel(entry.role));
-    setText(row, "games", number(entry.games) + " " + t("common.games"));
-    setText(row, "winrate", percent(entry.winrate_pct));
-    setText(row, "record", recordText(entry.wins, entry.losses));
-    field(row, "winrate")?.classList.add(winrateClass(entry.winrate_pct));
-    row.style.setProperty("--share-pct", (Number(entry.games) / maxGames * 100) + "%");
-    root.append(fragment);
-  });
+function fillDistribution(root, rows) {
+  appendProfileRows(root, rows, "role", "16.1", "common.empty", 8);
 }
 
 function championMatchAverages(matches) {
@@ -755,25 +915,11 @@ function championMatchAverages(matches) {
 }
 
 function fillChampionPerformance(root, champions, matches = []) {
-  if (!root) return;
-  root.replaceChildren();
-  champions = asArray(champions).filter(Boolean);
-  if (!champions.length) {
-    createEmpty(root, "common.noChampions");
-    return;
-  }
   const matchAverages = championMatchAverages(matches);
-  const maxGames = Math.max(1, ...champions.map((entry) => Number(entry.games) || 0));
-  champions.slice(0, 8).forEach((champion) => {
-    const fragment = cloneTemplate("tpl-profile-champion");
-    const row = fragment.firstElementChild;
-    setImage(
-      field(row, "src"),
-      Assets.champion(champion.champion, "16.1").src,
-      champion.champion_name || champion.champion,
+  const rows = asArray(champions).filter(Boolean).map((champion) => {
+    const aggregate = matchAverages.get(
+      String(champion.champion || "").trim().toLowerCase(),
     );
-    setText(row, "name", champion.champion_name || champion.champion);
-    const aggregate = matchAverages.get(String(champion.champion || "").trim().toLowerCase());
     const calculatedKda = aggregate
       ? (aggregate.kills + aggregate.assists) / Math.max(1, aggregate.deaths)
       : null;
@@ -784,18 +930,21 @@ function fillChampionPerformance(root, champions, matches = []) {
     const csPerMinute = Number(champion.cs_per_min) > 0
       ? Number(champion.cs_per_min)
       : calculatedCsPerMinute;
-    setText(
-      row,
-      "details",
-      (kda == null ? "—" : number(kda)) + " KDA · " +
-        (csPerMinute == null ? "—" : number(csPerMinute)) + " CS/m",
-    );
-    setText(row, "winrate", percent(champion.winrate_pct));
-    setText(row, "winsLosses", recordText(champion.wins, champion.losses));
-    field(row, "winrate")?.classList.add(winrateClass(champion.winrate_pct));
-    row.style.setProperty("--share-pct", (Number(champion.games) / maxGames * 100) + "%");
-    root.append(fragment);
+    return {
+      ...champion,
+      kda,
+      cs_per_min: csPerMinute,
+      details:
+        (kda == null ? "—" : number(kda)) +
+        " " +
+        t("common.kdaSuffix") +
+        " · " +
+        (csPerMinute == null ? "—" : number(csPerMinute)) +
+        " " +
+        t("common.csPerMin"),
+    };
   });
+  appendProfileRows(root, rows, "champion", "16.1", "common.noChampions", 8);
 }
 function fillKpis(root, values) {
   if (!root) return;
@@ -852,7 +1001,7 @@ async function renderOverview() {
     });
   });
   drawOverviewTimeline();
-  fillDistribution($("#role-distribution"), asArray(leaderboards.roles), "role");
+  fillDistribution($("#role-distribution"), asArray(leaderboards.roles));
   fillChampionPerformance($("#champion-distribution"), asArray(leaderboards.champions), asArray(matchesData.matches));
   const leaders = $("#overview-leaders");
   leaders.replaceChildren();
@@ -1243,14 +1392,20 @@ function setProfileHeader(alias, profile) {
   tags.append(roleTag);
 }
 
-function selectPlayer(alias, push = true) {
+async function selectPlayer(alias, push = true) {
   const entry = directory.find((player) => player.alias === alias);
   if (!entry) {
     status("common.noPlayer");
     return;
   }
-  activeProfile = entry.profile;
   activeProfileAlias = alias;
+  activeProfile = entry.profile;
+  await Promise.all(
+    asArray(activeProfile.matches)
+      .filter((match) => asArray(match.participants).length)
+      .map(prepareMatchCatalog),
+  );
+  if (activeProfileAlias !== alias) return;
   $("#player-directory-view").hidden = true;
   $("#player-profile-view").hidden = false;
   setProfileHeader(alias, activeProfile);
@@ -1275,98 +1430,57 @@ function streakFor(matches) {
   return (latest === "VICTORIA" ? t("common.winShort") : t("common.lossShort")) + count;
 }
 
-function appendProfileChampions(root, champions, patch) {
-  champions = asArray(champions).filter(Boolean);
+function appendProfileRows(root, sourceRows, kind, patch, emptyKey, limit) {
+  if (!root) return;
+  const rows = asArray(sourceRows).filter(Boolean);
   root.replaceChildren();
-  if (!champions.length) {
-    createEmpty(root, "common.noChampions");
+  if (!rows.length) {
+    createEmpty(root, emptyKey);
     return;
   }
-  champions.slice(0, 5).forEach((champion) => {
-    const fragment = cloneTemplate("tpl-profile-champion");
-    const row = fragment.firstElementChild;
-    setImage(
-      field(row, "src"),
-      "https://ddragon.leagueoflegends.com/cdn/" +
-        patchFor(patch) +
-        "/img/champion/" +
-        encodeURIComponent(champion.champion) +
-        ".png",
-      champion.champion,
-    );
-    setText(row, "name", champion.champion_name || champion.champion);
-    setText(
-      row,
-      "details",
-      number(champion.kda) +
-        " " +
-        t("common.kdaSuffix") +
-        " · " +
-        number(champion.cs_per_min) +
-        " " +
-        t("common.csPerMin"),
-    );
-    field(row, "winrate").textContent = percent(champion.winrate_pct);
-    setText(row, "winsLosses", recordText(champion.wins, champion.losses));
-    const championRate = field(row, "winrate");
-    championRate.classList.add(champion.winrate_pct >= 60 ? "positive" : champion.winrate_pct >= 50 ? "neutral" : "negative");
-    row.style.setProperty("--share-pct", (Number(champion.games) / Math.max(1, ...champions.map((entry) => Number(entry.games) || 0)) * 100) + "%");
-    root.append(fragment);
-  });
-}
 
-function appendProfileRoles(root, roles) {
-  roles = asArray(roles).filter(Boolean);
-  root.replaceChildren();
-  if (!roles.length) {
-    createEmpty(root, "common.noRoles");
-    return;
-  }
-  const maxGames = Math.max(1, ...roles.map((role) => Number(role.games) || 0));
-  roles.forEach((role) => {
-    const fragment = cloneTemplate("tpl-profile-role");
+  const maxGames = Math.max(1, ...rows.map((entry) => Number(entry.games) || 0));
+  rows.slice(0, limit).forEach((entry) => {
+    const fragment = cloneTemplate("tpl-profile-data-row");
     const row = fragment.firstElementChild;
-    const icon = field(row, "src");
-    const iconNode = Assets.role(role.role);
-    if (iconNode.tagName === "IMG") {
-      icon.src = iconNode.src;
-      icon.alt = role.role;
+    let name = "";
+    let details = "";
+    let icon = null;
+
+    if (kind === "champion") {
+      name = entry.champion_name || entry.champion;
+      details = entry.details ||
+        (number(entry.kda) + " " + t("common.kdaSuffix") +
+          " · " + number(entry.cs_per_min) + " " + t("common.csPerMin"));
+      icon = Assets.champion(entry.champion, patch);
+    } else if (kind === "role") {
+      name = roleLabel(entry.role);
+      details = number(entry.games) + " " + t("common.games");
+      icon = Assets.role(entry.role);
+    } else {
+      name = entry.alias || entry.riot_id || t("common.account");
+      details = number(entry.games) + " " + t("common.games");
+      icon = Assets.image(
+        "https://ddragon.leagueoflegends.com/cdn/" +
+          patchFor(patch) +
+          "/img/profileicon/" +
+          (Number(entry.profile_icon_id) || 29) +
+          ".png",
+        "profile-data-icon",
+        name,
+      );
     }
-    const roleNames = { TOP: "Top", JUNGLE: "Jungle", MIDDLE: "Mid", BOTTOM: "Bottom", UTILITY: "Support" };
-    setText(row, "role", roleNames[role.role] || role.role);
-    setText(row, "games", role.games + " " + t("common.games"));
-    setText(row, "winrate", percent(role.winrate_pct));
-    setText(row, "record", recordText(role.wins, role.losses));
-    field(row, "winrate").classList.add(role.winrate_pct >= 60 ? "positive" : role.winrate_pct >= 50 ? "neutral" : "negative");
-    row.style.setProperty("--share-pct", (Number(role.games) / maxGames * 100) + "%");
-    root.append(fragment);
-  });
-}
 
-function appendProfileTeammates(root, teammates, patch) {
-  teammates = asArray(teammates).filter((teammate) => teammate && Number(teammate.games) >= 2);
-  root.replaceChildren();
-  if (!teammates.length) {
-    createEmpty(root, "common.noTeammates");
-    return;
-  }
-  teammates.slice(0, 7).forEach((teammate) => {
-    const fragment = cloneTemplate("tpl-profile-teammate");
-    const row = fragment.firstElementChild;
-    setImage(
-      field(row, "src"),
-      "https://ddragon.leagueoflegends.com/cdn/" +
-        patchFor(patch) +
-        "/img/profileicon/" +
-        (Number(teammate.profile_icon_id) || 29) +
-        ".png",
-      "",
+    setAssetImage(field(row, "src"), icon);
+    setText(row, "name", name);
+    setText(row, "details", details);
+    setText(row, "winrate", percent(entry.winrate_pct));
+    setText(row, "record", recordText(entry.wins, entry.losses));
+    const rate = field(row, "winrate");
+    rate.classList.add(
+      entry.winrate_pct >= 60 ? "positive" : entry.winrate_pct >= 50 ? "neutral" : "negative",
     );
-    setText(row, "name", teammate.alias || teammate.riot_id || t("common.account"));
-    setText(row, "games", teammate.games + " " + t("common.games"));
-    field(row, "winrate").textContent = percent(teammate.winrate_pct);
-    setText(row, "winsLosses", recordText(teammate.wins, teammate.losses));
-    field(row, "winrate").classList.add(teammate.winrate_pct >= 60 ? "positive" : teammate.winrate_pct >= 50 ? "neutral" : "negative");
+    setWidth(field(row, "bar"), (Number(entry.games) / maxGames) * 100);
     root.append(fragment);
   });
 }
@@ -1395,7 +1509,7 @@ function appendUtility(root, matches) {
   const total = (key) => matches.reduce((sum, match) => sum + (Number(match[key]) || 0), 0);
   const values = definitions.map(([, key]) => total(key));
   const max = Math.max(1, ...values);
-  definitions.forEach(([label, key, icon], index) => {
+  definitions.forEach(([label, key, icon]) => {
     const value = values[index];
     const fragment = cloneTemplate("tpl-profile-utility");
     const row = fragment.firstElementChild;
@@ -1404,12 +1518,6 @@ function appendUtility(root, matches) {
     setText(row, "value", number(value));
     setText(row, "average", formatAverage(value / matches.length) + " / " + t("stats.partida"));
     setWidth(field(row, "bar"), (value / max) * 100);
-    const progress = field(row, "bar");
-    if (progress) {
-      progress.style.background = index >= 2
-        ? "rgba(16, 185, 129, 0.16)"
-        : "rgba(0, 212, 255, 0.16)";
-    }
     root.append(fragment);
   });
   const totalVision = values[3];
@@ -1631,8 +1739,7 @@ function renderParticipant(participant, match, maxDamage, rank) {
     ["secondaryStyle", secondaryStyle],
   ].forEach(([name, asset]) => {
     const image = field(row, name);
-    setImage(image, asset.src, asset.alt);
-    if (image && asset.title) image.title = asset.title;
+    setAssetImage(image, asset);
   });
   const items = asArray(participant.final_items);
   for (let index = 0; index < 7; index += 1) {
@@ -1775,12 +1882,29 @@ function renderProfileSummary(profile) {
   const streakNode = field(root, "streak");
   streakNode.classList.toggle("positive", streakNode.textContent.startsWith(t("common.winShort")));
   streakNode.classList.toggle("negative", streakNode.textContent.startsWith(t("common.lossShort")));
-  appendProfileChampions($('[data-list="champions"]', root), profile.champions, patch);
-  appendProfileRoles($('[data-list="roles"]', root), profile.roles);
-  appendProfileTeammates(
+  appendProfileRows(
+    $('[data-list="champions"]', root),
+    profile.champions,
+    "champion",
+    patch,
+    "common.noChampions",
+    5,
+  );
+  appendProfileRows(
+    $('[data-list="roles"]', root),
+    profile.roles,
+    "role",
+    patch,
+    "common.noRoles",
+    5,
+  );
+  appendProfileRows(
     $('[data-list="teammates"]', root),
     asArray(profile.played_with).length ? profile.played_with : profile.duos,
+    "teammate",
     patch,
+    "common.noTeammates",
+    7,
   );
   appendUtility($('[data-list="utility"]', root), matches);
   setText(root, "utilityGames", matches.length + " " + t("profile.utilityGames"));
@@ -1892,13 +2016,19 @@ function renderDuosTab(profile) {
   const host = $("#player-profile-content");
   host.replaceChildren(fragment);
   const duoRows = asArray(profile.duos).filter(Boolean);
+  const observedRows = asArray(profile.played_with).filter(Boolean);
+  const useObservedRows = !duoRows.length && observedRows.length > 0;
+  const visibleDuoRows = useObservedRows ? observedRows : duoRows;
   const teamRows = asArray(profile.teams_of_five).filter(Boolean);
   const search = $("#duos-search", host);
+  if (useObservedRows) {
+    setText(host, "duosTitle", t("profile.teammatesObserved"));
+  }
 
   function render() {
     const query = search.value.trim().toLocaleLowerCase("es");
-    const filteredDuos = duoRows.filter((entry) =>
-      String(entry.alias || "")
+    const filteredDuos = visibleDuoRows.filter((entry) =>
+      String(entry.alias || entry.riot_id || "")
         .toLocaleLowerCase("es")
         .includes(query),
     );
@@ -1914,11 +2044,15 @@ function renderDuosTab(profile) {
     filteredDuos.forEach((entry) => {
       const row = cloneTemplate("tpl-duo-row");
       const tr = row.firstElementChild;
-      setText(tr, "alias", entry.alias);
-      setText(tr, "games", entry.games);
-      setText(tr, "record", entry.wins + "-" + entry.losses);
+      setText(tr, "alias", entry.alias || entry.riot_id || t("common.account"));
+      setText(tr, "games", number(entry.games));
+      setText(tr, "record", recordText(entry.wins, entry.losses));
       appendRate(field(tr, "rate"), entry.winrate_pct);
-      setText(tr, "wilson", percent(entry.wilson_min_95_pct));
+      setText(
+        tr,
+        "wilson",
+        entry.wilson_min_95_pct == null ? "—" : percent(entry.wilson_min_95_pct),
+      );
       duos.append(row);
     });
 
@@ -1990,6 +2124,8 @@ async function enrichItems(items, patch) {
       ...source,
       id,
       name: source.name || raw.name || "—",
+      description: source.description || raw.description || raw.plaintext || "",
+      stats: Object.keys(source.stats || {}).length ? source.stats : raw.stats || {},
       gold_total: Number(source.gold_total) || Number(gold.total) || 0,
       is_trinket: Boolean(isTrinket),
       is_completed: Boolean(isCompleted),
@@ -2041,10 +2177,10 @@ async function renderItemsTab(profile) {
       const asset = Assets.item(
         item.id,
         patch,
-        { name: item.name, gold_total: item.gold_total },
+        item,
         "item-large",
       );
-      if (asset.tagName === "IMG") setImage(field(row, "src"), asset.src, asset.alt);
+      if (asset.tagName === "IMG") setAssetImage(field(row, "src"), asset);
       else field(row, "src").classList.add("item-empty");
       setText(row, "name", item.name);
       const category = item.is_trinket
@@ -2204,6 +2340,7 @@ async function prepareMatchCatalog(match) {
         id: Number(id),
         name: current.name || raw.name,
         description: current.description || raw.description || raw.plaintext || "",
+        stats: Object.keys(current.stats || {}).length ? current.stats : raw.stats || {},
         gold_total: Number(current.gold_total) || Number(raw.gold?.total) || 0,
         is_completed:
           current.is_completed ?? (!raw.into?.length || Number(raw.gold?.total) >= 2000),
@@ -2366,7 +2503,7 @@ function renderRanking() {
     number(rows.reduce((sum, entry) => sum + (Number(entry.wins) || 0), 0)),
   );
   setText(summary, "order", $("#ranking-sort").selectedOptions[0].textContent);
-  fillDistribution($("#ranking-roles"), asArray(rankingData.roles), "role");
+  fillDistribution($("#ranking-roles"), asArray(rankingData.roles));
 }
 
 async function leaderboards() {
