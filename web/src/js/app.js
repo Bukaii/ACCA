@@ -764,6 +764,7 @@ async function renderOverview() {
 
 let directory = [];
 let activeProfile = null;
+let activeProfileAlias = null;
 let activeTab = "summary";
 let groupAverages = {};
 
@@ -937,6 +938,7 @@ function selectPlayer(alias, push = true) {
     return;
   }
   activeProfile = entry.profile;
+  activeProfileAlias = alias;
   $("#player-directory-view").hidden = true;
   $("#player-profile-view").hidden = false;
   setProfileHeader(alias, activeProfile);
@@ -1215,7 +1217,7 @@ function appendMatchSummary(match, profileMode = false) {
     scoreRing.style.strokeDashoffset = String(circumference * (1 - score / 100));
     scoreRing.style.stroke = score >= 80 ? "#F59E0B" : score >= 60 ? "#00D4FF" : "#6B7280";
   }
-  row.classList.toggle("is-active-player", Boolean(activeProfile?.player?.alias && primary.alias === activeProfile.player.alias));
+  row.classList.toggle("is-active-player", Boolean(activeProfileAlias && primary.alias === activeProfileAlias));
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -1238,7 +1240,7 @@ function participantScore(participant) {
 function renderParticipant(participant, match, maxDamage, rank) {
   const fragment = cloneTemplate("tpl-participant-row");
   const row = fragment.firstElementChild;
-  row.classList.toggle("is-active-player", Boolean(activeProfile?.player?.alias && participant.alias === activeProfile.player.alias));
+  row.classList.toggle("is-active-player", Boolean(activeProfileAlias && participant.alias === activeProfileAlias));
   const patch = match.patch || "16.1";
   setText(row, "rank", rank);
   const rankNode = field(row, "rank");
@@ -1934,6 +1936,7 @@ function bindPageInteractions() {
   });
   $("#player-directory-back")?.addEventListener("click", () => {
     activeProfile = null;
+    activeProfileAlias = null;
     $("#player-profile-view").hidden = true;
     $("#player-directory-view").hidden = false;
     const url = new URL(location.href);
