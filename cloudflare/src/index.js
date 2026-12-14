@@ -93,6 +93,10 @@ async function saveSummonerProfile(env, account, platform) {
     profile_updated_at: new Date().toISOString()
   };
   if (profile) Object.assign(values, profile);
+  else if (account.platform_region !== platform) {
+    values.profile_icon_id = null;
+    values.summoner_level = null;
+  }
   await supa(env,
     "/rest/v1/acca_player_accounts?puuid=eq." + encodeURIComponent(account.puuid),
     {
@@ -223,8 +227,10 @@ async function registerPlayer(env,aliasInput,riotInput) {
   const ids=[...new Set([...(existing?.riot_ids||[]),...(existing?.riot_id?[existing.riot_id]:[]),canonical])];
   const platform = existing?.platform_region || "LA2";
   let profile = null;
+  let profileChecked = false;
   try {
     profile = await riotSummonerProfile(env, platform, account.puuid);
+    profileChecked = true;
   } catch (error) {
     console.warn("Riot summoner profile lookup failed", platform, error.status || "network");
   }
@@ -232,15 +238,20 @@ async function registerPlayer(env,aliasInput,riotInput) {
     puuid:account.puuid,alias_key:aliasKey,riot_id:canonical,riot_ids:ids,
     updated_at:new Date().toISOString()
   };
-  Object.assign(accountValues, {
-    platform_region:platform,
-    profile_updated_at:new Date().toISOString()
-  });
-  if (profile) {
+  if (profileChecked) {
     Object.assign(accountValues, {
-      profile_icon_id:profile.profile_icon_id,
-      summoner_level:profile.summoner_level
+      platform_region:platform,
+      profile_updated_at:new Date().toISOString()
     });
+    if (profile) {
+      Object.assign(accountValues, {
+        profile_icon_id:profile.profile_icon_id,
+        summoner_level:profile.summoner_level
+      });
+    } else if (existing?.platform_region !== platform) {
+      accountValues.profile_icon_id = null;
+      accountValues.summoner_level = null;
+    }
   }
   await supa(env,"/rest/v1/acca_player_accounts?on_conflict=puuid",{
     method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
