@@ -45,7 +45,7 @@
           <div class="section-heading">
             <div><p class="eyebrow" data-i18n="overview.performance">PERFORMANCE</p><h2 data-i18n="overview.timeline">Rendimiento cronológico</h2></div>
           </div>
-          <div class="panel panel-body"><canvas id="overview-timeline" class="chart-area" aria-label="Rendimiento cronológico"></canvas></div>
+          <div class="panel panel-body"><canvas id="overview-timeline" class="chart-area" aria-label="Rendimiento cronológico"></canvas><p id="overview-timeline-empty" class="empty-inline" hidden data-i18n="common.noMatches">No hay partidas para mostrar.</p></div>
         </section>
         <section class="content-section">
           <div class="section-heading">
@@ -79,5 +79,6 @@
   <template id="tpl-distribution-row">
     <div class="role-row"><span class="role-row-label" data-field="label"></span><span class="bar-track"><i data-field="bar"></i></span><b data-field="value"></b></div>
   </template>
+  <template id="tpl-empty-inline"><p class="empty-inline" data-i18n="common.empty">Sin observaciones oficiales.</p></template>
 </body>
 </html>
