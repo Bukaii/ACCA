@@ -1,7 +1,28 @@
 import { renderTimeline, renderRadar } from "./charts.js";
 
-const TEST_MODE = new URLSearchParams(location.search).get("test") === "1";
-const DATA_ROOT = TEST_MODE ? "./data/web-test" : "./data/web";
+function resolveTestMode() {
+  const url = new URL(location.href);
+  let enabled = url.searchParams.get("test") === "1";
+
+  try {
+    if (url.searchParams.has("test")) {
+      sessionStorage.setItem("acca-test-mode", enabled ? "1" : "0");
+    } else if (sessionStorage.getItem("acca-test-mode") === "1") {
+      enabled = true;
+      url.searchParams.set("test", "1");
+      history.replaceState(history.state, "", url);
+    }
+  } catch {}
+
+  document.body.dataset.testMode = String(enabled);
+  return enabled;
+}
+
+const TEST_MODE = resolveTestMode();
+const DATA_ROOT = new URL(
+  "../../data/" + (TEST_MODE ? "web-test" : "web") + "/",
+  import.meta.url,
+);
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const t = (key) => translations[key] || key;
@@ -212,6 +233,22 @@ function applyTranslations(root = document) {
   });
 }
 
+function decorateInternalLinks(root = document) {
+  const anchors = [];
+  if (root instanceof Element && root.matches("a[href]")) anchors.push(root);
+  anchors.push(...root.querySelectorAll("a[href]"));
+
+  anchors.forEach((anchor) => {
+    const url = new URL(anchor.getAttribute("href"), location.href);
+    if (url.origin !== location.origin) return;
+
+    if (TEST_MODE) url.searchParams.set("test", "1");
+    else url.searchParams.delete("test");
+
+    anchor.setAttribute("href", url.pathname + url.search + url.hash);
+  });
+}
+
 function cloneTemplate(id) {
   const template = document.getElementById(id);
   if (!template) {
@@ -219,6 +256,7 @@ function cloneTemplate(id) {
   }
   const fragment = template.content.cloneNode(true);
   applyTranslations(fragment);
+  decorateInternalLinks(fragment);
   return fragment;
 }
 
@@ -430,12 +468,12 @@ const Assets = (() => {
   }
 
   function setRunes(data) {
-    const styles = data || [];
+    const styles = asArray(data);
     runeCatalog = {
       styles,
       keystones: new Map(
-        styles.flatMap((entry) =>
-          (entry.slots?.[0]?.runes || []).map((runeData) => [Number(runeData.id), runeData]),
+        styles.filter(Boolean).flatMap((entry) =>
+          asArray(entry.slots?.[0]?.runes).filter(Boolean).map((runeData) => [Number(runeData.id), runeData]),
         ),
       ),
     };
@@ -444,10 +482,15 @@ const Assets = (() => {
   return { champion, item, spell, rune, style, role, objective, setRunes, image, emptySlot };
 })();
 
-async function load(path) {
-  const response = await fetch(DATA_ROOT + "/" + path, { cache: "no-cache" });
+async function load(path, fallback = {}) {
+  const response = await fetch(new URL(path, DATA_ROOT), { cache: "no-cache" });
   if (!response.ok) throw new Error(path + " (" + response.status + ")");
-  return response.json();
+  const data = await response.json();
+  return data ?? fallback;
+}
+
+function asArray(value) {
+  return Array.isArray(value) ? value : [];
 }
 
 async function cachedJson(url, key) {
@@ -517,13 +560,16 @@ function recordText(wins, losses) {
 }
 
 function primaryRole(roles = []) {
-  return [...roles].sort((a, b) => (b.games || 0) - (a.games || 0))[0]?.role || "—";
+  return asArray(roles)
+    .filter(Boolean)
+    .sort((a, b) => (b.games || 0) - (a.games || 0))[0]?.role || "—";
 }
 
 function fillDistribution(root, rows, key) {
   if (!root) return;
   root.replaceChildren();
-  if (!rows?.length) {
+  rows = asArray(rows).filter(Boolean);
+  if (!rows.length) {
     createEmpty(root, "common.empty");
     return;
   }
@@ -547,9 +593,13 @@ function fillKpis(root, values) {
   });
 }
 
-async function overview() {
-  const data = await load("overview.json");
-  const leaderboards = await load("leaderboards.json");
+async function renderOverview() {
+  const [overview, leaderboardsData] = await Promise.all([
+    load("overview.json"),
+    load("leaderboards.json"),
+  ]);
+  const data = overview || {};
+  const leaderboards = leaderboardsData || {};
   const metrics = data.metrics || {};
   const averages = metrics.averages || {};
   $("#generated-at").textContent = data.generated_at ? date(data.generated_at) : "—";
@@ -562,14 +612,14 @@ async function overview() {
       number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists),
     ],
   ]);
-  const recentMatches = data.recent_matches || [];
+  const recentMatches = asArray(data.recent_matches).filter(Boolean);
   $("#overview-timeline-empty").hidden = recentMatches.length > 0;
   renderTimeline($("#overview-timeline"), recentMatches);
-  fillDistribution($("#role-distribution"), leaderboards.roles || [], "role");
-  fillDistribution($("#champion-distribution"), leaderboards.champions || [], "champion");
+  fillDistribution($("#role-distribution"), asArray(leaderboards.roles), "role");
+  fillDistribution($("#champion-distribution"), asArray(leaderboards.champions), "champion");
   const leaders = $("#overview-leaders");
   leaders.replaceChildren();
-  const featured = (leaderboards.players || [])
+  const featured = asArray(leaderboards.players)
     .slice()
     .sort((a, b) => Number(b.wilson_min_95_pct || 0) - Number(a.wilson_min_95_pct || 0))
     .slice(0, 5);
@@ -604,7 +654,7 @@ async function overview() {
   });
   const recent = $("#recent-matches");
   recent.replaceChildren();
-  const matches = data.recent_matches || [];
+  const matches = asArray(data.recent_matches).filter(Boolean);
   if (!matches.length) {
     createEmpty(recent, "common.noMatches");
   } else {
@@ -618,6 +668,7 @@ async function overview() {
         row,
         "players",
         (match.acca_players || [])
+          .filter(Boolean)
           .map((player) => player.alias)
           .filter(Boolean)
           .join(" · "),
@@ -652,10 +703,12 @@ function profileAvatar(profile, patch) {
 }
 
 function fillDirectoryCard(entry) {
-  const profile = entry.profile;
+  const profile = entry.profile || {};
+  const player = profile.player || {};
   const performance = profile.performance || {};
-  const roleName = primaryRole(profile.roles);
-  const patch = profile.matches?.[0]?.patch || "16.1";
+  const roles = asArray(profile.roles);
+  const roleName = primaryRole(roles);
+  const patch = asArray(profile.matches)[0]?.patch || "16.1";
   const fragment = cloneTemplate("tpl-directory-player");
   const card = fragment.firstElementChild;
   card.href = playerHref(entry.alias);
@@ -664,12 +717,12 @@ function fillDirectoryCard(entry) {
     "https://ddragon.leagueoflegends.com/cdn/" +
       patchFor(patch) +
       "/img/profileicon/" +
-      (Number(profile.player.profile_icon_id) || 29) +
+      (Number(player.profile_icon_id) || 29) +
       ".png",
     entry.alias,
   );
   setText(card, "alias", entry.alias);
-  setText(card, "riotIds", (profile.player.riot_ids || []).join(" · ") || "—");
+  setText(card, "riotIds", asArray(player.riot_ids).join(" · ") || "—");
   setText(card, "role", roleName);
   setText(card, "games", number(performance.games) + " " + t("common.games"));
   setText(card, "record", number(performance.wins) + " - " + number(performance.losses));
@@ -685,10 +738,11 @@ function filterDirectory() {
     .toLocaleLowerCase("es");
   const role = $("#directory-role")?.value || "";
   const rows = directory.filter((entry) => {
-    const player = entry.profile.player;
-    const haystack = [entry.alias, ...(player.riot_ids || [])].join(" ").toLocaleLowerCase("es");
+    const player = entry.profile?.player || {};
+    const haystack = [entry.alias, ...asArray(player.riot_ids)].join(" ").toLocaleLowerCase("es");
     return (
-      (!query || haystack.includes(query)) && (!role || primaryRole(entry.profile.roles) === role)
+      (!query || haystack.includes(query)) &&
+      (!role || primaryRole(asArray(entry.profile?.roles)) === role)
     );
   });
   $("#directory-count").textContent =
@@ -710,11 +764,12 @@ async function loadDirectory() {
   groupAverages = overviewData.metrics?.averages || {};
   await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
   directory = await Promise.all(
-    (leaderboards.registered_players || []).map(async (entry) => {
+    asArray(leaderboards.registered_players).map(async (entry) => {
+      if (!entry?.alias) return null;
       try {
         return {
           alias: entry.alias,
-          profile: await load("players/" + encodeURIComponent(entry.alias) + ".json"),
+          profile: (await load("players/" + encodeURIComponent(entry.alias) + ".json")) || {},
         };
       } catch {
         return null;
@@ -737,13 +792,14 @@ async function loadDirectory() {
 
 function setProfileHeader(alias, profile) {
   const performance = profile.performance || {};
-  const roles = profile.roles || [];
-  const patch = profile.matches?.[0]?.patch || "16.1";
+  const player = profile.player || {};
+  const roles = asArray(profile.roles);
+  const patch = asArray(profile.matches)[0]?.patch || "16.1";
   $("#player-name").textContent = alias;
   const avatar = profileAvatar(profile, patch);
   avatar.id = "player-avatar";
   $("#player-avatar").replaceWith(avatar);
-  $("#player-riot-id").textContent = (profile.player.riot_ids || []).join(" · ") || "—";
+  $("#player-riot-id").textContent = asArray(player.riot_ids).join(" · ") || "—";
   const tags = $("#player-tags");
   tags.replaceChildren();
   const role = Assets.role(primaryRole(roles));
@@ -805,6 +861,7 @@ function streakFor(matches) {
 }
 
 function appendProfileChampions(root, champions, patch) {
+  champions = asArray(champions).filter(Boolean);
   root.replaceChildren();
   if (!champions.length) {
     createEmpty(root, "common.noChampions");
@@ -842,6 +899,7 @@ function appendProfileChampions(root, champions, patch) {
 }
 
 function appendProfileRoles(root, roles) {
+  roles = asArray(roles).filter(Boolean);
   root.replaceChildren();
   if (!roles.length) {
     createEmpty(root, "common.noRoles");
@@ -867,6 +925,7 @@ function appendProfileRoles(root, roles) {
 }
 
 function appendProfileTeammates(root, teammates, patch) {
+  teammates = asArray(teammates).filter(Boolean);
   root.replaceChildren();
   if (!teammates.length) {
     createEmpty(root, "common.noTeammates");
@@ -894,6 +953,7 @@ function appendProfileTeammates(root, teammates, patch) {
 }
 
 function appendUtility(root, matches) {
+  matches = asArray(matches).filter(Boolean);
   root.replaceChildren();
   if (!matches.length) {
     createEmpty(root, "common.noMatches");
@@ -963,8 +1023,8 @@ function appendMatchSummary(root, match, profileMode = false) {
   const templateId = profileMode ? "tpl-profile-match" : "tpl-match-row";
   const fragment = cloneTemplate(templateId);
   const row = fragment.firstElementChild;
-  const participants = match.participants || [];
-  const own = participants.filter((participant) => participant.is_acca);
+  const participants = asArray(match.participants).filter(Boolean);
+  const own = participants.filter((participant) => participant?.is_acca);
   const primary =
     participants.find((participant) => participant.alias === match.preferred_alias) ||
     own[0] ||
@@ -977,10 +1037,16 @@ function appendMatchSummary(root, match, profileMode = false) {
   );
   const patch = match.patch || "16.1";
   const result = field(row, "result");
-  if (result) result.replaceWith(createBadge(match.result));
+  if (result) {
+    result.textContent = match.result || "—";
+    result.classList.toggle("is-win", match.result === "VICTORIA");
+    result.classList.toggle("is-loss", match.result === "DERROTA");
+  }
+  row.classList.toggle("is-win", match.result === "VICTORIA");
+  row.classList.toggle("is-loss", match.result === "DERROTA");
   setText(row, "duration", duration(match.duration_seconds));
   setText(row, "date", date(match.date_utc));
-  setText(row, "matchId", match.match_id);
+  row.title = match.match_id || "";
   setText(
     row,
     "combat",
@@ -993,11 +1059,14 @@ function appendMatchSummary(root, match, profileMode = false) {
       " " +
       t("common.kdaSuffix") +
       " · " +
-      number(primary.cs) +
-      " " +
-      t("common.cs"),
+      number(primary.cs_per_min) +
+      " CS/m",
   );
-  setText(row, "kp", number(primary.kill_participation_pct) + "% " + t("stats.kp"));
+  setText(
+    row,
+    "kp",
+    number(primary.kill_participation_pct) + "% KP",
+  );
   const champion = field(row, "champion");
   setImage(
     champion,
@@ -1020,9 +1089,12 @@ function appendMatchSummary(root, match, profileMode = false) {
   const build = field(row, "build");
   if (build) {
     build.replaceChildren();
-    (primary.final_items || [])
-      .slice(0, 7)
-      .forEach((id) => build.append(Assets.item(id, patch, match.item_catalog || {})));
+    const items = asArray(primary.final_items);
+    for (let index = 0; index < 7; index += 1) {
+      const asset = Assets.item(items[index], patch, match.item_catalog || {});
+      asset.dataset.itemSlot = String(index);
+      build.append(asset);
+    }
   }
   const versus = field(row, "rival");
   if (versus)
@@ -1031,6 +1103,28 @@ function appendMatchSummary(root, match, profileMode = false) {
       rival ? Assets.champion(rival.champion_name || rival.champion, patch).src : "",
       rival?.champion_name || "",
     );
+  const rivalRole = field(row, "rivalRole");
+  if (rivalRole) {
+    const rivalRoleAsset = Assets.role(rival?.role);
+    setImage(rivalRole, rivalRoleAsset.src, rival?.role || "");
+  }
+  const ranked = participants.slice().sort((a, b) => participantScore(b) - participantScore(a));
+  const primaryRank = Math.max(1, ranked.findIndex((participant) => participant === primary) + 1);
+  const winnerTeam = participants.find((participant) => participant.win === true)?.team_id;
+  const firstWinner = ranked.find((participant) => participant.team_id === winnerTeam);
+  const firstLoser = ranked.find((participant) => participant.team_id !== winnerTeam);
+  setText(row, "score", participantScore(primary));
+  setText(
+    row,
+    "scoreRank",
+    !ranked.length
+      ? "—"
+      : primary === firstWinner
+        ? "MVP"
+        : primary === firstLoser
+          ? "ACE"
+          : primaryRank + "th",
+  );
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -1061,16 +1155,6 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const champion = Assets.champion(participant.champion_name || participant.champion, patch);
   setImage(field(row, "champion"), champion.src, participant.champion_name || "");
   setText(row, "level", participant.champion_level || "—");
-  setImage(
-    field(row, "profileIcon"),
-    "https://ddragon.leagueoflegends.com/cdn/" +
-      patchFor(patch) +
-      "/img/profileicon/" +
-      (Number(participant.profile_icon_id) || 29) +
-      ".png",
-    "",
-  );
-  setText(row, "summonerLevel", participant.summoner_level || 0);
   const name = field(row, "name");
   if (participant.alias) {
     const link = document.createElement("a");
@@ -1083,16 +1167,17 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const roleIcon = Assets.role(participant.role);
   setImage(field(row, "roleIcon"), roleIcon.src, participant.role || "");
   setText(row, "riotId", participant.riot_id || t("common.account"));
-  const spells = participant.summoner_spells || [];
+  const spells = asArray(participant.summoner_spells);
   const runes = participant.runes || {};
   setImage(field(row, "spellOne"), Assets.spell(spells[0], patch).src);
   setImage(field(row, "spellTwo"), Assets.spell(spells[1], patch).src);
   setImage(field(row, "keystone"), Assets.rune(runes.keystone).src);
   setImage(field(row, "secondaryStyle"), Assets.style(runes.secondary_style).src);
-  const items = participant.final_items || [];
+  const items = asArray(participant.final_items);
   for (let index = 0; index < 7; index += 1) {
     const node =
       field(row, "item" + index) || row.querySelector('[data-item-slot="' + index + '"]');
+    if (!node) continue;
     const asset = Assets.item(items[index], patch, match.item_catalog || {});
     if (asset.tagName === "IMG") setImage(node, asset.src, asset.alt);
     else {
@@ -1123,17 +1208,13 @@ function renderParticipant(participant, match, maxDamage, rank) {
 
 function renderMatchDetail(match) {
   const fragment = cloneTemplate("tpl-match-detail");
-  const participants = match.participants || [];
+  const participants = asArray(match.participants);
   const ranked = participants.slice().sort((a, b) => participantScore(b) - participantScore(a));
   const winner = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winner);
   const firstLoser = ranked.find((participant) => participant.team_id !== winner);
   const ordinal = (index) =>
-    index === 1
-      ? "2" + t("common.ordinal")
-      : index === 2
-        ? "3" + t("common.ordinal")
-        : index + 1 + t("common.ordinal");
+    index === 1 ? "2nd" : index === 2 ? "3rd" : index + 1 + "th";
   const rankMap = new Map(
     ranked.map((participant, index) => [
       participant,
@@ -1146,8 +1227,9 @@ function renderMatchDetail(match) {
   );
   [100, 200].forEach((teamId) => {
     const team = fragment.querySelector('[data-team="' + teamId + '"]');
+    if (!team) return;
     const rows = participants
-      .filter((participant) => Number(participant.team_id) === teamId)
+      .filter((participant) => participant && Number(participant.team_id) === teamId)
       .sort(
         (a, b) =>
           ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"].indexOf(a.role) -
@@ -1187,7 +1269,8 @@ function renderProfileSummary(profile) {
   const root = fragment.firstElementChild;
   const performance = profile.performance || {};
   const averages = performance.averages || {};
-  const matches = (profile.matches || [])
+  const matches = asArray(profile.matches)
+    .filter(Boolean)
     .slice()
     .sort((a, b) => String(a.date_utc || "").localeCompare(String(b.date_utc || "")));
   const patch = matches[matches.length - 1]?.patch || "16.1";
@@ -1208,11 +1291,11 @@ function renderProfileSummary(profile) {
   setText(root, "cs", number(averages.cs_per_min));
   setText(root, "damage", number(averages.damage_per_min));
   setText(root, "streak", streakFor(matches));
-  appendProfileChampions($('[data-list="champions"]', root), profile.champions || [], patch);
-  appendProfileRoles($('[data-list="roles"]', root), profile.roles || []);
+  appendProfileChampions($('[data-list="champions"]', root), profile.champions, patch);
+  appendProfileRoles($('[data-list="roles"]', root), profile.roles);
   appendProfileTeammates(
     $('[data-list="teammates"]', root),
-    profile.played_with || profile.duos || [],
+    asArray(profile.played_with).length ? profile.played_with : profile.duos,
     patch,
   );
   appendUtility($('[data-list="utility"]', root), matches);
@@ -1241,7 +1324,7 @@ function renderProfileSummary(profile) {
       .slice(0, 10)
       .forEach((match) =>
         recentHistory.append(
-          appendMatchSummary({ ...match, preferred_alias: profile.player.alias }, true),
+          appendMatchSummary({ ...match, preferred_alias: profile.player?.alias }, true),
         ),
       );
   return fragment;
@@ -1285,7 +1368,7 @@ function renderChampionsTab(profile) {
   const root = fragment.firstElementChild;
   const host = $("#player-profile-content");
   host.replaceChildren(fragment);
-  const rows = profile.champions || [];
+  const rows = asArray(profile.champions).filter(Boolean);
   const body = $("#champion-table-body", host);
   const render = () => {
     body.replaceChildren();
@@ -1332,8 +1415,8 @@ function renderDuosTab(profile) {
   const fragment = cloneTemplate("tpl-duos-tab");
   const host = $("#player-profile-content");
   host.replaceChildren(fragment);
-  const duoRows = profile.duos || [];
-  const teamRows = profile.teams_of_five || [];
+  const duoRows = asArray(profile.duos).filter(Boolean);
+  const teamRows = asArray(profile.teams_of_five).filter(Boolean);
   const search = $("#duos-search", host);
 
   function render() {
@@ -1385,7 +1468,7 @@ function renderHistoryTab(profile) {
   host.replaceChildren(fragment);
   const list = $("#full-player-history", host);
   const search = $("#history-search", host);
-  const matches = (profile.matches || []).slice().reverse();
+  const matches = asArray(profile.matches).filter(Boolean).slice().reverse();
 
   function render() {
     const query = search.value.trim().toLocaleLowerCase("es");
@@ -1393,7 +1476,7 @@ function renderHistoryTab(profile) {
       [
         match.match_id,
         match.result,
-        ...(match.participants || []).flatMap((participant) => [
+        ...asArray(match.participants).filter(Boolean).flatMap((participant) => [
           participant.champion_name,
           participant.champion,
           participant.role,
@@ -1415,7 +1498,7 @@ function renderHistoryTab(profile) {
 
 async function enrichItems(items, patch) {
   const catalog = await loadItems(patch);
-  return (items || []).map((source) => {
+  return asArray(items).filter(Boolean).map((source) => {
     const id = Number(source.id ?? source.item) || 0;
     const raw = catalog[String(id)] || {};
     const gold = raw.gold || {};
@@ -1448,7 +1531,7 @@ async function renderItemsTab(profile) {
   const host = $("#player-profile-content");
   host.replaceChildren(fragment);
   const patch = profile.matches?.[0]?.patch || "16.1";
-  const items = await enrichItems(profile.items || [], patch);
+  const items = await enrichItems(asArray(profile.items).filter(Boolean), patch);
   const list = $("#player-items-list", host);
   const search = $("#item-search", host);
   const sort = $("#item-sort", host);
@@ -1525,11 +1608,12 @@ function renderProfileTab(tab) {
   if (tab === "summary") {
     const fragment = renderProfileSummary(activeProfile);
     $("#player-profile-content").replaceChildren(fragment);
-    const matches = activeProfile.matches || [];
+    const matches = asArray(activeProfile.matches);
     $("#profile-performance-empty").hidden = matches.length > 0;
-    $("#profile-radar-empty").hidden = Boolean(activeProfile.radar?.length);
+    const radar = asArray(activeProfile.radar);
+    $("#profile-radar-empty").hidden = Boolean(radar.length);
     renderTimeline($("#profile-performance-chart"), matches);
-    renderRadar($("#profile-radar"), activeProfile.radar || [], groupAverages, [
+    renderRadar($("#profile-radar"), radar, groupAverages, [
       t("stats.kda"),
       t("common.csPerMin"),
       t("stats.goldPerMin"),
@@ -1587,17 +1671,19 @@ function filterMatches() {
   const role = $("#match-role").value;
   const rows = allMatches.filter(
     (match) =>
+      match &&
       (!result || match.result === result) &&
-      (!role || (match.participants || []).some((participant) => participant.role === role)) &&
+      (!role || asArray(match.participants).some((participant) => participant?.role === role)) &&
       (!query ||
         [
           match.match_id,
-          ...(match.participants || []).flatMap((participant) => [
-            participant.alias,
-            participant.champion,
-            participant.role,
+          ...asArray(match.participants).flatMap((participant) => [
+            participant?.alias,
+            participant?.champion,
+            participant?.role,
           ]),
         ]
+          .filter(Boolean)
           .join(" ")
           .toLocaleLowerCase("es")
           .includes(query)),
@@ -1612,8 +1698,8 @@ function filterMatches() {
 async function prepareMatchCatalog(match) {
   const catalog = await loadItems(match.patch);
   match.item_catalog = match.item_catalog || {};
-  (match.participants || []).forEach((participant) => {
-    (participant.final_items || []).forEach((id) => {
+  asArray(match.participants).filter(Boolean).forEach((participant) => {
+    asArray(participant.final_items).forEach((id) => {
       const raw = catalog[String(Number(id) || 0)];
       if (!raw || !Number(id)) return;
       const key = String(id);
@@ -1633,7 +1719,7 @@ async function prepareMatchCatalog(match) {
 
 async function matches() {
   const data = await load("matches.json");
-  allMatches = data.matches || [];
+  allMatches = asArray(data.matches).filter(Boolean);
   await loadRunes(allMatches[0]?.patch || "16.1");
   await Promise.all(allMatches.map(prepareMatchCatalog));
   $("#matches-count").textContent = allMatches.length + " " + t("common.games");
@@ -1662,7 +1748,8 @@ function renderRanking() {
     rankingTab === "players" ? "alias" : rankingTab === "champions" ? "champion" : "aliases";
   const sort = $("#ranking-sort").value;
   const query = $("#dashboard-search").value.toLocaleLowerCase("es");
-  const rows = (rankingData[rankingTab] || [])
+  const rows = asArray(rankingData[rankingTab])
+    .filter(Boolean)
     .filter((entry) => {
       const value = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
       return (
@@ -1723,11 +1810,16 @@ function renderRanking() {
   );
   setText(summary, "wins", number(rows.reduce((sum, entry) => sum + (Number(entry.wins) || 0), 0)));
   setText(summary, "order", $("#ranking-sort").selectedOptions[0].textContent);
-  fillDistribution($("#ranking-roles"), rankingData.roles || [], "role");
+  fillDistribution($("#ranking-roles"), asArray(rankingData.roles), "role");
 }
 
 async function leaderboards() {
-  rankingData = await load("leaderboards.json");
+  rankingData = (await load("leaderboards.json")) || {};
+  ["players", "registered_players", "champions", "roles", "duos", "teams_of_five", "items"].forEach(
+    (key) => {
+      rankingData[key] = asArray(rankingData[key]);
+    },
+  );
   $$("[data-ranking]").forEach((button) =>
     button.addEventListener("click", () => {
       rankingTab = button.dataset.ranking;
@@ -1741,20 +1833,19 @@ async function leaderboards() {
 
 function enableTestMode() {
   if (!TEST_MODE) return;
-  const banner = cloneTemplate("tpl-test-mode");
-  $(".page-shell").prepend(banner);
-  $$(".site-header nav a, .site-header .brand").forEach((anchor) => {
-    const url = new URL(anchor.href);
-    url.searchParams.set("test", "1");
-    anchor.href = url.href;
-  });
+  if (!$(".test-mode-banner")) {
+    const banner = cloneTemplate("tpl-test-mode");
+    $(".page-shell")?.prepend(banner);
+  }
+  decorateInternalLinks();
 }
 
 async function init() {
   applyTranslations();
+  decorateInternalLinks();
   enableTestMode();
   const page = document.body.dataset.page;
-  if (page === "overview") await overview();
+  if (page === "overview") await renderOverview();
   if (page === "players") await players();
   if (page === "matches") await matches();
   if (page === "leaderboards") await leaderboards();

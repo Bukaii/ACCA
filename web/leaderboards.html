@@ -37,8 +37,8 @@
         />
       </label>
     </header>
-    <main class="page-shell">
-      <section class="page-heading">
+    <main class="page-shell ranking-page-shell">
+      <section class="page-heading ranking-page-heading">
         <div>
           <p class="eyebrow" data-i18n="rankings.eyebrow">ACCA / CLASIFICACIONES</p>
           <h1 data-i18n="nav.rankings">Rankings</h1>
@@ -48,63 +48,65 @@
         </div>
         <strong id="ranking-total" class="heading-stat"> 0 </strong>
       </section>
-      <div class="ranking-controls">
-        <nav class="tabs ranking-tabs" role="tablist" aria-label="Categorías de ranking">
-          <button class="tab" data-ranking="players" aria-selected="true" data-i18n="nav.players">
-            Jugadores
-          </button>
-          <button
-            class="tab"
-            data-ranking="champions"
-            aria-selected="false"
-            data-i18n="tabs.champions"
-          >
-            Campeones
-          </button>
-          <button class="tab" data-ranking="duos" aria-selected="false" data-i18n="tabs.duos">
-            Dúos
-          </button>
-          <button
-            class="tab"
-            data-ranking="teams_of_five"
-            aria-selected="false"
-            data-i18n="rankings.teamsOfFive"
-          >
-            Equipos de 5
-          </button>
-        </nav>
-        <label class="sort-box">
-          <span data-i18n="common.sortBy"> Ordenar por </span>
-          <select id="ranking-sort" class="field">
-            <option value="wilson_min_95_pct">Wilson 95%</option>
-            <option value="winrate_pct">Winrate %</option>
-            <option value="kda">KDA</option>
-            <option value="games" data-i18n="stats.games">Partidas</option>
-          </select>
-        </label>
-      </div>
       <div class="dashboard-grid ranking-grid">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 id="ranking-title" data-i18n="nav.players">Jugadores</h2>
-            <span id="ranking-sample" class="meta"> — </span>
+        <section class="ranking-main-column">
+          <div class="ranking-controls">
+            <nav class="tabs ranking-tabs" role="tablist" aria-label="Categorías de ranking">
+              <button class="tab" data-ranking="players" aria-selected="true" data-i18n="nav.players">
+                Jugadores
+              </button>
+              <button
+                class="tab"
+                data-ranking="champions"
+                aria-selected="false"
+                data-i18n="tabs.champions"
+              >
+                Campeones
+              </button>
+              <button class="tab" data-ranking="duos" aria-selected="false" data-i18n="tabs.duos">
+                Dúos
+              </button>
+              <button
+                class="tab"
+                data-ranking="teams_of_five"
+                aria-selected="false"
+                data-i18n="rankings.teamsOfFive"
+              >
+                Equipos de 5
+              </button>
+            </nav>
+            <label class="sort-box">
+              <span data-i18n="common.sortBy"> Ordenar por </span>
+              <select id="ranking-sort" class="field">
+                <option value="wilson_min_95_pct">Wilson 95%</option>
+                <option value="winrate_pct">Winrate %</option>
+                <option value="kda">KDA</option>
+                <option value="games" data-i18n="stats.games">Partidas</option>
+              </select>
+            </label>
           </div>
-          <div id="leaderboards" class="table-wrap">
-            <table>
-              <thead id="ranking-head">
-                <tr>
-                  <th>#</th>
-                  <th data-i18n="rankings.entity">Jugador / entidad</th>
-                  <th data-i18n="stats.games">Partidas</th>
-                  <th data-i18n="stats.record">W-L</th>
-                  <th>KDA</th>
-                  <th data-i18n="stats.winrate">Winrate</th>
-                  <th data-i18n="stats.wilson">Wilson 95%</th>
-                </tr>
-              </thead>
-              <tbody id="ranking-body"></tbody>
-            </table>
-          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 id="ranking-title" data-i18n="nav.players">Jugadores</h2>
+              <span id="ranking-sample" class="meta"> — </span>
+            </div>
+            <div id="leaderboards" class="table-wrap">
+              <table>
+                <thead id="ranking-head">
+                  <tr>
+                    <th>#</th>
+                    <th data-i18n="rankings.entity">Jugador / entidad</th>
+                    <th data-i18n="stats.games">Partidas</th>
+                    <th data-i18n="stats.record">W-L</th>
+                    <th>KDA</th>
+                    <th data-i18n="stats.winrate">Winrate</th>
+                    <th data-i18n="stats.wilson">Wilson 95%</th>
+                  </tr>
+                </thead>
+                <tbody id="ranking-body"></tbody>
+              </table>
+            </div>
+          </section>
         </section>
         <aside class="side-column">
           <section class="panel">
