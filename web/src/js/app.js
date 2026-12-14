@@ -386,7 +386,8 @@ const Assets = (() => {
     21: "SummonerBarrier",
     32: "SummonerSnowball",
   };
-  let runeCatalog = { styles: [], keystones: new Map() };
+  let runeCatalog = { styles: [], runes: new Map() };
+  let spellCatalog = new Map();
 
   function plainDescription(value) {
     return String(value || "")
