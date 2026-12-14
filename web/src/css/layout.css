@@ -8,3 +8,5 @@
 #player-directory-back,.back-bar{margin-bottom:16px}
 .player-tabs,.tabs{margin-top:20px;margin-bottom:16px}
 @media(max-width:700px){.page-heading,.section-heading{margin-bottom:16px}.toolbar,.filters-bar,.directory-filters,.match-filters{margin-bottom:16px}.player-tabs,.tabs{margin-top:16px;margin-bottom:14px}}
+
+#player-profile-content{width:100%;max-width:1200px;margin:0 auto;min-width:0}#player-profile-view{width:100%;min-width:0}
