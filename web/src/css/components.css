@@ -6628,3 +6628,19 @@ td {
   display: none;
 }
 
+
+/* Shared chart controls and inventory placeholders. */
+.chart-metric-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.participant-items .item-slot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  flex: 0 0 21px;
+}
