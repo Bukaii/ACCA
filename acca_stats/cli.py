@@ -118,14 +118,14 @@ def present(book, players_book, matches=None, participants=None, details=None):
         values = source_ws.get_all_values()
         if values:
             write_view(book, destination, values[0], values[1:])
-    visible = set(GENERAL) | {"CAMPEONES"} | set(friendly.values())
+    visible = set(GENERAL) | {"PARTIDAS_PENDIENTES", "CAMPEONES"} | set(friendly.values())
     style(book, visible)
     hide_legacy(book, visible)
     for ws in book.worksheets():
         if ws.title in visible and ws._properties.get("hidden", False):
             book.batch_update({"requests": [{"updateSheetProperties": {"properties": {"sheetId": ws.id, "hidden": False}, "fields": "hidden"}}]})
     # Display the most useful views first, keeping all technical tables intact.
-    ordered = ["REGISTRO", "RESUMEN", "PARTIDAS",
+    ordered = ["REGISTRO", "PARTIDAS_PENDIENTES", "RESUMEN", "PARTIDAS",
                "CAMPEONES", "EQUIPOS", "COMPOSICIONES", "OBJETOS"]
     book.batch_update({"requests": [
         {"updateSheetProperties": {
