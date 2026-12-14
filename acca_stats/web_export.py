@@ -189,12 +189,26 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             champion = str(participant.get("champion") or "")
             role = str(participant.get("role") or "UNKNOWN")
             detailed = all_by_alias.get(alias, {})
+            public_match_participants = [{
+                key: person.get(key) for key in (
+                    "alias", "riot_id", "is_acca", "team_id", "win", "champion_name",
+                    "champion_level", "role", "kills", "deaths", "assists", "kda",
+                    "kill_participation_pct", "cs", "cs_per_min", "gold_earned",
+                    "damage_to_champions", "damage_per_min", "damage_taken",
+                    "vision_score", "vision_per_min", "wards_placed", "wards_killed",
+                    "control_wards", "final_items", "summoner_spells", "runes"
+                ) if key in person
+            } for person in all_participants]
             row = {
                 "match_id": match_id, "date_utc": raw.get("date_utc"),
                 "result": result, "duration_seconds": duration, "patch": raw.get("patch"),
-                "item_catalog": raw.get("item_catalog") or {},
-                "champion": champion, "role": role, "duration_seconds": duration, **stats,
-                **{key: detailed[key] for key in ("champion_name", "champion_level", "team_id", "final_items", "summoner_spells", "runes", "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken", "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards") if key in detailed},
+                "item_catalog": {str(item_id): _item_metadata(item_id, catalog)
+                                 for item_id in {_int(v) for person in all_participants
+                                                  for v in (person.get("final_items") or []) if _int(v) > 0}},
+                "participants": public_match_participants,
+                "champion": champion, "champion_name": detailed.get("champion_name", champion),
+                "role": role, "duration_seconds": duration, **stats,
+                **{key: detailed[key] for key in ("champion_level", "team_id", "final_items", "summoner_spells", "runes", "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken", "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards") if key in detailed},
             }
             player_rows[alias].append(row)
             identity = identities.setdefault(alias, {
@@ -305,8 +319,25 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 )}
             } for row in rows],
             "champions": [
-                {"champion": name, **_record(len(values), sum(row["result"] == "VICTORIA" for row in values)),
-                 "kda": round(sum(row["kda"] for row in values) / len(values), 2)}
+                {
+                    "champion": name, "champion_name": name,
+                    **_record(len(values), sum(row["result"] == "VICTORIA" for row in values)),
+                    "kda": round(sum(_num(row.get("kda")) for row in values) / len(values), 2),
+                    "avg_kills": round(sum(_num(row.get("kills")) for row in values) / len(values), 2),
+                    "avg_deaths": round(sum(_num(row.get("deaths")) for row in values) / len(values), 2),
+                    "avg_assists": round(sum(_num(row.get("assists")) for row in values) / len(values), 2),
+                    "cs_per_min": round(sum(_num(row.get("cs_per_min")) for row in values) / len(values), 2),
+                    "gold_per_min": round(sum(_num(row.get("gold_per_min")) for row in values) / len(values), 2),
+                    "damage_per_min": round(sum(_num(row.get("damage_per_min")) for row in values) / len(values), 2),
+                    "kill_participation_pct": round(sum(_num(row.get("kill_participation_pct")) for row in values) / len(values), 2),
+                    "main_role": min(
+                        (role for role in {str(row.get("role") or "UNKNOWN") for row in values}
+                         if sum(str(row.get("role")) == role for row in values) == max(
+                             sum(str(row.get("role")) == candidate for row in values)
+                             for candidate in {str(row.get("role") or "UNKNOWN") for row in values}
+                         )), default="UNKNOWN"
+                    ),
+                }
                 for name, values in sorted(champion_groups.items())
             ],
             "roles": [

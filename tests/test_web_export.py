@@ -278,3 +278,28 @@ def test_match_json_exports_ten_participants_and_public_fields(tmp_path):
     serialized = json.dumps(exported, ensure_ascii=False)
     assert "private-puuid-" not in serialized
     assert '"puuid"' not in serialized
+
+
+def test_champion_analytics_and_player_history_include_public_match_roster(tmp_path):
+    match_data, timeline_data, registered = riot_archive()
+    document = build_match_document(match_data, timeline_data, registered)
+    build_web_data({"matches": [document]}, tmp_path)
+    player = read_json(tmp_path / "players" / "TestMember0.json")
+    champion = player["champions"][0]
+    required = {
+        "champion_name", "games", "wins", "losses", "winrate_pct",
+        "wilson_min_95_pct", "kda", "avg_kills", "avg_deaths",
+        "avg_assists", "cs_per_min", "gold_per_min", "damage_per_min",
+        "kill_participation_pct", "main_role",
+    }
+    assert required <= set(champion)
+    assert champion["games"] == 1
+    assert champion["main_role"] == "TOP"
+    history = player["matches"][0]
+    assert len(history["participants"]) == 10
+    assert len(history["participants"][0]["final_items"]) == 7
+    assert history["participants"][0]["summoner_spells"] == [4, 14]
+    assert history["participants"][0]["runes"]["keystone"] == 8005
+    serialized = json.dumps(player, ensure_ascii=False)
+    assert '"puuid"' not in serialized
+    assert "private-puuid-" not in serialized
