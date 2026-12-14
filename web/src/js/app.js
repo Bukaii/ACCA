@@ -470,7 +470,7 @@ const Assets = (() => {
     const node = image(
       "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/item/" + itemId + ".png",
       className,
-      label,
+      "",
     );
     return withGameTooltip(node, {
       kind: "item",
@@ -1841,7 +1841,6 @@ function renderParticipant(participant, match, maxDamage, rank) {
   rankNode.classList.toggle("ace", rank === "ACE");
   const champion = Assets.champion(participant.champion_name || participant.champion, patch);
   setImage(field(row, "champion"), champion.src, participant.champion_name || "");
-  setText(row, "level", participant.champion_level || "—");
   const name = field(row, "name");
   if (participant.alias) {
     const link = document.createElement("a");
