@@ -83,6 +83,7 @@ Objeto raíz:
 - `status: "EMPTY" | "READY"`
 - `matches_count: integer`: partidas oficiales incluidas.
 - `players_count: integer`: aliases con al menos una partida oficial.
+- `registered_players_count: integer`: total de aliases registrados, tengan o no partidas oficiales.
 - `metrics: Performance`: rendimiento agregado del equipo ACCA.
 - `recent_matches: Match[]`: hasta cinco partidas oficiales más recientes.
 
@@ -96,7 +97,8 @@ Objeto raíz:
 Un archivo por alias real, con el alias exacto codificado como nombre de archivo. No se crean perfiles de ejemplo.
 
 - `schema_version`, `generated_at`.
-- `player: { alias: string, riot_id: string | null }`. No publicar PUUID ni identificadores privados de cuenta.
+- `player: { alias: string, riot_id: string | null, riot_ids: string[] }`. Los Riot IDs son los nombres públicos vinculados al alias. No publicar PUUID ni identificadores privados de cuenta.
+- Se genera un perfil para cada fila de `acca_players`, aunque no tenga cuentas Riot vinculadas ni partidas oficiales. En ese caso, `performance` contiene contadores y promedios en cero, mientras que `radar`, historiales y distribuciones quedan vacíos.
 - `performance: Performance`.
 - `radar: { metric: string, value: number }[]`: promedios de KDA, participación en asesinatos, daño/min, oro/min, CS/min y visión/min. Son valores observados, no percentiles normalizados.
 - `time_series: { match_id, date_utc, result, kda, damage, gold, cs, vision }[]`: una observación por partida, en orden cronológico.
@@ -121,7 +123,8 @@ Cada participante público contiene `alias`, `riot_id`, `champion`, `role`, `kil
 ### 5.4 `leaderboards.json`
 
 Objeto raíz con `schema_version`, `generated_at` y:
-- `players[]`: `alias` + `Performance`.
+- `players[]`: `alias` + `Performance`, solo aliases con al menos una partida oficial (para rankings).
+- `registered_players[]`: `alias`, `riot_id`, `riot_ids[]` y `games`, para el selector y la lista de perfiles; incluye todos los aliases de `acca_players`.
 - `champions[]`: `champion` + registro de partidas.
 - `roles[]`: `role` + registro de partidas.
 - `duos[]`: `aliases: string[2]` + registro de partidas compartidas.
@@ -136,7 +139,7 @@ Los cuatro documentos globales deben existir y ser JSON válido aunque no haya p
 - `overview.json`: `status: "EMPTY"`, contadores en 0, `metrics.games/wins/losses` y porcentajes en 0, promedios en 0 y `recent_matches: []`.
 - `matches.json`: `count: 0`, `matches: []`.
 - `leaderboards.json`: todos los arrays vacíos.
-- No se crea ningún `players/<ALIAS>.json` sin partidas oficiales.
+- Se crea `players/<ALIAS>.json` para cada jugador registrado, incluso con cero partidas oficiales. No se crean perfiles ficticios; la fuente es el registro canónico `acca_players`.
 - La web debe comunicar “Todavía no hay partidas oficiales registradas” o un estado vacío equivalente. No debe mostrar datos de ejemplo ni confundir cero observaciones con 0 % de rendimiento medido.
 
 ## 7. Seguridad y publicación
