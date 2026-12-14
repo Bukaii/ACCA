@@ -1,3 +1,4 @@
+import { discordPublicKeyMatches, verified } from "./discord-signature.mjs";
 import {
   ACCA_COMMANDS,
   createDashboardResponse,
@@ -14,21 +15,6 @@ const ROUTES = { LA2: "americas", NA1: "americas", BR1: "americas", EUW1: "europ
 const PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
 const PLATFORM_REGIONS = new Set(Object.keys(ROUTES));
 const json = (body, status=200) => Response.json(body, {status});
-const hex = s => Uint8Array.from(s.match(/.{2}/g)||[], x=>parseInt(x,16));
-async function verified(request, body, key) {
-  const sig=request.headers.get("X-Signature-Ed25519"), ts=request.headers.get("X-Signature-Timestamp");
-  if (!sig || !ts || !/^[a-f0-9]{128}$/i.test(sig) || !/^[a-f0-9]{64}$/i.test(key||"")) return false;
-  try {
-    const publicKey=await crypto.subtle.importKey("raw",hex(key),{name:"Ed25519"},false,["verify"]);
-    return crypto.subtle.verify("Ed25519",publicKey,hex(sig),new TextEncoder().encode(ts+body));
-  } catch { return false; }
-}
-export function discordPublicKeyMatches(configuredKey, applicationKey) {
-  return /^[a-f0-9]{64}$/i.test(String(configuredKey || ""))
-    && /^[a-f0-9]{64}$/i.test(String(applicationKey || ""))
-    && configuredKey.toLowerCase() === applicationKey.toLowerCase();
-}
-
 export function validateAccaRoster(match,accounts) {
   const byPuuid=new Map(accounts.map(a=>[a.puuid,a.alias_key]));
   const teams=new Map([[100,new Set()],[200,new Set()]]);
