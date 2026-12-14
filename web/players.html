@@ -115,19 +115,38 @@
     </footer>
     <template id="tpl-directory-player">
       <a class="player-card" data-field="href">
-        <div class="player-card-top">
-          <span class="directory-avatar" data-field="avatarHost"><img class="identity-avatar" data-field="avatar" alt="" /><i data-field="level" hidden></i></span>
-          <span class="player-card-name">
-            <strong data-field="alias"> </strong>
-            <small data-field="riotIds"> </small>
-          </span>
+        <div class="player-card-header">
+          <div class="player-card-top">
+            <span class="directory-avatar" data-field="avatarHost"><img class="identity-avatar" data-field="avatar" alt="" /><i data-field="level" hidden></i></span>
+            <span class="player-card-name">
+              <strong data-field="alias"> </strong>
+              <small data-field="riotIds"> </small>
+            </span>
+          </div>
+          <div class="directory-role-line">
+            <span class="directory-role-badge">
+              <img data-field="roleIcon" alt="" />
+              <strong data-field="role"></strong>
+            </span>
+            <small data-field="games"></small>
+          </div>
         </div>
-        <div class="directory-role-line"><span class="directory-role-icon"><img data-field="roleIcon" alt="" /></span><strong data-field="role"></strong><small data-field="games"></small></div>
         <div class="directory-performance">
-          <span class="directory-record" data-field="record"></span>
-          <span class="directory-rate"><i><b data-field="rateBar"></b></i><strong data-field="winrate"></strong></span>
-          <span class="directory-kda" data-field="kda"></span>
-          <span class="wilson-pill" data-field="wilson"></span>
+          <div class="directory-metric">
+            <span data-i18n="stats.winrate">Winrate</span>
+            <strong data-field="winrate"></strong>
+            <small data-field="record"></small>
+          </div>
+          <div class="directory-metric">
+            <span data-i18n="stats.kda">KDA</span>
+            <strong data-field="kda"></strong>
+            <small data-field="kdaLine"></small>
+          </div>
+          <div class="directory-metric directory-wilson">
+            <span data-i18n="stats.wilson">Wilson 95%</span>
+            <strong data-field="wilson"></strong>
+            <i><b data-field="rateBar"></b></i>
+          </div>
         </div>
         <span class="directory-open" data-i18n="common.viewProfile">Ver perfil →</span>
       </a>
@@ -244,6 +263,7 @@
         <svg class="profile-utility-icon" data-icon="turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21h14M7 21l1-9h8l1 9M8 12l1-7h6l1 7M10 5V2h4v3"/></svg>
         <span class="profile-utility-label" data-field="label"> </span>
         <span class="profile-utility-value"><b data-field="value"> </b><small data-field="average"> </small></span>
+        <span class="profile-utility-track"><i data-field="bar"></i></span>
       </div>
     </template>
     <template id="tpl-items-tab">
@@ -289,10 +309,7 @@
         </div>
         <div class="items-table-header">
           <span data-i18n="items.object"> OBJETO </span>
-          <span data-i18n="items.gamesPurchases"> PARTIDAS / COMPRAS </span>
           <span data-i18n="items.winrateRecord"> WINRATE / W-L </span>
-          <span data-i18n="stats.wilson"> WILSON 95% </span>
-          <span data-i18n="stats.kda"> KDA </span>
         </div>
         <div id="player-items-list" class="item-analytics-list"></div>
       </section>
@@ -452,50 +469,48 @@
             <small data-field="meta"> </small>
           </div>
         </div>
-        <div class="item-games">
-          <b data-field="games"> </b>
-          <small data-field="purchases"> </small>
-        </div>
-        <div class="item-winrate">
-          <span class="rate-cell">
-            <span class="rate-track">
-              <i data-field="rateBar"> </i>
+        <div class="item-performance">
+          <div class="item-performance-top">
+            <span class="item-winrate-value">
+              <b class="rate-value" data-field="rate"> </b>
+              <small data-i18n="profile.winrateShort">WR</small>
             </span>
-            <b class="rate-value" data-field="rate"> </b>
-          </span>
-          <small data-field="record"> </small>
-        </div>
-        <span class="wilson-badge item-wilson" data-field="wilson"> </span>
-        <div class="item-kda">
-          <b data-field="kda"> </b>
-          <small data-i18n="stats.kda"> KDA </small>
+            <small data-field="record"> </small>
+          </div>
+          <span class="rate-track item-rate-track"><i data-field="rateBar"> </i></span>
+          <small class="item-activity"><span data-field="games"> </span><span> · </span><span data-field="purchases"> </span></small>
+          <small class="item-extra"><span data-i18n="stats.wilson">Wilson 95%</span> <b data-field="wilson"> </b><span> · </span><span data-i18n="stats.kda">KDA</span> <b data-field="kda"> </b></small>
         </div>
       </article>
     </template>
     <template id="tpl-profile-match">
       <details class="match-accordion">
         <summary class="match-summary">
-          <span class="match-context">
-            <b class="match-result" data-field="result"> </b>
-            <span class="match-context-meta"><b class="match-duration" data-field="duration"> </b><small data-field="date"> </small></span>
+          <span class="match-summary-main">
+            <span class="match-context">
+              <b class="match-result" data-field="result"> </b>
+              <span class="match-context-meta"><b class="match-duration" data-field="duration"> </b><small data-field="date"> </small></span>
+            </span>
+            <span class="match-combat">
+              <b class="match-kda-line" data-field="combat"><span data-field="kills"> </span><i class="match-kda-slash">/</i><i data-field="deaths"> </i><i class="match-kda-slash">/</i><span data-field="assists"> </span></b>
+              <small class="match-kda-ratio" data-field="kda"> </small>
+              <small class="match-stat-secondary"><span><b data-field="cs"> </b><em data-i18n="profile.metricCs">CS/m</em></span><span class="match-stat-divider">·</span><span><b data-field="kp"> </b><em data-i18n="stats.kp">KP</em></span></small>
+            </span>
+            <span class="match-summary-extras">
+              <span class="match-runes" data-field="runes"> </span>
+              <span class="match-build" data-field="build"> </span>
+              <span class="match-versus">
+                <span class="match-versus-portrait">
+                  <b class="match-versus-label">VS</b>
+                  <img data-field="rival" alt="" />
+                  <img class="match-role-icon" data-field="rivalRole" alt="" />
+                </span>
+              </span>
+            </span>
           </span>
           <span class="match-champion">
             <img class="champion-icon" data-field="champion" alt="" />
             <img class="match-role-icon" data-field="role" alt="" />
-          </span>
-          <span class="match-combat">
-            <b class="match-kda-line" data-field="combat"><span data-field="kills"> </span><i class="match-kda-slash">/</i><i data-field="deaths"> </i><i class="match-kda-slash">/</i><span data-field="assists"> </span></b>
-            <small class="match-kda-ratio" data-field="kda"> </small>
-            <small class="match-stat-secondary"><span><b data-field="cs"> </b><em data-i18n="profile.metricCs">CS/m</em></span><span class="match-stat-divider">·</span><span><b data-field="kp"> </b><em data-i18n="stats.kp">KP</em></span></small>
-          </span>
-          <span class="match-runes" data-field="runes"> </span>
-          <span class="match-build" data-field="build"> </span>
-          <span class="match-versus">
-            <span class="match-versus-portrait">
-              <b class="match-versus-label">VS</b>
-              <img data-field="rival" alt="" />
-              <img class="match-role-icon" data-field="rivalRole" alt="" />
-            </span>
           </span>
           <span class="match-score">
             <span class="match-score-text"><b data-field="score"> </b><small data-field="scoreRank"> </small></span>
@@ -622,7 +637,13 @@
           <div class="item-slot empty" data-item-slot="6" aria-hidden="true"></div>
         </span>
         <span class="participant-kda">
-          <b data-field="combat"> </b>
+          <b class="participant-kda-line">
+            <span class="kda-k" data-field="kills"> </span>
+            <span class="kda-sep">/</span>
+            <span class="kda-d" data-field="deaths"> </span>
+            <span class="kda-sep">/</span>
+            <span class="kda-a" data-field="assists"> </span>
+          </b>
           <small data-field="kda"> </small>
         </span>
         <span class="participant-cs">

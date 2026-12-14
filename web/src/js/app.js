@@ -1059,9 +1059,16 @@ function fillDirectoryCard(entry) {
   setText(card, "record", recordText(performance.wins, performance.losses));
   setText(card, "winrate", performance.games ? percent(performance.winrate_pct) : "—");
   setText(card, "wilson", performance.games ? percent(performance.wilson_min_95_pct) : "—");
-  setText(card, "kda", "KDA " + number(performance.averages?.kda));
+  setText(card, "kda", number(performance.averages?.kda));
+  setText(
+    card,
+    "kdaLine",
+    number(performance.averages?.kills) + "/" +
+      number(performance.averages?.deaths) + "/" +
+      number(performance.averages?.assists),
+  );
   field(card, "winrate")?.classList.add(winrateClass(performance.winrate_pct));
-  setWidth(field(card, "rateBar"), performance.games ? performance.winrate_pct : 0);
+  setWidth(field(card, "rateBar"), performance.games ? performance.wilson_min_95_pct : 0);
   field(card, "rateBar")?.classList.add(winrateClass(performance.winrate_pct));
   field(card, "kda")?.classList.add(
     Number(performance.averages?.kda) >= 4 ? "kda-elite" :
@@ -1379,7 +1386,13 @@ function appendUtility(root, matches) {
     setText(row, "label", t(label));
     setText(row, "value", number(value));
     setText(row, "average", formatAverage(value / matches.length) + " / " + t("stats.partida"));
-    row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
+    setWidth(field(row, "bar"), (value / max) * 100);
+    const progress = field(row, "bar");
+    if (progress) {
+      progress.style.background = index >= 2
+        ? "rgba(16, 185, 129, 0.16)"
+        : "rgba(0, 212, 255, 0.16)";
+    }
     root.append(fragment);
   });
   const totalVision = values[3];
@@ -1595,15 +1608,9 @@ function renderParticipant(participant, match, maxDamage, rank) {
     }, { once: true });
     node.replaceWith(asset);
   }
-  setText(
-    row,
-    "combat",
-    number(participant.kills) +
-      " / " +
-      number(participant.deaths) +
-      " / " +
-      number(participant.assists),
-  );
+  setText(row, "kills", number(participant.kills));
+  setText(row, "deaths", number(participant.deaths));
+  setText(row, "assists", number(participant.assists));
   setText(row, "kda", number(participant.kda) + " " + t("common.kdaSuffix"));
   setText(row, "kp", number(participant.kill_participation_pct) + "%");
   const utility = participant.role === "UTILITY";

@@ -7217,3 +7217,449 @@ td {
     grid-template-columns: 72px 40px minmax(86px, 1fr) 36px 96px 48px;
   }
 }
+
+
+/* Restore readable progress tracks without reintroducing nested row surfaces. */
+.profile-utility-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 9px;
+  padding: 9px 0;
+  background: transparent;
+}
+.profile-utility-label,
+.profile-utility-value {
+  position: relative;
+  z-index: 1;
+}
+.profile-utility-track {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.profile-utility-track i {
+  display: block;
+  width: var(--bar-width, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(0, 212, 255, 0.16);
+}
+.profile-utility-row[data-icon="destroyed"] .profile-utility-track i,
+.profile-utility-row[data-icon="score"] .profile-utility-track i,
+.profile-utility-row[data-icon="turret"] .profile-utility-track i {
+  background: rgba(16, 185, 129, 0.16);
+}
+.profile-utility-value {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+/* Three-column collapsed match summary: context, champion, score/ring. */
+.match-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px max-content;
+  align-items: center;
+  gap: 14px;
+  min-width: 0 !important;
+  padding: 12px 14px 12px 18px;
+}
+.match-summary-main {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+.match-context {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.match-context-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.match-combat {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.match-summary-extras {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.match-champion {
+  position: relative;
+  display: flex;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+}
+.match-champion .champion-icon {
+  width: 46px;
+  height: 46px;
+}
+.match-champion .match-role-icon {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid #111827;
+  border-radius: 50%;
+  background: #111827;
+}
+.match-score {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+.match-score-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 24px;
+  text-align: center;
+}
+.match-score-ring {
+  position: static;
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+}
+.match-kda-line [data-field="deaths"],
+.kda-d {
+  color: #EF4444;
+  font-weight: 700;
+}
+.match-kda-line .match-kda-slash,
+.kda-sep {
+  color: #6B7280;
+}
+.participant-kda-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 600 11px var(--font-mono);
+  white-space: nowrap;
+}
+.participant-kda-line .kda-k,
+.participant-kda-line .kda-a {
+  color: var(--text);
+}
+.participant-kda-line .kda-d {
+  color: #EF4444;
+  font-weight: 700;
+}
+
+/* Player directory cards use a stable header, metric grid and right-aligned footer. */
+.player-card {
+  gap: 10px;
+  padding: 14px;
+}
+.player-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.player-card-top {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.directory-avatar,
+.directory-avatar .identity-avatar,
+.directory-avatar .identity-avatar-fallback {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+.directory-avatar .identity-avatar {
+  object-fit: cover;
+}
+.directory-role-line {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 68px;
+  text-align: right;
+}
+.directory-role-line strong {
+  color: #E5E7EB;
+  font-size: 11px;
+  font-weight: 700;
+}
+.directory-role-line small {
+  color: #9CA3AF;
+  font-size: 10px;
+}
+.directory-performance {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.directory-metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.directory-metric > span {
+  color: #9CA3AF;
+  font-size: 9px;
+  font-weight: 600;
+}
+.directory-metric > strong {
+  color: #E5E7EB;
+  font: 700 13px var(--font-mono);
+  white-space: nowrap;
+}
+.directory-metric > small {
+  color: #9CA3AF;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.directory-metric .positive {
+  color: #10B981;
+}
+.directory-wilson > i {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.directory-wilson > i b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(0, 212, 255, 0.24);
+}
+.player-card .directory-open {
+  align-self: flex-end;
+  text-align: right;
+  color: #38BDF8;
+  font-weight: 600;
+}
+
+/* Item analytics stay on two balanced columns with a compact performance stack. */
+.items-table-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 0.8fr);
+  gap: 12px;
+}
+.items-table-header > span:last-child {
+  text-align: right;
+}
+.item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.item-row .item-cell {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+.item-row .item-large {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+}
+.item-row .item-name {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.item-row .item-name strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.item-row .item-name small {
+  color: #9CA3AF;
+  font-size: 10px;
+}
+.item-performance {
+  display: flex;
+  flex: 0 0 42%;
+  min-width: 112px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.item-performance-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+.item-performance-top .rate-value {
+  font-size: 12px;
+  font-weight: 700;
+}
+.item-performance-top > small {
+  color: #9CA3AF;
+  font-size: 10px;
+}
+.item-rate-track {
+  display: block;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.item-rate-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.item-activity,
+.item-extra {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  color: #9CA3AF;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.item-extra {
+  font-size: 9px;
+}
+.item-extra b {
+  color: #D1D5DB;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .match-summary {
+    grid-template-columns: minmax(0, 1fr) 46px max-content;
+    gap: 8px;
+    padding: 12px 14px 12px 18px;
+  }
+  .match-summary-main {
+    gap: 6px;
+  }
+  .match-summary-extras {
+    gap: 5px;
+  }
+  .match-summary-extras .match-versus {
+    display: none;
+  }
+  .player-card-header {
+    gap: 8px;
+  }
+  .directory-performance {
+    gap: 5px;
+  }
+  .directory-metric > strong {
+    font-size: 11px;
+  }
+  .item-performance {
+    flex-basis: 45%;
+  }
+  .item-extra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    white-space: normal;
+    font-size: 8px;
+  }
+}
+
+
+.directory-role-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.directory-role-badge img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.item-winrate-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.item-winrate-value > small {
+  color: #9CA3AF;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+
+/* Preserve subtle fills for every existing metric/proportion visualization. */
+.panel .bar-fill {
+  background: rgba(0, 212, 255, 0.16);
+  box-shadow: none;
+}
+.panel .profile-row-share {
+  background: rgba(255, 255, 255, 0.035);
+}
+.panel .profile-role-row .profile-role-bar {
+  background: rgba(56, 189, 248, 0.055);
+}
+.panel .profile-role-row .profile-role-bar i {
+  background: rgba(56, 189, 248, 0.16);
+}
+.panel .performance-row-fill {
+  background: rgba(0, 212, 255, 0.16);
+}
+.bar-track {
+  background: rgba(255, 255, 255, 0.06);
+}
