@@ -104,7 +104,7 @@ Un archivo por alias real, con el alias exacto codificado como nombre de archivo
 - `time_series: { match_id, date_utc, result, kda, damage, gold, cs, vision }[]`: una observación por partida, en orden cronológico.
 - `champions: { champion, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese campeón.
 - `roles: { role, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese rol.
-- `items: { item, games, purchases }[]`: partidas donde apareció el objeto y compras/eventos contabilizados según la entrada procesada.
+- `items: { id, name, gold_total, is_completed, is_trinket, games, purchases, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`: metadatos de Data Dragon por parche, partidas donde apareció, compras observadas, resultados y KDA medio. Orden: `games` desc., `winrate_pct` desc., `gold_total` desc. y `name` asc. `purchases` puede ser 0 si solo se conoce el inventario final.
 - `duos: { alias, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañero en partidas compartidas.
 - `teams_of_five: { aliases: string[5], games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
 - `matches: PlayerMatch[]`: historial del jugador con `match_id`, `date_utc`, `result`, `duration_seconds`, `champion`, `role` y métricas individuales.
@@ -115,8 +115,11 @@ Objeto raíz:
 - `schema_version`, `generated_at`, `count: integer`.
 - `matches: Match[]`, ordenadas de más reciente a más antigua.
 
-Cada `Match` contiene `match_id`, `date_utc`, `result`, `duration_seconds`, `patch`, `mode`, `side`, `composition_acca`, `composition_rival`, `participants`, `objectives`, `events` y `builds`.
-Cada participante público contiene `alias`, `riot_id`, `champion`, `role`, `kills`, `deaths`, `assists`, `kda`, `damage`, `gold`, `cs` y `vision`. No se exportan PUUID ni payloads Riot completos.
+Cada `Match` contiene `match_id`, `date_utc`, `result`, `duration_seconds`, `patch`, `mode`, `side`, `composition_acca`, `composition_rival`, `participants`, `acca_players`, `bans`, `item_catalog`, `objectives`, `events` y `builds`.
+
+`participants` contiene los diez participantes, ordenados por equipo (`team_id` 100 y 200) y rol (`TOP`, `JUNGLE`, `MIDDLE`, `BOTTOM`, `UTILITY`). Cada fila pública incluye `alias` (null para rivales), `riot_id`, `is_acca`, `team_id`, `win`, `champion_name`, `champion_level`, `role`, `kills`, `deaths`, `assists`, `kda`, `kill_participation_pct`, `cs`, `cs_per_min`, `gold_earned`, `damage_to_champions`, `damage_per_min`, `damage_taken`, `vision_score`, `vision_per_min`, `wards_placed`, `wards_killed`, `control_wards`, `final_items: integer[7]`, `summoner_spells: integer[2]` y `runes: { primary_style, keystone, secondary_style }`.
+
+`acca_players` conserva las cinco filas ACCA usadas para agregados. `bans` contiene `team_100` y `team_200` con IDs de campeón. `objectives` incluye ambos equipos y las claves `acca`/`rival`, con contadores `baron`, `dragon`, `herald`, `voidgrubs`, `tower` e `inhibitor`. `item_catalog` mapea cada ID a `id`, `name`, `gold_total`, `is_completed` e `is_trinket`, resueltos desde Data Dragon cacheado por parche. No se exportan PUUID, identificadores privados de cuenta ni payloads Riot completos.
 
 `events`, `builds` y `objectives` contienen exclusivamente datos procesados aptos para publicación. No se deben copiar objetos completos de Riot si incluyen campos internos o datos no necesarios.
 
