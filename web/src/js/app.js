@@ -1402,13 +1402,13 @@ async function selectPlayer(alias, push = true) {
     return;
   }
   activeProfileAlias = alias;
+  activeProfile = entry.profile;
   await Promise.all(
-    asArray(entry.profile.matches)
+    asArray(activeProfile.matches)
       .filter((match) => asArray(match.participants).length)
       .map(prepareMatchCatalog),
   );
   if (activeProfileAlias !== alias) return;
-  activeProfile = entry.profile;
   $("#player-directory-view").hidden = true;
   $("#player-profile-view").hidden = false;
   setProfileHeader(alias, activeProfile);
