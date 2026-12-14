@@ -13,6 +13,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-dev.txt
+      - run: python -m compileall -q acca_stats tests
       - run: python -m pytest -q
       - name: Validate JavaScript syntax
         run: |
@@ -23,7 +24,7 @@ jobs:
       - name: Validate Pages workflow and relative artifact layout
         run: |
           set -euo pipefail
-          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/deploy-pages.yml")'
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/deploy-pages.yml"); YAML.load_file(".github/workflows/sync.yml")'
           mkdir -p _site/data/web
           cp -R web/. _site/
           cp -R data/web/. _site/data/web/

@@ -26,19 +26,19 @@ Discord y Cloudflare mantienen el ingreso y archivo original de partidas. Supaba
 ## Capas
 
 - `cloudflare/`: recepción de comandos, validación de permisos, consulta Riot, Queue, archivo privado y publicación inmediata ya existente. No mover ni duplicar responsabilidades en esta etapa.
-- `acca_stats/`: cálculos y reportes actuales de Sheets. `web_export.py` serializa datos ya procesados a un contrato público; no realiza llamadas HTTP ni lee secretos.
+- `acca_stats/`: cálculos y reportes actuales de Sheets. `web_export.py` serializa el contrato público y construye documentos de partida mediante una lista permitida. El comando `export-web` puede recibir un JSON procesado local o, sin `--input`, leer archivos archivados y el registro de cuentas desde Supabase en un entorno confiable.
 - `data/web/`: snapshot JSON público versionado. Debe regenerarse desde datos oficiales; no editar estadísticas a mano.
 - `web/`: HTML/CSS/JS estático. Solo consume JSON público relativo; no tiene acceso a Supabase privado.
 - `docs/` y `tests/`: contrato, arquitectura y validación automatizada.
 
 ## Exportación web
 
-El comando `python -m acca_stats export-web --input <archivo-procesado.json> --output data/web` acepta un paquete estructurado de partidas procesadas. Solo exporta partidas con cinco aliases ACCA únicos y resultado válido (victoria/derrota). Los paquetes de entrada deben generarse en un entorno confiable a partir de los archivos y registros canónicos de Supabase. El exportador no sustituye el pipeline actual de Sheets ni modifica el Worker.
+El comando `python -m acca_stats export-web --output data/web` lee directamente los archivos `match.json.gz` y `timeline.json.gz` de Supabase Storage y el registro `acca_player_accounts`, sin consultar Google Sheets ni Riot API. También admite `--input <archivo-procesado.json>` para desarrollo y tests. Solo exporta partidas con exactamente cinco aliases ACCA distintos en un único equipo y resultado válido; los remakes, rosters incompletos o ambiguos quedan fuera. La salida se limita a campos derivados aptos para publicación y nunca contiene PUUID ni payloads Riot completos. El proceso de sincronización existente regenera también estos snapshots tras actualizar Sheets.
 
 ## GitHub Pages
 
-`.github/workflows/deploy-pages.yml` publica el contenido de `web/` en la raíz del artefacto y copia `data/web/` bajo `data/web/`, manteniendo URLs relativas compatibles con el subpath `/ACCA/`. El workflow publica snapshots versionados; no consulta Supabase ni requiere secretos Riot/Google/Supabase.
+`.github/workflows/sync.yml` ejecuta la exportación con el secreto de Supabase en el runner privado y confirma `data/web/` solo si cambió su contenido. El evento `workflow_run` de `.github/workflows/deploy-pages.yml` publica el nuevo snapshot incluso cuando el commit se creó con `GITHUB_TOKEN` (que no dispara otros workflows por `push`). Pages copia `web/` a la raíz del artefacto y `data/web/` bajo `data/web/`, con rutas relativas compatibles con `/ACCA/`; no recibe secretos.
 
-## Límites de esta etapa
+## Seguridad de la exportación
 
-Esta etapa define estructura, serialización, pruebas y publicación estática. No implementa aún una extracción automática desde Supabase hacia el formato de entrada ni modifica el proceso de sincronización de Google Sheets. Esa integración debe añadirse después como proceso confiable, con permisos mínimos y validación de datos, sin exponer secretos al sitio.
+El runner de `sync.yml` es el único contexto que utiliza `SUPABASE_SECRET_KEY`. El frontend y el artefacto de Pages solo reciben los JSON derivados. El workflow no ejecuta comandos de ingreso de partidas: `/partida` en Discord sigue siendo el único canal de registro. Los commits de snapshots no vuelven a disparar `sync.yml`, porque `data/web/**` no forma parte de sus filtros de `push`.
