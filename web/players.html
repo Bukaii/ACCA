@@ -20,25 +20,25 @@
   <body data-page="players">
     <header class="site-header topbar">
       <div class="nav-inner topbar-inner">
-      <a class="brand" href="./index.html" aria-label="ACCA inicio">
-        <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="" />
-        <span> ACCA </span>
-      </a>
-      <nav aria-label="Navegación principal">
-        <a class="" href="./index.html" data-i18n="nav.overview"><span>Resumen</span></a>
-        <a class="active" href="./players.html" data-i18n="nav.players"><span>Jugadores</span></a>
-        <a class="" href="./matches.html" data-i18n="nav.matches"><span>Partidas</span></a>
-        <a class="" href="./leaderboards.html" data-i18n="nav.rankings"><span>Rankings</span></a>
-      </nav>
-      <label class="searchbox header-search">
-        <input
-          id="dashboard-search"
-          type="search"
-          placeholder="Buscar jugador / partida..."
-          aria-label="Buscar jugador o partida"
-          data-i18n-placeholder="search.global"
-        />
-      </label>
+        <a class="brand" href="./index.html" aria-label="ACCA inicio">
+          <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="" />
+          <span>ACCA</span>
+        </a>
+        <nav aria-label="Navegación principal">
+          <a class="" href="./index.html" data-i18n="nav.overview"><span>Resumen</span></a>
+          <a class="active" href="./players.html" data-i18n="nav.players"><span>Jugadores</span></a>
+          <a class="" href="./matches.html" data-i18n="nav.matches"><span>Partidas</span></a>
+          <a class="" href="./leaderboards.html" data-i18n="nav.rankings"><span>Rankings</span></a>
+        </nav>
+        <label class="searchbox header-search">
+          <input
+            id="dashboard-search"
+            type="search"
+            placeholder="Buscar jugador / partida..."
+            aria-label="Buscar jugador o partida"
+            data-i18n-placeholder="search.global"
+          />
+        </label>
       </div>
     </header>
     <main class="page-shell">
@@ -194,6 +194,7 @@
             <div class="panel-body">
               <div class="profile-chart-wrap">
                 <canvas id="profile-performance-chart" class="chart-area" data-height="220"></canvas>
+                <output id="profile-performance-tooltip" class="chart-tooltip" hidden aria-live="polite"></output>
               </div>
               <p id="profile-performance-empty" class="empty-inline" hidden data-i18n="common.noMatches">
                 No hay partidas para mostrar.
@@ -613,13 +614,13 @@
           <img data-field="secondaryStyle" alt="" />
         </span>
         <span class="participant-items">
-          <img data-item-slot="0" alt="" />
-          <img data-item-slot="1" alt="" />
-          <img data-item-slot="2" alt="" />
-          <img data-item-slot="3" alt="" />
-          <img data-item-slot="4" alt="" />
-          <img data-item-slot="5" alt="" />
-          <img data-item-slot="6" alt="" />
+          <div class="item-slot empty" data-item-slot="0" aria-hidden="true"></div>
+          <div class="item-slot empty" data-item-slot="1" aria-hidden="true"></div>
+          <div class="item-slot empty" data-item-slot="2" aria-hidden="true"></div>
+          <div class="item-slot empty" data-item-slot="3" aria-hidden="true"></div>
+          <div class="item-slot empty" data-item-slot="4" aria-hidden="true"></div>
+          <div class="item-slot empty" data-item-slot="5" aria-hidden="true"></div>
+          <div class="item-slot empty" data-item-slot="6" aria-hidden="true"></div>
         </span>
         <span class="participant-kda">
           <b data-field="combat"> </b>

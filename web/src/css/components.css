@@ -6194,3 +6194,453 @@ td {
   }
 }
 
+
+
+/* Mobile header, spacing, participant rows and item analytics. */
+@media (max-width: 768px) {
+  .site-header,
+  .site-header.topbar {
+    position: static;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .topbar-inner,
+  .nav-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "brand search"
+      "nav nav";
+    align-items: center;
+    gap: 8px 12px;
+    min-height: 0;
+    padding: 10px 8px 0;
+  }
+
+  .brand {
+    grid-area: brand;
+    min-width: 0;
+  }
+
+  .header-search {
+    grid-area: search;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .header-search input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .site-header nav {
+    grid-area: nav;
+    display: flex;
+    width: 100%;
+    height: 42px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 0 0 1px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-header nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-header nav a {
+    display: flex;
+    flex: 0 0 auto;
+    height: 100%;
+    padding: 0 11px;
+    white-space: nowrap;
+  }
+
+  .site-header nav a.active::after {
+    left: 10px;
+    right: 10px;
+  }
+
+  .test-mode-banner {
+    position: static;
+    inset: auto;
+    width: auto;
+    max-width: 100%;
+    margin: 0 0 4px;
+    box-sizing: border-box;
+  }
+
+  .page-shell {
+    width: 100%;
+    max-width: 100%;
+    padding: 14px 8px 24px;
+    gap: 14px;
+  }
+
+  .panel,
+  .kpi,
+  .match-accordion {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .panel-body,
+  .panel-head {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .match-summary {
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .participant-detail {
+    display: grid;
+    grid-template-columns: 30px 32px minmax(0, 1fr) minmax(82px, auto) 32px;
+    grid-template-areas:
+      "rank champion name kda score"
+      ". . items items items";
+    align-items: center;
+    gap: 5px 6px;
+    padding: 7px 6px 6px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .participant-detail > * {
+    min-width: 0;
+  }
+
+  .participant-rank {
+    grid-area: rank;
+    width: 30px;
+    min-width: 30px;
+    min-height: 22px;
+    padding: 0 2px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    font-size: 8px;
+  }
+
+  .participant-champion {
+    grid-area: champion;
+    width: 32px;
+    height: 32px;
+  }
+
+  .participant-champion img,
+  .participant-champion .champion-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .participant-name {
+    grid-area: name;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .participant-name strong,
+  .participant-name small,
+  .participant-name a,
+  .participant-name small span {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .participant-name small {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .participant-name small .role-svg {
+    display: block;
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+  }
+
+  .participant-kda {
+    grid-area: kda;
+    display: flex;
+    min-width: 82px;
+    flex-shrink: 0;
+    align-items: flex-end;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .participant-kda b,
+  .participant-kda small {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .participant-score {
+    grid-area: score;
+    display: block;
+    width: 32px;
+    min-width: 32px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .participant-items {
+    grid-area: items;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    padding-top: 2px;
+  }
+
+  .participant-items img,
+  .participant-items .item-icon,
+  .participant-items .item-slot,
+  .participant-items .item-empty,
+  .participant-items .icon-empty {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    flex: 0 0 18px;
+    border-radius: 3px;
+  }
+
+  .participant-detail .match-runes,
+  .participant-detail .participant-cs,
+  .participant-detail .participant-damage,
+  .participant-detail .participant-vision {
+    display: none !important;
+  }
+
+  .match-team-bar {
+    height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 12px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+
+  .team-objectives {
+    flex: 1 1 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 12px;
+    width: 100%;
+    padding: 8px 4px;
+  }
+
+  .team-objectives > span {
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .items-table-header {
+    display: none;
+  }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "identity games"
+      "rate rate";
+    align-items: center;
+    gap: 9px 10px;
+    padding: 10px 9px;
+  }
+
+  .item-row .item-cell {
+    grid-area: identity;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .item-row .item-cell .item-large,
+  .item-row .item-cell .item-empty {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    flex: 0 0 38px;
+  }
+
+  .item-row .item-name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .item-row .item-name strong {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    line-height: 1.3;
+  }
+
+  .item-row .item-name small {
+    white-space: nowrap;
+  }
+
+  .item-row .item-games {
+    grid-area: games;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .item-row .item-winrate {
+    grid-area: rate;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .item-row .item-winrate .rate-cell {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .item-row .item-winrate .rate-track {
+    flex: 1 1 auto;
+    min-width: 40px;
+  }
+
+  .item-row .item-winrate .rate-value,
+  .item-row .item-winrate > small {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .item-row .item-wilson,
+  .item-row .item-kda {
+    display: none;
+  }
+
+  #leaderboards {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #leaderboards table {
+    min-width: 680px;
+  }
+
+  .chart-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .chart-metric-controls,
+  .profile-chart-controls {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .chart-metric-controls::-webkit-scrollbar,
+  .profile-chart-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chart-metric-controls button,
+  .profile-chart-controls button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .chart-tooltip {
+    margin: 8px 0 0;
+    white-space: normal;
+  }
+}
+
+.item-slot.empty {
+  display: inline-block;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  flex: none;
+}
+
+.chart-tooltip {
+  display: block;
+  min-height: 16px;
+  margin-top: 8px;
+  color: #cbd5e1;
+  font: 10px var(--font-mono);
+}
+
+.chart-tooltip[hidden] {
+  display: none;
+}
+
+
+/* Shared chart controls and inventory placeholders. */
+.chart-metric-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.participant-items .item-slot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  flex: 0 0 21px;
+}

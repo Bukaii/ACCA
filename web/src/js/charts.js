@@ -30,97 +30,133 @@ function drawText(context, text, x, y, align = "center") {
   context.fillText(text, x, y);
 }
 
-export function renderTimeline(canvas, series = [], metric = "kda") {
+function timelineMetricValue(entry, metric) {
+  const keys = {
+    kda: ["kda"],
+    cs_per_min: ["cs_per_min", "csPerMin"],
+    damage_per_min: ["damage_per_min", "damagePerMin"],
+  };
+  if (metric === "score") {
+    const direct = Number(entry.score ?? entry.participant_score);
+    if (Number.isFinite(direct)) return direct;
+    const kda = Number(entry.kda) || 0;
+    const kp = Number(entry.kill_participation_pct) || 0;
+    const damage = Number(entry.damage_per_min) || 0;
+    const cs = Number(entry.cs_per_min) || 0;
+    return Math.max(
+      0,
+      Math.min(100, Math.round(kda * 7 + kp * 0.25 + Math.min(damage / 100, 20) + Math.min(cs * 2, 18))),
+    );
+  }
+  const raw = keys[metric]?.map((key) => entry[key] ?? entry.averages?.[key] ?? entry.metrics?.[key])
+    .find((value) => value !== undefined && value !== null && value !== "");
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+}
+
+function timelineResultLabel(result) {
+  if (result === "VICTORIA" || result === "WIN") return "Victoria";
+  if (result === "DERROTA" || result === "LOSS") return "Derrota";
+  return result || "Resultado no disponible";
+}
+
+export function renderTimeline(canvas, series = [], metric = "kda", tooltipElement = null) {
   series = Array.isArray(series) ? series.filter(Boolean) : [];
   const surface = contextFor(canvas);
   if (!surface) return;
 
   const { context, width, height } = surface;
-  const left = 34;
+  const left = 42;
   const right = 18;
-  const top = 24;
+  const top = 28;
   const bottom = 30;
   const chartWidth = Math.max(1, width - left - right);
   const chartHeight = Math.max(1, height - top - bottom);
-  if (!series.length) {
-    canvas.removeAttribute("title");
-    return;
-  }
-
-  const metricKeys = {
-    kda: "kda",
-    cs_per_min: "cs_per_min",
-    damage_per_min: "damage_per_min",
-  };
   const metricLabels = {
     kda: "KDA",
     cs_per_min: "CS/m",
     damage_per_min: "Daño/m",
     score: "Score",
   };
-  const values = series.map((entry) => {
-    if (metric !== "score") {
-      const key = metricKeys[metric];
-      const raw = entry[key] ?? entry.averages?.[key] ?? entry.metrics?.[key];
-      const value = Number(raw);
-      return Number.isFinite(value) ? value : 0;
+  const pointsData = series.map((entry) => ({
+    entry,
+    value: timelineMetricValue(entry, metric),
+  })).filter((item) => item.value !== null);
+
+  if (!pointsData.length) {
+    canvas.removeAttribute("title");
+    canvas.__timelinePoints = [];
+    canvas.__timelineLabels = [];
+    if (tooltipElement) {
+      tooltipElement.textContent = "";
+      tooltipElement.hidden = true;
     }
-    if (entry.score != null || entry.participant_score != null) {
-      return Number(entry.score ?? entry.participant_score) || 0;
-    }
-    const participants = Array.isArray(entry.participants) ? entry.participants : [];
-    const primary =
-      participants.find((participant) => participant.alias === entry.preferred_alias) ||
-      participants.find((participant) => participant.is_acca) ||
-      participants[0] ||
-      {};
-    const kda = Number(primary.kda) || 0;
-    const kp = Number(primary.kill_participation_pct) || 0;
-    const damage = Number(primary.damage_per_min) || 0;
-    const cs = Number(primary.cs_per_min) || 0;
-    return Math.max(
-      0,
-      Math.min(
-        100,
-        Math.round(kda * 7 + kp * 0.25 + Math.min(damage / 100, 20) + Math.min(cs * 2, 18)),
-      ),
-    );
-  });
-  const maximum = Math.max(1, ...values) * 1.25;
+    return;
+  }
+
+  const values = pointsData.map((item) => item.value);
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  const range = maximum - minimum;
+  const padding = range > 0 ? range * 0.2 : Math.max(Math.abs(maximum) * 0.2, 0.5);
+  const axisMin = Math.max(0, minimum - padding);
+  const axisMax = Math.max(axisMin + 0.5, maximum + padding);
+  const axisRange = axisMax - axisMin;
   const points = values.map((value, index) => ({
-    x:
-      left +
-      (series.length === 1 ? chartWidth / 2 : (chartWidth * index) / (series.length - 1)),
-    y: top + chartHeight - (value / maximum) * chartHeight,
+    x: left + (pointsData.length === 1 ? chartWidth / 2 : (chartWidth * index) / (pointsData.length - 1)),
+    y: top + chartHeight - ((value - axisMin) / axisRange) * chartHeight,
   }));
 
-  const tooltipLabels = values.map((value, index) => {
-    const matchDate = series[index].date_utc
-      ? new Date(series[index].date_utc).toLocaleDateString("es-UY")
+  const tooltipLabels = pointsData.map(({ entry, value }, index) => {
+    const matchDate = entry.date_utc
+      ? new Date(entry.date_utc).toLocaleDateString("es-UY")
       : "Partida " + (index + 1);
-    return matchDate + " · " + metricLabels[metric] + ": " + numberFormat.format(value);
+    const champion = entry.champion_name || entry.champion || "Campeón no disponible";
+    return matchDate + " · " + metricLabels[metric] + ": " +
+      new Intl.NumberFormat("es-UY", { maximumFractionDigits: metric === "score" ? 0 : 2 }).format(value) +
+      " · " + champion + " · " + timelineResultLabel(entry.result);
   });
+
   canvas.title = tooltipLabels.join("\n");
   canvas.__timelinePoints = points;
   canvas.__timelineLabels = tooltipLabels;
+  canvas.__timelineTooltipElement = tooltipElement;
+
+  function showNearestPoint(event) {
+    const activePoints = canvas.__timelinePoints || [];
+    const activeLabels = canvas.__timelineLabels || [];
+    if (!activePoints.length) return;
+    const bounds = canvas.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const nearest = activePoints.reduce((best, point, index) => {
+      const distance = Math.abs(point.x - x);
+      return distance < best.distance ? { index, distance } : best;
+    }, { index: 0, distance: Infinity });
+    const label = activeLabels[nearest.index];
+    if (!label) return;
+    canvas.title = label;
+    canvas.setAttribute("aria-label", label);
+    const activeTooltip = canvas.__timelineTooltipElement;
+    if (activeTooltip) {
+      activeTooltip.textContent = label;
+      activeTooltip.hidden = false;
+    }
+  }
+
   if (!canvas.dataset.timelineTooltip) {
     canvas.dataset.timelineTooltip = "true";
-    canvas.addEventListener("pointermove", (event) => {
-      const bounds = canvas.getBoundingClientRect();
-      const x = event.clientX - bounds.left;
-      const nearest = (canvas.__timelinePoints || []).reduce((best, point, index, all) => {
-        const distance = Math.abs(point.x - x);
-        return distance < best.distance ? { index, distance } : best;
-      }, { index: 0, distance: Infinity });
-      const label = canvas.__timelineLabels?.[nearest.index];
-      if (label) canvas.title = label;
-    });
-    canvas.addEventListener("pointerleave", () => {
-      canvas.title = (canvas.__timelineLabels || []).join("\n");
+    canvas.addEventListener("pointermove", showNearestPoint);
+    canvas.addEventListener("pointerdown", showNearestPoint);
+    canvas.addEventListener("click", showNearestPoint);
+    canvas.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse" && canvas.__timelineTooltipElement) {
+        canvas.__timelineTooltipElement.hidden = true;
+      }
     });
   }
 
   for (let index = 0; index <= 4; index += 1) {
+    const value = axisMax - (axisRange * index) / 4;
     const y = top + (chartHeight * index) / 4;
     context.strokeStyle = "rgba(148, 163, 184, 0.16)";
     context.lineWidth = 1;
@@ -130,8 +166,8 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
     context.stroke();
     drawText(
       context,
-      numberFormat.format(maximum * (1 - index / 4)),
-      left - 7,
+      new Intl.NumberFormat("es-UY", { maximumFractionDigits: metric === "score" ? 0 : 2 }).format(value),
+      left - 8,
       y + 3,
       "right",
     );
@@ -164,7 +200,7 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
   context.lineCap = "round";
   context.stroke();
 
-  if (series.length === 1) {
+  if (points.length === 1) {
     context.save();
     context.setLineDash([4, 4]);
     context.strokeStyle = "rgba(0, 212, 255, 0.3)";
@@ -175,25 +211,30 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
     context.stroke();
     context.restore();
   }
+
   points.forEach((point, index) => {
     context.beginPath();
-    context.arc(point.x, point.y, series.length === 1 ? 5 : 4, 0, Math.PI * 2);
+    context.arc(point.x, point.y, points.length === 1 ? 5 : 4, 0, Math.PI * 2);
     context.fillStyle = "#00D4FF";
     context.fill();
     context.strokeStyle = "#0B111B";
     context.lineWidth = 1.5;
     context.stroke();
 
-    if (series.length === 1) {
+    if (points.length === 1) {
       context.font = "700 12px 'JetBrains Mono', monospace";
       context.textAlign = "center";
       context.textBaseline = "bottom";
       context.fillStyle = "#E5E7EB";
-      context.fillText(numberFormat.format(values[index]), point.x, Math.max(top + 14, point.y - 10));
+      context.fillText(
+        new Intl.NumberFormat("es-UY", { maximumFractionDigits: metric === "score" ? 0 : 2 }).format(values[index]),
+        point.x,
+        Math.max(top + 14, point.y - 10),
+      );
       context.textBaseline = "alphabetic";
     } else if (
-      index % Math.max(1, Math.ceil(series.length / 12)) === 0 ||
-      index === series.length - 1
+      index % Math.max(1, Math.ceil(points.length / 12)) === 0 ||
+      index === points.length - 1
     ) {
       drawText(context, String(index + 1), point.x, height - 8);
     }
