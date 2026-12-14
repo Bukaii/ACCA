@@ -946,6 +946,7 @@ function fillDirectoryCard(entry) {
   const fragment = cloneTemplate("tpl-directory-player");
   const card = fragment.firstElementChild;
   card.href = playerHref(entry.alias);
+  const avatarHost = field(card, "avatarHost");
   const avatar = field(card, "avatar");
   if (identity.src) {
     setImage(avatar, identity.src, entry.alias);
@@ -954,12 +955,16 @@ function fillDirectoryCard(entry) {
         avatar.src = identity.fallbackSrc;
         return;
       }
-      avatar.removeAttribute("src");
-      avatar.alt = entry.alias;
+      const fallback = document.createElement("span");
+      fallback.className = "identity-avatar-fallback";
+      fallback.textContent = entry.alias.slice(0, 2).toUpperCase();
+      avatar.replaceWith(fallback);
     }, { once: true });
   } else {
-    avatar.removeAttribute("src");
-    avatar.alt = entry.alias;
+    const fallback = document.createElement("span");
+    fallback.className = "identity-avatar-fallback";
+    fallback.textContent = entry.alias.slice(0, 2).toUpperCase();
+    avatarHost.replaceChildren(fallback);
   }
   setText(card, "alias", entry.alias);
   setText(card, "riotIds", asArray(player.riot_ids).join(" · ") || "—");
