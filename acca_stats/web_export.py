@@ -14,7 +14,7 @@ from typing import Any
 
 from .core import wilson
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 RESULTS = {"VICTORIA", "DERROTA"}
 _ITEM_CACHE: dict[str, dict[int, dict[str, Any]]] = {}
 
