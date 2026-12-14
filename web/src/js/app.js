@@ -302,6 +302,28 @@ function patchFor(value) {
   return match ? match[1] + "." + match[2] + ".1" : "16.1.1";
 }
 
+let ddragonVersions = [];
+
+async function loadDdragonVersions() {
+  try {
+    const response = await fetch("https://ddragon.leagueoflegends.com/api/versions.json", {
+      cache: "force-cache",
+    });
+    if (!response.ok) throw new Error("Data Dragon versions request failed");
+    const versions = await response.json();
+    ddragonVersions = Array.isArray(versions)
+      ? versions.filter((version) => /^\d+\.\d+\.\d+$/.test(version))
+      : [];
+  } catch (error) {
+    console.warn("ACCA Data Dragon versions unavailable:", error);
+  }
+}
+
+function profileIconVersion(patch) {
+  const requested = patchFor(patch);
+  return ddragonVersions.includes(requested) ? requested : ddragonVersions[0] || requested;
+}
+
 function playerHref(alias) {
   const url = new URL("./players.html", location.href);
   url.searchParams.set("jugador", alias);
@@ -877,7 +899,9 @@ function latestProfileParticipant(profile, match = latestProfileMatch(profile)) 
   const riotIds = asArray(profile.player?.riot_ids);
   return asArray(match?.participants).find(
     (participant) =>
-      participant.alias === alias || (participant.riot_id && riotIds.includes(participant.riot_id)),
+      participant.alias === alias ||
+      (participant.riot_id &&
+        (riotIds.includes(participant.riot_id) || participant.riot_id === profile.player?.riot_id)),
   ) || null;
 }
 
@@ -892,18 +916,16 @@ function profileIdentity(profile, patch) {
   const iconId = firstPositiveNumber(
     player.profile_icon_id,
     player.profileIconId,
-    player.profile_icon,
     player.profileIcon,
-    player.profileIconID,
+    player.profile_icon,
     profile.profile_icon_id,
     profile.profileIconId,
     profile.profileIcon,
-    profile.profileIconID,
-    latestParticipant?.profile_icon_id,
-    latestParticipant?.profileIconId,
-    latestParticipant?.profile_icon,
+    profile.profile_icon,
     latestParticipant?.profileIcon,
-    latestParticipant?.profileIconID,
+    latestParticipant?.profileIconId,
+    latestParticipant?.profile_icon_id,
+    latestParticipant?.profile_icon,
   );
   const level = firstPositiveNumber(
     player.summoner_level,
@@ -932,7 +954,7 @@ function profileIdentity(profile, patch) {
   const fallbackSrc = champion?.src || "";
   const src = iconId > 0
     ? "https://ddragon.leagueoflegends.com/cdn/" +
-      patchFor(patch) +
+      profileIconVersion(patch) +
       "/img/profileicon/" +
       iconId +
       ".png"
@@ -987,6 +1009,9 @@ function fillDirectoryCard(entry) {
   card.href = playerHref(entry.alias);
   const avatarHost = field(card, "avatarHost");
   const avatar = field(card, "avatar");
+  const levelBadge = field(card, "level");
+  levelBadge.hidden = identity.level <= 0;
+  if (!levelBadge.hidden) levelBadge.textContent = number(identity.level);
   if (identity.src) {
     setImage(avatar, identity.src, entry.alias);
     avatar.addEventListener("error", () => {
@@ -1003,7 +1028,7 @@ function fillDirectoryCard(entry) {
     const fallback = document.createElement("span");
     fallback.className = "identity-avatar-fallback";
     fallback.textContent = entry.alias.slice(0, 2).toUpperCase();
-    avatarHost.replaceChildren(fallback);
+    avatar.replaceWith(fallback);
   }
   setText(card, "alias", entry.alias);
   setText(card, "riotIds", asArray(player.riot_ids).join(" · ") || "—");
@@ -1128,10 +1153,10 @@ async function loadDirectory() {
         const latestParticipant = latestProfileParticipant(profile, latestMatch);
         if (!(player.profile_icon_id > 0) && latestParticipant) {
           player.profile_icon_id = firstPositiveNumber(
-            latestParticipant.profile_icon_id,
-            latestParticipant.profileIconId,
-            latestParticipant.profile_icon,
             latestParticipant.profileIcon,
+            latestParticipant.profileIconId,
+            latestParticipant.profile_icon_id,
+            latestParticipant.profile_icon,
           );
         }
         if (!(player.summoner_level > 0) && latestParticipant) {
@@ -2319,6 +2344,7 @@ async function init() {
   decorateInternalLinks();
   enableTestMode();
   bindPageInteractions();
+  await loadDdragonVersions();
   const page = document.body.dataset.page;
   if (page === "overview") await renderOverview();
   if (page === "players") await players();
