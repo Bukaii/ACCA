@@ -864,16 +864,21 @@ function recordText(wins, losses) {
   return number(wins) + t("common.winShort") + " - " + number(losses) + t("common.lossShort");
 }
 
+const ROLE_TRANSLATION_KEYS = {
+  TOP: "roles.top",
+  JUNGLE: "roles.jungle",
+  MIDDLE: "roles.middle",
+  BOTTOM: "roles.bottom",
+  UTILITY: "roles.utility",
+};
+
 function roleLabel(role) {
-  const labels = {
-    TOP: "Top",
-    JUNGLE: "Jungle",
-    MIDDLE: "Mid",
-    BOTTOM: "Bottom",
-    UTILITY: "Support",
-  };
   const normalized = String(role || "").trim().toUpperCase();
-  return labels[normalized] || (normalized ? String(role) : "—");
+  return ROLE_TRANSLATION_KEYS[normalized]
+    ? t(ROLE_TRANSLATION_KEYS[normalized])
+    : normalized
+      ? String(role)
+      : "—";
 }
 
 function primaryRole(roles = []) {
@@ -1429,14 +1434,6 @@ function appendProfileRows(root, sourceRows, kind, patch, emptyKey, limit) {
   }
 
   const maxGames = Math.max(1, ...rows.map((entry) => Number(entry.games) || 0));
-  const roleKeys = {
-    TOP: "roles.top",
-    JUNGLE: "roles.jungle",
-    MIDDLE: "roles.middle",
-    BOTTOM: "roles.bottom",
-    UTILITY: "roles.utility",
-  };
-
   rows.slice(0, limit).forEach((entry) => {
     const fragment = cloneTemplate("tpl-profile-data-row");
     const row = fragment.firstElementChild;
@@ -1451,7 +1448,7 @@ function appendProfileRows(root, sourceRows, kind, patch, emptyKey, limit) {
           " · " + number(entry.cs_per_min) + " " + t("common.csPerMin"));
       icon = Assets.champion(entry.champion, patch);
     } else if (kind === "role") {
-      name = roleKeys[entry.role] ? t(roleKeys[entry.role]) : entry.role;
+      name = roleLabel(entry.role);
       details = number(entry.games) + " " + t("common.games");
       icon = Assets.role(entry.role);
     } else {
