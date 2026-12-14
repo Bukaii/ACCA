@@ -1,24 +1,7 @@
 import { renderTimeline, renderRadar } from "./charts.js";
 
-function resolveTestMode() {
-  const url = new URL(location.href);
-  let enabled = url.searchParams.get("test") === "1";
-
-  try {
-    if (url.searchParams.has("test")) {
-      sessionStorage.setItem("acca-test-mode", enabled ? "1" : "0");
-    } else if (sessionStorage.getItem("acca-test-mode") === "1") {
-      enabled = true;
-      url.searchParams.set("test", "1");
-      history.replaceState(history.state, "", url);
-    }
-  } catch {}
-
-  document.body.dataset.testMode = String(enabled);
-  return enabled;
-}
-
-const TEST_MODE = resolveTestMode();
+const TEST_MODE = new URLSearchParams(window.location.search).get("test") === "1";
+document.body.dataset.testMode = String(TEST_MODE);
 const DATA_ROOT = new URL(
   "../../data/" + (TEST_MODE ? "web-test" : "web") + "/",
   import.meta.url,
@@ -883,12 +866,6 @@ async function loadDirectory() {
     }),
   );
   directory = directory.filter(Boolean).sort((a, b) => a.alias.localeCompare(b.alias, "es"));
-  $("#directory-search").addEventListener("input", filterDirectory);
-  $("#directory-role").addEventListener("change", filterDirectory);
-  $("#dashboard-search").addEventListener("input", () => {
-    $("#directory-search").value = $("#dashboard-search").value;
-    filterDirectory();
-  });
   filterDirectory();
   const params = new URLSearchParams(location.search);
   const initial =
@@ -1742,33 +1719,6 @@ function renderProfileTab(tab) {
 
 async function players() {
   await loadDirectory();
-  $$("[data-tab]").forEach((button) =>
-    button.addEventListener("click", () => {
-      activeTab = button.dataset.tab;
-      renderProfileTab(activeTab);
-    }),
-  );
-  $("#player-directory-back").addEventListener("click", () => {
-    activeProfile = null;
-    $("#player-profile-view").hidden = true;
-    $("#player-directory-view").hidden = false;
-    const url = new URL(location.href);
-    url.searchParams.delete("jugador");
-    url.searchParams.delete("player");
-    url.hash = "";
-    history.pushState({}, "", url);
-    status("");
-  });
-  window.addEventListener("popstate", () => {
-    const params = new URLSearchParams(location.search);
-    const alias =
-      params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
-    if (alias) selectPlayer(alias, false);
-    else {
-      $("#player-profile-view").hidden = true;
-      $("#player-directory-view").hidden = false;
-    }
-  });
 }
 
 let allMatches = [];
@@ -1831,14 +1781,6 @@ async function matches() {
   await loadRunes(allMatches[0]?.patch || "16.1");
   await Promise.all(allMatches.map(prepareMatchCatalog));
   $("#matches-count").textContent = allMatches.length + " " + t("common.games");
-  ["match-search", "match-result", "match-role"].forEach((id) => {
-    const node = $("#" + id);
-    node.addEventListener(id === "match-search" ? "input" : "change", filterMatches);
-  });
-  $("#dashboard-search").addEventListener("input", () => {
-    $("#match-search").value = $("#dashboard-search").value;
-    filterMatches();
-  });
   filterMatches();
 }
 
@@ -1848,7 +1790,7 @@ const rankingTitles = {
   duos: "tabs.duos",
   teams_of_five: "rankings.teamsOfFive",
 };
-let rankingData = null;
+let rankingData = {};
 let rankingTab = "players";
 
 function renderRanking() {
@@ -1929,14 +1871,6 @@ async function leaderboards() {
       rankingData[key] = asArray(rankingData[key]);
     },
   );
-  $$("[data-ranking]").forEach((button) =>
-    button.addEventListener("click", () => {
-      rankingTab = button.dataset.ranking;
-      renderRanking();
-    }),
-  );
-  $("#ranking-sort").addEventListener("change", renderRanking);
-  $("#dashboard-search").addEventListener("input", renderRanking);
   renderRanking();
 }
 
@@ -1944,15 +1878,81 @@ function enableTestMode() {
   if (!TEST_MODE) return;
   if (!$(".test-mode-banner")) {
     const banner = cloneTemplate("tpl-test-mode");
+    const node = banner.firstElementChild;
+    if (node) node.hidden = false;
     $(".page-shell")?.prepend(banner);
   }
   decorateInternalLinks();
+}
+
+function bindPageInteractions() {
+  $("[data-ranking]").forEach((button) => {
+    button.addEventListener("click", () => {
+      rankingTab = button.dataset.ranking;
+      renderRanking();
+    });
+  });
+  $("#ranking-sort")?.addEventListener("change", renderRanking);
+  $("#directory-search")?.addEventListener("input", filterDirectory);
+  $("#directory-role")?.addEventListener("change", filterDirectory);
+  $("#match-search")?.addEventListener("input", filterMatches);
+  $("#match-result")?.addEventListener("change", filterMatches);
+  $("#match-role")?.addEventListener("change", filterMatches);
+  $("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => {
+      activeTab = button.dataset.tab;
+      $("[data-tab]").forEach((tab) => {
+        const active = tab === button;
+        tab.setAttribute("aria-selected", String(active));
+        tab.classList.toggle("is-active", active);
+      });
+      if (activeProfile) renderProfileTab(activeTab);
+    });
+  });
+  $("#player-directory-back")?.addEventListener("click", () => {
+    activeProfile = null;
+    $("#player-profile-view").hidden = true;
+    $("#player-directory-view").hidden = false;
+    const url = new URL(location.href);
+    url.searchParams.delete("jugador");
+    url.searchParams.delete("player");
+    url.hash = "";
+    history.pushState({}, "", url);
+    status("");
+  });
+  window.addEventListener("popstate", () => {
+    if (document.body.dataset.page !== "players") return;
+    const params = new URLSearchParams(location.search);
+    const alias =
+      params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
+    if (alias) selectPlayer(alias, false);
+    else {
+      $("#player-profile-view").hidden = true;
+      $("#player-directory-view").hidden = false;
+    }
+  });
+  $("#dashboard-search")?.addEventListener("input", () => {
+    const page = document.body.dataset.page;
+    if (page === "players") {
+      $("#directory-search").value = $("#dashboard-search").value;
+      filterDirectory();
+    } else if (page === "matches") {
+      $("#match-search").value = $("#dashboard-search").value;
+      filterMatches();
+    } else if (page === "leaderboards") {
+      renderRanking();
+    }
+  });
+  if (document.body.dataset.page === "leaderboards") renderRanking();
+  if (document.body.dataset.page === "players") filterDirectory();
+  if (document.body.dataset.page === "matches") filterMatches();
 }
 
 async function init() {
   applyTranslations();
   decorateInternalLinks();
   enableTestMode();
+  bindPageInteractions();
   const page = document.body.dataset.page;
   if (page === "overview") await renderOverview();
   if (page === "players") await players();
