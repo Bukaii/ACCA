@@ -397,8 +397,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "
-",
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                     encoding="utf-8")
 
 
