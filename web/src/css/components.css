@@ -5795,3 +5795,19 @@ td {
     font-size: 9px;
   }
 }
+
+
+/* Final profile grid overrides: the compact rail must win over legacy rules above. */
+.player-profile-grid {
+  grid-template-columns: minmax(270px, 300px) minmax(0, 1fr);
+}
+@media (max-width: 900px) {
+  .player-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-left {
+    width: 100%;
+    min-width: 0;
+    flex-basis: auto;
+  }
+}
