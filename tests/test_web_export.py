@@ -19,7 +19,7 @@ from acca_stats.web_export import build_match_document, build_web_data
 
 def participant(alias, **overrides):
     row = {
-        "alias": alias, "riot_id": None, "champion": "Champion",
+        "alias": alias, "riot_id": None, "profile_icon_id": 100, "summoner_level": 150, "champion": "Champion",
         "role": "MIDDLE", "kills": 4, "deaths": 2, "assists": 6,
         "damage": 12000, "gold": 11000, "cs": 180, "vision": 24,
         "kill_participation_pct": 65,
