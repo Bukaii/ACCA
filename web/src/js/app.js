@@ -875,11 +875,10 @@ function profileAvatar(profile, patch) {
     initials.textContent = String(profile.player?.alias || "?").slice(0, 2).toUpperCase();
     avatar.append(initials);
   }
-  if (identity.level > 0) {
-    const level = document.createElement("i");
-    level.textContent = number(identity.level);
-    avatar.append(level);
-  }
+  const level = document.createElement("i");
+  level.hidden = identity.level <= 0;
+  if (!level.hidden) level.textContent = number(identity.level);
+  avatar.append(level);
   return avatar;
 }
 
