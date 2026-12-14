@@ -7637,3 +7637,25 @@ td {
   font-size: 9px;
   font-weight: 600;
 }
+
+
+/* Preserve subtle fills for every existing metric/proportion visualization. */
+.panel .bar-fill {
+  background: rgba(0, 212, 255, 0.16);
+  box-shadow: none;
+}
+.panel .profile-row-share {
+  background: rgba(255, 255, 255, 0.035);
+}
+.panel .profile-role-row .profile-role-bar {
+  background: rgba(56, 189, 248, 0.055);
+}
+.panel .profile-role-row .profile-role-bar i {
+  background: rgba(56, 189, 248, 0.16);
+}
+.panel .performance-row-fill {
+  background: rgba(0, 212, 255, 0.16);
+}
+.bar-track {
+  background: rgba(255, 255, 255, 0.06);
+}
