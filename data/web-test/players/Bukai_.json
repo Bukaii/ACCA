@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "generated_at": "2026-12-14T02:22:21.297196Z",
+  "schema_version": 2,
+  "generated_at": "2026-12-14T03:48:09.635255Z",
   "player": {
     "alias": "Bukai_",
     "riot_id": "ブカイだ#ちょっと",
@@ -75,7 +75,8 @@
       "wins": 1,
       "losses": 0,
       "winrate_pct": 100.0,
-      "wilson_min_95_pct": 20.65
+      "wilson_min_95_pct": 20.65,
+      "kda": 3.33
     }
   ],
   "roles": [
@@ -85,89 +86,265 @@
       "wins": 1,
       "losses": 0,
       "winrate_pct": 100.0,
-      "wilson_min_95_pct": 20.65
+      "wilson_min_95_pct": 20.65,
+      "kda": 3.33
     }
   ],
   "items": [
     {
-      "item": "1028",
+      "id": 3078,
+      "name": "Fuerza de la Trinidad",
+      "gold_total": 3333,
+      "is_completed": true,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 2
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "1036",
+      "id": 3161,
+      "name": "Lanza de Shojin",
+      "gold_total": 3100,
+      "is_completed": true,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 2
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "1037",
+      "id": 3004,
+      "name": "Manamune",
+      "gold_total": 2900,
+      "is_completed": true,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "1055",
+      "id": 2021,
+      "name": "Excavador de Túneles",
+      "gold_total": 1150,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "2003",
+      "id": 3044,
+      "name": "Bacteriófago",
+      "gold_total": 1100,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "2021",
+      "id": 3133,
+      "name": "Martillo de Guerra de Caulfield",
+      "gold_total": 1050,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "2022",
+      "id": 3158,
+      "name": "Botas Jonias de la Lucidez",
+      "gold_total": 900,
+      "is_completed": true,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "2055",
+      "id": 3057,
+      "name": "Brillo",
+      "gold_total": 900,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 2
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "3004",
+      "id": 1037,
+      "name": "Picacha",
+      "gold_total": 875,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "3044",
+      "id": 1055,
+      "name": "Espada de Doran",
+      "gold_total": 450,
+      "is_completed": true,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "3057",
+      "id": 1028,
+      "name": "Cristal de Rubí",
+      "gold_total": 400,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 2,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "3070",
+      "id": 3070,
+      "name": "Lágrima de la Diosa",
+      "gold_total": 400,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "3078",
+      "id": 1036,
+      "name": "Espada Larga",
+      "gold_total": 350,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 2,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "3133",
+      "id": 2022,
+      "name": "Mena Brillante",
+      "gold_total": 250,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "3158",
+      "id": 2055,
+      "name": "Centinela de Control",
+      "gold_total": 75,
+      "is_completed": false,
+      "is_trinket": true,
       "games": 1,
-      "purchases": 1
+      "purchases": 2,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     },
     {
-      "item": "3161",
+      "id": 2003,
+      "name": "Poción de Vida",
+      "gold_total": 50,
+      "is_completed": false,
+      "is_trinket": false,
       "games": 1,
-      "purchases": 1
+      "purchases": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
+    },
+    {
+      "id": 3340,
+      "name": "Centinela Invisible",
+      "gold_total": 0,
+      "is_completed": false,
+      "is_trinket": true,
+      "games": 1,
+      "purchases": 0,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
+      "kda": 3.33
     }
   ],
   "duos": [],
@@ -178,6 +355,8 @@
       "date_utc": "2026-11-21T05:34:55.952000Z",
       "result": "VICTORIA",
       "duration_seconds": 1813,
+      "patch": "16.23",
+      "item_catalog": {},
       "champion": "Ezreal",
       "role": "BOTTOM",
       "kills": 8,
@@ -192,7 +371,35 @@
       "gold_per_min": 423.54,
       "cs_per_min": 4.34,
       "vision_per_min": 0.86,
-      "kill_participation_pct": 45.45
+      "kill_participation_pct": 45.45,
+      "champion_name": "Ezreal",
+      "champion_level": 14,
+      "team_id": 100,
+      "final_items": [
+        3078,
+        3004,
+        3161,
+        1055,
+        0,
+        0,
+        3340
+      ],
+      "summoner_spells": [
+        21,
+        4
+      ],
+      "runes": {
+        "primary_style": 8000,
+        "keystone": 8008,
+        "secondary_style": 8300
+      },
+      "gold_earned": 12798,
+      "damage_to_champions": 24251,
+      "damage_taken": 23911,
+      "vision_score": 26,
+      "wards_placed": 13,
+      "wards_killed": 1,
+      "control_wards": 2
     }
   ]
 }

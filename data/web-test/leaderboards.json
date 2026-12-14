@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "generated_at": "2026-12-14T02:22:21.297196Z",
+  "schema_version": 2,
+  "generated_at": "2026-12-14T03:48:09.635255Z",
   "players": [
     {
       "alias": "Bukai_",
@@ -43,7 +43,10 @@
       "wins": 1,
       "losses": 0,
       "winrate_pct": 100.0,
-      "wilson_min_95_pct": 20.65
+      "wilson_min_95_pct": 20.65,
+      "averages": {
+        "kda": 3.33
+      }
     }
   ],
   "roles": [
@@ -53,91 +56,116 @@
       "wins": 1,
       "losses": 0,
       "winrate_pct": 100.0,
-      "wilson_min_95_pct": 20.65
+      "wilson_min_95_pct": 20.65,
+      "averages": {
+        "kda": 3.33
+      }
     }
   ],
   "duos": [],
   "teams_of_five": [],
   "items": [
     {
-      "item": "1028",
+      "id": 1028,
+      "name": "Cristal de Rubí",
       "games": 1,
       "purchases": 2
     },
     {
-      "item": "1036",
+      "id": 1036,
+      "name": "Espada Larga",
       "games": 1,
       "purchases": 2
     },
     {
-      "item": "1037",
+      "id": 1037,
+      "name": "Picacha",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "1055",
+      "id": 1055,
+      "name": "Espada de Doran",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "2003",
+      "id": 2003,
+      "name": "Poción de Vida",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "2021",
+      "id": 2021,
+      "name": "Excavador de Túneles",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "2022",
+      "id": 2022,
+      "name": "Mena Brillante",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "2055",
+      "id": 2055,
+      "name": "Centinela de Control",
       "games": 1,
       "purchases": 2
     },
     {
-      "item": "3004",
+      "id": 3004,
+      "name": "Manamune",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "3044",
+      "id": 3044,
+      "name": "Bacteriófago",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "3057",
+      "id": 3057,
+      "name": "Brillo",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "3070",
+      "id": 3070,
+      "name": "Lágrima de la Diosa",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "3078",
+      "id": 3078,
+      "name": "Fuerza de la Trinidad",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "3133",
+      "id": 3133,
+      "name": "Martillo de Guerra de Caulfield",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "3158",
+      "id": 3158,
+      "name": "Botas Jonias de la Lucidez",
       "games": 1,
       "purchases": 1
     },
     {
-      "item": "3161",
+      "id": 3161,
+      "name": "Lanza de Shojin",
       "games": 1,
       "purchases": 1
+    },
+    {
+      "id": 3340,
+      "name": "Centinela Invisible",
+      "games": 1,
+      "purchases": 0
     }
   ],
   "test_mode": {
