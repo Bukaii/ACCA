@@ -2081,11 +2081,12 @@ function renderRanking() {
       const profile = rankingProfiles.get(label);
       const identity = profile ? profileIdentity(profile, "16.1") : null;
       const avatar = field(row, "avatar");
-      if (avatar && identity?.src) setImage(avatar, identity.src, label);
-      else if (avatar) avatar.remove();
-      if (rankingTab === "champions") {
-        const champion = field(row, "avatar");
-        if (champion) setImage(champion, Assets.champion(entry.champion, "16.1").src, entry.champion_name || entry.champion);
+      if (rankingTab === "champions" && avatar) {
+        setImage(avatar, Assets.champion(entry.champion, "16.1").src, entry.champion_name || entry.champion);
+      } else if (avatar && identity?.src) {
+        setImage(avatar, identity.src, label);
+      } else if (avatar) {
+        avatar.remove();
       }
       if (rankingTab === "players") {
         const mainRole = primaryRole(asArray(profile?.roles)) !== "—"
