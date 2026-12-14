@@ -522,9 +522,8 @@ const Assets = (() => {
     const found = runeCatalog.styles.find((entry) => Number(entry.id) === Number(id));
     if (!found?.icon) return emptySlot("rune-icon");
     const description = String(found.description || "")
-      .replace(/<br\\s*\\/?\\s*>/gi, " ")
       .replace(/<[^>]*>/g, " ")
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim();
     const node = image(
       "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
