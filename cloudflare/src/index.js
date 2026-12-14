@@ -360,9 +360,20 @@ export default {
       }
     }
     if (request.method!=="POST") return new Response("ACCA Discord Bot");
-    const body=await request.text();
-    if (!await verified(request,body,env.DISCORD_PUBLIC_KEY)) {
+    const bodyBytes=new Uint8Array(await request.arrayBuffer());
+    const body=new TextDecoder().decode(bodyBytes);
+    if (!await verified(request,bodyBytes,env.DISCORD_PUBLIC_KEY)) {
+      let candidate = {};
+      try {
+        const parsed = JSON.parse(body);
+        candidate = {
+          interactionType: Number.isInteger(parsed.type) ? parsed.type : null,
+          commandName: typeof parsed.data?.name === "string" ? parsed.data.name.slice(0,32) : null
+        };
+      } catch {}
       console.warn("Discord interaction signature verification failed", {
+        ...candidate,
+        bodyBytes:bodyBytes.length,
         signaturePresent:Boolean(request.headers.get("X-Signature-Ed25519")),
         timestampPresent:Boolean(request.headers.get("X-Signature-Timestamp")),
         publicKeyConfigured:/^[a-f0-9]{64}$/i.test(env.DISCORD_PUBLIC_KEY||"")
@@ -371,6 +382,10 @@ export default {
     }
     let interaction;
     try { interaction=JSON.parse(body); } catch { return new Response("Invalid JSON",{status:400}); }
+    console.info("Discord interaction accepted", {
+      interactionType:interaction.type,
+      commandName:typeof interaction.data?.name === "string" ? interaction.data.name : null
+    });
     if (interaction.type===1) return json({type:1});
     if (interaction.type===3) {
       const navigation=handleNavigationInteraction(interaction);
