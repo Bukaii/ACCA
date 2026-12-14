@@ -675,19 +675,6 @@ function selectPlayer(alias, push = true) {
   status("");
 }
 
-function createMetric(label, value, note) {
-  const box = document.createElement("div");
-  box.className = "metric-box";
-  const title = document.createElement("span");
-  title.textContent = label;
-  const amount = document.createElement("strong");
-  amount.textContent = value;
-  const detail = document.createElement("small");
-  detail.textContent = note || "";
-  box.append(title, amount, detail);
-  return box;
-}
-
 function streakFor(matches) {
   if (!matches.length) return "—";
   const latest = matches[matches.length - 1].result;
@@ -973,7 +960,7 @@ function renderProfileSummary(profile) {
   ring.style.strokeDashoffset = String(circumference * (1 - winrate / 100));
   setText(root, "games", performance.games + " " + t("common.games").toUpperCase());
   setText(root, "winrate", percent(winrate));
-  setText(root, "record", performance.wins + "W - " + performance.losses + "L");
+  setText(root, "record", recordText(performance.wins, performance.losses));
   setText(root, "wilson", percent(performance.wilson_min_95_pct));
   setText(root, "kda", number(averages.kills) + "/" + number(averages.deaths) + "/" + number(averages.assists));
   setText(root, "cs", number(averages.cs_per_min));
@@ -986,10 +973,10 @@ function renderProfileSummary(profile) {
   setText(root, "utilityGames", matches.length + " " + t("profile.utilityGames"));
   setText(root, "observations", matches.length + " " + t("profile.observations"));
   appendKpis($('[data-list="profileKpis"]', root), [
-    [t("stats.winrate"), performance.games ? percent(winrate) : "—", performance.wins + "W - " + performance.losses + "L"],
-    [t("stats.wilson"), performance.games ? percent(performance.wilson_min_95_pct) : "—", performance.games + " " + t("common.games")],
-    [t("stats.kda"), performance.games ? number(averages.kda) : "—", number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)],
-    [t("stats.csPerMin"), number(averages.cs_per_min), number(averages.damage_per_min) + " " + t("stats.damagePerMin")]
+    [performance.games ? percent(winrate) : "—", recordText(performance.wins, performance.losses)],
+    [performance.games ? percent(performance.wilson_min_95_pct) : "—", performance.games + " " + t("common.games")],
+    [performance.games ? number(averages.kda) : "—", number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)],
+    [number(averages.cs_per_min), number(averages.damage_per_min) + " " + t("stats.damagePerMin")]
   ]);
   appendComparison($('[data-list="comparison"]', root), profile);
   const recentHistory = $('[data-list="recentHistory"]', root);
