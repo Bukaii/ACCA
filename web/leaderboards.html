@@ -191,13 +191,13 @@
           <span class="rank-number" data-field="rank"> </span>
         </td>
         <td>
-          <a class="ranking-entity-link" data-field="href"> </a>
+          <span class="ranking-player-cell"><img class="ranking-avatar" data-field="avatar" alt="" /><span><a class="ranking-entity-link" data-field="href"></a><small class="ranking-role"><img data-field="roleIcon" alt="" /><span data-field="role"></span></small></span></span>
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
         <td data-field="kda"></td>
-        <td data-field="rate"></td>
-        <td data-field="wilson"></td>
+        <td><span class="ranking-rate-cell"><i class="ranking-rate-track"><b data-field="rateBar"></b></i><strong data-field="rate"></strong></span></td>
+        <td><span class="wilson-pill" data-field="wilson"></span></td>
       </tr>
     </template>
     <template id="tpl-ranking-row-champions">
@@ -206,7 +206,7 @@
           <span class="rank-number" data-field="rank"> </span>
         </td>
         <td>
-          <span data-field="name"> </span>
+          <span class="ranking-player-cell"><img class="ranking-avatar" data-field="avatar" alt="" /><strong data-field="name"></strong></span>
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
@@ -221,7 +221,7 @@
           <span class="rank-number" data-field="rank"> </span>
         </td>
         <td>
-          <span data-field="name"> </span>
+          <span class="ranking-player-cell"><span class="ranking-member-avatars" data-field="avatars"></span><strong data-field="name"></strong></span>
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
