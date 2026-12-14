@@ -4802,3 +4802,9 @@ tbody tr:last-child td {
     gap: 7px;
   }
 }
+
+.champion-record small,
+.item-winrate small {
+  color: #6B7280;
+  font-size: 11px;
+}
