@@ -7,9 +7,9 @@
   gap: 30px;
   border-bottom: 1px solid var(--line);
   background: #090c12;
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  position: relative;
+  top: auto;
+  z-index: 1;
 }
 .brand {
   display: flex;
@@ -447,5 +447,82 @@
   }
   .player-profile-grid {
     gap: 12px;
+  }
+}
+
+
+/* Bounded rankings layout with controls attached to the table column. */
+.ranking-page-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+.ranking-page-heading {
+  width: 100%;
+  min-width: 0;
+}
+
+.ranking-grid {
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 20px;
+  align-items: start;
+  min-width: 0;
+}
+
+.ranking-main-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ranking-main-column > .panel,
+.ranking-grid > .side-column {
+  width: 100%;
+  min-width: 0;
+}
+
+.ranking-controls {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.ranking-tabs {
+  min-width: 0;
+  margin: 0;
+}
+
+.ranking-grid .table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+  .ranking-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .ranking-page-shell {
+    padding: 20px 14px 30px;
+  }
+
+  .ranking-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ranking-tabs {
+    width: 100%;
+    overflow-x: auto;
   }
 }
