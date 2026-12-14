@@ -1911,7 +1911,7 @@ function bindPageInteractions() {
     const action = event.target.closest("[data-action]");
     if (action?.dataset.action === "champions") renderProfileTab("champions");
   });
-  $("[data-ranking]").forEach((button) => {
+  $$("[data-ranking]").forEach((button) => {
     button.addEventListener("click", () => {
       rankingTab = button.dataset.ranking;
       renderRanking();
