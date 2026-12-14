@@ -1,3 +1,8 @@
+ .topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
 .site-header {
   height: 58px;
   min-height: 58px;
@@ -5,12 +10,13 @@
   display: flex;
   align-items: center;
   gap: 30px;
-  border-bottom: 1px solid var(--line);
-  background: #090c12;
+  border-bottom: 0;
+  background: var(--surface);
   position: relative;
   top: auto;
   z-index: 1;
 }
+ .topbar-inner,
 .nav-inner {
   width: 100%;
   max-width: 1240px;
@@ -47,12 +53,13 @@
   gap: 5px;
   flex: 1;
 }
-.site-header nav a {
+ .site-header nav a {
+  position: relative;
   height: 100%;
   display: flex;
   align-items: center;
   padding: 0 12px;
-  border-bottom: 2px solid transparent;
+  border-bottom: 0;
   color: var(--muted);
   text-decoration: none;
   font-size: 12px;
@@ -62,8 +69,20 @@
 .site-header nav a.active {
   color: var(--text);
 }
-.site-header nav a.active {
-  border-color: var(--accent);
+.site-header nav a.active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: #00D4FF;
+}
+
+.site-header nav a > span {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
 }
 .header-search {
   width: min(270px, 24vw);
