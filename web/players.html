@@ -91,33 +91,6 @@
               <div id="player-tags" class="tag-row"></div>
             </div>
           </div>
-          <div id="player-hero-stats" class="hero-stats">
-            <div class="metric-box">
-              <span data-i18n="stats.winrate"> Winrate </span>
-              <strong data-field="winrate"> </strong>
-              <small data-field="winrateNote"> </small>
-            </div>
-            <div class="metric-box">
-              <span data-i18n="stats.wilson"> Wilson 95% </span>
-              <strong data-field="wilson"> </strong>
-              <small data-field="wilsonNote"> </small>
-            </div>
-            <div class="metric-box">
-              <span data-i18n="stats.kda"> KDA </span>
-              <strong data-field="kda"> </strong>
-              <small data-field="kdaNote"> </small>
-            </div>
-            <div class="metric-box">
-              <span data-i18n="stats.games"> Partidas </span>
-              <strong data-field="games"> </strong>
-              <small data-field="gamesNote"> </small>
-            </div>
-            <div class="metric-box">
-              <span data-i18n="stats.record"> W - L </span>
-              <strong data-field="record"> </strong>
-              <small data-field="recordNote"> </small>
-            </div>
-          </div>
         </header>
         <nav class="player-tabs tabs" role="tablist" aria-label="Secciones del perfil">
           <button class="tab" data-tab="summary" aria-selected="true" data-i18n="tabs.summary"><span>Resumen</span></button>
@@ -537,7 +510,7 @@
             </span>
           </span>
           <span class="match-score">
-            <span class="match-score-text"><b data-field="score"> </b><small data-field="scoreRank"> </small></span>
+            <div class="match-score-text"><b data-field="score"> </b><small data-field="scoreRank"> </small></div>
             <svg class="match-score-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"></circle><circle class="match-score-ring-value" cx="16" cy="16" r="12" data-field="scoreRing"></circle></svg>
             <i class="match-chevron" aria-hidden="true">▾</i>
           </span>
