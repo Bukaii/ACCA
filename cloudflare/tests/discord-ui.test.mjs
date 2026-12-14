@@ -32,6 +32,17 @@ test("el dashboard tiene identidad, jerarquía y navegación en dos niveles", ()
   assert.equal(response.data.allowed_mentions.parse.length, 0);
 });
 
+test("todos los botones usan emojis Unicode compatibles con Discord", () => {
+  const responses = [createDashboardResponse(), createHelpResponse()];
+  const buttons = responses.flatMap(response =>
+    response.data.components.flatMap(row => row.components)
+  );
+
+  assert.ok(buttons.every(button => button.emoji?.name));
+  assert.ok(buttons.every(button => /\p{Extended_Pictographic}/u.test(button.emoji.name)));
+  assert.ok(buttons.every(button => !["⌂", "⌘"].includes(button.emoji.name)));
+});
+
 test("la ayuda cambia el contenido y resalta la sección activa", () => {
   const response = createHelpResponse();
   const embed = response.data.embeds[0];
