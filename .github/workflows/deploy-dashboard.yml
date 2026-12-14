@@ -1,4 +1,4 @@
-name: "[ACCA] Publicar dashboard · GitHub Pages"
+name: "[ACCA] Publicar dashboard · Cloudflare Pages"
 run-name: "ACCA · Dashboard · ${{ github.event_name }} · ${{ github.ref_name }}"
 
 on:
@@ -7,14 +7,14 @@ on:
       - "web/**"
       - "data/web/**"
       - "data/web-test/**"
-      - ".github/workflows/deploy-pages.yml"
+      - ".github/workflows/deploy-dashboard.yml"
   push:
     branches: [main]
     paths:
       - "web/**"
       - "data/web/**"
       - "data/web-test/**"
-      - ".github/workflows/deploy-pages.yml"
+      - ".github/workflows/deploy-dashboard.yml"
   workflow_run:
     workflows: ["[ACCA] Sincronizar dashboard"]
     types: [completed]
@@ -23,42 +23,28 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: acca-github-pages
-  cancel-in-progress: true
+  group: acca-cloudflare-pages
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Validar y construir dashboard
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    outputs:
-      publish: ${{ steps.publish.outputs.changed }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: main
+          fetch-depth: 1
 
-      - name: Detectar cambios de datos
-        id: publish
-        if: github.event_name == 'workflow_run'
-        run: |
-          set -euo pipefail
-          git fetch origin main
-          count=$(git rev-list --count "${{ github.event.workflow_run.head_sha }}..origin/main")
-          if [ "$count" -gt 0 ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Configurar GitHub Pages
-        uses: actions/configure-pages@v5
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Validar JavaScript del dashboard
         run: |
@@ -84,10 +70,12 @@ jobs:
           site = Path("_site")
           shutil.copytree("web", site)
           shutil.copytree(data, site / "data" / "web", dirs_exist_ok=True)
+
           test_data = Path("data/web-test")
           if not test_data.is_dir():
               raise SystemExit("Falta data/web-test; el modo de prueba no puede publicarse.")
           shutil.copytree(test_data, site / "data" / "web-test", dirs_exist_ok=True)
+
           required_test_files = (
               "overview.json",
               "matches.json",
@@ -95,23 +83,26 @@ jobs:
               "players/Bukai_.json",
           )
           for name in required_test_files:
-              source = test_data / name
               target = site / "data" / "web-test" / name
-              if not source.is_file() or not target.is_file():
+              if not target.is_file():
                   raise SystemExit(f"Falta el JSON de prueba publicado: {target}")
               json.loads(target.read_text(encoding="utf-8"))
-          (site / ".nojekyll").touch()
 
           pages = ("index.html", "players.html", "matches.html", "leaderboards.html")
           for page in pages:
               page_path = site / page
-              assert page_path.is_file(), page
+              if not page_path.is_file():
+                  raise SystemExit(f"Falta la página requerida: {page}")
               content = page_path.read_text(encoding="utf-8")
               for target in re.findall(r'(?:href|src)="([^"]+)"', content):
                   if target.startswith(("https://", "http://", "mailto:", "#")):
                       continue
                   local = page_path.parent / target.split("#")[0].split("?")[0]
-                  assert local.exists(), f"{page}: referencia rota: {target}"
+                  if not local.exists():
+                      raise SystemExit(f"{page}: referencia local rota: {target}")
+
+          for path in site.rglob("*.json"):
+              json.loads(path.read_text(encoding="utf-8"))
 
           required = (
               "src/css/tokens.css",
@@ -121,27 +112,27 @@ jobs:
               "src/js/charts.js",
           )
           for path in required:
-              assert (site / path).is_file(), path
-
-          for path in site.rglob("*.json"):
-              json.loads(path.read_text(encoding="utf-8"))
+              if not (site / path).is_file():
+                  raise SystemExit(f"Falta el recurso requerido: {path}")
           PY
 
-      - name: Publicar artefacto de Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
+      - name: Verificar secretos de despliegue
+        if: github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Falta CLOUDFLARE_API_TOKEN."; exit 1; }
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]] || {
+            echo "::error::CLOUDFLARE_ACCOUNT_ID debe tener 32 caracteres hexadecimales."
+            exit 1
+          }
 
-  deploy:
-    name: Desplegar dashboard
-    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || needs.build.outputs.publish == 'true')
-    needs: build
-    timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Publicar en GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Desplegar en Cloudflare Pages
+        if: github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=acca --branch=main --commit-dirty=true

@@ -45,4 +45,4 @@ jobs:
 
       - name: Validar sintaxis de workflows
         run: |
-          ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file) }'             .github/workflows/tests.yml             .github/workflows/sync.yml             .github/workflows/deploy-cloudflare.yml             .github/workflows/deploy-pages.yml
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file) }'             .github/workflows/tests.yml             .github/workflows/sync.yml             .github/workflows/deploy-cloudflare.yml             .github/workflows/deploy-dashboard.yml
