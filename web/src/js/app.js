@@ -1,7 +1,28 @@
 import { renderTimeline, renderRadar } from "./charts.js";
 
-const TEST_MODE = new URLSearchParams(location.search).get("test") === "1";
-const DATA_ROOT = TEST_MODE ? "./data/web-test" : "./data/web";
+function resolveTestMode() {
+  const url = new URL(location.href);
+  let enabled = url.searchParams.get("test") === "1";
+
+  try {
+    if (url.searchParams.has("test")) {
+      sessionStorage.setItem("acca-test-mode", enabled ? "1" : "0");
+    } else if (sessionStorage.getItem("acca-test-mode") === "1") {
+      enabled = true;
+      url.searchParams.set("test", "1");
+      history.replaceState(history.state, "", url);
+    }
+  } catch {}
+
+  document.body.dataset.testMode = String(enabled);
+  return enabled;
+}
+
+const TEST_MODE = resolveTestMode();
+const DATA_ROOT = new URL(
+  "../../data/" + (TEST_MODE ? "web-test" : "web") + "/",
+  import.meta.url,
+);
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const t = (key) => translations[key] || key;
@@ -212,6 +233,22 @@ function applyTranslations(root = document) {
   });
 }
 
+function decorateInternalLinks(root = document) {
+  const anchors = [];
+  if (root instanceof Element && root.matches("a[href]")) anchors.push(root);
+  anchors.push(...root.querySelectorAll("a[href]"));
+
+  anchors.forEach((anchor) => {
+    const url = new URL(anchor.getAttribute("href"), location.href);
+    if (url.origin !== location.origin) return;
+
+    if (TEST_MODE) url.searchParams.set("test", "1");
+    else url.searchParams.delete("test");
+
+    anchor.setAttribute("href", url.pathname + url.search + url.hash);
+  });
+}
+
 function cloneTemplate(id) {
   const template = document.getElementById(id);
   if (!template) {
@@ -219,6 +256,7 @@ function cloneTemplate(id) {
   }
   const fragment = template.content.cloneNode(true);
   applyTranslations(fragment);
+  decorateInternalLinks(fragment);
   return fragment;
 }
 
@@ -444,10 +482,15 @@ const Assets = (() => {
   return { champion, item, spell, rune, style, role, objective, setRunes, image, emptySlot };
 })();
 
-async function load(path) {
-  const response = await fetch(DATA_ROOT + "/" + path, { cache: "no-cache" });
+async function load(path, fallback = {}) {
+  const response = await fetch(new URL(path, DATA_ROOT), { cache: "no-cache" });
   if (!response.ok) throw new Error(path + " (" + response.status + ")");
-  return response.json();
+  const data = await response.json();
+  return data ?? fallback;
+}
+
+function asArray(value) {
+  return Array.isArray(value) ? value : [];
 }
 
 async function cachedJson(url, key) {
@@ -547,9 +590,13 @@ function fillKpis(root, values) {
   });
 }
 
-async function overview() {
-  const data = await load("overview.json");
-  const leaderboards = await load("leaderboards.json");
+async function renderOverview() {
+  const [overview, leaderboardsData] = await Promise.all([
+    load("overview.json"),
+    load("leaderboards.json"),
+  ]);
+  const data = overview || {};
+  const leaderboards = leaderboardsData || {};
   const metrics = data.metrics || {};
   const averages = metrics.averages || {};
   $("#generated-at").textContent = data.generated_at ? date(data.generated_at) : "—";
@@ -963,8 +1010,8 @@ function appendMatchSummary(root, match, profileMode = false) {
   const templateId = profileMode ? "tpl-profile-match" : "tpl-match-row";
   const fragment = cloneTemplate(templateId);
   const row = fragment.firstElementChild;
-  const participants = match.participants || [];
-  const own = participants.filter((participant) => participant.is_acca);
+  const participants = asArray(match.participants);
+  const own = participants.filter((participant) => participant?.is_acca);
   const primary =
     participants.find((participant) => participant.alias === match.preferred_alias) ||
     own[0] ||
@@ -977,10 +1024,16 @@ function appendMatchSummary(root, match, profileMode = false) {
   );
   const patch = match.patch || "16.1";
   const result = field(row, "result");
-  if (result) result.replaceWith(createBadge(match.result));
+  if (result) {
+    result.textContent = match.result || "—";
+    result.classList.toggle("is-win", match.result === "VICTORIA");
+    result.classList.toggle("is-loss", match.result === "DERROTA");
+  }
+  row.classList.toggle("is-win", match.result === "VICTORIA");
+  row.classList.toggle("is-loss", match.result === "DERROTA");
   setText(row, "duration", duration(match.duration_seconds));
   setText(row, "date", date(match.date_utc));
-  setText(row, "matchId", match.match_id);
+  row.title = match.match_id || "";
   setText(
     row,
     "combat",
@@ -997,7 +1050,11 @@ function appendMatchSummary(root, match, profileMode = false) {
       " " +
       t("common.cs"),
   );
-  setText(row, "kp", number(primary.kill_participation_pct) + "% " + t("stats.kp"));
+  setText(
+    row,
+    "kp",
+    number(primary.kill_participation_pct) + "% KP · " + number(primary.cs_per_min) + " CS/m",
+  );
   const champion = field(row, "champion");
   setImage(
     champion,
@@ -1031,6 +1088,21 @@ function appendMatchSummary(root, match, profileMode = false) {
       rival ? Assets.champion(rival.champion_name || rival.champion, patch).src : "",
       rival?.champion_name || "",
     );
+  const rivalRole = field(row, "rivalRole");
+  if (rivalRole) {
+    const rivalRoleAsset = Assets.role(rival?.role);
+    setImage(rivalRole, rivalRoleAsset.src, rival?.role || "");
+  }
+  const ranked = participants.slice().sort((a, b) => participantScore(b) - participantScore(a));
+  const primaryRank = ranked.findIndex((participant) => participant === primary) + 1;
+  setText(row, "score", participantScore(primary));
+  setText(
+    row,
+    "scoreRank",
+    primary === ranked.find((participant) => participant.team_id === primary.team_id && participant.win)
+      ? "MVP"
+      : primaryRank + "th",
+  );
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -1061,16 +1133,6 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const champion = Assets.champion(participant.champion_name || participant.champion, patch);
   setImage(field(row, "champion"), champion.src, participant.champion_name || "");
   setText(row, "level", participant.champion_level || "—");
-  setImage(
-    field(row, "profileIcon"),
-    "https://ddragon.leagueoflegends.com/cdn/" +
-      patchFor(patch) +
-      "/img/profileicon/" +
-      (Number(participant.profile_icon_id) || 29) +
-      ".png",
-    "",
-  );
-  setText(row, "summonerLevel", participant.summoner_level || 0);
   const name = field(row, "name");
   if (participant.alias) {
     const link = document.createElement("a");
@@ -1093,6 +1155,7 @@ function renderParticipant(participant, match, maxDamage, rank) {
   for (let index = 0; index < 7; index += 1) {
     const node =
       field(row, "item" + index) || row.querySelector('[data-item-slot="' + index + '"]');
+    if (!node) continue;
     const asset = Assets.item(items[index], patch, match.item_catalog || {});
     if (asset.tagName === "IMG") setImage(node, asset.src, asset.alt);
     else {
@@ -1123,7 +1186,7 @@ function renderParticipant(participant, match, maxDamage, rank) {
 
 function renderMatchDetail(match) {
   const fragment = cloneTemplate("tpl-match-detail");
-  const participants = match.participants || [];
+  const participants = asArray(match.participants);
   const ranked = participants.slice().sort((a, b) => participantScore(b) - participantScore(a));
   const winner = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winner);
@@ -1146,6 +1209,7 @@ function renderMatchDetail(match) {
   );
   [100, 200].forEach((teamId) => {
     const team = fragment.querySelector('[data-team="' + teamId + '"]');
+    if (!team) return;
     const rows = participants
       .filter((participant) => Number(participant.team_id) === teamId)
       .sort(
@@ -1612,8 +1676,8 @@ function filterMatches() {
 async function prepareMatchCatalog(match) {
   const catalog = await loadItems(match.patch);
   match.item_catalog = match.item_catalog || {};
-  (match.participants || []).forEach((participant) => {
-    (participant.final_items || []).forEach((id) => {
+  asArray(match.participants).forEach((participant) => {
+    asArray(participant.final_items).forEach((id) => {
       const raw = catalog[String(Number(id) || 0)];
       if (!raw || !Number(id)) return;
       const key = String(id);
@@ -1633,7 +1697,7 @@ async function prepareMatchCatalog(match) {
 
 async function matches() {
   const data = await load("matches.json");
-  allMatches = data.matches || [];
+  allMatches = asArray(data.matches);
   await loadRunes(allMatches[0]?.patch || "16.1");
   await Promise.all(allMatches.map(prepareMatchCatalog));
   $("#matches-count").textContent = allMatches.length + " " + t("common.games");
@@ -1727,7 +1791,12 @@ function renderRanking() {
 }
 
 async function leaderboards() {
-  rankingData = await load("leaderboards.json");
+  rankingData = (await load("leaderboards.json")) || {};
+  ["players", "registered_players", "champions", "roles", "duos", "teams_of_five", "items"].forEach(
+    (key) => {
+      rankingData[key] = asArray(rankingData[key]);
+    },
+  );
   $$("[data-ranking]").forEach((button) =>
     button.addEventListener("click", () => {
       rankingTab = button.dataset.ranking;
@@ -1741,20 +1810,19 @@ async function leaderboards() {
 
 function enableTestMode() {
   if (!TEST_MODE) return;
-  const banner = cloneTemplate("tpl-test-mode");
-  $(".page-shell").prepend(banner);
-  $$(".site-header nav a, .site-header .brand").forEach((anchor) => {
-    const url = new URL(anchor.href);
-    url.searchParams.set("test", "1");
-    anchor.href = url.href;
-  });
+  if (!$(".test-mode-banner")) {
+    const banner = cloneTemplate("tpl-test-mode");
+    $(".page-shell")?.prepend(banner);
+  }
+  decorateInternalLinks();
 }
 
 async function init() {
   applyTranslations();
+  decorateInternalLinks();
   enableTestMode();
   const page = document.body.dataset.page;
-  if (page === "overview") await overview();
+  if (page === "overview") await renderOverview();
   if (page === "players") await players();
   if (page === "matches") await matches();
   if (page === "leaderboards") await leaderboards();
