@@ -5,13 +5,11 @@
   "registered_players": [
     {
       "alias": "Bukai_",
-      "riot_id": "ブカイだ#ちょっと",
-      "riot_ids": [
-        "ブカイだ#ちょっと"
-      ],
+      "riot_id": null,
+      "riot_ids": [],
       "games": 0,
-      "profile_icon_id": 5911,
-      "summoner_level": 143
+      "profile_icon_id": 0,
+      "summoner_level": 0
     }
   ],
   "champions": [],

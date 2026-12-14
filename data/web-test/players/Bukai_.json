@@ -1,12 +1,14 @@
 {
-  "schema_version": 3,
-  "generated_at": "2026-12-14T04:13:02.504778Z",
+  "schema_version": 4,
+  "generated_at": "2026-12-14T09:15:23.319199Z",
   "player": {
     "alias": "Bukai_",
     "riot_id": "ブカイだ#ちょっと",
     "riot_ids": [
       "ブカイだ#ちょっと"
-    ]
+    ],
+    "profile_icon_id": 5911,
+    "summoner_level": 143
   },
   "performance": {
     "games": 1,
@@ -54,6 +56,48 @@
     {
       "metric": "vision_per_min",
       "value": 0.86
+    }
+  ],
+  "played_with": [
+    {
+      "alias": null,
+      "riot_id": "Chachi#35P",
+      "profile_icon_id": 5959,
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65
+    },
+    {
+      "alias": null,
+      "riot_id": "Gumayusings#ZOFGK",
+      "profile_icon_id": 4413,
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65
+    },
+    {
+      "alias": null,
+      "riot_id": "HinchaDelAbuelo#TLAW",
+      "profile_icon_id": 7272,
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65
+    },
+    {
+      "alias": null,
+      "riot_id": "Mike#Hana",
+      "profile_icon_id": 29,
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65
     }
   ],
   "time_series": [
@@ -719,6 +763,8 @@
           "team_id": 100,
           "win": true,
           "champion_name": "Bard",
+          "profile_icon_id": 7272,
+          "summoner_level": 764,
           "champion_level": 18,
           "role": "TOP",
           "kills": 10,
@@ -737,6 +783,7 @@
           "wards_placed": 13,
           "wards_killed": 0,
           "control_wards": 2,
+          "turret_takedowns": 2,
           "final_items": [
             6672,
             3087,
@@ -763,6 +810,8 @@
           "team_id": 100,
           "win": true,
           "champion_name": "Chogath",
+          "profile_icon_id": 4413,
+          "summoner_level": 15,
           "champion_level": 14,
           "role": "JUNGLE",
           "kills": 5,
@@ -781,6 +830,7 @@
           "wards_placed": 5,
           "wards_killed": 3,
           "control_wards": 0,
+          "turret_takedowns": 0,
           "final_items": [
             3742,
             3084,
@@ -807,6 +857,8 @@
           "team_id": 100,
           "win": true,
           "champion_name": "Volibear",
+          "profile_icon_id": 29,
+          "summoner_level": 14,
           "champion_level": 18,
           "role": "MIDDLE",
           "kills": 17,
@@ -825,6 +877,7 @@
           "wards_placed": 11,
           "wards_killed": 1,
           "control_wards": 3,
+          "turret_takedowns": 9,
           "final_items": [
             3089,
             3087,
@@ -851,6 +904,8 @@
           "team_id": 100,
           "win": true,
           "champion_name": "Ezreal",
+          "profile_icon_id": 5911,
+          "summoner_level": 139,
           "champion_level": 14,
           "role": "BOTTOM",
           "kills": 8,
@@ -869,6 +924,7 @@
           "wards_placed": 13,
           "wards_killed": 1,
           "control_wards": 2,
+          "turret_takedowns": 3,
           "final_items": [
             3078,
             3004,
@@ -895,6 +951,8 @@
           "team_id": 100,
           "win": true,
           "champion_name": "Morgana",
+          "profile_icon_id": 5959,
+          "summoner_level": 396,
           "champion_level": 14,
           "role": "UTILITY",
           "kills": 4,
@@ -913,6 +971,7 @@
           "wards_placed": 31,
           "wards_killed": 7,
           "control_wards": 6,
+          "turret_takedowns": 4,
           "final_items": [
             3871,
             6653,
@@ -939,6 +998,8 @@
           "team_id": 200,
           "win": false,
           "champion_name": "Sett",
+          "profile_icon_id": 7091,
+          "summoner_level": 250,
           "champion_level": 14,
           "role": "TOP",
           "kills": 1,
@@ -957,6 +1018,7 @@
           "wards_placed": 2,
           "wards_killed": 2,
           "control_wards": 1,
+          "turret_takedowns": 0,
           "final_items": [
             1055,
             3047,
@@ -983,6 +1045,8 @@
           "team_id": 200,
           "win": false,
           "champion_name": "Leona",
+          "profile_icon_id": 658,
+          "summoner_level": 492,
           "champion_level": 14,
           "role": "JUNGLE",
           "kills": 8,
@@ -1001,6 +1065,7 @@
           "wards_placed": 7,
           "wards_killed": 6,
           "control_wards": 1,
+          "turret_takedowns": 0,
           "final_items": [
             3077,
             2510,
@@ -1027,6 +1092,8 @@
           "team_id": 200,
           "win": false,
           "champion_name": "Fizz",
+          "profile_icon_id": 6021,
+          "summoner_level": 136,
           "champion_level": 16,
           "role": "MIDDLE",
           "kills": 14,
@@ -1045,6 +1112,7 @@
           "wards_placed": 10,
           "wards_killed": 2,
           "control_wards": 0,
+          "turret_takedowns": 2,
           "final_items": [
             6655,
             4646,
@@ -1071,6 +1139,8 @@
           "team_id": 200,
           "win": false,
           "champion_name": "Jinx",
+          "profile_icon_id": 6772,
+          "summoner_level": 483,
           "champion_level": 15,
           "role": "BOTTOM",
           "kills": 7,
@@ -1089,6 +1159,7 @@
           "wards_placed": 8,
           "wards_killed": 2,
           "control_wards": 0,
+          "turret_takedowns": 0,
           "final_items": [
             1086,
             6672,
@@ -1115,6 +1186,8 @@
           "team_id": 200,
           "win": false,
           "champion_name": "Nami",
+          "profile_icon_id": 6103,
+          "summoner_level": 191,
           "champion_level": 14,
           "role": "UTILITY",
           "kills": 2,
@@ -1133,6 +1206,7 @@
           "wards_placed": 20,
           "wards_killed": 7,
           "control_wards": 11,
+          "turret_takedowns": 0,
           "final_items": [
             3870,
             6620,
@@ -1207,6 +1281,8 @@
       "champion": "Ezreal",
       "champion_name": "Ezreal",
       "role": "BOTTOM",
+      "profile_icon_id": 5911,
+      "summoner_level": 139,
       "kills": 8,
       "deaths": 6,
       "assists": 12,
@@ -1246,7 +1322,8 @@
       "vision_score": 26,
       "wards_placed": 13,
       "wards_killed": 1,
-      "control_wards": 2
+      "control_wards": 2,
+      "turret_takedowns": 3
     }
   ]
 }

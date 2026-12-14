@@ -1,6 +1,6 @@
 {
-  "schema_version": 3,
-  "generated_at": "2026-12-14T04:13:02.504778Z",
+  "schema_version": 4,
+  "generated_at": "2026-12-14T09:15:23.319199Z",
   "players": [
     {
       "alias": "Bukai_",
@@ -33,7 +33,9 @@
       "riot_ids": [
         "ブカイだ#ちょっと"
       ],
-      "games": 1
+      "games": 1,
+      "profile_icon_id": 5911,
+      "summoner_level": 143
     }
   ],
   "champions": [
