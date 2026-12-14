@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-14T02:22:21.297196Z",
+  "players": [
+    {
+      "alias": "Bukai_",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65,
+      "averages": {
+        "kills": 8.0,
+        "deaths": 6.0,
+        "assists": 12.0,
+        "damage": 24251.0,
+        "gold": 12798.0,
+        "cs": 131.0,
+        "vision": 26.0,
+        "kda": 3.33,
+        "damage_per_min": 802.57,
+        "gold_per_min": 423.54,
+        "cs_per_min": 4.34,
+        "vision_per_min": 0.86,
+        "kill_participation_pct": 45.45
+      }
+    }
+  ],
+  "registered_players": [
+    {
+      "alias": "Bukai_",
+      "riot_id": "ブカイだ#ちょっと",
+      "riot_ids": [
+        "ブカイだ#ちょっと"
+      ],
+      "games": 1
+    }
+  ],
+  "champions": [
+    {
+      "champion": "Ezreal",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65
+    }
+  ],
+  "roles": [
+    {
+      "role": "BOTTOM",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "winrate_pct": 100.0,
+      "wilson_min_95_pct": 20.65
+    }
+  ],
+  "duos": [],
+  "teams_of_five": [],
+  "items": [
+    {
+      "item": "1028",
+      "games": 1,
+      "purchases": 2
+    },
+    {
+      "item": "1036",
+      "games": 1,
+      "purchases": 2
+    },
+    {
+      "item": "1037",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "1055",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "2003",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "2021",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "2022",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "2055",
+      "games": 1,
+      "purchases": 2
+    },
+    {
+      "item": "3004",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "3044",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "3057",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "3070",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "3078",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "3133",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "3158",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "item": "3161",
+      "games": 1,
+      "purchases": 1
+    }
+  ],
+  "test_mode": {
+    "match_id": "LA2_1638964338",
+    "registered_members": 1,
+    "required_members": 5,
+    "note": "Vista temporal de prueba. No es una partida oficial ACCA."
+  }
+}
