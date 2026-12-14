@@ -678,7 +678,7 @@ function fillDistribution(root, rows, key) {
     }
     setText(row, "label", role ? roleLabel(entry.role) : entry.champion_name || entry.champion);
     setText(row, "games", number(entry.games) + " " + t("common.games"));
-    setText(row, "winrate", percent(entry.winrate_pct));
+    setText(row, "winrate", percent(entry.winrate_pct) + " WR");
     setText(row, "record", recordText(entry.wins, entry.losses));
     field(row, "winrate")?.classList.add(winrateClass(entry.winrate_pct));
     setWidth(field(row, "bar"), (Number(entry.games) / max) * 100);
@@ -705,7 +705,7 @@ function fillChampionPerformance(root, champions) {
     setImage(field(row, "src"), Assets.champion(champion.champion, "16.1").src, champion.champion_name || champion.champion);
     setText(row, "name", champion.champion_name || champion.champion);
     setText(row, "details", number(champion.kda) + " KDA · " + number(champion.cs_per_min) + " CS/m");
-    setText(row, "winrate", percent(champion.winrate_pct));
+    setText(row, "winrate", percent(champion.winrate_pct) + " WR");
     setText(row, "record", recordText(champion.wins, champion.losses));
     field(row, "winrate")?.classList.add(winrateClass(champion.winrate_pct));
     setWidth(field(row, "bar"), (Number(champion.games) / max) * 100);
@@ -800,8 +800,14 @@ async function renderOverview() {
   const fullMatches = new Map(asArray(matchesData.matches).filter(Boolean).map((match) => [String(match.match_id), match]));
   const matches = asArray(data.recent_matches).filter(Boolean).map((match) => {
     const full = fullMatches.get(String(match.match_id));
-    return full ? { ...full, ...match, participants: asArray(full.participants), item_catalog: full.item_catalog || {} } : match;
-  });
+    if (!full) return null;
+    return {
+      ...full,
+      ...match,
+      participants: asArray(full.participants),
+      item_catalog: full.item_catalog || {},
+    };
+  }).filter((match) => match && match.participants.length === 10);
   if (!matches.length) {
     createEmpty(recent, "common.noMatches");
   } else {
@@ -967,6 +973,7 @@ function fillDirectoryCard(entry) {
   setText(card, "kda", "KDA " + number(performance.averages?.kda));
   field(card, "winrate")?.classList.add(winrateClass(performance.winrate_pct));
   setWidth(field(card, "rateBar"), performance.games ? performance.winrate_pct : 0);
+  field(card, "rateBar")?.classList.add(winrateClass(performance.winrate_pct));
   field(card, "kda")?.classList.add(
     Number(performance.averages?.kda) >= 4 ? "kda-elite" :
       Number(performance.averages?.kda) >= 3 ? "kda-strong" :
@@ -2108,6 +2115,7 @@ function renderRanking() {
       kda?.classList.add(kdaClass(entry.averages?.kda));
       setText(row, "rate", percent(entry.winrate_pct));
       setWidth(field(row, "rateBar"), entry.winrate_pct);
+      field(row, "rateBar")?.classList.add(winrateClass(entry.winrate_pct));
       field(row, "rate")?.classList.add(winrateClass(entry.winrate_pct));
       setText(row, "wilson", percent(entry.wilson_min_95_pct));
       setText(row, "sample", entry.games ?? "—");
