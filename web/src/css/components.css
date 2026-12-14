@@ -2215,15 +2215,13 @@ tbody tr:last-child td {
 .profile-data-row > img { position: relative; z-index: 1; width: 40px; height: 40px; flex: none; border-radius: 6px; object-fit: cover; background: transparent; }
 .profile-card .profile-compact-row > img.profile-champion-icon { width: 44px; height: 44px; background: transparent; border: 0; }
 .profile-card .profile-compact-row > img.profile-teammate-icon { width: 34px; height: 34px; background: transparent; border: 0; }
-.profile-card .profile-role-icon { width: 40px; height: 40px; background: transparent; }
-.profile-card .profile-role-icon img { width: 28px; height: 28px; background: transparent; }
 .profile-row-stats { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: #F3F4F6; font: 700 14px var(--font-mono); white-space: nowrap; }
 .profile-row-stats > span { display: flex; align-items: baseline; gap: 4px; }
 .profile-row-stats > span small { color: #A3AEC0; font: 12px var(--font-sans); }
 .profile-row-stats > small { color: #8491A5; font: 11px var(--font-sans); }
 .profile-role-row { height: 56px; min-height: 56px; padding: 7px 14px; display: flex; }
-.profile-role-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 6px; background: transparent; }
-.profile-role-icon img { width: 24px; height: 24px; object-fit: contain; }
+.profile-role-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 6px; background: transparent; }
+.profile-role-icon img { width: 28px; height: 28px; object-fit: contain; background: transparent; }
 .profile-role-row .profile-row-main { margin-left: 0; }
 .profile-role-row .profile-row-stats { min-width: 58px; }
 .profile-utility-row { height: 42px; min-height: 42px; padding: 5px 14px; display: flex; }
@@ -3135,9 +3133,6 @@ td {
 .profile-card .profile-data-row {
   border-bottom: 1px solid rgba(255, 255, 255, 0.055);
 }
-.profile-card .profile-row-share {
-  background: linear-gradient(90deg, rgba(0, 212, 255, 0.085), rgba(0, 212, 255, 0.025));
-}
 .profile-card [data-list="teammates"] .empty-inline {
   display: grid;
   min-height: 72px;
@@ -3157,8 +3152,7 @@ td {
   background: transparent;
 }
 
-.profile-card .role-performance-icon,
-.profile-card .profile-role-icon {
+.profile-card .role-performance-icon {
   background: transparent;
 }
 
@@ -3209,8 +3203,7 @@ td {
   background: transparent;
 }
 
-.role-performance-icon,
-.profile-role-icon {
+.role-performance-icon {
   background: transparent;
 }
 
