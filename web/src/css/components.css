@@ -6644,3 +6644,295 @@ td {
   min-width: 21px;
   flex: 0 0 21px;
 }
+
+
+/* Consolidated mobile rows, chart flow and single-surface cards. */
+.chart-tooltip {
+  position: static;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 12px 0 4px;
+  padding: 9px 10px;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+}
+
+.chart-tooltip[hidden] {
+  display: none;
+}
+
+.profile-chart-panel > .panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.profile-chart-panel > .panel-head h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: visible;
+  line-height: 1.35;
+}
+
+.profile-chart-panel .profile-chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.profile-card .profile-data-row,
+.profile-card .performance-row,
+.profile-card .profile-utility-row,
+.profile-card .profile-compact-row,
+.profile-card .profile-role-row {
+  background: transparent;
+  box-shadow: none;
+}
+
+.profile-card .profile-data-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.profile-card .profile-data-row:last-child {
+  border-bottom: 0;
+}
+
+.profile-card .performance-row-fill {
+  background: transparent;
+}
+
+.profile-card .role-performance-icon,
+.profile-card .profile-role-icon {
+  background: transparent;
+}
+
+.match-accordion {
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.match-accordion.is-loss,
+.match-accordion.loss {
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.match-summary,
+.match-summary:hover {
+  background: transparent;
+}
+
+.match-detail,
+.match-team {
+  background: transparent;
+}
+
+.participant-detail,
+.participant-detail.is-acca {
+  background: transparent;
+}
+
+.match-team + .match-team {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 768px) {
+  .participant-detail {
+    grid-template-columns: 30px 32px minmax(0, 1fr) minmax(82px, max-content);
+    grid-template-areas:
+      "rank champion name kda";
+    gap: 5px 6px;
+    overflow: hidden;
+  }
+
+  .participant-rank {
+    flex-shrink: 0;
+  }
+
+  .participant-champion {
+    width: 32px;
+    height: 32px;
+  }
+
+  .participant-champion img,
+  .participant-champion .champion-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .participant-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .participant-name strong,
+  .participant-name small,
+  .participant-name small span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .participant-kda {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 82px;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .participant-kda b,
+  .participant-kda small {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .participant-items,
+  .participant-score {
+    display: none !important;
+  }
+
+  .profile-chart-panel > .panel-head {
+    flex-direction: row;
+    align-items: center;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .profile-chart-panel .profile-chart-controls {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .profile-chart-panel .profile-chart-controls button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .match-summary {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 44px auto;
+    grid-template-areas:
+      "context champion score"
+      "combat champion score";
+    align-items: center;
+    gap: 6px 8px;
+    padding: 10px 9px;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .match-context {
+    grid-area: context;
+    display: flex;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 7px;
+    overflow: visible;
+  }
+
+  .match-result {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+
+  .match-context-meta {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .match-context-meta .match-duration {
+    flex: 0 0 auto;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .match-context-meta small {
+    display: inline;
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .match-combat {
+    grid-area: combat;
+    display: flex;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    white-space: nowrap;
+  }
+
+  .match-combat > .match-kda-line,
+  .match-combat > .match-kda-ratio {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .match-champion {
+    grid-area: champion;
+  }
+
+  .match-score {
+    grid-area: score;
+    flex: 0 0 auto;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  .match-score > .match-score-text {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .profile-recent-panel .match-summary {
+    min-width: 0;
+  }
+
+  .chart-tooltip {
+    position: static;
+    width: 100%;
+    margin: 12px 0 4px;
+    padding: 9px 10px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.035);
+    box-shadow: none;
+  }
+}
