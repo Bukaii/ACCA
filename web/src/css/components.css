@@ -3448,3 +3448,845 @@ tbody tr:last-child td {
     display: none;
   }
 }
+
+
+/* Compact match history and ten-player breakdown. */
+.match-accordion {
+  display: block;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.match-accordion:last-child {
+  border-bottom: 0;
+}
+
+.match-summary {
+  display: grid;
+  grid-template-columns: 96px 52px 125px 42px 110px 64px 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 74px;
+  min-height: 74px;
+  padding: 8px 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
+}
+
+.match-summary::-webkit-details-marker {
+  display: none;
+}
+
+.match-summary::marker {
+  content: "";
+}
+
+.match-summary > * {
+  min-width: 0;
+}
+
+.match-context {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.match-context-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.match-result {
+  overflow: hidden;
+  color: var(--win-bright);
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+
+.match-result.is-loss,
+.match-accordion.is-loss .match-result {
+  color: var(--loss-bright);
+}
+
+.match-duration {
+  font: 700 14px var(--font-mono);
+}
+
+.match-context > small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.match-champion {
+  position: relative;
+  display: block;
+  width: 52px;
+  min-width: 52px;
+  height: 46px;
+}
+
+.match-champion > .champion-icon {
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.match-role-icon {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: #101722;
+  object-fit: contain;
+}
+
+.match-combat {
+  display: flex;
+  width: 125px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.match-combat > b {
+  font: 700 14px var(--font-mono);
+  white-space: nowrap;
+}
+
+.match-combat > small {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.match-runes {
+  display: grid;
+  grid-template-columns: repeat(2, 19px);
+  grid-template-rows: repeat(2, 19px);
+  gap: 3px;
+  width: 42px;
+  min-width: 42px;
+  justify-content: start;
+}
+
+.match-runes img,
+.match-runes .icon-empty,
+.match-runes .rune-fallback {
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.match-build {
+  display: grid;
+  grid-template-columns: repeat(4, 23px);
+  grid-template-rows: repeat(2, 23px);
+  gap: 3px;
+  width: 110px;
+  min-width: 110px;
+  overflow: hidden;
+}
+
+.match-build > * {
+  width: 23px;
+  height: 23px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.match-build [data-item-slot="6"] {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.match-build [data-item-slot="3"] {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.match-build [data-item-slot="4"] {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.match-build [data-item-slot="5"] {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.match-versus {
+  display: flex;
+  width: 64px;
+  min-width: 64px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.match-versus > small {
+  color: var(--muted);
+  font: 700 10px var(--font-mono);
+}
+
+.match-versus-portrait {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.match-versus-portrait > img:first-child {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.match-versus-portrait .match-role-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.match-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 72px;
+  min-width: 72px;
+}
+
+.match-score > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.match-score b {
+  font: 700 15px var(--font-mono);
+}
+
+.match-score small {
+  color: var(--muted);
+  font: 700 9px var(--font-mono);
+}
+
+.match-score > i {
+  color: var(--muted);
+  font-size: 17px;
+  font-style: normal;
+}
+
+.match-accordion[open] > .match-summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.match-detail {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.participant-columns-header {
+  display: none;
+}
+
+.match-team {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #0d121a;
+}
+
+.match-team + .match-team {
+  border-top: 1px solid var(--line);
+}
+
+.match-team-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  padding: 4px 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  background: #111925;
+}
+
+.match-team-bar > strong {
+  flex: none;
+  font-size: 11px;
+}
+
+.team-result {
+  flex: none;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.team-objectives {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.team-objectives > span {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.objective-svg {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.team-objectives b {
+  font: 600 9px var(--font-mono);
+}
+
+.team-total {
+  display: inline-flex;
+  flex: none;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.team-total b {
+  font: 700 10px var(--font-mono);
+}
+
+.team-total small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.participant-detail {
+  display: grid;
+  grid-template-columns: 42px 30px minmax(115px, 1.2fr) 36px 164px 74px 76px 115px 32px;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  padding: 3px 8px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.participant-detail:last-child {
+  border-bottom: 0;
+}
+
+.participant-detail > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.participant-rank {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 20px;
+  min-height: 20px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.participant-champion,
+.participant-champion img {
+  width: 28px;
+  height: 28px;
+}
+
+.participant-champion img {
+  display: block;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.participant-champion i {
+  right: -2px;
+  bottom: -1px;
+  padding: 0 2px;
+  font-size: 7px;
+}
+
+.participant-name {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.participant-name strong {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.participant-name small {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.participant-name .role-svg {
+  width: 12px;
+  height: 12px;
+}
+
+.participant-detail .match-runes {
+  display: grid;
+  grid-template-columns: repeat(2, 16px);
+  grid-template-rows: repeat(2, 16px);
+  gap: 2px;
+  width: 36px;
+  min-width: 36px;
+}
+
+.participant-detail .match-runes img,
+.participant-detail .match-runes .icon-empty,
+.participant-detail .match-runes .rune-fallback {
+  width: 16px;
+  height: 16px;
+}
+
+.participant-items {
+  display: flex;
+  width: 164px;
+  min-width: 164px;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.participant-items .item-icon,
+.participant-items .icon-empty,
+.participant-items .item-empty {
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.participant-kda {
+  display: flex;
+  width: 74px;
+  min-width: 74px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.participant-kda b {
+  font: 700 11.5px var(--font-mono);
+}
+
+.participant-kda small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.participant-cs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  width: 76px;
+  min-width: 76px;
+  text-align: center;
+}
+
+.participant-cs > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.participant-cs b {
+  font: 700 11px var(--font-mono);
+}
+
+.participant-cs small {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.participant-damage {
+  display: flex;
+  width: 115px;
+  min-width: 115px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.damage-track {
+  width: 100%;
+  height: 5px;
+  min-height: 5px;
+}
+
+.participant-damage > b {
+  font: 500 10px var(--font-mono);
+}
+
+.participant-score {
+  width: 32px;
+  min-width: 32px;
+  font: 700 12.5px var(--font-mono);
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .match-summary {
+    grid-template-columns: 72px 40px minmax(86px, 1fr) 36px 96px 48px 58px;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .match-champion {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .match-champion > .champion-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .match-combat {
+    width: auto;
+  }
+
+  .match-build {
+    grid-template-columns: repeat(4, 18px);
+    grid-template-rows: repeat(2, 18px);
+    width: 96px;
+    min-width: 96px;
+    gap: 2px;
+  }
+
+  .match-build > * {
+    width: 18px;
+    height: 18px;
+  }
+
+  .match-versus {
+    width: 48px;
+    min-width: 48px;
+  }
+
+  .match-versus-portrait,
+  .match-versus-portrait > img:first-child {
+    width: 30px;
+    height: 30px;
+  }
+
+  .match-score {
+    width: 58px;
+    min-width: 58px;
+  }
+
+  .participant-detail {
+    grid-template-columns: 30px 28px minmax(85px, 1fr) 34px 144px 60px 64px minmax(70px, 1fr) 28px;
+    gap: 4px;
+  }
+
+  .participant-rank {
+    width: 30px;
+  }
+
+  .participant-items {
+    width: 144px;
+    min-width: 144px;
+    gap: 1px;
+  }
+
+  .participant-items .item-icon,
+  .participant-items .icon-empty,
+  .participant-items .item-empty {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+  }
+
+  .participant-kda,
+  .participant-cs {
+    width: auto;
+    min-width: 0;
+  }
+
+  .participant-damage {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .match-summary {
+    grid-template-columns: 48px 24px minmax(48px, 1fr) 28px 72px 34px 30px;
+    gap: 3px;
+    height: 74px;
+    padding: 6px;
+  }
+
+  .match-result {
+    font-size: 8px;
+  }
+
+  .match-duration {
+    font-size: 10px;
+  }
+
+  .match-context > small,
+  .match-combat > small {
+    font-size: 8px;
+  }
+
+  .match-champion {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+  }
+
+  .match-champion > .champion-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+  }
+
+  .match-role-icon {
+    width: 12px;
+    height: 12px;
+    padding: 1px;
+  }
+
+  .match-combat {
+    width: auto;
+  }
+
+  .match-combat > b {
+    font-size: 9px;
+  }
+
+  .match-runes {
+    grid-template-columns: repeat(2, 13px);
+    grid-template-rows: repeat(2, 13px);
+    gap: 2px;
+    width: 28px;
+    min-width: 28px;
+  }
+
+  .match-runes img,
+  .match-runes .icon-empty,
+  .match-runes .rune-fallback {
+    width: 13px;
+    height: 13px;
+  }
+
+  .match-build {
+    grid-template-columns: repeat(4, 16px);
+    grid-template-rows: repeat(2, 16px);
+    width: 72px;
+    min-width: 72px;
+    gap: 2px;
+  }
+
+  .match-build > * {
+    width: 16px;
+    height: 16px;
+  }
+
+  .match-versus {
+    width: 34px;
+    min-width: 34px;
+  }
+
+  .match-versus > small {
+    font-size: 8px;
+  }
+
+  .match-versus-portrait,
+  .match-versus-portrait > img:first-child {
+    width: 24px;
+    height: 24px;
+  }
+
+  .match-score {
+    width: 30px;
+    min-width: 30px;
+  }
+
+  .match-score b {
+    font-size: 10px;
+  }
+
+  .match-score small,
+  .match-score > i {
+    font-size: 7px;
+  }
+
+  .match-team-bar {
+    gap: 3px;
+    padding: 4px 5px;
+  }
+
+  .match-team-bar > strong,
+  .team-result {
+    font-size: 8px;
+  }
+
+  .team-objectives {
+    gap: 3px;
+  }
+
+  .objective-svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .team-objectives b,
+  .team-total b,
+  .team-total small {
+    font-size: 7px;
+  }
+
+  .participant-detail {
+    grid-template-columns: 18px 20px minmax(48px, 1fr) 24px 86px 38px 40px minmax(38px, 1fr) 18px;
+    gap: 2px;
+    padding: 3px 4px;
+  }
+
+  .participant-rank {
+    width: 18px;
+    height: 16px;
+    min-height: 16px;
+    font-size: 6px;
+  }
+
+  .participant-champion,
+  .participant-champion img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .participant-name strong {
+    font-size: 8px;
+  }
+
+  .participant-name small {
+    font-size: 7px;
+  }
+
+  .participant-name .role-svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .participant-detail .match-runes {
+    grid-template-columns: repeat(2, 11px);
+    grid-template-rows: repeat(2, 11px);
+    width: 24px;
+    min-width: 24px;
+    gap: 1px;
+  }
+
+  .participant-detail .match-runes img,
+  .participant-detail .match-runes .icon-empty,
+  .participant-detail .match-runes .rune-fallback {
+    width: 11px;
+    height: 11px;
+  }
+
+  .participant-items {
+    width: 86px;
+    min-width: 86px;
+    gap: 1px;
+  }
+
+  .participant-items .item-icon,
+  .participant-items .icon-empty,
+  .participant-items .item-empty {
+    width: 11px;
+    height: 11px;
+    min-width: 11px;
+  }
+
+  .participant-kda b,
+  .participant-cs b {
+    font-size: 7px;
+  }
+
+  .participant-kda small,
+  .participant-cs small,
+  .participant-damage > b {
+    font-size: 6px;
+  }
+
+  .participant-score {
+    width: 18px;
+    min-width: 18px;
+    font-size: 8px;
+  }
+}
