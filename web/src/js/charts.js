@@ -3,7 +3,7 @@ const numberFormat = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 }
 function contextFor(canvas) {
   if (!canvas) return null;
   const ratio = window.devicePixelRatio || 1;
-  const width = Math.max(320, canvas.clientWidth || 600);
+  const width = Math.max(1, canvas.clientWidth || canvas.parentElement?.clientWidth || 600);
   const height = Number(canvas.dataset.height) || 250;
   canvas.width = width * ratio;
   canvas.height = height * ratio;
@@ -22,49 +22,98 @@ function drawText(context, text, x, y, align = "center") {
   context.fillText(text, x, y);
 }
 
-export function renderTimeline(canvas, series = []) {
+export function renderTimeline(canvas, series = [], metric = "kda") {
   series = Array.isArray(series) ? series.filter(Boolean) : [];
   const surface = contextFor(canvas);
   if (!surface) return;
   const { context, width, height } = surface;
-  const left = 44;
-  const right = 16;
+  const left = 12;
+  const right = 12;
   const top = 18;
-  const bottom = 30;
-  const chartWidth = width - left - right;
-  const chartHeight = height - top - bottom;
+  const bottom = 28;
+  const chartWidth = Math.max(1, width - left - right);
+  const chartHeight = Math.max(1, height - top - bottom);
   if (!series.length) return;
-  const values = series.map((entry) => Number(entry.kda) || 0);
-  const maximum = Math.max(1, ...values) * 1.15;
+  const metricKeys = {
+    kda: "kda",
+    cs_per_min: "cs_per_min",
+    damage_per_min: "damage_per_min",
+  };
+  const values = series.map((entry) => {
+    if (metric !== "score") {
+      return Number(entry[metricKeys[metric]] ?? entry.averages?.[metricKeys[metric]] ?? 0) || 0;
+    }
+    if (entry.score != null || entry.participant_score != null) {
+      return Number(entry.score ?? entry.participant_score) || 0;
+    }
+    const participants = Array.isArray(entry.participants) ? entry.participants : [];
+    const primary =
+      participants.find((participant) => participant.alias === entry.preferred_alias) ||
+      participants.find((participant) => participant.is_acca) ||
+      participants[0] ||
+      {};
+    const kda = Number(primary.kda) || 0;
+    const kp = Number(primary.kill_participation_pct) || 0;
+    const damage = Number(primary.damage_per_min) || 0;
+    const cs = Number(primary.cs_per_min) || 0;
+    return Math.max(0, Math.min(100, Math.round(
+      kda * 7 + kp * 0.25 + Math.min(damage / 100, 20) + Math.min(cs * 2, 18),
+    )));
+  });
+  const maximum = Math.max(1, ...values) * 1.12;
+  const points = values.map((value, index) => ({
+    x: left + (series.length === 1 ? chartWidth / 2 : (chartWidth * index) / (series.length - 1)),
+    y: top + chartHeight - (value / maximum) * chartHeight,
+  }));
 
   for (let index = 0; index <= 4; index += 1) {
     const y = top + (chartHeight * index) / 4;
-    context.strokeStyle = "#27313F";
+    context.strokeStyle = "rgba(148, 163, 184, 0.14)";
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(left, y);
     context.lineTo(width - right, y);
     context.stroke();
-    drawText(context, numberFormat.format(maximum * (1 - index / 4)), left - 8, y + 3, "right");
+    drawText(context, numberFormat.format(maximum * (1 - index / 4)), left + 1, y - 5, "left");
   }
 
-  const step = chartWidth / series.length;
-  const barWidth = Math.max(4, Math.min(24, step * 0.55));
-  series.forEach((entry, index) => {
-    const value = values[index];
-    const barHeight = Math.max(1, (value / maximum) * chartHeight);
-    const x = left + step * index + (step - barWidth) / 2;
-    const y = top + chartHeight - barHeight;
-    context.fillStyle = entry.result === "VICTORIA" ? "#22C55E" : "#EF4444";
-    context.beginPath();
-    if (typeof context.roundRect === "function") {
-      context.roundRect(x, y, barWidth, barHeight, 3);
-    } else {
-      context.rect(x, y, barWidth, barHeight);
+  const gradient = context.createLinearGradient(0, top, 0, top + chartHeight);
+  gradient.addColorStop(0, "rgba(0, 212, 255, 0.28)");
+  gradient.addColorStop(1, "rgba(0, 212, 255, 0.015)");
+  context.beginPath();
+  context.moveTo(points[0].x, top + chartHeight);
+  points.forEach((point) => context.lineTo(point.x, point.y));
+  context.lineTo(points[points.length - 1].x, top + chartHeight);
+  context.closePath();
+  context.fillStyle = gradient;
+  context.fill();
+
+  context.beginPath();
+  points.forEach((point, index) => {
+    if (index === 0) {
+      context.moveTo(point.x, point.y);
+      return;
     }
+    const previous = points[index - 1];
+    const midpoint = (previous.x + point.x) / 2;
+    context.bezierCurveTo(midpoint, previous.y, midpoint, point.y, point.x, point.y);
+  });
+  context.strokeStyle = "#00D4FF";
+  context.lineWidth = 2.5;
+  context.lineJoin = "round";
+  context.lineCap = "round";
+  context.stroke();
+
+  points.forEach((point, index) => {
+    context.beginPath();
+    context.arc(point.x, point.y, 3, 0, Math.PI * 2);
+    context.fillStyle = "#00D4FF";
     context.fill();
+    context.strokeStyle = "#0B111B";
+    context.lineWidth = 1.5;
+    context.stroke();
     if (index % Math.max(1, Math.ceil(series.length / 12)) === 0 || index === series.length - 1) {
-      drawText(context, String(index + 1), x + barWidth / 2, height - 10);
+      drawText(context, String(index + 1), point.x, height - 8);
     }
   });
 }
