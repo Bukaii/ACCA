@@ -5871,3 +5871,7 @@ td {
 .directory-open{display:block;margin-top:12px;color:#6B7280;font-size:11px}
 .chart-area{display:block;width:100%;max-width:100%;min-width:0;height:220px}
 @media(max-width:640px){.performance-row{padding:6px 10px}.ranking-player-cell{min-width:135px}.ranking-rate-track{width:48px}.directory-performance{grid-template-columns:1fr 1fr}}
+
+.directory-avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:6px;overflow:hidden;background:#161D2C}
+.directory-avatar .identity-avatar,.directory-avatar img{width:36px;height:36px;border-radius:6px;object-fit:cover}
+.directory-avatar .identity-avatar-fallback{font-size:12px;font-weight:700;color:#9CA3AF}
