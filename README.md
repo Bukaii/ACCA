@@ -71,6 +71,17 @@ Porque todavía no se identificaron cinco jugadores ACCA distintos en el mismo e
 
 Revisá la respuesta de `/partida`. Si informa un error de procesamiento, compartí el ID con un administrador.
 
----
+## Contribuciones y flujo de Git
+
+Cada tarea debe realizarse mediante **una única rama temporal y un único Pull Request hacia `main`**:
+
+1. Actualizá la referencia de `main` y creá una sola rama `feat/<tema>`, `fix/<tema>` o `chore/<tema>`.
+2. Abrí un único Pull Request hacia `main`. No edites `main` directamente.
+3. Si aparecen errores, fallan los checks, hay conflictos o hacen falta ajustes, agregá commits a esa misma rama y actualizá el mismo PR con `git push`. Está prohibido cerrar ese PR para abrir otro por la misma tarea.
+4. Mantené el PR abierto hasta que todos los checks de CI y las validaciones locales exigidas por `AGENTS.md` estén aprobados. Para ACCA, esto incluye las pruebas de Python con `pytest` y la comprobación de sintaxis JavaScript con `node --check`, según corresponda a los archivos afectados.
+5. Fusioná exclusivamente mediante **Squash merge**, para consolidar los cambios de la rama en un único commit de `main`. No uses merge commit ni rebase.
+6. Después del merge, verificá que el PR esté cerrado y fusionado, y eliminá la rama temporal tanto del remoto como del entorno local.
+
+Si `main` avanza durante la tarea, integrá `origin/main` en la misma rama (mediante merge o rebase) y actualizá el mismo PR. Nunca crees una segunda rama o un segundo PR para continuar esa tarea.
 
 Las estadísticas se actualizan automáticamente. No necesitás ejecutar acciones de GitHub ni modificar archivos para consultar los resultados.
