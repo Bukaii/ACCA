@@ -20,7 +20,7 @@ Si falta algún jugador, hay alias repetidos, cuentas sin resolver o ambigüedad
 ## 3. Convenciones comunes
 
 - JSON UTF-8, nombres de propiedades `snake_case`, sin comentarios ni valores `NaN`/Infinity.
-- `schema_version` es un entero. La versión inicial de estos documentos es `1`.
+- `schema_version` es un entero. La versión vigente de este contrato es `2`.
 - Fechas: ISO 8601 UTC; `generated_at` puede ser `null` en snapshots iniciales aún no generados.
 - Identificadores de partida, aliases, Riot IDs, nombres de campeones/objetos y parches son texto.
 - Contadores y duraciones son enteros no negativos; tasas, promedios y métricas pueden ser decimales.
