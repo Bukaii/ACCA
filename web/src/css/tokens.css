@@ -1,69 +1,74 @@
 :root {
-  color-scheme:dark;
-  --bg:#07090D;
-  --surface:#0D1118;
-  --surface-2:#131923;
-  --surface-3:#19212E;
-  --line:rgba(255,255,255,.08);
-  --line-strong:rgba(255,255,255,.14);
-  --text:#F1F5F9;
-  --muted:#94A3B8;
-  --subtle:#64748B;
-  --accent:#00D4FF;
-  --accent-bright:#38F2FF;
-  --accent-deep:#0077FF;
-  --win:#22C55E;
-  --win-bright:#4ADE80;
-  --loss:#EF4444;
-  --loss-bright:#F87171;
-  --gold:#F59E0B;
-  --violet:#8B5CF6;
-  --font-sans:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif;
-  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
-  font-family:var(--font-sans);
-  font-synthesis:none;
-  text-rendering:optimizeLegibility;
-  font-variant-numeric:tabular-nums lining-nums;
-  background:var(--bg);
-  color:var(--text)
+  color-scheme: dark;
+  --bg: #07090d;
+  --surface: #0d1118;
+  --surface-2: #131923;
+  --surface-3: #19212e;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --subtle: #64748b;
+  --accent: #00d4ff;
+  --accent-bright: #38f2ff;
+  --accent-deep: #0077ff;
+  --win: #22c55e;
+  --win-bright: #4ade80;
+  --loss: #ef4444;
+  --loss-bright: #f87171;
+  --gold: #f59e0b;
+  --violet: #8b5cf6;
+  --font-sans: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums lining-nums;
+  background: var(--bg);
+  color: var(--text);
 }
 * {
-  box-sizing:border-box
+  box-sizing: border-box;
 }
-html,body {
-  min-height:100dvh;
-  margin:0;
-  padding:0
+html,
+body {
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
 }
 html {
-  scroll-behavior:smooth
+  scroll-behavior: smooth;
 }
 body {
-  display:flex;
-  flex-direction:column;
-  min-width:320px;
-  background:var(--bg);
-  color:var(--text)
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--text);
 }
-button,input,select {
-  font:inherit
+button,
+input,
+select {
+  font: inherit;
 }
-button,a,select {
-  -webkit-tap-highlight-color:transparent
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
 }
 a {
-  color:inherit
+  color: inherit;
 }
 button {
-  color:inherit
+  color: inherit;
 }
 ::selection {
-  background:rgba(0,212,255,.22);
-  color:#fff
+  background: rgba(0, 212, 255, 0.22);
+  color: #fff;
 }
 svg {
-  shape-rendering:geometricPrecision
+  shape-rendering: geometricPrecision;
 }
 [hidden] {
-  display:none!important
+  display: none !important;
 }
