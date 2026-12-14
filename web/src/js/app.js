@@ -1816,6 +1816,8 @@ function renderParticipant(participant, match, maxDamage, rank) {
     ["spellTwo", spellTwo],
     ["keystone", keystone],
     ["secondaryStyle", secondaryStyle],
+    ["secondaryRuneOne", Assets.rune(asArray(runes.secondary_selections)[0])],
+    ["secondaryRuneTwo", Assets.rune(asArray(runes.secondary_selections)[1])],
   ].forEach(([name, asset]) => {
     const image = field(row, name);
     setAssetImage(image, asset);
