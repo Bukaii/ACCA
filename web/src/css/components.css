@@ -4290,3 +4290,8 @@ tbody tr:last-child td {
     font-size: 8px;
   }
 }
+
+
+.match-history {
+  padding: 0;
+}
