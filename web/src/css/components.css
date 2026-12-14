@@ -4518,3 +4518,14 @@ td {
   gap: 3px;
   flex: 0 0 41px;
 }
+
+
+.game-tooltip-stat--FlatPhysicalDamageMod { color: #F28C78; }
+.game-tooltip-stat--FlatMagicDamageMod { color: #A8A3FF; }
+.game-tooltip-stat--FlatHPPoolMod,
+.game-tooltip-stat--PercentHPPoolMod { color: #7ED6A5; }
+.game-tooltip-stat--FlatArmorMod { color: #E2C17A; }
+.game-tooltip-stat--FlatSpellBlockMod { color: #83C8F0; }
+.game-tooltip-stat--PercentAttackSpeedMod { color: #F0D47A; }
+.game-tooltip-stat--PercentMovementSpeedMod { color: #8ED6A8; }
+.game-tooltip-stat--FlatHasteMod { color: #B7A0F5; }
