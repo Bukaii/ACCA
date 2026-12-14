@@ -421,6 +421,8 @@ const Assets = (() => {
 
   function withGameTooltip(node, data) {
     node.dataset.gameTooltip = JSON.stringify(data);
+    node.tabIndex = 0;
+    node.setAttribute("aria-describedby", "game-tooltip");
     node.removeAttribute("title");
     return node;
   }
@@ -564,6 +566,7 @@ const ITEM_STAT_DEFINITIONS = [
 function initializeGameTooltips() {
   const tooltip = document.createElement("aside");
   tooltip.className = "game-tooltip";
+  tooltip.id = "game-tooltip";
   tooltip.hidden = true;
   tooltip.setAttribute("role", "tooltip");
   document.body.append(tooltip);
