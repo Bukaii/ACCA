@@ -222,7 +222,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 "bans": raw.get("bans") or {"team_100": [], "team_200": []},
                 "mode": raw.get("mode"), "side": raw.get("side"),
                 "champion": champion, "champion_name": detailed.get("champion_name", champion),
-                "role": role, "duration_seconds": duration, **stats,
+                "role": role, "duration_seconds": duration,
+                "profile_icon_id": _profile_icon(detailed or participant),
+                "summoner_level": _summoner_level(detailed or participant), **stats,
                 **{key: detailed[key] for key in ("champion_level", "team_id", "profile_icon_id", "summoner_level", "final_items", "summoner_spells", "runes", "cs_per_min", "gold_earned", "damage_to_champions", "damage_per_min", "damage_taken", "vision_score", "vision_per_min", "wards_placed", "wards_killed", "control_wards", "turret_takedowns") if key in detailed},
             }
             player_rows[alias].append(row)
@@ -352,7 +354,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         ]
         player_docs[alias] = {
             "schema_version": SCHEMA_VERSION, "generated_at": generated_at,
-            "player": {**identities[alias], "profile_icon_id": _int(rows[-1].get("profile_icon_id")) if rows else 0, "summoner_level": _int(rows[-1].get("summoner_level")) if rows else 0}, "performance": performance, "radar": radar,
+            "player": {**identities[alias], "profile_icon_id": _int(identities[alias].get("profile_icon_id")), "summoner_level": _int(identities[alias].get("summoner_level"))}, "performance": performance, "radar": radar,
             "played_with": sorted(teammate_rows, key=lambda row: (-row["games"], -row["winrate_pct"], str(row.get("alias") or row.get("riot_id") or ""))),
             "time_series": [{
                 "match_id": row["match_id"], "date_utc": row["date_utc"],
