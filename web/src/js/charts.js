@@ -26,7 +26,7 @@ function contextFor(canvas) {
 function drawText(context, text, x, y, align = "center") {
   context.textAlign = align;
   context.fillStyle = "#94A3B8";
-  context.font = "10px 'JetBrains Mono', monospace";
+  context.font = "12px 'JetBrains Mono', monospace";
   context.fillText(text, x, y);
 }
 
@@ -66,10 +66,10 @@ export function renderTimeline(canvas, series = [], metric = "kda", tooltipEleme
   if (!surface) return;
 
   const { context, width, height } = surface;
-  const left = 42;
+  const left = 48;
   const right = 18;
-  const top = 28;
-  const bottom = 30;
+  const top = 30;
+  const bottom = 34;
   const chartWidth = Math.max(1, width - left - right);
   const chartHeight = Math.max(1, height - top - bottom);
   const metricLabels = {
@@ -222,7 +222,7 @@ export function renderTimeline(canvas, series = [], metric = "kda", tooltipEleme
     context.stroke();
 
     if (points.length === 1) {
-      context.font = "700 12px 'JetBrains Mono', monospace";
+      context.font = "700 13px 'JetBrains Mono', monospace";
       context.textAlign = "center";
       context.textBaseline = "bottom";
       context.fillStyle = "#E5E7EB";
