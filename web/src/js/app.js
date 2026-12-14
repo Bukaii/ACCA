@@ -810,8 +810,28 @@ async function renderOverview() {
     ],
   ]);
   const recentMatches = asArray(data.recent_matches).filter(Boolean);
-  $("#overview-timeline-empty").hidden = recentMatches.length > 0;
-  renderTimeline($("#overview-timeline"), recentMatches);
+  const timeline = normalizeTimelineSeries(recentMatches);
+  $("#overview-timeline-empty").hidden = timeline.length > 0;
+  let selectedOverviewMetric = "kda";
+  const drawOverviewTimeline = () =>
+    renderTimeline(
+      $("#overview-timeline"),
+      timeline,
+      selectedOverviewMetric,
+      $("#overview-timeline-tooltip"),
+    );
+  $("[data-overview-metric]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedOverviewMetric = button.dataset.overviewMetric;
+      $("[data-overview-metric]").forEach((entry) => {
+        const active = entry === button;
+        entry.classList.toggle("is-active", active);
+        entry.setAttribute("aria-pressed", String(active));
+      });
+      drawOverviewTimeline();
+    });
+  });
+  drawOverviewTimeline();
   fillDistribution($("#role-distribution"), asArray(leaderboards.roles), "role");
   fillChampionPerformance($("#champion-distribution"), asArray(leaderboards.champions), asArray(matchesData.matches));
   const leaders = $("#overview-leaders");
@@ -1550,15 +1570,30 @@ function renderParticipant(participant, match, maxDamage, rank) {
   setImage(field(row, "secondaryStyle"), Assets.style(runes.secondary_style).src);
   const items = asArray(participant.final_items);
   for (let index = 0; index < 7; index += 1) {
-    const node =
-      field(row, "item" + index) || row.querySelector('[data-item-slot="' + index + '"]');
+    const node = row.querySelector('[data-item-slot="' + index + '"]');
     if (!node) continue;
-    const asset = Assets.item(items[index], patch, match.item_catalog || {});
-    if (asset.tagName === "IMG") setImage(node, asset.src, asset.alt);
-    else {
+    const itemId = Number(items[index]);
+    const validItemId = Number.isFinite(itemId) && itemId > 0;
+    if (!validItemId) {
+      node.className = "item-slot empty";
       node.removeAttribute("src");
-      node.classList.add("item-empty");
+      node.removeAttribute("alt");
+      continue;
     }
+    const asset = Assets.item(itemId, patch, match.item_catalog || {});
+    if (asset.tagName !== "IMG") {
+      node.className = "item-slot empty";
+      continue;
+    }
+    asset.dataset.itemSlot = String(index);
+    asset.addEventListener("error", () => {
+      const empty = document.createElement("div");
+      empty.className = "item-slot empty";
+      empty.dataset.itemSlot = String(index);
+      empty.setAttribute("aria-hidden", "true");
+      asset.replaceWith(empty);
+    }, { once: true });
+    node.replaceWith(asset);
   }
   setText(
     row,
@@ -1980,6 +2015,27 @@ async function renderItemsTab(profile) {
   render();
 }
 
+function normalizeTimelineSeries(entries, preferredAlias = "") {
+  return asArray(entries).filter(Boolean).map((entry) => {
+    const participants = asArray(entry.participants);
+    const participant =
+      participants.find((candidate) => candidate.alias === preferredAlias) ||
+      participants.find((candidate) => candidate.is_acca) ||
+      participants[0] ||
+      {};
+    const source = entry.participants ? { ...entry, ...participant } : entry;
+    const score = source.score ?? source.participant_score ?? participantScore(source);
+    return {
+      ...source,
+      match_id: entry.match_id,
+      date_utc: entry.date_utc,
+      result: entry.result || (source.win === true ? "VICTORIA" : source.win === false ? "DERROTA" : "—"),
+      champion_name: source.champion_name || source.champion || "—",
+      score,
+    };
+  });
+}
+
 function renderProfileTab(tab) {
   if (!activeProfile) return;
   status("");
@@ -1996,7 +2052,12 @@ function renderProfileTab(tab) {
     const metricButtons = $$("[data-chart-metric]");
     let selectedMetric = "kda";
     const drawPerformance = () =>
-      renderTimeline($("#profile-performance-chart"), matches, selectedMetric);
+      renderTimeline(
+        $("#profile-performance-chart"),
+        normalizeTimelineSeries(matches, activeProfile.player?.alias),
+        selectedMetric,
+        $("#profile-performance-tooltip"),
+      );
     metricButtons.forEach((button) =>
       button.addEventListener("click", () => {
         selectedMetric = button.dataset.chartMetric;
