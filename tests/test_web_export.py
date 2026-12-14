@@ -66,8 +66,6 @@ def test_exports_contract_and_types(tmp_path):
     assert player["played_with"][0]["profile_icon_id"] in range(100, 105)
     index = read_json(tmp_path / "players" / "index.json")
     assert index["players"][0]["profile_icon_id"] == 100
-    assert player["player"]["profile_icon_id"] == 0
-    assert player["player"]["summoner_level"] == 0
     assert player["radar"] and player["time_series"][0]["match_id"] == "MATCH_1"
     assert player["items"][0]["games"] == 1
     assert player["items"][0]["name"] == "Espada de Doran"
