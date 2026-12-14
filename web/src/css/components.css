@@ -244,3 +244,11 @@
 .participant-cs>span small{font-size:8px;color:#94A3B8}
 .team-objectives>span{cursor:default}
 @media(max-width:700px){.participant-cs{grid-template-columns:1fr 1fr}.participant-cs>span b{font-size:8px}}
+
+
+.participant-name{flex-direction:row;align-items:center;gap:6px}
+.participant-profile{position:relative;display:block;flex:none;width:24px;height:24px}
+.participant-profile img{display:block;width:24px;height:24px;border-radius:5px;object-fit:cover;background:#172130}
+.participant-profile i{position:absolute;right:-3px;bottom:-3px;padding:1px 3px;border-radius:3px;background:#080C12;color:#F8FAFC;font:700 7px var(--font-mono);font-style:normal}
+.participant-meta{display:flex;flex-direction:column;gap:3px;min-width:0;overflow:hidden}
+@media(max-width:700px){.participant-profile,.participant-profile img{width:21px;height:21px}.participant-name{gap:4px}}
