@@ -6936,3 +6936,18 @@ td {
     box-shadow: none;
   }
 }
+
+
+/* Distribution and profile rows share the parent card surface. */
+.performance-row {
+  background: transparent;
+}
+
+.performance-row-fill {
+  background: transparent;
+}
+
+.role-performance-icon,
+.profile-role-icon {
+  background: transparent;
+}
