@@ -57,6 +57,7 @@ jobs:
         env:
           SUPABASE_URL: https://nbariaodntfhgnldusmq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
           MATCH_IDS: ${{ inputs.match_ids }}
         run: python -m acca_stats test-pending --match-ids $MATCH_IDS
       - name: Actualizar snapshots del dashboard
