@@ -886,28 +886,8 @@ function winrateClass(value) {
   return Number(value) >= 60 ? "positive" : Number(value) >= 50 ? "neutral" : "negative";
 }
 
-function fillDistribution(root, rows, key) {
-  if (!root) return;
-  root.replaceChildren();
-  rows = asArray(rows).filter(Boolean);
-  if (!rows.length) {
-    createEmpty(root, "common.empty");
-    return;
-  }
-  const maxGames = Math.max(1, ...rows.map((entry) => Number(entry.games) || 0));
-  rows.slice(0, 8).forEach((entry) => {
-    const fragment = cloneTemplate("tpl-profile-role");
-    const row = fragment.firstElementChild;
-    const icon = Assets.role(entry.role);
-    setImage(field(row, "src"), icon.src, entry.role);
-    setText(row, "role", roleLabel(entry.role));
-    setText(row, "games", number(entry.games) + " " + t("common.games"));
-    setText(row, "winrate", percent(entry.winrate_pct));
-    setText(row, "record", recordText(entry.wins, entry.losses));
-    field(row, "winrate")?.classList.add(winrateClass(entry.winrate_pct));
-    row.style.setProperty("--share-pct", (Number(entry.games) / maxGames * 100) + "%");
-    root.append(fragment);
-  });
+function fillDistribution(root, rows) {
+  appendProfileRows(root, rows, "role", "16.1", "common.empty", 8);
 }
 
 function championMatchAverages(matches) {
@@ -933,25 +913,11 @@ function championMatchAverages(matches) {
 }
 
 function fillChampionPerformance(root, champions, matches = []) {
-  if (!root) return;
-  root.replaceChildren();
-  champions = asArray(champions).filter(Boolean);
-  if (!champions.length) {
-    createEmpty(root, "common.noChampions");
-    return;
-  }
   const matchAverages = championMatchAverages(matches);
-  const maxGames = Math.max(1, ...champions.map((entry) => Number(entry.games) || 0));
-  champions.slice(0, 8).forEach((champion) => {
-    const fragment = cloneTemplate("tpl-profile-champion");
-    const row = fragment.firstElementChild;
-    setImage(
-      field(row, "src"),
-      Assets.champion(champion.champion, "16.1").src,
-      champion.champion_name || champion.champion,
+  const rows = asArray(champions).filter(Boolean).map((champion) => {
+    const aggregate = matchAverages.get(
+      String(champion.champion || "").trim().toLowerCase(),
     );
-    setText(row, "name", champion.champion_name || champion.champion);
-    const aggregate = matchAverages.get(String(champion.champion || "").trim().toLowerCase());
     const calculatedKda = aggregate
       ? (aggregate.kills + aggregate.assists) / Math.max(1, aggregate.deaths)
       : null;
@@ -962,18 +928,18 @@ function fillChampionPerformance(root, champions, matches = []) {
     const csPerMinute = Number(champion.cs_per_min) > 0
       ? Number(champion.cs_per_min)
       : calculatedCsPerMinute;
-    setText(
-      row,
-      "details",
-      (kda == null ? "—" : number(kda)) + " KDA · " +
-        (csPerMinute == null ? "—" : number(csPerMinute)) + " CS/m",
-    );
-    setText(row, "winrate", percent(champion.winrate_pct));
-    setText(row, "winsLosses", recordText(champion.wins, champion.losses));
-    field(row, "winrate")?.classList.add(winrateClass(champion.winrate_pct));
-    row.style.setProperty("--share-pct", (Number(champion.games) / maxGames * 100) + "%");
-    root.append(fragment);
+    return {
+      ...champion,
+      kda,
+      cs_per_min: csPerMinute,
+      details:
+        (kda == null ? "—" : number(kda)) +
+        " KDA · " +
+        (csPerMinute == null ? "—" : number(csPerMinute)) +
+        " CS/m",
+    };
   });
+  appendProfileRows(root, rows, "champion", "16.1", "common.noChampions", 8);
 }
 function fillKpis(root, values) {
   if (!root) return;
@@ -1030,7 +996,7 @@ async function renderOverview() {
     });
   });
   drawOverviewTimeline();
-  fillDistribution($("#role-distribution"), asArray(leaderboards.roles), "role");
+  fillDistribution($("#role-distribution"), asArray(leaderboards.roles));
   fillChampionPerformance($("#champion-distribution"), asArray(leaderboards.champions), asArray(matchesData.matches));
   const leaders = $("#overview-leaders");
   leaders.replaceChildren();
@@ -1479,8 +1445,9 @@ function appendProfileRows(root, sourceRows, kind, patch, emptyKey, limit) {
 
     if (kind === "champion") {
       name = entry.champion_name || entry.champion;
-      details = number(entry.kda) + " " + t("common.kdaSuffix") +
-        " · " + number(entry.cs_per_min) + " " + t("common.csPerMin");
+      details = entry.details ||
+        (number(entry.kda) + " " + t("common.kdaSuffix") +
+          " · " + number(entry.cs_per_min) + " " + t("common.csPerMin"));
       icon = Assets.champion(entry.champion, patch);
     } else if (kind === "role") {
       name = roleKeys[entry.role] ? t(roleKeys[entry.role]) : entry.role;
@@ -2532,7 +2499,7 @@ function renderRanking() {
     number(rows.reduce((sum, entry) => sum + (Number(entry.wins) || 0), 0)),
   );
   setText(summary, "order", $("#ranking-sort").selectedOptions[0].textContent);
-  fillDistribution($("#ranking-roles"), asArray(rankingData.roles), "role");
+  fillDistribution($("#ranking-roles"), asArray(rankingData.roles));
 }
 
 async function leaderboards() {
