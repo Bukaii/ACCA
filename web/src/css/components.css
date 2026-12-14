@@ -3795,7 +3795,7 @@ td {
 
 .participant-detail {
   display: grid;
-  grid-template-columns: 36px minmax(130px, 1.25fr) 46px minmax(158px, 1.1fr) minmax(112px, 0.95fr) minmax(92px, 0.8fr) minmax(130px, 1.15fr) 40px;
+  grid-template-columns: 36px minmax(130px, 1.25fr) 46px minmax(89px, 0.72fr) minmax(112px, 0.95fr) minmax(92px, 0.8fr) minmax(130px, 1.15fr) 40px;
   align-items: center;
   gap: 7px;
   width: 100%;
@@ -3849,7 +3849,21 @@ td {
 }
 
 .participant-name strong { font-size: 11px; }
-.participant-name small { color: var(--muted); font-size: 9px; }
+.participant-name small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.participant-name small .role-svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  object-fit: contain;
+}
 
 .participant-detail > .match-runes {
   display: grid;
@@ -3871,16 +3885,18 @@ td {
 }
 
 .participant-items {
-  display: flex;
-  width: 100%;
-  min-width: 158px;
+  display: grid;
+  grid-template-columns: repeat(4, 20px);
+  grid-template-rows: repeat(2, 20px);
+  width: 89px;
+  min-width: 89px;
   align-items: center;
   gap: 3px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .participant-detail > .participant-items {
-  min-width: 158px;
+  min-width: 89px;
 }
 
 .participant-items > * {
@@ -3889,7 +3905,7 @@ td {
   height: 20px;
   min-width: 20px;
   max-width: 20px;
-  flex: 0 0 20px;
+  flex: none;
   aspect-ratio: 1;
   border-radius: 3px;
   object-fit: cover;
@@ -4417,21 +4433,12 @@ td {
   line-height: 1.3;
 }
 
-.game-tooltip-stat img,
-.game-tooltip-stat-icon {
+.game-tooltip-stat img {
   display: block;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
   object-fit: contain;
-}
-
-.game-tooltip-stat-icon {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .game-tooltip-description {

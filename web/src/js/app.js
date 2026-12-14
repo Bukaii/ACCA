@@ -518,6 +518,21 @@ const Assets = (() => {
     });
   }
 
+  function style(id) {
+    const found = runeCatalog.styles.find((entry) => Number(entry.id) === Number(id));
+    if (!found?.icon) return emptySlot("rune-icon");
+    const description = String(found.description || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const node = image(
+      "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
+      "rune-icon",
+      found.name,
+    );
+    return withGameTooltip(node, { kind: "asset", name: found.name, description });
+  }
+
   function role(roleName) {
     const key = {
       TOP: "top",
@@ -579,46 +594,23 @@ const Assets = (() => {
     spellCatalog = new Map(Object.entries(data || {}));
   }
 
-  return { champion, item, spell, rune, role, objective, setRunes, setSpells, image, emptySlot };
+  return { champion, item, spell, rune, style, role, objective, setRunes, setSpells, image, emptySlot };
 })();
 
+const GAME_STAT_ICON_ROOT =
+  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/statmods/";
+
 const ITEM_STAT_DEFINITIONS = [
-  ["FlatPhysicalDamageMod", "itemStats.attackDamage"],
-  ["FlatMagicDamageMod", "itemStats.abilityPower"],
-  ["FlatHPPoolMod", "itemStats.health"],
-  ["PercentHPPoolMod", "itemStats.health", true],
-  ["FlatArmorMod", "itemStats.armor"],
-  ["FlatSpellBlockMod", "itemStats.magicResist"],
-  ["PercentAttackSpeedMod", "itemStats.attackSpeed", true],
-  ["PercentMovementSpeedMod", "itemStats.movementSpeed", true],
-  ["FlatHasteMod", "itemStats.abilityHaste"],
+  ["FlatPhysicalDamageMod", "itemStats.attackDamage", "statmodsadaptiveforceicon.png"],
+  ["FlatMagicDamageMod", "itemStats.abilityPower", "statmodsadaptiveforceicon.png"],
+  ["FlatHPPoolMod", "itemStats.health", "statmodshealthplusicon.png"],
+  ["PercentHPPoolMod", "itemStats.health", "statmodshealthscalingicon.png", true],
+  ["FlatArmorMod", "itemStats.armor", "statmodsarmoricon.png"],
+  ["FlatSpellBlockMod", "itemStats.magicResist", "statmodsmagicresicon.png"],
+  ["PercentAttackSpeedMod", "itemStats.attackSpeed", "statmodsattackspeedicon.png", true],
+  ["PercentMovementSpeedMod", "itemStats.movementSpeed", "statmodsmovementspeedicon.png", true],
+  ["FlatHasteMod", "itemStats.abilityHaste", "statmodscdrscalingicon.png"],
 ];
-
-const ITEM_STAT_ICON_PATHS = {
-  FlatPhysicalDamageMod: ["M14 4 20 10", "m17 2 5 5-6 6-5-5z", "m11 13-8 8", "m2 22 5-2 2-2-3-3-2 2z"],
-  FlatMagicDamageMod: ["m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z", "m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"],
-  FlatHPPoolMod: ["M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"],
-  PercentHPPoolMod: ["M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"],
-  FlatArmorMod: ["M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z", "m9 12 2 2 4-4"],
-  FlatSpellBlockMod: ["M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z", "m13 6-4 7h4l-2 5 5-8h-4z"],
-  PercentAttackSpeedMod: ["M12 2v4", "M12 18v4", "M4.93 4.93l2.83 2.83", "m16.24 16.24 2.83 2.83", "M2 12h4", "M18 12h4", "m4.93 19.07 2.83-2.83", "m16.24 7.76 2.83-2.83", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"],
-  PercentMovementSpeedMod: ["M3 17h18l-2-5-5-2-3-5H7l1 5-5 3z", "M7 17v3", "M17 17v3"],
-  FlatHasteMod: ["M12 8v4l3 2", "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"],
-};
-
-function createItemStatIcon(statKey) {
-  const namespace = "http://www.w3.org/2000/svg";
-  const icon = document.createElementNS(namespace, "svg");
-  icon.classList.add("game-tooltip-stat-icon");
-  icon.setAttribute("viewBox", "0 0 24 24");
-  icon.setAttribute("aria-hidden", "true");
-  asArray(ITEM_STAT_ICON_PATHS[statKey]).forEach((pathData) => {
-    const path = document.createElementNS(namespace, "path");
-    path.setAttribute("d", pathData);
-    icon.append(path);
-  });
-  return icon;
-}
 
 function initializeGameTooltips() {
   const tooltip = document.getElementById("game-tooltip");
@@ -681,12 +673,15 @@ function initializeGameTooltips() {
 
       const stats = document.createElement("div");
       stats.className = "game-tooltip-stats";
-      ITEM_STAT_DEFINITIONS.forEach(([key, labelKey, isPercent]) => {
+      ITEM_STAT_DEFINITIONS.forEach(([key, labelKey, iconName, isPercent]) => {
         const rawValue = Number(data.stats?.[key]) || 0;
         if (!rawValue) return;
         const stat = document.createElement("span");
         stat.className = "game-tooltip-stat game-tooltip-stat--" + key.replace(/[^a-z]/gi, "");
-        stat.append(createItemStatIcon(key));
+        const statIcon = document.createElement("img");
+        statIcon.src = GAME_STAT_ICON_ROOT + iconName;
+        statIcon.alt = "";
+        stat.append(statIcon);
         const value = isPercent ? Math.round(rawValue * 100) + "%" : number(rawValue);
         addText(stat, "span", "", t(labelKey) + " +" + value);
         stats.append(stat);
@@ -1732,7 +1727,7 @@ function appendMatchSummary(match, profileMode = false) {
     runes.className = "match-rune-icons";
     runes.append(
       Assets.rune(primary.runes?.keystone),
-      Assets.rune(asArray(primary.runes?.secondary_selections)[1]),
+      Assets.style(primary.runes?.secondary_style),
     );
     runeContainer.replaceChildren(spells, runes);
     championGroup.append(runeContainer);
@@ -1833,11 +1828,12 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const spellOne = Assets.spell(spells[0], patch);
   const spellTwo = Assets.spell(spells[1], patch);
   const keystone = Assets.rune(runes.keystone);
+  const secondaryStyle = Assets.style(runes.secondary_style);
   [
     ["spellOne", spellOne],
     ["spellTwo", spellTwo],
     ["keystone", keystone],
-    ["secondaryRune", Assets.rune(asArray(runes.secondary_selections)[1])],
+    ["secondaryStyle", secondaryStyle],
   ].forEach(([name, asset]) => {
     const image = field(row, name);
     setAssetImage(image, asset);
