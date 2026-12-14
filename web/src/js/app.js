@@ -1010,7 +1010,7 @@ function appendMatchSummary(root, match, profileMode = false) {
   const templateId = profileMode ? "tpl-profile-match" : "tpl-match-row";
   const fragment = cloneTemplate(templateId);
   const row = fragment.firstElementChild;
-  const participants = asArray(match.participants);
+  const participants = asArray(match.participants).filter(Boolean);
   const own = participants.filter((participant) => participant?.is_acca);
   const primary =
     participants.find((participant) => participant.alias === match.preferred_alias) ||
@@ -1052,7 +1052,7 @@ function appendMatchSummary(root, match, profileMode = false) {
   setText(
     row,
     "kp",
-    number(primary.kill_participation_pct) + "% KP · " + number(primary.cs_per_min) + " CS/m",
+    number(primary.kill_participation_pct) + "% KP",
   );
   const champion = field(row, "champion");
   setImage(
