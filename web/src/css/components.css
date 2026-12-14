@@ -4344,15 +4344,17 @@ td {
 .game-tooltip {
   position: fixed;
   z-index: 10000;
-  width: min(320px, calc(100vw - 24px));
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(440px, calc(100vh - 24px));
   box-sizing: border-box;
-  padding: 12px;
-  overflow: hidden;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  background: color-mix(in srgb, var(--surface) 98%, #080B12);
   color: var(--text);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.62);
   pointer-events: none;
 }
 
@@ -4444,4 +4446,75 @@ td {
   .control-group::-webkit-scrollbar {
     display: none;
   }
+}
+
+
+.game-tooltip-cost,
+.game-tooltip-cooldown {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 8px 8px 0;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gold) 9%, transparent);
+  color: var(--gold);
+  font: 600 11px var(--font-mono);
+}
+
+.game-tooltip-cooldown {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent);
+}
+
+.game-tooltip-description .is-attention,
+.game-tooltip-description .is-active,
+.game-tooltip-description .is-mythic {
+  color: #F6C85F;
+  font-weight: 700;
+}
+
+.game-tooltip-description .is-passive,
+.game-tooltip-description .is-keyword {
+  color: #69C8F2;
+  font-weight: 600;
+}
+
+.game-tooltip-description .is-speed,
+.game-tooltip-description .is-healing {
+  color: #8ED6A8;
+}
+
+.game-tooltip-description .is-physical {
+  color: #F28C78;
+}
+
+.game-tooltip-description .is-magic {
+  color: #9B9BFF;
+}
+
+.game-tooltip-description .is-true {
+  color: #F4F0D0;
+}
+
+.game-tooltip-description .is-rules {
+  color: var(--muted);
+}
+
+.match-runes {
+  display: grid;
+  grid-template-columns: repeat(3, 19px);
+  grid-template-rows: repeat(2, 19px);
+  gap: 2px;
+  width: 61px;
+  min-width: 61px;
+}
+
+.match-rune-icons {
+  display: grid;
+  grid-template-columns: repeat(2, 19px);
+  grid-template-rows: repeat(2, 19px);
+  gap: 3px;
+  flex: 0 0 41px;
 }
