@@ -158,9 +158,9 @@
         <th data-i18n="common.champion">Campeón</th>
         <th data-i18n="stats.games">Partidas</th>
         <th data-i18n="stats.record">W-L</th>
+        <th data-i18n="stats.kda">KDA</th>
         <th data-i18n="stats.winrate">Winrate</th>
         <th data-i18n="stats.wilson">Wilson 95%</th>
-        <th data-i18n="stats.kda">KDA</th>
       </tr>
     </template>
     <template id="tpl-ranking-head-duos">
@@ -210,9 +210,9 @@
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
-        <td data-field="rate"></td>
-        <td data-field="wilson"></td>
         <td data-field="kda"></td>
+        <td><span class="ranking-rate-cell"><i class="ranking-rate-track"><b data-field="rateBar"></b></i><strong data-field="rate"></strong></span></td>
+        <td><span class="wilson-pill" data-field="wilson"></span></td>
       </tr>
     </template>
     <template id="tpl-ranking-row-duos">
@@ -225,8 +225,8 @@
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
-        <td data-field="rate"></td>
-        <td data-field="wilson"></td>
+        <td><span class="ranking-rate-cell"><i class="ranking-rate-track"><b data-field="rateBar"></b></i><strong data-field="rate"></strong></span></td>
+        <td><span class="wilson-pill" data-field="wilson"></span></td>
         <td data-field="sample"></td>
       </tr>
     </template>
@@ -236,12 +236,12 @@
           <span class="rank-number" data-field="rank"> </span>
         </td>
         <td>
-          <span data-field="name"> </span>
+          <span class="ranking-player-cell"><span class="ranking-member-avatars" data-field="avatars"></span><strong data-field="name"></strong></span>
         </td>
         <td data-field="games"></td>
         <td data-field="record"></td>
-        <td data-field="rate"></td>
-        <td data-field="wilson"></td>
+        <td><span class="ranking-rate-cell"><i class="ranking-rate-track"><b data-field="rateBar"></b></i><strong data-field="rate"></strong></span></td>
+        <td><span class="wilson-pill" data-field="wilson"></span></td>
         <td data-field="sample"></td>
       </tr>
     </template>
