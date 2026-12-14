@@ -877,28 +877,6 @@ tbody tr:last-child td {
   height: 32px;
   object-fit: cover;
   border-radius: 5px;
-}
-
-.match-detail-tabs {
-  display: flex;
-  gap: 5px;
-  margin-bottom: 13px;
-  border-bottom: 1px solid var(--line);
-}
-
-.match-detail-tabs button {
-  padding: 9px 12px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.match-detail-tabs button[aria-selected="true"] {
-  border-color: #00d4ff;
-  color: #f1f5f9;
 }.objective-economy h3 {
   margin: 0;
   color: #f1f5f9;
@@ -1104,8 +1082,7 @@ tbody tr:last-child td {
   text-align: right;
 }
 
-@media (max-width: 1050px) {
-}
+
 
 @media (max-width: 760px) {.participant-vision {
     display: none;
@@ -1194,13 +1171,9 @@ tbody tr:last-child td {
 .item-empty.tiny {
   width: 24px;
   height: 24px;
-}
-
-/* Interactive controls */
-.btn-link,
+}.btn-link,
 .back-button,
-.item-type-filters button,
-.match-detail-tabs button {
+.item-type-filters button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1489,14 +1462,11 @@ tbody tr:last-child td {
   width: 100%;
 }
 
-@media (max-width: 1100px) {
-}
 
-@media (max-width: 899px) {
-}
 
-@media (max-width: 560px) {
-}
+
+
+
 
 .versus-empty {
   display: inline-block;
@@ -1505,17 +1475,6 @@ tbody tr:last-child td {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 5px;
   background: #141b26;
-}
-
-.match-team-heading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.match-team-heading small {
-  color: #94a3b8;
-  font-size: 9px;
 }.participant-vision {
   text-align: center;
 }
@@ -1530,11 +1489,9 @@ tbody tr:last-child td {
   color: #cbd5e1;
 }
 
-@media (max-width: 899px) {
-}
 
-@media (max-width: 560px) {
-}
+
+
 
 .team-result {
   font-size: 10px;
@@ -1948,11 +1905,9 @@ tbody tr:last-child td {
   text-align: left;
 }
 
-@media (max-width: 700px) {
-}
 
-@media (max-width: 440px) {
-}
+
+
 
 .profile-role-tag {
   display: inline-flex;
@@ -1960,8 +1915,7 @@ tbody tr:last-child td {
   gap: 5px;
 }
 
-@media (max-width: 700px) {
-}
+
 
 .participant-profile {
   position: relative;
@@ -2188,17 +2142,9 @@ tbody tr:last-child td {
   font: 600 10px var(--font-mono);
 }
 
-@media (max-width: 900px) {
-}
 
-@media (max-width: 700px) {
-}
 
-.match-context-top {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
+
 
 .team-result {
   flex: none;
@@ -2258,13 +2204,10 @@ tbody tr:last-child td {
   padding: 0;
 }
 
-@media (max-width: 900px) {
-}
 
-@media (max-width: 560px) {
-}
+
+
 .versus-icon { width: 38px; height: 38px; border-radius: 6px; }
-.match-score-ring-value { stroke: #6B7280; stroke-linecap: round; }
 .team-result { color: #10B981; font-size: 13px; font-weight: 700; }
 .team-loss .team-result { color: #EF4444; }
 .profile-left { width: 340px; min-width: 340px; flex: 0 0 340px; gap: 10px; }
@@ -2317,12 +2260,11 @@ tbody tr:last-child td {
 .profile-utility-total span { color: #F3F4F6; font: 600 10px var(--font-mono); }
 .profile-card-footer { width: 100%; height: 34px; border: 0; background: #121826; color: #D1D5DB; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; }
 .profile-card-footer:hover { background: #172033; }
-@media (max-width: 1100px) { }
+
 @media (max-width: 900px) { .profile-left { width: 300px; min-width: 300px; flex-basis: 300px; } }
 @media (max-width: 700px) { .profile-left { width: 100%; min-width: 0; flex-basis: auto; } }
 
 .player-profile-grid { grid-template-columns: 340px minmax(0, 1fr); }
-.team-total-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 900px) { .player-profile-grid { grid-template-columns: 300px minmax(0, 1fr); } }
 @media (max-width: 700px) { .player-profile-grid { grid-template-columns: 1fr; } }
 
@@ -2432,8 +2374,7 @@ tbody tr:last-child td {
   height: 100%;
   object-fit: cover;
 }
-@media (max-width: 1050px) {
-}
+
 
 .champion-record small,
 .item-winrate small {
@@ -2525,10 +2466,8 @@ tbody tr:last-child td {
   font-size: 12px;
   font-weight: 700;
 }
-@media (max-width: 1100px) {
-}
-@media (max-width: 760px) {
-}
+
+
 
 .match-list {
   min-width: 0;
@@ -2665,10 +2604,6 @@ td {
 .ranking-entity-link {
   font-size: 12.5px;
 }
-.match-detail-tabs button {
-  padding: 10px 14px;
-  font-size: 12px;
-}
 
 
 .back-button {
@@ -2754,14 +2689,10 @@ td {
   min-width: 0;
   max-width: 100%;
 }
-@media (max-width: 1100px) {
-}
-@media (max-width: 900px) {
-}
-@media (max-width: 760px) {
-}
-@media (max-width: 560px) {
-}
+
+
+
+
 
 
 /* Final profile grid overrides: the compact rail must win over legacy rules above. */
@@ -3384,8 +3315,7 @@ td {
   text-transform: uppercase;
 }
 
-@media (max-width: 768px) {
-}
+
 
 
 .profile-card .profile-utility-total {
@@ -3393,8 +3323,7 @@ td {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-@media (min-width: 769px) and (max-width: 900px) {
-}
+
 
 
 /* Restore readable progress tracks without reintroducing nested row surfaces. */
@@ -3731,8 +3660,7 @@ td {
 
 
 /* The compact three-column summary is reserved for mobile screens. */
-@media (max-width: 768px) {
-}
+
 
 
 @media (min-width: 769px) {
@@ -3797,22 +3725,18 @@ td {
 
 
 /* One desktop match-summary structure shared by overview, profile and match history. */
-@media (min-width: 769px) {
-}
 
 
-@media (max-width: 768px) {
-}
+
+
 
 
 /* Desktop scoreboard: elastic columns contained by every page layout. */
-@media (min-width: 769px) {
-}
+
 
 
 /* Allow the scoreboard to compress below wide desktop sizes without clipping Score. */
-@media (min-width: 769px) {
-}
+
 
 
 /* Match history and expanded scoreboard: consistent DPM-inspired hierarchy. */
@@ -3842,8 +3766,7 @@ td {
   }
 }
 
-@media (min-width: 769px) and (max-width: 1050px) {
-}
+
 
 @media (min-width: 769px) {
 
@@ -3854,10 +3777,6 @@ td {
   .team-loss .damage-track i {
     background: #EF4444;
   }
-}
-
-
-@media (min-width: 769px) and (max-width: 1050px) {
 }
 
 /* Match history and scoreboard — single source of truth. */
