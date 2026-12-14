@@ -1,7 +1,8 @@
 name = "acca-discord-bot"
 main = "src/index.js"
 compatibility_date = "2026-11-21"
-compatibility_flags = ["nodejs_compat"]\nbrowser = { binding = "BROWSER" }
+compatibility_flags = ["nodejs_compat"]
+browser = { binding = "BROWSER" }
 
 [vars]
 SUPABASE_URL = "https://nbariaodntfhgnldusmq.supabase.co"
