@@ -86,6 +86,39 @@ def _summoner_level(player: dict[str, Any]) -> int:
     return _int(player.get("summoner_level") or player.get("summonerLevel"))
 
 
+def registered_profile_metadata(
+    account_rows: list[dict[str, Any]], aliases_by_key: dict[str, str]
+) -> dict[str, dict[str, int]]:
+    """Merge the newest available icon and level independently for each player."""
+    profiles: dict[str, dict[str, Any]] = {}
+    for account in account_rows:
+        alias = aliases_by_key.get(str(account.get("alias_key") or ""))
+        if not alias:
+            continue
+        updated_at = str(account.get("profile_updated_at") or "")
+        profile = profiles.setdefault(alias, {
+            "profile_icon_id": 0,
+            "summoner_level": 0,
+            "_icon_updated_at": "",
+            "_level_updated_at": "",
+        })
+        icon_id = _int(account.get("profile_icon_id"))
+        level = _int(account.get("summoner_level"))
+        if icon_id > 0 and updated_at >= profile["_icon_updated_at"]:
+            profile["profile_icon_id"] = icon_id
+            profile["_icon_updated_at"] = updated_at
+        if level > 0 and updated_at >= profile["_level_updated_at"]:
+            profile["summoner_level"] = level
+            profile["_level_updated_at"] = updated_at
+    return {
+        alias: {
+            "profile_icon_id": profile["profile_icon_id"],
+            "summoner_level": profile["summoner_level"],
+        }
+        for alias, profile in profiles.items()
+    }
+
+
 def _standard_role(player: dict[str, Any]) -> str:
     role = str(player.get("teamPosition") or player.get("individualPosition") or player.get("role") or "").upper()
     return {"TOP": "TOP", "JUNGLE": "JUNGLE", "MIDDLE": "MIDDLE", "MID": "MIDDLE",

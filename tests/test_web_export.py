@@ -14,7 +14,11 @@ def mock_data_dragon(monkeypatch):
     monkeypatch.setattr(web_export, "_load_ddragon_items", lambda patch: catalog)
     web_export._ITEM_CACHE.clear()
 
-from acca_stats.web_export import build_match_document, build_web_data
+from acca_stats.web_export import (
+    build_match_document,
+    build_web_data,
+    registered_profile_metadata,
+)
 
 
 def participant(alias, **overrides):
@@ -232,6 +236,34 @@ def test_supabase_document_matches_exported_json_contract(tmp_path):
                 "items")) <= set(boards)
     assert result["overview"]["matches_count"] == 1
 
+
+
+def test_registered_profile_metadata_merges_icon_and_level_independently():
+    aliases = {"account-a": "Bukai_"}
+    accounts = [
+        {
+            "alias_key": "account-a",
+            "profile_icon_id": 5911,
+            "summoner_level": 0,
+            "profile_updated_at": "2026-12-14T08:00:00Z",
+        },
+        {
+            "alias_key": "account-a",
+            "profile_icon_id": 0,
+            "summoner_level": 143,
+            "profile_updated_at": "2026-12-14T08:01:00Z",
+        },
+        {
+            "alias_key": "account-a",
+            "profile_icon_id": 1234,
+            "summoner_level": 99,
+            "profile_updated_at": "2026-12-13T08:00:00Z",
+        },
+    ]
+
+    assert registered_profile_metadata(accounts, aliases) == {
+        "Bukai_": {"profile_icon_id": 5911, "summoner_level": 143}
+    }
 
 
 def test_registered_players_get_profiles_without_official_matches(tmp_path):
