@@ -46,4 +46,4 @@ El runner de `sync.yml` es el único contexto que utiliza `SUPABASE_SECRET_KEY`.
 
 ## Marca visual del dashboard
 
-El logo definitivo del grupo debe subirse a `web/src/assets/logo-acca.png`. El header de las cuatro páginas está preparado para sustituir el isotipo SVG orbital temporal por esa imagen usando la ruta relativa `./src/assets/logo-acca.png`, compatible con GitHub Pages bajo `/ACCA/`. Hasta que se incorpore el PNG, se muestra el isotipo SVG temporal con tres esferas y anillo en degradado cian eléctrico.
+El logo definitivo del grupo debe subirse a `web/src/assets/logo-acca.png`, manteniendo ese nombre y formato PNG. Los cuatro headers lo cargan mediante la ruta relativa `./src/assets/logo-acca.png`; si el archivo no existe, la imagen utiliza `web/src/assets/logo-acca.svg` como respaldo orbital con tres esferas y anillo en degradado cian eléctrico. No es necesario modificar rutas ni scripts al incorporar el PNG definitivo.
