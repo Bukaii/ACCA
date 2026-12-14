@@ -93,7 +93,7 @@ async function saveSummonerProfile(env, account, platform) {
     profile_updated_at: new Date().toISOString()
   };
   if (profile) Object.assign(values, profile);
-  else if (account.platform_region !== platform) {
+  else {
     values.profile_icon_id = null;
     values.summoner_level = null;
   }
@@ -248,7 +248,7 @@ async function registerPlayer(env,aliasInput,riotInput) {
         profile_icon_id:profile.profile_icon_id,
         summoner_level:profile.summoner_level
       });
-    } else if (existing?.platform_region !== platform) {
+    } else {
       accountValues.profile_icon_id = null;
       accountValues.summoner_level = null;
     }
