@@ -7205,3 +7205,15 @@ td {
     display: none !important;
   }
 }
+
+
+.profile-card .profile-utility-total {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@media (min-width: 769px) and (max-width: 900px) {
+  .match-summary {
+    grid-template-columns: 72px 40px minmax(86px, 1fr) 36px 96px 48px;
+  }
+}
