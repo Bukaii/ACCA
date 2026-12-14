@@ -5813,7 +5813,7 @@ td {
 }
 
 /* Shared performance rows */
-.performance-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 14px;overflow:hidden;border-bottom:1px solid #141B29}
+.performance-row{height:44px;padding:6px 14px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;border-bottom:1px solid #141B29}
 .performance-row:last-child{border-bottom:0}
 .performance-row-fill{position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,255,255,.035);pointer-events:none}
 .performance-row-copy,.performance-row-value{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;gap:2px}
