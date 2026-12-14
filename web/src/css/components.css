@@ -4570,3 +4570,7 @@ tbody tr:last-child td {
 .profile-row-stats .positive { color: #F59E0B !important; }
 .profile-row-stats .neutral { color: #F3F4F6 !important; }
 .profile-row-stats .negative { color: #F97316 !important; }
+
+.profile-card [data-list="teammates"] .profile-data-row { height: 44px; min-height: 44px; }
+.profile-data-row .profile-teammate-icon { width: 28px; height: 28px; }
+.profile-utility-row { position: relative; }
