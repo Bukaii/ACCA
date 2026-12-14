@@ -38,6 +38,8 @@ const translations = {
   "common.noMatchesFilter": "No hay partidas que coincidan con los filtros.",
   "common.noHistory": "Sin historial oficial.",
   "common.noComparison": "No hay datos comparables.",
+  "empty.duos": "Sin compañeros observados.",
+  "empty.teams": "Sin equipos de cinco observados.",
   "common.games": "partidas",
   "common.purchases": "compras",
   "common.matches": "partidas",
@@ -750,6 +752,10 @@ function appendProfileTeammates(root, teammates, patch) {
 
 function appendUtility(root, matches) {
   root.replaceChildren();
+  if (!matches.length) {
+    createEmpty(root, "common.noMatches");
+    return;
+  }
   const definitions = [
     ["stats.visionPlaced", "wards_placed"],
     ["stats.controlWards", "control_wards"],
@@ -1054,7 +1060,9 @@ function renderDuosTab(profile) {
   host.replaceChildren(fragment);
   const duos = $("#duos-table-body", host);
   const teams = $("#teams-table-body", host);
-  (profile.duos || []).forEach((entry) => {
+  const duoRows = profile.duos || [];
+  if (!duoRows.length) duos.append(cloneTemplate("tpl-duo-empty"));
+  duoRows.forEach((entry) => {
     const row = cloneTemplate("tpl-duo-row");
     const tr = row.firstElementChild;
     setText(tr, "alias", entry.alias);
@@ -1064,7 +1072,9 @@ function renderDuosTab(profile) {
     setText(tr, "wilson", percent(entry.wilson_min_95_pct));
     duos.append(row);
   });
-  (profile.teams_of_five || []).forEach((entry) => {
+  const teamRows = profile.teams_of_five || [];
+  if (!teamRows.length) teams.append(cloneTemplate("tpl-team-empty"));
+  teamRows.forEach((entry) => {
     const row = cloneTemplate("tpl-team-five-row");
     const tr = row.firstElementChild;
     setText(tr, "members", (entry.aliases || []).join(" · "));
