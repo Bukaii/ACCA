@@ -13,7 +13,12 @@ from pathlib import Path
 import requests
 
 from . import supabase_archive
-from .web_export import _int, build_match_document, build_web_data
+from .web_export import (
+    _int,
+    build_match_document,
+    build_web_data,
+    registered_profile_metadata,
+)
 
 MATCH_ID = "LA2_1638964338"
 OUTPUT = Path("data/web-test")
@@ -82,24 +87,7 @@ def export_pending_match(match_id: str = MATCH_ID) -> dict:
         raise RuntimeError("El exportador no conservó todos los participantes ACCA identificados.")
 
     riot_ids_by_alias: dict[str, set[str]] = {}
-    profiles_by_alias: dict[str, dict[str, object]] = {}
-    for row in account_rows:
-        alias = aliases.get(str(row.get("alias_key") or ""))
-        riot_id = str(row.get("riot_id") or "").strip()
-        if alias and riot_id:
-            riot_ids_by_alias.setdefault(alias, set()).add(riot_id)
-        if not alias:
-            continue
-        profile = {
-            "profile_icon_id": _int(row.get("profile_icon_id")),
-            "summoner_level": _int(row.get("summoner_level")),
-            "profile_updated_at": str(row.get("profile_updated_at") or ""),
-        }
-        if profile["profile_icon_id"] <= 0 or profile["summoner_level"] <= 0:
-            continue
-        current = profiles_by_alias.get(alias)
-        if current is None or profile["profile_updated_at"] > current["profile_updated_at"]:
-            profiles_by_alias[alias] = profile
+    profiles_by_alias = registered_profile_metadata(account_rows, aliases)
     public_players = [
         {
             "alias": alias,
