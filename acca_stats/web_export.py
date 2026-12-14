@@ -185,7 +185,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             role = str(participant.get("role") or "UNKNOWN")
             row = {
                 "match_id": match_id, "date_utc": raw.get("date_utc"),
-                "result": result, "duration_seconds": duration,
+                "result": result, "duration_seconds": duration, "patch": raw.get("patch"),
+                "item_catalog": raw.get("item_catalog") or {},
                 "champion": champion, "role": role, "duration_seconds": duration, **stats,
             }
             player_rows[alias].append(row)
