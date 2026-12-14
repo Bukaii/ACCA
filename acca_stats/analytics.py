@@ -1,29 +1,6 @@
-"""Detailed match analytics and lossless, compressed Riot payload archiving."""
-import base64
-import gzip
+"""Pure transformations for detailed match and timeline analytics."""
 import json
 from collections import defaultdict
-
-RAW_ARCHIVE = ["MATCH_ID","TIPO","PARTE","TOTAL_PARTES","GZIP_BASE64"]
-EVENT_HEADERS = ["MATCH_ID","MINUTO","SEGUNDO","TIPO","ACTOR_ID","VICTIMA_ID","ASISTENTES","EQUIPO_ID","OBJETIVO","ITEM_ID","X","Y"]
-TEAM_HEADERS = ["MATCH_ID","EQUIPO_ID","ES_ACCA","VICTORIA","BANEOS","DRAGONES","BARONES","HERALDOS","TORRES","INHIBIDORES","OBJETIVOS_JSON"]
-DETAIL_HEADERS = ["MATCH_ID","PUUID","EQUIPO_ID","CAMPEON","ROL","NIVEL","KDA","KP_%","CS_MIN","ORO_MIN","DANO_MIN","DANO_FISICO","DANO_MAGICO","DANO_VERDADERO","DANO_RECIBIDO","DANO_MITIGADO","CURACION","ESCUDOS","WARD_COLOCADOS","WARD_DESTRUIDOS","CONTROL_WARDS","ORO_GASTADO","TIEMPO_JUGADO_S","RUNAS_JSON","HECHIZOS","CHALLENGES_JSON"]
-BUILD_HEADERS = ["MATCH_ID","PUUID","MINUTO","SEGUNDO","TIPO","ITEM_ID","ANTES_ID","DESPUES_ID"]
-EXTRA_TABS = {"RAW_RIOT_ARCHIVO":RAW_ARCHIVE,"RAW_EVENTOS":EVENT_HEADERS,"RAW_EQUIPOS":TEAM_HEADERS,"RAW_DETALLE":DETAIL_HEADERS,"RAW_BUILDS":BUILD_HEADERS,
-              "STATS_JUGADORES":["CLAVE","PARTIDAS","VICTORIAS","DERROTAS","WINRATE_%","WR_MIN_95_%"],
-              "STATS_ROLES":["CLAVE","PARTIDAS","VICTORIAS","DERROTAS","WINRATE_%","WR_MIN_95_%"],
-              "STATS_OBJETOS":["CLAVE","PARTIDAS","VICTORIAS","DERROTAS","WINRATE_%","WR_MIN_95_%"],
-              "STATS_COMPOSICIONES":["CLAVE","PARTIDAS","VICTORIAS","DERROTAS","WINRATE_%","WR_MIN_95_%"]}
-
-def archive(match_id, kind, data, chunk_size=28000):
-    # Google Sheets limits cell contents to 50,000 characters.
-    blob = base64.b64encode(gzip.compress(json.dumps(data,ensure_ascii=False,separators=(",",":")).encode("utf-8"))).decode("ascii")
-    chunks = [blob[i:i+chunk_size] for i in range(0,len(blob),chunk_size)]
-    return [[match_id,kind,i+1,len(chunks),chunk] for i,chunk in enumerate(chunks)]
-
-def unarchive(rows):
-    data = "".join(str(row[4]) for row in sorted(rows,key=lambda r:int(r[2])))
-    return json.loads(gzip.decompress(base64.b64decode(data)).decode("utf-8"))
 
 def detailed_rows(data, members, team_id):
     info=data["info"]

@@ -1,5 +1,5 @@
 import pytest
-from acca_stats.analytics import archive, unarchive, detailed_rows, timeline_rows, associate_builds, replace_by_match
+from acca_stats.analytics import detailed_rows, timeline_rows, associate_builds, replace_by_match
 
 def fixture():
     ps=[]
@@ -9,13 +9,6 @@ def fixture():
                    "championName":"Ahri","teamPosition":"MIDDLE"})
     return {"metadata":{"matchId":"LA2_42"},"info":{"participants":ps,"gameDuration":1800,
             "teams":[{"teamId":100,"win":True,"objectives":{"dragon":{"kills":3}}}]}}
-
-def test_archive_roundtrip_large_unicode():
-    payload={"data":"ドラゴン"*20000,"nested":{"events":[1,2,3]}}
-    rows=archive("LA2_42","TIMELINE",payload,chunk_size=200)
-    assert len(rows)>1
-    assert all(len(r[4])<=200 for r in rows)
-    assert unarchive(rows)==payload
 
 def test_details_and_teams():
     data=fixture()
