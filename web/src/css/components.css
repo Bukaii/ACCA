@@ -3437,7 +3437,19 @@ td {
   object-fit: cover;
 }
 
-.match-champion > .match-role-icon,
+.match-champion > .match-role-icon {
+  position: static;
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
 .match-versus-portrait > .match-role-icon {
   position: absolute;
   right: -3px;
