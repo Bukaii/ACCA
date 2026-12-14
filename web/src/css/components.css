@@ -4001,7 +4001,7 @@ td {
   .match-runes img,
   .match-runes .icon-empty,
   .match-runes .rune-fallback { width: 17px; height: 17px; }
-  .match-build { transform: scale(0.9); transform-origin: center; }
+  .match-summary .match-build { transform: scale(0.9); transform-origin: center; }
   .match-versus-portrait,
   .match-versus-portrait > img[data-field="rival"] { width: 32px; height: 32px; }
   .match-versus-portrait { flex-basis: 32px; }
