@@ -58,6 +58,7 @@
       <aside class="side-column">
         <section class="panel"><div class="panel-head"><h2 data-i18n="common.roles">Roles</h2></div><div id="role-distribution" class="panel-body compact"></div></section>
         <section class="panel"><div class="panel-head"><h2 data-i18n="common.frequentChampions">Campeones frecuentes</h2></div><div id="champion-distribution" class="panel-body compact"></div></section>
+        <section class="panel"><div class="panel-head"><h2 data-i18n="overview.leaders">Líderes destacados</h2></div><div id="overview-leaders" class="panel-body compact"></div></section>
         <section class="panel"><div class="panel-head"><h2 data-i18n="overview.registry">Registro ACCA</h2></div><div id="overview-context" class="panel-body compact"></div></section>
       </aside>
     </div>
@@ -76,6 +77,7 @@
       <div class="match-row-meta"><span data-field="players"></span><span data-field="champion"></span></div>
     </article>
   </template>
+  <template id="tpl-overview-leader"><a class="overview-leader" data-field="href"><span class="overview-leader-rank" data-field="rank"></span><span><strong data-field="name"></strong><small data-field="record"></small></span><b data-field="value"></b></a></template>
   <template id="tpl-distribution-row">
     <div class="role-row"><span class="role-row-label" data-field="label"></span><span class="bar-track"><i data-field="bar"></i></span><b data-field="value"></b></div>
   </template>
