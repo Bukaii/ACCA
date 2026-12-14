@@ -1,82 +1,457 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07090D">
-  <meta name="description" content="Rankings de rendimiento del grupo ACCA.">
-  <title>ACCA — Rankings</title>
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/css/main.css">
-  <script type="module" src="./src/js/app.js"></script>
-</head>
-<body data-page="leaderboards">
-  <header class="site-header">
-    <a class="brand" href="./index.html" aria-label="ACCA inicio">
-      <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="">
-      <span>ACCA</span>
-    </a>
-    <nav aria-label="Navegación principal">
-      <a class="" href="./index.html" data-i18n="nav.overview">Resumen</a>
-      <a class="" href="./players.html" data-i18n="nav.players">Jugadores</a>
-      <a class="" href="./matches.html" data-i18n="nav.matches">Partidas</a>
-      <a class="active" href="./leaderboards.html" data-i18n="nav.rankings">Rankings</a>
-    </nav>
-    <label class="searchbox header-search">
-      <input id="dashboard-search" type="search" placeholder="Buscar jugador / partida..." aria-label="Buscar jugador o partida" data-i18n-placeholder="search.global">
-    </label>
-  </header>
-  <main class="page-shell">
-    <section class="page-heading"><div><p class="eyebrow" data-i18n="rankings.eyebrow">ACCA / CLASIFICACIONES</p><h1 data-i18n="nav.rankings">Rankings</h1><p class="muted" data-i18n="rankings.description">Comparaciones basadas en resultados observados y tamaño de muestra.</p></div><strong id="ranking-total" class="heading-stat">0</strong></section>
-    <div class="ranking-controls">
-      <nav class="tabs ranking-tabs" role="tablist" aria-label="Categorías de ranking">
-        <button class="tab" data-ranking="players" aria-selected="true" data-i18n="nav.players">Jugadores</button>
-        <button class="tab" data-ranking="champions" aria-selected="false" data-i18n="tabs.champions">Campeones</button>
-        <button class="tab" data-ranking="duos" aria-selected="false" data-i18n="tabs.duos">Dúos</button>
-        <button class="tab" data-ranking="teams_of_five" aria-selected="false" data-i18n="rankings.teamsOfFive">Equipos de 5</button>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07090D">
+    <meta name="description" content="Rankings de rendimiento del grupo ACCA.">
+    <title>
+      ACCA — Rankings
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./src/css/main.css">
+    <script type="module" src="./src/js/app.js">
+    </script>
+  </head>
+  <body data-page="leaderboards">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="ACCA inicio">
+        <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="">
+        <span>
+          ACCA
+        </span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a class="" href="./index.html" data-i18n="nav.overview">
+          Resumen
+        </a>
+        <a class="" href="./players.html" data-i18n="nav.players">
+          Jugadores
+        </a>
+        <a class="" href="./matches.html" data-i18n="nav.matches">
+          Partidas
+        </a>
+        <a class="active" href="./leaderboards.html" data-i18n="nav.rankings">
+          Rankings
+        </a>
       </nav>
-      <label class="sort-box"><span data-i18n="common.sortBy">Ordenar por</span><select id="ranking-sort" class="field"><option value="wilson_min_95_pct">Wilson 95%</option><option value="winrate_pct">Winrate %</option><option value="kda">KDA</option><option value="games" data-i18n="stats.games">Partidas</option></select></label>
-    </div>
-    <div class="dashboard-grid ranking-grid">
-      <section class="panel">
-        <div class="panel-head"><h2 id="ranking-title" data-i18n="nav.players">Jugadores</h2><span id="ranking-sample" class="meta">—</span></div>
-        <div id="leaderboards" class="table-wrap">
-          <table><thead id="ranking-head"><tr><th>#</th><th data-i18n="rankings.entity">Jugador / entidad</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th>KDA</th><th data-i18n="stats.winrate">Winrate</th><th data-i18n="stats.wilson">Wilson 95%</th></tr></thead><tbody id="ranking-body"></tbody></table>
+      <label class="searchbox header-search">
+        <input id="dashboard-search" type="search" placeholder="Buscar jugador / partida..." aria-label="Buscar jugador o partida" data-i18n-placeholder="search.global">
+      </label>
+    </header>
+    <main class="page-shell">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow" data-i18n="rankings.eyebrow">
+            ACCA / CLASIFICACIONES
+          </p>
+          <h1 data-i18n="nav.rankings">
+            Rankings
+          </h1>
+          <p class="muted" data-i18n="rankings.description">
+            Comparaciones basadas en resultados observados y tamaño de muestra.
+          </p>
         </div>
+        <strong id="ranking-total" class="heading-stat">
+          0
+        </strong>
       </section>
-      <aside class="side-column">
-        <section class="panel"><div class="panel-head"><h2 data-i18n="rankings.sampleSummary">Resumen de muestra</h2></div><div id="ranking-summary" class="panel-body compact">
-            <div class="summary-line"><span data-i18n="common.visibleEntities">Entidades visibles</span><strong data-field="entities"></strong></div>
-            <div class="summary-line"><span data-i18n="common.sampleMatches">Partidas de muestra</span><strong data-field="games"></strong></div>
-            <div class="summary-line"><span data-i18n="common.wins">Victorias</span><strong data-field="wins"></strong></div>
-            <div class="summary-line"><span data-i18n="common.order">Orden</span><strong data-field="order"></strong></div>
-          </div></section>
-        <section class="panel"><div class="panel-head"><h2 data-i18n="common.roles">Roles del grupo</h2></div><div id="ranking-roles" class="panel-body compact"></div></section>
-        <section class="panel"><div class="panel-head"><h2 data-i18n="stats.wilson">Wilson 95%</h2></div><div class="panel-body compact"><p class="help-copy" data-i18n="rankings.wilsonHelp">Límite inferior del intervalo de confianza bilateral de Wilson al 95 %. Reduce el peso aparente de porcentajes obtenidos con pocas partidas. Siempre debe leerse junto al tamaño de muestra.</p></div></section>
+      <div class="ranking-controls">
+        <nav class="tabs ranking-tabs" role="tablist" aria-label="Categorías de ranking">
+          <button class="tab" data-ranking="players" aria-selected="true" data-i18n="nav.players">
+            Jugadores
+          </button>
+          <button class="tab" data-ranking="champions" aria-selected="false" data-i18n="tabs.champions">
+            Campeones
+          </button>
+          <button class="tab" data-ranking="duos" aria-selected="false" data-i18n="tabs.duos">
+            Dúos
+          </button>
+          <button class="tab" data-ranking="teams_of_five" aria-selected="false" data-i18n="rankings.teamsOfFive">
+            Equipos de 5
+          </button>
+        </nav>
+        <label class="sort-box">
+          <span data-i18n="common.sortBy">
+            Ordenar por
+          </span>
+          <select id="ranking-sort" class="field">
+            <option value="wilson_min_95_pct">
+              Wilson 95%
+            </option>
+            <option value="winrate_pct">
+              Winrate %
+            </option>
+            <option value="kda">
+              KDA
+            </option>
+            <option value="games" data-i18n="stats.games">
+              Partidas
+            </option>
+          </select>
+        </label>
+      </div>
+      <div class="dashboard-grid ranking-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="ranking-title" data-i18n="nav.players">
+              Jugadores
+            </h2>
+            <span id="ranking-sample" class="meta">
+              —
+            </span>
+          </div>
+          <div id="leaderboards" class="table-wrap">
+            <table>
+              <thead id="ranking-head">
+                <tr>
+                  <th>
+                    #
+                  </th>
+                  <th data-i18n="rankings.entity">
+                    Jugador / entidad
+                  </th>
+                  <th data-i18n="stats.games">
+                    Partidas
+                  </th>
+                  <th>
+                    W-L
+                  </th>
+                  <th>
+                    KDA
+                  </th>
+                  <th data-i18n="stats.winrate">
+                    Winrate
+                  </th>
+                  <th data-i18n="stats.wilson">
+                    Wilson 95%
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="ranking-body">
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <aside class="side-column">
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="rankings.sampleSummary">
+                Resumen de muestra
+              </h2>
+            </div>
+            <div id="ranking-summary" class="panel-body compact">
+              <div class="summary-line">
+                <span data-i18n="common.visibleEntities">
+                  Entidades visibles
+                </span>
+                <strong data-field="entities">
+                </strong>
+              </div>
+              <div class="summary-line">
+                <span data-i18n="common.sampleMatches">
+                  Partidas de muestra
+                </span>
+                <strong data-field="games">
+                </strong>
+              </div>
+              <div class="summary-line">
+                <span data-i18n="common.wins">
+                  Victorias
+                </span>
+                <strong data-field="wins">
+                </strong>
+              </div>
+              <div class="summary-line">
+                <span data-i18n="common.order">
+                  Orden
+                </span>
+                <strong data-field="order">
+                </strong>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="common.roles">
+                Roles del grupo
+              </h2>
+            </div>
+            <div id="ranking-roles" class="panel-body compact">
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="stats.wilson">
+                Wilson 95%
+              </h2>
+            </div>
+            <div class="panel-body compact">
+              <p class="help-copy" data-i18n="rankings.wilsonHelp">
+                Límite inferior del intervalo de confianza bilateral de Wilson al 95 %. Reduce el peso aparente de porcentajes obtenidos con pocas partidas. Siempre debe leerse junto al tamaño de muestra.
+              </p>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <p id="page-status" class="page-status" role="status" aria-live="polite">
+      </p>
+    </main>
+    <footer class="page-footer">
+      <span data-i18n="footer.group">
+        ACCA · Estadísticas del grupo
+      </span>
+      <span id="footer-status" data-i18n="footer.official">
+        Dashboard · Datos oficiales
+      </span>
+    </footer>
+    <template id="tpl-ranking-head-players">
+      <tr>
+        <th>
+          #
+        </th>
+        <th data-i18n="rankings.entity">
+          Jugador
+        </th>
+        <th data-i18n="stats.games">
+          Partidas
+        </th>
+        <th>
+          W-L
+        </th>
+        <th data-i18n="stats.kda">
+          KDA
+        </th>
+        <th data-i18n="stats.winrate">
+          Winrate
+        </th>
+        <th data-i18n="stats.wilson">
+          Wilson 95%
+        </th>
+      </tr>
+    </template>
+    <template id="tpl-ranking-head-champions">
+      <tr>
+        <th>
+          #
+        </th>
+        <th data-i18n="common.champion">
+          Campeón
+        </th>
+        <th data-i18n="stats.games">
+          Partidas
+        </th>
+        <th>
+          W-L
+        </th>
+        <th data-i18n="stats.winrate">
+          Winrate
+        </th>
+        <th data-i18n="stats.wilson">
+          Wilson 95%
+        </th>
+        <th data-i18n="stats.kda">
+          KDA
+        </th>
+      </tr>
+    </template>
+    <template id="tpl-ranking-head-duos">
+      <tr>
+        <th>
+          #
+        </th>
+        <th data-i18n="common.teammate">
+          Compañero
+        </th>
+        <th data-i18n="stats.games">
+          Partidas
+        </th>
+        <th>
+          W-L
+        </th>
+        <th data-i18n="stats.winrate">
+          Winrate
+        </th>
+        <th data-i18n="stats.wilson">
+          Wilson 95%
+        </th>
+        <th data-i18n="rankings.sample">
+          Muestra
+        </th>
+      </tr>
+    </template>
+    <template id="tpl-ranking-head-teams_of_five">
+      <tr>
+        <th>
+          #
+        </th>
+        <th data-i18n="common.members">
+          Integrantes
+        </th>
+        <th data-i18n="stats.games">
+          Partidas
+        </th>
+        <th>
+          W-L
+        </th>
+        <th data-i18n="stats.winrate">
+          Winrate
+        </th>
+        <th data-i18n="stats.wilson">
+          Wilson 95%
+        </th>
+        <th data-i18n="rankings.sample">
+          Muestra
+        </th>
+      </tr>
+    </template>
+    <template id="tpl-ranking-row-players">
+      <tr>
+        <td>
+          <span class="rank-number" data-field="rank">
+          </span>
+        </td>
+        <td>
+          <a class="ranking-entity-link" data-field="href">
+          </a>
+        </td>
+        <td data-field="games">
+        </td>
+        <td data-field="record">
+        </td>
+        <td data-field="kda">
+        </td>
+        <td data-field="rate">
+        </td>
+        <td data-field="wilson">
+        </td>
+      </tr>
+    </template>
+    <template id="tpl-ranking-row-champions">
+      <tr>
+        <td>
+          <span class="rank-number" data-field="rank">
+          </span>
+        </td>
+        <td>
+          <span data-field="name">
+          </span>
+        </td>
+        <td data-field="games">
+        </td>
+        <td data-field="record">
+        </td>
+        <td data-field="rate">
+        </td>
+        <td data-field="wilson">
+        </td>
+        <td data-field="kda">
+        </td>
+      </tr>
+    </template>
+    <template id="tpl-ranking-row-duos">
+      <tr>
+        <td>
+          <span class="rank-number" data-field="rank">
+          </span>
+        </td>
+        <td>
+          <span data-field="name">
+          </span>
+        </td>
+        <td data-field="games">
+        </td>
+        <td data-field="record">
+        </td>
+        <td data-field="rate">
+        </td>
+        <td data-field="wilson">
+        </td>
+        <td data-field="sample">
+        </td>
+      </tr>
+    </template>
+    <template id="tpl-ranking-row-teams_of_five">
+      <tr>
+        <td>
+          <span class="rank-number" data-field="rank">
+          </span>
+        </td>
+        <td>
+          <span data-field="name">
+          </span>
+        </td>
+        <td data-field="games">
+        </td>
+        <td data-field="record">
+        </td>
+        <td data-field="rate">
+        </td>
+        <td data-field="wilson">
+        </td>
+        <td data-field="sample">
+        </td>
+      </tr>
+    </template>
+    <template id="tpl-ranking-row">
+      <tr>
+        <td>
+          <span class="rank-number" data-field="rank">
+          </span>
+        </td>
+        <td>
+          <span class="ranking-player-cell">
+            <a class="ranking-entity-link" data-field="href">
+            </a>
+          </span>
+        </td>
+        <td data-field="games">
+        </td>
+        <td data-field="record">
+        </td>
+        <td data-field="kda">
+        </td>
+        <td data-field="rate">
+        </td>
+        <td data-field="wilson">
+        </td>
+      </tr>
+    </template>
+    <template id="tpl-ranking-empty">
+      <tr>
+        <td colspan="7" data-i18n="empty.ranking">
+          No hay datos para esta clasificación.
+        </td>
+      </tr>
+    </template>
+    <template id="tpl-test-mode">
+      <aside class="test-mode-banner">
+        <strong data-i18n="common.testMode">
+          VISTA DE PRUEBA · NO OFICIAL
+        </strong>
+        <span data-i18n="common.testDetails">
+          Datos parciales aislados de las estadísticas oficiales.
+        </span>
       </aside>
-    </div>
-    <p id="page-status" class="page-status" role="status" aria-live="polite"></p>
-  </main>
-  <footer class="page-footer">
-    <span data-i18n="footer.group">ACCA · Estadísticas del grupo</span>
-    <span id="footer-status" data-i18n="footer.official">Dashboard · Datos oficiales</span>
-  </footer>
-
-  <template id="tpl-ranking-head-players"><tr><th>#</th><th data-i18n="rankings.entity">Jugador</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th data-i18n="stats.kda">KDA</th><th data-i18n="stats.winrate">Winrate</th><th data-i18n="stats.wilson">Wilson 95%</th></tr></template>
-  <template id="tpl-ranking-head-champions"><tr><th>#</th><th data-i18n="common.champion">Campeón</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th data-i18n="stats.winrate">Winrate</th><th data-i18n="stats.wilson">Wilson 95%</th><th data-i18n="stats.kda">KDA</th></tr></template>
-  <template id="tpl-ranking-head-duos"><tr><th>#</th><th data-i18n="common.teammate">Compañero</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th data-i18n="stats.winrate">Winrate</th><th data-i18n="stats.wilson">Wilson 95%</th><th data-i18n="rankings.sample">Muestra</th></tr></template>
-  <template id="tpl-ranking-head-teams_of_five"><tr><th>#</th><th data-i18n="common.members">Integrantes</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th data-i18n="stats.winrate">Winrate</th><th data-i18n="stats.wilson">Wilson 95%</th><th data-i18n="rankings.sample">Muestra</th></tr></template>
-  <template id="tpl-ranking-row-players"><tr><td><span class="rank-number" data-field="rank"></span></td><td><a class="ranking-entity-link" data-field="href"></a></td><td data-field="games"></td><td data-field="record"></td><td data-field="kda"></td><td data-field="rate"></td><td data-field="wilson"></td></tr></template>
-  <template id="tpl-ranking-row-champions"><tr><td><span class="rank-number" data-field="rank"></span></td><td><span data-field="name"></span></td><td data-field="games"></td><td data-field="record"></td><td data-field="rate"></td><td data-field="wilson"></td><td data-field="kda"></td></tr></template>
-  <template id="tpl-ranking-row-duos"><tr><td><span class="rank-number" data-field="rank"></span></td><td><span data-field="name"></span></td><td data-field="games"></td><td data-field="record"></td><td data-field="rate"></td><td data-field="wilson"></td><td data-field="sample"></td></tr></template>
-  <template id="tpl-ranking-row-teams_of_five"><tr><td><span class="rank-number" data-field="rank"></span></td><td><span data-field="name"></span></td><td data-field="games"></td><td data-field="record"></td><td data-field="rate"></td><td data-field="wilson"></td><td data-field="sample"></td></tr></template>
-  <template id="tpl-ranking-row"><tr><td><span class="rank-number" data-field="rank"></span></td><td><span class="ranking-player-cell"><a class="ranking-entity-link" data-field="href"></a></span></td><td data-field="games"></td><td data-field="record"></td><td data-field="kda"></td><td data-field="rate"></td><td data-field="wilson"></td></tr></template>
-  <template id="tpl-ranking-empty"><tr><td colspan="7" data-i18n="empty.ranking">No hay datos para esta clasificación.</td></tr></template>
-  <template id="tpl-test-mode"><aside class="test-mode-banner"><strong data-i18n="common.testMode">VISTA DE PRUEBA · NO OFICIAL</strong><span data-i18n="common.testDetails">Datos parciales aislados de las estadísticas oficiales.</span></aside></template>
-  <template id="tpl-empty-inline"><p class="empty-inline" data-i18n="common.empty">Sin observaciones oficiales.</p></template>
-  <template id="tpl-distribution-row"><div class="role-row"><span class="role-row-label" data-field="label"></span><span class="bar-track"><i data-field="bar"></i></span><b data-field="value"></b></div></template>
-</body>
+    </template>
+    <template id="tpl-empty-inline">
+      <p class="empty-inline" data-i18n="common.empty">
+        Sin observaciones oficiales.
+      </p>
+    </template>
+    <template id="tpl-distribution-row">
+      <div class="role-row">
+        <span class="role-row-label" data-field="label">
+        </span>
+        <span class="bar-track">
+          <i data-field="bar">
+          </i>
+        </span>
+        <b data-field="value">
+        </b>
+      </div>
+    </template>
+  </body>
 </html>
