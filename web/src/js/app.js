@@ -1546,6 +1546,20 @@ function appendMatchSummary(match, profileMode = false) {
     scoreRing.style.stroke = score >= 80 ? "#F59E0B" : score >= 60 ? "#00D4FF" : "#6B7280";
   }
   row.classList.toggle("is-active-player", Boolean(activeProfileAlias && primary.alias === activeProfileAlias));
+  const summary = row.querySelector(".match-summary");
+  if (summary) {
+    const context = summary.querySelector(".match-context");
+    const combat = summary.querySelector(".match-combat");
+    const championGroup = summary.querySelector(".match-champion");
+    const scoreGroup = summary.querySelector(".match-score");
+    summary.replaceChildren(
+      context,
+      championGroup,
+      combat,
+      build,
+      scoreGroup,
+    );
+  }
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -1633,6 +1647,21 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const damage = Number(participant.damage_to_champions) || Number(participant.damage) || 0;
   setWidth(field(row, "damageBar"), (damage / Math.max(1, maxDamage)) * 100);
   setText(row, "damage", compactNumber(damage) + " (" + number(participant.damage_per_min) + "/m)");
+  const damageCell = field(row, "damage")?.closest(".participant-damage");
+  if (damageCell) {
+    const gold = document.createElement("small");
+    gold.className = "participant-gold";
+    gold.textContent = compactNumber(Number(participant.gold_earned) || Number(participant.gold) || 0);
+    damageCell.append(gold);
+  }
+  const championCell = row.querySelector(".participant-champion");
+  const nameCell = row.querySelector(".participant-name");
+  if (championCell && nameCell) {
+    const identity = document.createElement("span");
+    identity.className = "participant-identity";
+    identity.append(championCell, nameCell);
+    row.insertBefore(identity, row.querySelector(".match-runes"));
+  }
   setText(row, "score", participantScore(participant));
   return fragment;
 }
