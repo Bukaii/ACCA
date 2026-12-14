@@ -174,10 +174,10 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path) -> dict[str, 
         rows.sort(key=lambda row: (str(row.get("date_utc") or ""), row["match_id"]))
         performance = _aggregate(rows)
         averages = performance["averages"]
-        radar = [{"metric": key, "value": averages[key]} for key in (
+        radar = ([{"metric": key, "value": averages[key]} for key in (
             "kda", "kill_participation_pct", "damage_per_min",
             "gold_per_min", "cs_per_min", "vision_per_min"
-        )]
+        )] if rows else [])
         champion_groups: dict[str, list[str]] = defaultdict(list)
         role_groups: dict[str, list[str]] = defaultdict(list)
         for row in rows:
