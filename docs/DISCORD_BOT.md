@@ -25,6 +25,7 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 - **Estadísticas:** agrupa rendimiento, análisis individual, composición y criterio de elegibilidad; dirige a rankings y métricas. Enlace: `/leaderboards.html`.
 - **Administración:** resume permisos, comandos operativos e infraestructura.
 - `/lista`: directorio en campos estructurados, con alias y Riot IDs; estado vacío explícito y paginación visual.
+- `/perfil alias`: genera una captura PNG del perfil web real y la adjunta en Discord; utiliza Cloudflare Browser Rendering para ejecutar la misma página, estilos y datos públicos del dashboard.
 - `/jugador`: confirmación o rechazo con estado semántico y detalle de la operación.
 - `/partida`: estados de descarga, archivo, pendiente, procesamiento y error con presentación uniforme.
 - Las notificaciones asíncronas de la cola mantienen el mismo sistema visual.
@@ -32,6 +33,7 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 ## Arquitectura
 
 - `cloudflare/src/discord-ui.mjs`: tokens de color, composición de pantallas, navegación, enlaces externos y constructores de respuestas.
+- `cloudflare/src/index.js`: captura asíncrona del perfil con el binding `BROWSER` y entrega del PNG mediante el webhook de la interacción.
 - `cloudflare/src/index.js`: verificación de firmas, permisos, operaciones y enrutamiento.
 - `cloudflare/tests/discord-ui.test.mjs`: pruebas de estructura visual, navegación, enlaces, estados y directorio.
 
