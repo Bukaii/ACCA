@@ -119,7 +119,7 @@
             <div class="panel-head">
               <h2 data-i18n="common.roles">Roles del grupo</h2>
             </div>
-            <div id="ranking-roles" class="panel-body compact"></div>
+            <div id="ranking-roles" class="panel-body compact profile-data-list"></div>
           </section>
 
         </aside>
@@ -259,6 +259,23 @@
       <tr>
         <td colspan="8" data-i18n="empty.ranking">No hay datos para esta clasificación.</td>
       </tr>
+    </template>
+    <template id="tpl-profile-data-row">
+      <div class="profile-data-row">
+        <span class="profile-row-share" data-field="bar"></span>
+        <img class="profile-data-icon" data-field="src" alt="" />
+        <span class="profile-row-main">
+          <strong data-field="name"> </strong>
+          <small data-field="details"> </small>
+        </span>
+        <b class="profile-row-stats">
+          <span>
+            <span data-field="winrate"> </span>
+            <small data-i18n="profile.winrateShort">WR</small>
+          </span>
+          <small data-field="record"> </small>
+        </b>
+      </div>
     </template>
     <template id="tpl-test-mode">
       <aside class="test-mode-banner">
