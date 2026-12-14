@@ -520,19 +520,27 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
         riot_id = str(account.get("riot_id") or "").strip()
         if alias_key and riot_id:
             riot_ids_by_alias.setdefault(alias_key, set()).add(riot_id)
+    player_aliases = {
+        str(player.get("alias_key") or ""): str(player.get("alias") or "").strip()
+        for player in players_response.json() if player.get("alias_key") and player.get("alias")
+    }
     public_players = [
-        {"alias": str(player.get("alias") or "").strip(),
-         "riot_ids": sorted(riot_ids_by_alias.get(str(player.get("alias_key") or ""), set()))}
-        for player in players_response.json()
-        if str(player.get("alias") or "").strip()
+        {"alias": alias, "riot_ids": sorted(riot_ids_by_alias.get(alias_key, set()))}
+        for alias_key, alias in player_aliases.items()
     ]
+    web_registered = {
+        str(account.get("puuid") or ""): player_aliases.get(
+            str(account.get("alias_key") or ""), str(account.get("alias_key") or "")
+        )
+        for account in accounts_response.json() if account.get("puuid") and account.get("alias_key")
+    }
     eligible = set()
     for mid in archived_ids:
         data = supabase_archive.load(mid,"match")
         timeline = supabase_archive.load(mid,"timeline")
         if data is None or timeline is None:
             raise RuntimeError("Archivo incompleto en Supabase: "+mid)
-        web_document = build_match_document(data, timeline, registered)
+        web_document = build_match_document(data, timeline, web_registered)
         if web_document is not None:
             web_documents.append(web_document)
         teams = {100:set(),200:set()}
@@ -661,19 +669,27 @@ def export_web_from_supabase(output="data/web"):
         riot_id = str(account.get("riot_id") or "").strip()
         if alias_key and riot_id:
             riot_ids_by_alias.setdefault(alias_key, set()).add(riot_id)
+    player_aliases = {
+        str(player.get("alias_key") or ""): str(player.get("alias") or "").strip()
+        for player in players_response.json() if player.get("alias_key") and player.get("alias")
+    }
     public_players = [
-        {"alias": str(player.get("alias") or "").strip(),
-         "riot_ids": sorted(riot_ids_by_alias.get(str(player.get("alias_key") or ""), set()))}
-        for player in players_response.json()
-        if str(player.get("alias") or "").strip()
+        {"alias": alias, "riot_ids": sorted(riot_ids_by_alias.get(alias_key, set()))}
+        for alias_key, alias in player_aliases.items()
     ]
+    web_registered = {
+        str(account.get("puuid") or ""): player_aliases.get(
+            str(account.get("alias_key") or ""), str(account.get("alias_key") or "")
+        )
+        for account in accounts_response.json() if account.get("puuid") and account.get("alias_key")
+    }
     documents = []
     for match_id in supabase_archive.list_match_ids():
         match_data = supabase_archive.load(match_id, "match")
         timeline_data = supabase_archive.load(match_id, "timeline")
         if match_data is None or timeline_data is None:
             raise RuntimeError("Archivo incompleto en Supabase: " + str(match_id))
-        document = build_match_document(match_data, timeline_data, registered)
+        document = build_match_document(match_data, timeline_data, web_registered)
         if document is not None:
             documents.append(document)
     return write_web_snapshots(documents, output, players=public_players)
