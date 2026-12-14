@@ -283,12 +283,11 @@
       <p class="empty-inline" data-i18n="common.empty">Sin observaciones oficiales.</p>
     </template>
     <template id="tpl-distribution-row">
-      <div class="role-row">
-        <span class="role-row-label" data-field="label"> </span>
-        <span class="bar-track">
-          <i data-field="bar"> </i>
-        </span>
-        <b data-field="value"> </b>
+      <div class="performance-row role-performance-row">
+        <span class="role-performance-icon"><img data-field="src" alt="" /></span>
+        <span class="performance-row-copy"><strong data-field="label"></strong><small data-field="games"></small></span>
+        <span class="performance-row-value"><strong data-field="winrate"></strong><small data-field="record"></small></span>
+        <i class="performance-row-fill" data-field="bar"></i>
       </div>
     </template>
   </body>
