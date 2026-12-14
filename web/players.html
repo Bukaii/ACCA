@@ -18,16 +18,17 @@
     <script type="module" src="./src/js/app.js"></script>
   </head>
   <body data-page="players">
-    <header class="site-header">\n      <div class="nav-inner">
+    <header class="site-header topbar">
+      <div class="nav-inner topbar-inner">
       <a class="brand" href="./index.html" aria-label="ACCA inicio">
         <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="" />
         <span> ACCA </span>
       </a>
       <nav aria-label="Navegación principal">
-        <a class="" href="./index.html" data-i18n="nav.overview"> Resumen </a>
-        <a class="active" href="./players.html" data-i18n="nav.players"> Jugadores </a>
-        <a class="" href="./matches.html" data-i18n="nav.matches"> Partidas </a>
-        <a class="" href="./leaderboards.html" data-i18n="nav.rankings"> Rankings </a>
+        <a class="" href="./index.html" data-i18n="nav.overview"><span>Resumen</span></a>
+        <a class="active" href="./players.html" data-i18n="nav.players"><span>Jugadores</span></a>
+        <a class="" href="./matches.html" data-i18n="nav.matches"><span>Partidas</span></a>
+        <a class="" href="./leaderboards.html" data-i18n="nav.rankings"><span>Rankings</span></a>
       </nav>
       <label class="searchbox header-search">
         <input
@@ -38,7 +39,8 @@
           data-i18n-placeholder="search.global"
         />
       </label>
-          </div>\n    </header>
+      </div>
+    </header>
     <main class="page-shell">
       <section id="player-directory-view">
         <div class="page-heading">
@@ -118,21 +120,11 @@
           </div>
         </header>
         <nav class="player-tabs tabs" role="tablist" aria-label="Secciones del perfil">
-          <button class="tab" data-tab="summary" aria-selected="true" data-i18n="tabs.summary">
-            Resumen
-          </button>
-          <button class="tab" data-tab="champions" aria-selected="false" data-i18n="tabs.champions">
-            Campeones
-          </button>
-          <button class="tab" data-tab="duos" aria-selected="false" data-i18n="tabs.duos">
-            Dúos y 5v5
-          </button>
-          <button class="tab" data-tab="history" aria-selected="false" data-i18n="tabs.history">
-            Historial
-          </button>
-          <button class="tab" data-tab="items" aria-selected="false" data-i18n="tabs.items">
-            Objetos
-          </button>
+          <button class="tab" data-tab="summary" aria-selected="true" data-i18n="tabs.summary"><span>Resumen</span></button>
+          <button class="tab" data-tab="champions" aria-selected="false" data-i18n="tabs.champions"><span>Campeones</span></button>
+          <button class="tab" data-tab="duos" aria-selected="false" data-i18n="tabs.duos"><span>Dúos y 5v5</span></button>
+          <button class="tab" data-tab="history" aria-selected="false" data-i18n="tabs.history"><span>Historial</span></button>
+          <button class="tab" data-tab="items" aria-selected="false" data-i18n="tabs.items"><span>Objetos</span></button>
         </nav>
         <div
           id="player-profile-content"

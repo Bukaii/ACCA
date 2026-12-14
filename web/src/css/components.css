@@ -153,9 +153,9 @@
 }
 
 .tab {
+  position: relative;
   padding: 11px 14px;
   border: 0;
-  border-bottom: 2px solid transparent;
   background: none;
   color: var(--muted);
   font-size: 11px;
@@ -171,8 +171,27 @@
 .tab[aria-selected="true"],
 .tab.is-active {
   color: var(--text);
-  border-color: var(--accent);
 }
+
+.tab[aria-selected="true"]::after,
+.tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  background: #00D4FF;
+}
+
+.tab > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+
+
+
 
 .field {
   min-width: 0;
