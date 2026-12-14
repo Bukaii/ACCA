@@ -1100,7 +1100,11 @@ function appendMatchSummary(root, match, profileMode = false) {
   const winnerTeam = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winnerTeam);
   setText(row, "score", participantScore(primary));
-  setText(row, "scoreRank", primary === firstWinner ? "MVP" : primaryRank + "th");
+  setText(
+    row,
+    "scoreRank",
+    !ranked.length ? "—" : primary === firstWinner ? "MVP" : primaryRank + "th",
+  );
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -1645,17 +1649,19 @@ function filterMatches() {
   const role = $("#match-role").value;
   const rows = allMatches.filter(
     (match) =>
+      match &&
       (!result || match.result === result) &&
-      (!role || (match.participants || []).some((participant) => participant.role === role)) &&
+      (!role || asArray(match.participants).some((participant) => participant?.role === role)) &&
       (!query ||
         [
           match.match_id,
-          ...(match.participants || []).flatMap((participant) => [
-            participant.alias,
-            participant.champion,
-            participant.role,
+          ...asArray(match.participants).flatMap((participant) => [
+            participant?.alias,
+            participant?.champion,
+            participant?.role,
           ]),
         ]
+          .filter(Boolean)
           .join(" ")
           .toLocaleLowerCase("es")
           .includes(query)),
