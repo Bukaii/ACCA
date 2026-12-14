@@ -690,7 +690,29 @@ function fillDistribution(root, rows, key) {
   });
 }
 
-function fillChampionPerformance(root, champions) {
+function championMatchAverages(matches) {
+  const totals = new Map();
+  asArray(matches).forEach((match) => {
+    const durationSeconds = Number(match.duration_seconds) || 0;
+    if (durationSeconds <= 0) return;
+    asArray(match.participants).filter((participant) => participant?.is_acca).forEach((participant) => {
+      const champion = String(participant.champion || participant.champion_name || "").trim().toLowerCase();
+      if (!champion) return;
+      const current = totals.get(champion) || { kills: 0, deaths: 0, assists: 0, cs: 0, duration: 0 };
+      current.kills += Number(participant.kills) || 0;
+      current.deaths += Number(participant.deaths) || 0;
+      current.assists += Number(participant.assists) || 0;
+      current.cs += Number(participant.total_cs) ||
+        ((Number(participant.total_minions_killed) || 0) + (Number(participant.neutral_minions_killed) || 0)) ||
+        (Number(participant.cs_per_min) * durationSeconds / 60) || 0;
+      current.duration += durationSeconds;
+      totals.set(champion, current);
+    });
+  });
+  return totals;
+}
+
+function fillChampionPerformance(root, champions, matches = []) {
   if (!root) return;
   root.replaceChildren();
   champions = asArray(champions).filter(Boolean);
@@ -698,6 +720,7 @@ function fillChampionPerformance(root, champions) {
     createEmpty(root, "common.noChampions");
     return;
   }
+  const matchAverages = championMatchAverages(matches);
   const maxGames = Math.max(1, ...champions.map((entry) => Number(entry.games) || 0));
   champions.slice(0, 8).forEach((champion) => {
     const fragment = cloneTemplate("tpl-profile-champion");
@@ -708,10 +731,22 @@ function fillChampionPerformance(root, champions) {
       champion.champion_name || champion.champion,
     );
     setText(row, "name", champion.champion_name || champion.champion);
+    const aggregate = matchAverages.get(String(champion.champion || "").trim().toLowerCase());
+    const calculatedKda = aggregate
+      ? (aggregate.kills + aggregate.assists) / Math.max(1, aggregate.deaths)
+      : null;
+    const calculatedCsPerMinute = aggregate && aggregate.duration > 0
+      ? aggregate.cs / (aggregate.duration / 60)
+      : null;
+    const kda = Number(champion.kda) > 0 ? Number(champion.kda) : calculatedKda;
+    const csPerMinute = Number(champion.cs_per_min) > 0
+      ? Number(champion.cs_per_min)
+      : calculatedCsPerMinute;
     setText(
       row,
       "details",
-      number(champion.kda) + " KDA · " + number(champion.cs_per_min) + " CS/m",
+      (kda == null ? "—" : number(kda)) + " KDA · " +
+        (csPerMinute == null ? "—" : number(csPerMinute)) + " CS/m",
     );
     setText(row, "winrate", percent(champion.winrate_pct));
     setText(row, "winsLosses", recordText(champion.wins, champion.losses));
@@ -720,7 +755,6 @@ function fillChampionPerformance(root, champions) {
     root.append(fragment);
   });
 }
-
 function fillKpis(root, values) {
   if (!root) return;
   $$(".kpi", root).forEach((card, index) => {
@@ -757,7 +791,7 @@ async function renderOverview() {
   $("#overview-timeline-empty").hidden = recentMatches.length > 0;
   renderTimeline($("#overview-timeline"), recentMatches);
   fillDistribution($("#role-distribution"), asArray(leaderboards.roles), "role");
-  fillChampionPerformance($("#champion-distribution"), asArray(leaderboards.champions));
+  fillChampionPerformance($("#champion-distribution"), asArray(leaderboards.champions), asArray(matchesData.matches));
   const leaders = $("#overview-leaders");
   leaders.replaceChildren();
   const featured = asArray(leaderboards.players)
@@ -886,10 +920,7 @@ function profileIdentity(profile, patch) {
     latestParticipant?.level,
     latestParticipant?.accountLevel,
   );
-  const mostPlayed = asArray(profile.champions).slice().sort((a, b) => Number(b.games || 0) - Number(a.games || 0))[0];
   const championName =
-    mostPlayed?.champion_name ||
-    mostPlayed?.champion ||
     latestParticipant?.champion_name ||
     latestParticipant?.championName ||
     latestParticipant?.champion ||
