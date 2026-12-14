@@ -41,6 +41,19 @@ const translations = {
   "common.noRoles": "Sin roles observados.",
   "common.noTeammates": "Sin compañeros observados.",
   "tooltip.cost": "Costo",
+  "tooltip.cooldown": "Reutilización",
+  "common.unknownItem": "Objeto sin datos",
+  "spells.cleanse": "Limpiar",
+  "spells.exhaust": "Extenuación",
+  "spells.flash": "Destello",
+  "spells.ghost": "Fantasma",
+  "spells.heal": "Curar",
+  "spells.smite": "Aplastar",
+  "spells.teleport": "Teletransportación",
+  "spells.clarity": "Claridad",
+  "spells.ignite": "Ignición",
+  "spells.barrier": "Barrera",
+  "spells.snowball": "Marca",
   "tooltip.itemStats": "Atributos",
   "itemStats.attackDamage": "Daño de ataque",
   "itemStats.abilityPower": "Poder de habilidad",
@@ -386,7 +399,21 @@ const Assets = (() => {
     21: "SummonerBarrier",
     32: "SummonerSnowball",
   };
-  let runeCatalog = { styles: [], keystones: new Map() };
+  const spellLabelKeys = {
+    SummonerBoost: "spells.cleanse",
+    SummonerExhaust: "spells.exhaust",
+    SummonerFlash: "spells.flash",
+    SummonerHaste: "spells.ghost",
+    SummonerHeal: "spells.heal",
+    SummonerSmite: "spells.smite",
+    SummonerTeleport: "spells.teleport",
+    SummonerMana: "spells.clarity",
+    SummonerDot: "spells.ignite",
+    SummonerBarrier: "spells.barrier",
+    SummonerSnowball: "spells.snowball",
+  };
+  let runeCatalog = { styles: [], runes: new Map() };
+  let spellCatalog = new Map();
 
   function plainDescription(value) {
     return String(value || "")
@@ -449,7 +476,7 @@ const Assets = (() => {
       return empty;
     }
     const meta = catalog?.[String(itemId)] || {};
-    const label = meta.name || String(itemId);
+    const label = meta.name || t("common.unknownItem");
     const description = plainDescription(meta.description || meta.plaintext);
     const gold = Number(meta.gold_total ?? meta.gold?.total) || 0;
     const node = image(
@@ -468,30 +495,38 @@ const Assets = (() => {
 
   function spell(id, patch) {
     const keys = spellKeys[Number(id)];
-    return keys
-      ? image(
-          "https://ddragon.leagueoflegends.com/cdn/" +
-            patchFor(patch) +
-            "/img/spell/" +
-            keys +
-            ".png",
-          "spell-icon",
-          keys,
-          keys,
-        )
-      : emptySlot("spell-icon");
+    if (!keys) return emptySlot("spell-icon");
+    const meta = spellCatalog.get(keys) || {};
+    const node = image(
+      "https://ddragon.leagueoflegends.com/cdn/" +
+        patchFor(patch) +
+        "/img/spell/" +
+        keys +
+        ".png",
+      "spell-icon",
+      meta.name || t(spellLabelKeys[keys]),
+    );
+    return withGameTooltip(node, {
+      kind: "spell",
+      name: meta.name || t(spellLabelKeys[keys]),
+      description: meta.description || meta.tooltip || "",
+      cooldown: meta.cooldownBurn || "",
+    });
   }
 
   function rune(id) {
-    const found = runeCatalog.keystones.get(Number(id));
-    if (!found?.icon) return emptySlot("rune-icon");
-    const description = plainDescription(found.longDesc || found.shortDesc);
+    const found = runeCatalog.runes.get(Number(id));
+    if (!found?.icon || !found?.name) return emptySlot("rune-icon");
     const node = image(
       "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
       "rune-icon",
       found.name,
     );
-    return withGameTooltip(node, { kind: "asset", name: found.name, description });
+    return withGameTooltip(node, {
+      kind: "rune",
+      name: found.name,
+      description: found.longDesc || found.shortDesc || "",
+    });
   }
 
   function style(id) {
@@ -551,15 +586,23 @@ const Assets = (() => {
     const styles = asArray(data);
     runeCatalog = {
       styles,
-      keystones: new Map(
+      runes: new Map(
         styles.filter(Boolean).flatMap((entry) =>
-          asArray(entry.slots?.[0]?.runes).filter(Boolean).map((runeData) => [Number(runeData.id), runeData]),
+          asArray(entry.slots).flatMap((slot) =>
+            asArray(slot?.runes)
+              .filter((runeData) => runeData?.id && runeData?.icon && runeData?.name)
+              .map((runeData) => [Number(runeData.id), runeData]),
+          ),
         ),
       ),
     };
   }
 
-  return { champion, item, spell, rune, style, role, objective, setRunes, image, emptySlot };
+  function setSpells(data) {
+    spellCatalog = new Map(Object.entries(data || {}));
+  }
+
+  return { champion, item, spell, rune, style, role, objective, setRunes, setSpells, image, emptySlot };
 })();
 
 const GAME_STAT_ICON_ROOT =
@@ -627,12 +670,14 @@ function initializeGameTooltips() {
 
     if (data.kind === "item") {
       const gold = Number(data.gold) || 0;
-      addText(
-        tooltip,
-        "div",
-        "game-tooltip-cost",
-        t("tooltip.cost") + ": " + number(gold) + " " + t("common.gold"),
-      );
+      if (gold > 0) {
+        addText(
+          tooltip,
+          "div",
+          "game-tooltip-cost",
+          t("tooltip.cost") + ": " + number(gold) + " " + t("common.gold"),
+        );
+      }
 
       const stats = document.createElement("div");
       stats.className = "game-tooltip-stats";
@@ -640,7 +685,7 @@ function initializeGameTooltips() {
         const rawValue = Number(data.stats?.[key]) || 0;
         if (!rawValue) return;
         const stat = document.createElement("span");
-        stat.className = "game-tooltip-stat";
+        stat.className = "game-tooltip-stat game-tooltip-stat--" + key.replace(/[^a-z]/gi, "");
         const statIcon = document.createElement("img");
         statIcon.src = GAME_STAT_ICON_ROOT + iconName;
         statIcon.alt = "";
@@ -655,8 +700,44 @@ function initializeGameTooltips() {
       }
     }
 
+    if (data.kind === "spell" && data.cooldown) {
+      addText(tooltip, "div", "game-tooltip-cooldown", t("tooltip.cooldown") + ": " + data.cooldown + " s");
+    }
+
     if (data.description) {
-      addText(tooltip, "p", "game-tooltip-description", data.description);
+      const description = addText(tooltip, "p", "game-tooltip-description", "");
+      const parsed = new DOMParser().parseFromString(String(data.description), "text/html");
+      const classMap = {
+        attention: "is-attention",
+        active: "is-active",
+        passive: "is-passive",
+        speed: "is-speed",
+        healing: "is-healing",
+        physicaldamage: "is-physical",
+        magicdamage: "is-magic",
+        truedamage: "is-true",
+        raritymythic: "is-mythic",
+        keywordstealth: "is-keyword",
+        keywordmajor: "is-keyword",
+      };
+      const appendNode = (source, target) => {
+        if (source.nodeType === Node.TEXT_NODE) {
+          target.append(document.createTextNode((source.textContent || "").replace(/\{\{[^}]+\}\}/g, "")));
+          return;
+        }
+        if (source.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = source.tagName.toLowerCase();
+        if (tag === "stats") return;
+        if (tag === "br") {
+          target.append(document.createElement("br"));
+          return;
+        }
+        const span = document.createElement("span");
+        if (classMap[tag]) span.className = classMap[tag];
+        source.childNodes.forEach((child) => appendNode(child, span));
+        target.append(span);
+      };
+      parsed.body.childNodes.forEach((node) => appendNode(node, description));
     }
 
     activeTrigger = trigger;
@@ -826,6 +907,25 @@ async function loadRunes(patch) {
     } catch {}
   }
   Assets.setRunes([]);
+}
+
+async function loadSpells(patch) {
+  const version = patchFor(patch);
+  for (const locale of ["es_MX", "en_US"]) {
+    try {
+      const data = await cachedJson(
+        "https://ddragon.leagueoflegends.com/cdn/" +
+          version +
+          "/data/" +
+          locale +
+          "/summoner.json",
+        "acca-spells-" + version + "-" + locale,
+      );
+      Assets.setSpells(data.data || {});
+      return;
+    } catch {}
+  }
+  Assets.setSpells({});
 }
 
 async function loadItems(patch) {
@@ -1061,7 +1161,10 @@ async function renderOverview() {
   if (!matches.length) {
     createEmpty(recent, "common.noMatches");
   } else {
-    await loadRunes(matches[0]?.patch || "16.1");
+    await Promise.all([
+      loadRunes(matches[0]?.patch || "16.1"),
+      loadSpells(matches[0]?.patch || "16.1"),
+    ]);
     await Promise.all(matches.slice(0, 8).map(prepareMatchCatalog));
     matches.slice(0, 8).forEach((match) => recent.append(appendMatchSummary(match)));
   }
@@ -1284,7 +1387,10 @@ async function loadDirectory() {
     ? leaderboards.registered_players
     : asArray(playerIndex.players);
   groupAverages = overviewData.metrics?.averages || {};
-  await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
+  await Promise.all([
+    loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1"),
+    loadSpells(overviewData.recent_matches?.[0]?.patch || "16.1"),
+  ]);
   const fullMatches = new Map(
     asArray(matchesData.matches)
       .filter(Boolean)
@@ -1631,6 +1737,8 @@ function appendMatchSummary(match, profileMode = false) {
     runes.append(
       Assets.rune(primary.runes?.keystone),
       Assets.style(primary.runes?.secondary_style),
+      Assets.rune(asArray(primary.runes?.secondary_selections)[0]),
+      Assets.rune(asArray(primary.runes?.secondary_selections)[1]),
     );
     runeContainer.replaceChildren(spells, runes);
     championGroup.append(runeContainer);
@@ -1737,6 +1845,8 @@ function renderParticipant(participant, match, maxDamage, rank) {
     ["spellTwo", spellTwo],
     ["keystone", keystone],
     ["secondaryStyle", secondaryStyle],
+    ["secondaryRuneOne", Assets.rune(asArray(runes.secondary_selections)[0])],
+    ["secondaryRuneTwo", Assets.rune(asArray(runes.secondary_selections)[1])],
   ].forEach(([name, asset]) => {
     const image = field(row, name);
     setAssetImage(image, asset);
@@ -2353,7 +2463,10 @@ async function prepareMatchCatalog(match) {
 async function matches() {
   const data = await load("matches.json");
   allMatches = asArray(data.matches).filter(Boolean);
-  await loadRunes(allMatches[0]?.patch || "16.1");
+  await Promise.all([
+    loadRunes(allMatches[0]?.patch || "16.1"),
+    loadSpells(allMatches[0]?.patch || "16.1"),
+  ]);
   await Promise.all(allMatches.map(prepareMatchCatalog));
   $("#matches-count").textContent = allMatches.length + " " + t("common.games");
   filterMatches();

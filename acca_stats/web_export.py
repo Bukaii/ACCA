@@ -671,9 +671,16 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
             "turret_takedowns": _int(player.get("turretTakedowns")),
             "final_items": [_int(player.get(f"item{i}")) for i in range(7)],
             "summoner_spells": spells,
-            "runes": {"primary_style": _int(primary.get("style")),
-                      "keystone": _int((selections[0] if selections else {}).get("perk")),
-                      "secondary_style": _int(secondary.get("style"))},
+            "runes": {
+                "primary_style": _int(primary.get("style")),
+                "keystone": _int((selections[0] if selections else {}).get("perk")),
+                "secondary_style": _int(secondary.get("style")),
+                "secondary_selections": [
+                    _int(selection.get("perk"))
+                    for selection in (secondary.get("selections") or [])[:2]
+                    if _int(selection.get("perk")) > 0
+                ],
+            },
         }
 
     participants_all = [public_participant(p) for p in participants]
