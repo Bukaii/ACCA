@@ -4564,3 +4564,9 @@ tbody tr:last-child td {
 .team-total-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 900px) { .player-profile-grid { grid-template-columns: 300px minmax(0, 1fr); } }
 @media (max-width: 700px) { .player-profile-grid { grid-template-columns: 1fr; } }
+
+.profile-utility-row .profile-row-share { width: var(--bar-pct, 0%); }
+.profile-compact-list .empty-inline, .profile-role-list .empty-inline { padding: 14px; color: #6B7280; font-size: 12px; }
+.profile-row-stats .positive { color: #F59E0B !important; }
+.profile-row-stats .neutral { color: #F3F4F6 !important; }
+.profile-row-stats .negative { color: #F97316 !important; }
