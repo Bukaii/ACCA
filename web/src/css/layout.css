@@ -822,3 +822,31 @@
     width: 100%;
   }
 }
+
+
+/* Prevent dashboard and scoreboard grid children from expanding their tracks. */
+@media (min-width: 769px) {
+  .main-content,
+  .dashboard-main,
+  .dashboard-grid,
+  .dashboard-grid > *,
+  .overview-grid,
+  .overview-grid > *,
+  .main-column,
+  .side-column,
+  .match-card,
+  .match-accordion,
+  .match-detail,
+  .match-detail-host,
+  .scoreboard-table,
+  .team-participants {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dashboard-grid,
+  .overview-grid {
+    width: 100%;
+  }
+}
