@@ -477,7 +477,7 @@ const Assets = (() => {
     }
     const meta = catalog?.[String(itemId)] || {};
     const label = meta.name || t("common.unknownItem");
-    const description = plainDescription(meta.description || meta.plaintext);
+    const description = String(meta.description || "");
     const gold = Number(meta.gold_total ?? meta.gold?.total) || 0;
     const node = image(
       "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/item/" + itemId + ".png",
@@ -489,6 +489,7 @@ const Assets = (() => {
       name: label,
       description,
       gold,
+      patch: patchFor(patch),
       stats: meta.stats || {},
     });
   }
@@ -510,7 +511,7 @@ const Assets = (() => {
       kind: "spell",
       name: meta.name || t(spellLabelKeys[keys]),
       description: meta.description || meta.tooltip || "",
-      cooldown: meta.cooldownBurn || "",
+      cooldown: meta.cooldownBurn || (Array.isArray(meta.cooldown) ? meta.cooldown.join(" / ") : ""),
     });
   }
 
@@ -605,19 +606,18 @@ const Assets = (() => {
   return { champion, item, spell, rune, style, role, objective, setRunes, setSpells, image, emptySlot };
 })();
 
-const GAME_STAT_ICON_ROOT =
-  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/statmods/";
+const GAME_STAT_ICON_ROOT = "https://ddragon.leagueoflegends.com/cdn/";
 
 const ITEM_STAT_DEFINITIONS = [
-  ["FlatPhysicalDamageMod", "itemStats.attackDamage", "statmodsadaptiveforceicon.png"],
-  ["FlatMagicDamageMod", "itemStats.abilityPower", "statmodsadaptiveforceicon.png"],
-  ["FlatHPPoolMod", "itemStats.health", "statmodshealthplusicon.png"],
-  ["PercentHPPoolMod", "itemStats.health", "statmodshealthscalingicon.png", true],
-  ["FlatArmorMod", "itemStats.armor", "statmodsarmoricon.png"],
-  ["FlatSpellBlockMod", "itemStats.magicResist", "statmodsmagicresicon.png"],
-  ["PercentAttackSpeedMod", "itemStats.attackSpeed", "statmodsattackspeedicon.png", true],
-  ["PercentMovementSpeedMod", "itemStats.movementSpeed", "statmodsmovementspeedicon.png", true],
-  ["FlatHasteMod", "itemStats.abilityHaste", "statmodscdrscalingicon.png"],
+  ["FlatPhysicalDamageMod", "itemStats.attackDamage", "AttackDamage.png"],
+  ["FlatMagicDamageMod", "itemStats.abilityPower", "AbilityPower.png"],
+  ["FlatHPPoolMod", "itemStats.health", "Health.png"],
+  ["PercentHPPoolMod", "itemStats.health", "Health.png", true],
+  ["FlatArmorMod", "itemStats.armor", "Armor.png"],
+  ["FlatSpellBlockMod", "itemStats.magicResist", "MagicResist.png"],
+  ["PercentAttackSpeedMod", "itemStats.attackSpeed", "AttackSpeed.png", true],
+  ["PercentMovementSpeedMod", "itemStats.movementSpeed", "MovementSpeed.png", true],
+  ["FlatHasteMod", "itemStats.abilityHaste", "CooldownReduction.png"],
 ];
 
 function initializeGameTooltips() {
@@ -687,7 +687,7 @@ function initializeGameTooltips() {
         const stat = document.createElement("span");
         stat.className = "game-tooltip-stat game-tooltip-stat--" + key.replace(/[^a-z]/gi, "");
         const statIcon = document.createElement("img");
-        statIcon.src = GAME_STAT_ICON_ROOT + iconName;
+        statIcon.src = GAME_STAT_ICON_ROOT + data.patch + "/img/staticon/" + iconName;
         statIcon.alt = "";
         stat.append(statIcon);
         const value = isPercent ? Math.round(rawValue * 100) + "%" : number(rawValue);
@@ -1701,7 +1701,6 @@ function appendMatchSummary(match, profileMode = false) {
   row.classList.toggle("is-loss", match.result === "DERROTA");
   setText(row, "duration", duration(match.duration_seconds));
   setText(row, "date", date(match.date_utc));
-  row.title = match.match_id || "";
   setText(row, "kills", primary.kills);
   setText(row, "deaths", primary.deaths);
   setText(row, "assists", primary.assists);
@@ -1845,8 +1844,7 @@ function renderParticipant(participant, match, maxDamage, rank) {
     ["spellTwo", spellTwo],
     ["keystone", keystone],
     ["secondaryStyle", secondaryStyle],
-    ["secondaryRuneOne", Assets.rune(asArray(runes.secondary_selections)[0])],
-    ["secondaryRuneTwo", Assets.rune(asArray(runes.secondary_selections)[1])],
+    ["secondaryRune", Assets.rune(asArray(runes.secondary_selections)[1])],
   ].forEach(([name, asset]) => {
     const image = field(row, name);
     setAssetImage(image, asset);
