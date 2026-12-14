@@ -339,20 +339,20 @@
         <span class="performance-row-value"><strong data-field="value"></strong><small data-field="wilson"></small></span>
       </a>
     </template>
-    <template id="tpl-distribution-row">
-      <div class="performance-row role-performance-row">
-        <span class="role-performance-icon"><img data-field="src" alt="" /></span>
-        <span class="performance-row-copy"><strong data-field="label"></strong><small data-field="games"></small></span>
-        <span class="performance-row-value"><strong data-field="winrate"></strong><small data-field="record"></small></span>
-        <i class="performance-row-fill" data-field="bar"></i>
+    <template id="tpl-profile-role">
+      <div class="profile-role-row profile-data-row">
+        <span class="profile-row-share" data-field="bar"></span>
+        <span class="profile-role-icon"><img class="role-svg" data-field="src" alt="" /></span>
+        <span class="profile-row-main"><strong data-field="role"> </strong><small data-field="games"> </small></span>
+        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="record"> </small></b>
       </div>
     </template>
-    <template id="tpl-champion-performance-row">
-      <div class="performance-row champion-performance-row">
-        <img class="performance-champion-icon" data-field="src" alt="" />
-        <span class="performance-row-copy"><strong data-field="name"></strong><small data-field="details"></small></span>
-        <span class="performance-row-value"><strong data-field="winrate"></strong><small data-field="record"></small></span>
-        <i class="performance-row-fill" data-field="bar"></i>
+    <template id="tpl-profile-champion">
+      <div class="profile-compact-row profile-data-row">
+        <span class="profile-row-share" data-field="bar"></span>
+        <img class="profile-champion-icon" data-field="src" alt="" />
+        <span class="profile-row-main"><strong data-field="name"> </strong><small data-field="details"> </small></span>
+        <b class="profile-row-stats"><span><span data-field="winrate"> </span><small data-i18n="profile.winrateShort">WR</small></span><small data-field="winsLosses"> </small></b>
       </div>
     </template>
     <template id="tpl-test-mode">
