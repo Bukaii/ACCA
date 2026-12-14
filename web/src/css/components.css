@@ -235,3 +235,12 @@
 .item-row .item-cell{justify-content:flex-start;text-align:left}
 @media(max-width:700px){.match-detail{overflow:hidden}.match-team{min-width:0}.participant-detail{min-width:0;grid-template-columns:32px 32px minmax(0,1fr) 36px 30px;gap:5px;padding:6px}.participant-items{grid-column:1/-1;grid-row:2;justify-content:flex-start}.participant-kda{grid-column:1/3;grid-row:3}.participant-cs{grid-column:3/4;grid-row:3}.participant-damage{grid-column:4/6;grid-row:3}.participant-score{grid-column:5;grid-row:1}.participant-champion,.participant-champion img{width:30px;height:30px}.match-runes{width:36px;min-width:36px}.participant-items .item-icon,.participant-items .icon-empty,.participant-items .item-empty{width:21px;height:21px}}
 @media(max-width:440px){.participant-detail{grid-template-columns:28px 28px minmax(0,1fr) 34px 26px;gap:4px}.participant-name strong{font-size:9px}.participant-name small{font-size:7px}.participant-items{gap:2px}.participant-items .item-icon,.participant-items .icon-empty,.participant-items .item-empty{width:19px;height:19px}.participant-kda b,.participant-cs b{font-size:9px}.participant-damage>b{font-size:8px}}
+
+
+.profile-role-tag{display:inline-flex;align-items:center;gap:5px}
+.participant-cs{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px}
+.participant-cs>span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.participant-cs>span b{font:700 9px var(--font-mono);white-space:nowrap}
+.participant-cs>span small{font-size:8px;color:#94A3B8}
+.team-objectives>span{cursor:default}
+@media(max-width:700px){.participant-cs{grid-template-columns:1fr 1fr}.participant-cs>span b{font-size:8px}}
