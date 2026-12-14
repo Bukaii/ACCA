@@ -5708,8 +5708,20 @@ td {
     grid-row: 1/3;
     gap: 5px;
   }
+  .match-summary > .match-combat {
+    grid-column: 1/3;
+    grid-row: 2;
+  }
+  .match-summary > .match-build {
+    grid-column: 3/4;
+    grid-row: 2;
+  }
+  .match-summary > .match-score {
+    grid-column: 4;
+    grid-row: 1/3;
+  }
   .participant-detail {
-    grid-template-columns: 24px 26px minmax(76px, 1fr) minmax(104px, 126px) 54px 26px;
+    grid-template-columns: 24px 26px minmax(76px, 1fr) minmax(104px, 126px) 54px 54px 26px;
     gap: 5px;
     padding: 6px;
   }
