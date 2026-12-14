@@ -8961,3 +8961,42 @@ td {
     gap: 7px;
   }
 }
+
+
+/* Final scoreboard details shared by every expanded match view. */
+.participant-columns-header {
+  display: none !important;
+}
+
+@media (min-width: 769px) {
+  .match-versus[hidden] {
+    display: none !important;
+  }
+
+  .team-objectives > span:nth-child(1) { order: 3; }
+  .team-objectives > span:nth-child(2) { order: 1; }
+  .team-objectives > span:nth-child(3) { order: 2; }
+  .team-objectives > span:nth-child(4) { order: 2; }
+  .team-objectives > span:nth-child(5) { order: 4; }
+  .team-objectives > span:nth-child(6) { order: 5; }
+
+  .team-win .damage-track i {
+    background: #22D3EE;
+  }
+
+  .team-loss .damage-track i {
+    background: #EF4444;
+  }
+
+  .participant-detail > .participant-score {
+    flex-shrink: 0;
+  }
+
+  .match-score > .match-versus {
+    flex: 0 0 42px;
+  }
+
+  .match-score > .match-score-text {
+    flex: 0 0 auto;
+  }
+}
