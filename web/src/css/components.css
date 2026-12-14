@@ -5847,6 +5847,9 @@ td {
 .ranking-rate-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .ranking-rate-track,.directory-rate i{display:block;width:64px;height:6px;overflow:hidden;border-radius:999px;background:#1A2233}
 .ranking-rate-track b,.directory-rate i b{display:block;height:100%;width:0;border-radius:inherit;background:#10B981}
+.ranking-rate-track b.neutral,.directory-rate i b.neutral{background:#38BDF8}
+.ranking-rate-track b.negative,.directory-rate i b.negative{background:#F97316}
+.player-card .identity-avatar{width:36px;height:36px;border-radius:6px;object-fit:cover}
 .ranking-rate-cell strong{font-size:12px}
 .ranking-rate-cell .positive{color:#10B981}
 .ranking-rate-cell .neutral{color:#38BDF8}
