@@ -3,8 +3,8 @@
 ## 1. Fuente de verdad y responsabilidades
 
 - Los payloads originales de Riot se conservan comprimidos en el bucket privado de Supabase Storage `acca-riot-json` como `<MATCH_ID>/match.json.gz` y `<MATCH_ID>/timeline.json.gz`. `acca_match_archives` mantiene su índice y hashes; `acca_player_accounts` y las tablas de registro mantienen la relación entre cuentas Riot y alias ACCA.
-- Supabase/Postgres y Storage son la fuente canónica. Las hojas visibles de Google Sheets, las vistas/agregados y los JSON de `data/web/` son salidas derivadas y regenerables. Las antiguas pestañas `RAW_*` de Sheets, cuando existan como compatibilidad histórica, no prevalecen sobre los archivos originales ni sobre los registros canónicos de Supabase.
-- El ingreso oficial continúa siendo Discord → Cloudflare Worker/Queues → Riot API → Supabase. La publicación de Sheets y la exportación web consumen datos ya archivados/procesados; no se introduce un segundo ingreso de partidas.
+- Supabase/Postgres y Storage son la única fuente canónica. Las vistas, agregados y JSON de `data/web/` son salidas derivadas y regenerables. Los archivos originales de Riot y los registros canónicos de Supabase prevalecen sobre cualquier dato derivado.
+- El único flujo operativo es Discord → Cloudflare Worker/Queues → Riot API → Supabase → exportación JSON (`data/web/*.json`) → dashboard web en GitHub Pages (`web/`). El Worker archiva y valida; el exportador genera los datos públicos desde Supabase.
 - El exportador web admite dos modos: `--input <archivo.json>` para pruebas/uso local con datos ya procesados, y modo Supabase (sin `--input`) para leer los archivos canónicos y `acca_player_accounts` desde un entorno confiable. El modo Supabase usa `SUPABASE_URL` y `SUPABASE_SECRET_KEY` solo en el proceso privado; transforma cada partida mediante una lista permitida de campos y nunca publica PUUID, payloads completos ni credenciales. No conecta desde el frontend.
 
 ## 2. Elegibilidad de partidas oficiales
@@ -147,8 +147,8 @@ Los cuatro documentos globales deben existir y ser JSON válido aunque no haya p
 
 ## 7. Seguridad y publicación
 
-- `SUPABASE_SECRET_KEY`, `RIOT_API_KEY`, credenciales JSON de Google, tokens de Discord/Cloudflare y cualquier secreto están prohibidos en frontend, JSON públicos, HTML, JavaScript, artefactos de Pages, logs, fixtures y commits.
+- `SUPABASE_SECRET_KEY`, `RIOT_API_KEY`, tokens de Discord/Cloudflare y cualquier otro secreto están prohibidos en frontend, JSON públicos, HTML, JavaScript, artefactos de Pages, logs, fixtures y commits.
 - El frontend estático no lee variables de entorno privadas, no llama a Supabase privado y no solicita credenciales. Solo descarga `data/web/*.json` publicados expresamente.
 - No publicar PUUID, payloads Riot completos, timelines crudos, tokens ni datos de autenticación. Publicar solo campos derivados necesarios para analítica del grupo.
 - GitHub Actions debe mantener secretos únicamente en el contexto del job confiable que prepara datos privados. `sync.yml` regenera snapshots tras la sincronización y los confirma en Git solo cuando cambia el contenido; ese commit activa el workflow de Pages a través del evento de finalización de `Sincronizar ACCA`. El artefacto público contiene solo `web/` y `data/web/`.
-- No se modifica el contrato de Discord, Cloudflare Worker/Queues ni la publicación actual de Google Sheets al incorporar este exportador.
+- El exportador no modifica el contrato de Discord ni el ingreso gestionado por Cloudflare Worker/Queues.
