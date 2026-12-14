@@ -89,7 +89,7 @@ const translations = {
   "stats.totalGold": "Oro total",
   "stats.kp": "KP",
   "stats.vision": "Visión",
-  "stats.partida": "/partida",
+  "stats.partida": "partida",
   "stats.farmEconomy": "FARM Y ECONOMÍA",
   "stats.impact": "IMPACTO",
   "stats.damage": "Daño",
@@ -143,6 +143,12 @@ const translations = {
   "profile.playedWith": "Jugado con",
   "profile.visionUtility": "Visión y utilidad",
   "profile.performancePerMatch": "Performance por partida",
+  "profile.recentMatches": "Últimas partidas",
+  "profile.viewAll": "Ver todas →",
+  "profile.metricKda": "KDA",
+  "profile.metricCs": "CS/m",
+  "profile.metricDamage": "Daño/m",
+  "profile.metricScore": "Score",
   "profile.radar": "Radar de rendimiento",
   "profile.groupComparison": "Comparativa con el grupo",
   "profile.teamsOfFive": "Equipos de cinco",
@@ -771,18 +777,42 @@ let groupAverages = {};
 function profileAvatar(profile, patch) {
   const avatar = document.createElement("span");
   avatar.className = "identity-mark";
-  const image = Assets.image(
-    "https://ddragon.leagueoflegends.com/cdn/" +
-      patchFor(patch) +
-      "/img/profileicon/" +
-      (Number(profile.player?.profile_icon_id) || 29) +
-      ".png",
-    "profile-icon",
-    "",
-  );
-  const level = document.createElement("i");
-  level.textContent = number(profile.player?.summoner_level || 0);
-  avatar.append(image, level);
+  const player = profile.player || {};
+  const iconId = [
+    player.profile_icon_id,
+    player.profileIconId,
+    player.profile_icon,
+    player.profileIcon,
+  ].map(Number).find((value) => value > 0) || 0;
+  const mainChampion =
+    asArray(profile.champions)[0]?.champion || asArray(profile.champions)[0]?.champion_name;
+  const image = iconId > 0
+    ? Assets.image(
+        "https://ddragon.leagueoflegends.com/cdn/" +
+          patchFor(patch) +
+          "/img/profileicon/" +
+          iconId +
+          ".png",
+        "profile-icon",
+        "",
+      )
+    : Assets.champion(mainChampion, patch);
+  if (image) {
+    image.classList.add("profile-avatar-image");
+    if (iconId > 0) {
+      image.addEventListener("error", () => {
+        const fallback = Assets.champion(mainChampion, patch);
+        image.src = fallback.src;
+      }, { once: true });
+    }
+    avatar.append(image);
+  }
+  const levelValue = Number(player.summoner_level ?? player.summonerLevel ?? 0);
+  if (levelValue > 0) {
+    const level = document.createElement("i");
+    level.textContent = number(levelValue);
+    avatar.append(level);
+  }
   return avatar;
 }
 
@@ -878,6 +908,29 @@ async function loadDirectory() {
             preferred_alias: entry.alias,
           };
         });
+        const player = profile.player || (profile.player = {});
+        const latestMatch = profile.matches
+          .slice()
+          .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0];
+        const latestParticipant = asArray(latestMatch?.participants).find(
+          (participant) =>
+            participant.alias === entry.alias ||
+            asArray(player.riot_ids).includes(participant.riot_id),
+        );
+        if (!(Number(player.profile_icon_id ?? player.profileIconId ?? 0) > 0) && latestParticipant) {
+          player.profile_icon_id = Number(
+            latestParticipant.profile_icon_id ??
+              latestParticipant.profileIconId ??
+              latestParticipant.profile_icon ??
+              latestParticipant.profileIcon ??
+              0,
+          );
+        }
+        if (!(Number(player.summoner_level ?? player.summonerLevel ?? 0) > 0) && latestParticipant) {
+          player.summoner_level = Number(
+            latestParticipant.summoner_level ?? latestParticipant.summonerLevel ?? 0,
+          );
+        }
         return { alias: entry.alias, profile };
       } catch {
         return null;
@@ -1083,12 +1136,12 @@ function appendUtility(root, matches) {
     row.dataset.icon = icon;
     setText(row, "label", t(label));
     setText(row, "value", number(value));
-    setText(row, "average", number(value / matches.length) + " / " + t("stats.partida"));
+    setText(row, "average", new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / matches.length) + " / " + t("stats.partida"));
     row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
     root.append(fragment);
   });
   const totalVision = values[3];
-  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + number(totalVision / matches.length) + " / " + t("stats.partida"));
+  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(totalVision / matches.length) + " / " + t("stats.partida"));
 }
 
 function appendKpis(root, values) {
@@ -1400,19 +1453,7 @@ function renderProfileSummary(profile) {
   appendUtility($('[data-list="utility"]', root), matches);
   setText(root, "utilityGames", matches.length + " " + t("profile.utilityGames"));
   setText(root, "observations", matches.length + " " + t("profile.observations"));
-  appendKpis($('[data-list="profileKpis"]', root), [
-    [performance.games ? percent(winrate) : "—", recordText(performance.wins, performance.losses)],
-    [
-      performance.games ? percent(performance.wilson_min_95_pct) : "—",
-      performance.games + " " + t("common.games"),
-    ],
-    [
-      performance.games ? number(averages.kda) : "—",
-      number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists),
-    ],
-    [number(averages.cs_per_min), number(averages.damage_per_min) + " " + t("stats.damagePerMin")],
-  ]);
-  appendComparison($('[data-list="comparison"]', root), profile);
+
   const recentHistory = $('[data-list="recentHistory"]', root);
   recentHistory.replaceChildren();
   if (!matches.length) createEmpty(recentHistory, "common.noHistory");
@@ -1436,6 +1477,7 @@ function appendRate(root, value) {
   track.className = "rate-track";
   const bar = document.createElement("i");
   setWidth(bar, value);
+  bar.style.background = value >= 60 ? "#10B981" : value >= 50 ? "#00D4FF" : "#F97316";
   track.append(bar);
   const amount = document.createElement("b");
   amount.className = "rate-value " + (value >= 50 ? "positive" : "negative");
@@ -1490,6 +1532,9 @@ function renderChampionsTab(profile) {
       appendRate(field(row, "rate"), champion.winrate_pct);
       setText(row, "wilson", percent(champion.wilson_min_95_pct));
       setText(row, "kda", number(champion.kda) + " " + t("common.kdaSuffix"));
+      field(row, "kda").classList.toggle("kda-elite", Number(champion.kda) >= 4);
+      field(row, "kda").classList.toggle("kda-strong", Number(champion.kda) >= 3 && Number(champion.kda) < 4);
+      field(row, "kda").classList.toggle("kda-low", Number(champion.kda) < 2);
       setText(
         row,
         "kdaDetails",
@@ -1679,10 +1724,18 @@ async function renderItemsTab(profile) {
       setText(row, "games", number(item.games) + " " + t("common.games"));
       setText(row, "purchases", number(item.purchases) + " " + t("common.purchases"));
       setWidth(field(row, "rateBar"), item.winrate_pct);
+      field(row, "rateBar").style.background =
+        item.winrate_pct >= 60 ? "#10B981" : item.winrate_pct >= 50 ? "#00D4FF" : "#F97316";
+      const rateValue = field(row, "rate");
+      rateValue.classList.remove("positive", "neutral", "negative");
+      rateValue.classList.add(item.winrate_pct >= 60 ? "positive" : item.winrate_pct >= 50 ? "neutral" : "negative");
       setText(row, "rate", percent(item.winrate_pct));
       setText(row, "record", item.wins != null ? recordText(item.wins, item.losses) : "—");
-      setText(row, "wilson", t("common.wilsonShort") + " " + percent(item.wilson_min_95_pct));
+      setText(row, "wilson", percent(item.wilson_min_95_pct));
       setText(row, "kda", number(item.kda));
+      field(row, "kda").classList.toggle("kda-elite", Number(item.kda) >= 4);
+      field(row, "kda").classList.toggle("kda-strong", Number(item.kda) >= 3 && Number(item.kda) < 4);
+      field(row, "kda").classList.toggle("kda-low", Number(item.kda) < 2);
       list.append(rowFragment);
     });
   }
@@ -1712,20 +1765,25 @@ function renderProfileTab(tab) {
     $("#player-profile-content").replaceChildren(fragment);
     const matches = asArray(activeProfile.matches);
     $("#profile-performance-empty").hidden = matches.length > 0;
-    const radar = asArray(activeProfile.radar);
-    $("#profile-radar-empty").hidden = Boolean(radar.length);
+    const metricButtons = $$("[data-chart-metric]");
+    let selectedMetric = "kda";
+    const drawPerformance = () =>
+      renderTimeline($("#profile-performance-chart"), matches, selectedMetric);
+    metricButtons.forEach((button) =>
+      button.addEventListener("click", () => {
+        selectedMetric = button.dataset.chartMetric;
+        metricButtons.forEach((entry) => {
+          const selected = entry === button;
+          entry.classList.toggle("is-active", selected);
+          entry.setAttribute("aria-pressed", String(selected));
+        });
+        drawPerformance();
+      }),
+    );
     try {
-      renderTimeline($("#profile-performance-chart"), matches);
-      renderRadar($("#profile-radar"), radar, groupAverages, [
-        t("stats.kda"),
-        t("common.csPerMin"),
-        t("stats.goldPerMin"),
-        t("stats.damagePerMin"),
-        t("stats.vision"),
-        t("stats.kp"),
-      ]);
+      drawPerformance();
     } catch (error) {
-      console.warn("ACCA profile charts unavailable:", error);
+      console.warn("ACCA profile chart unavailable:", error);
     }
   } else if (tab === "champions") {
     renderChampionsTab(activeProfile);
@@ -1910,6 +1968,7 @@ function bindPageInteractions() {
   document.addEventListener("click", (event) => {
     const action = event.target.closest("[data-action]");
     if (action?.dataset.action === "champions") renderProfileTab("champions");
+    if (action?.dataset.action === "history") renderProfileTab("history");
   });
   $$("[data-ranking]").forEach((button) => {
     button.addEventListener("click", () => {

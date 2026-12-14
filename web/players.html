@@ -221,110 +221,29 @@
           </section>
         </aside>
         <div class="profile-right">
-          <div class="kpi-grid" data-list="profileKpis">
-            <article class="kpi">
-              <span class="kpi-label" data-i18n="stats.winrate"> Winrate </span>
-              <strong class="kpi-value" data-field="winrate"> </strong>
-              <p class="kpi-note" data-field="winrateNote"></p>
-            </article>
-            <article class="kpi">
-              <span class="kpi-label" data-i18n="stats.wilson"> Wilson 95% </span>
-              <strong class="kpi-value" data-field="wilson"> </strong>
-              <p class="kpi-note" data-field="wilsonNote"></p>
-            </article>
-            <article class="kpi">
-              <span class="kpi-label" data-i18n="stats.kda"> KDA </span>
-              <strong class="kpi-value" data-field="kda"> </strong>
-              <p class="kpi-note" data-field="kdaNote"></p>
-            </article>
-            <article class="kpi">
-              <span class="kpi-label" data-i18n="stats.csPerMin"> CS/min </span>
-              <strong class="kpi-value" data-field="cs"> </strong>
-              <p class="kpi-note" data-field="csNote"></p>
-            </article>
-          </div>
-          <section class="panel">
+          <section class="panel profile-chart-panel">
             <div class="panel-head">
               <h2 data-i18n="profile.performancePerMatch">Performance por partida</h2>
-              <span class="meta" data-field="observations"> </span>
+              <div class="profile-chart-controls" role="group" aria-label="Métrica del gráfico">
+                <button type="button" class="chart-metric-pill is-active" data-chart-metric="kda" aria-pressed="true" data-i18n="profile.metricKda">KDA</button>
+                <button type="button" class="chart-metric-pill" data-chart-metric="cs_per_min" aria-pressed="false" data-i18n="profile.metricCs">CS/m</button>
+                <button type="button" class="chart-metric-pill" data-chart-metric="damage_per_min" aria-pressed="false" data-i18n="profile.metricDamage">Daño/m</button>
+                <button type="button" class="chart-metric-pill" data-chart-metric="score" aria-pressed="false" data-i18n="profile.metricScore">Score</button>
+              </div>
             </div>
             <div class="panel-body">
-              <canvas id="profile-performance-chart" class="chart-area"> </canvas>
-              <p
-                id="profile-performance-empty"
-                class="empty-inline"
-                hidden
-                data-i18n="common.noMatches"
-              >
+              <div class="profile-chart-wrap">
+                <canvas id="profile-performance-chart" class="chart-area" data-height="220"></canvas>
+              </div>
+              <p id="profile-performance-empty" class="empty-inline" hidden data-i18n="common.noMatches">
                 No hay partidas para mostrar.
               </p>
             </div>
           </section>
-          <div class="profile-panels">
-            <section class="panel">
-              <div class="panel-head">
-                <h2 data-i18n="profile.radar">Radar de rendimiento</h2>
-              </div>
-              <div class="panel-body">
-                <canvas id="profile-radar" class="radar-chart"> </canvas>
-                <p
-                  id="profile-radar-empty"
-                  class="empty-inline"
-                  hidden
-                  data-i18n="common.noMatches"
-                >
-                  No hay partidas para mostrar.
-                </p>
-                <div id="profile-radar-legend" class="radar-legend">
-                  <span>
-                    <i class="legend-dot"> </i>
-                    <span data-i18n="profile.player"> Jugador </span>
-                  </span>
-                  <span>
-                    <i class="legend-dot group"> </i>
-                    <span data-i18n="profile.group"> Media grupo </span>
-                  </span>
-                </div>
-              </div>
-            </section>
-            <section class="panel">
-              <div class="panel-head">
-                <h2 data-i18n="profile.groupComparison">Comparativa con el grupo</h2>
-              </div>
-              <div class="panel-body profile-comparison" data-list="comparison">
-                <div class="summary-line">
-                  <span data-i18n="stats.kda"> KDA </span>
-                  <strong data-field="kda"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.csPerMin"> CS/min </span>
-                  <strong data-field="cs"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.goldPerMin"> Oro/min </span>
-                  <strong data-field="gold"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.damagePerMin"> Daño/min </span>
-                  <strong data-field="damage"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.visionPerMin"> Visión/min </span>
-                  <strong data-field="vision"> </strong>
-                </div>
-                <div class="summary-line">
-                  <span data-i18n="stats.kp"> KP% </span>
-                  <strong data-field="kp"> </strong>
-                </div>
-              </div>
-            </section>
-          </div>
-          <section class="panel">
+          <section class="panel profile-recent-panel">
             <div class="panel-head">
-              <h2 data-i18n="tabs.history">Historial</h2>
-              <a class="section-link" href="./matches.html" data-i18n="common.allMatches">
-                Todas las partidas
-              </a>
+              <h2 data-i18n="profile.recentMatches">Últimas partidas</h2>
+              <button class="section-link" type="button" data-action="history" data-i18n="profile.viewAll">Ver todas →</button>
             </div>
             <div class="match-list" data-list="recentHistory"></div>
           </section>
@@ -521,7 +440,7 @@
           <small data-field="games"> </small>
         </div>
         <div class="champion-rate" data-field="rate"></div>
-        <div class="champion-wilson" data-field="wilson"></div>
+        <span class="wilson-badge champion-wilson" data-field="wilson"></span>
         <div class="champion-kda">
           <b data-field="kda"> </b>
           <small data-field="kdaDetails"> </small>
@@ -585,7 +504,7 @@
           </span>
           <small data-field="record"> </small>
         </div>
-        <span class="badge item-wilson" data-field="wilson"> </span>
+        <span class="wilson-badge item-wilson" data-field="wilson"> </span>
         <div class="item-kda">
           <b data-field="kda"> </b>
           <small data-i18n="stats.kda"> KDA </small>
@@ -611,14 +530,14 @@
           <span class="match-runes" data-field="runes"> </span>
           <span class="match-build" data-field="build"> </span>
           <span class="match-versus">
-            <small>VS</small>
             <span class="match-versus-portrait">
+              <b class="match-versus-label">VS</b>
               <img data-field="rival" alt="" />
               <img class="match-role-icon" data-field="rivalRole" alt="" />
             </span>
           </span>
           <span class="match-score">
-            <span><b data-field="score"> </b><small data-field="scoreRank"> </small></span>
+            <span class="match-score-text"><b data-field="score"> </b><small data-field="scoreRank"> </small></span>
             <svg class="match-score-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"></circle><circle class="match-score-ring-value" cx="16" cy="16" r="12" data-field="scoreRing"></circle></svg>
             <i class="match-chevron" aria-hidden="true">▾</i>
           </span>
