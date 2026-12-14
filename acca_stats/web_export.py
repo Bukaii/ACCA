@@ -208,7 +208,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 if item_id <= 0:
                     continue
                 meta = _item_metadata(item_id, catalog)
-                purchases = max(1, _int(item.get("purchases", 1))) if isinstance(item, dict) else 1
+                purchases = max(0, _int(item.get("purchases", 1))) if isinstance(item, dict) else 1
                 item_row = player_items[alias][item_id]
                 item_row.update(meta)
                 item_row["match_ids"].add(match_id)
