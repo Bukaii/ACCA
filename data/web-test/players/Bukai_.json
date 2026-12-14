@@ -1,6 +1,6 @@
 {
-  "schema_version": 2,
-  "generated_at": "2026-12-14T04:03:54.691925Z",
+  "schema_version": 3,
+  "generated_at": "2026-12-14T04:13:02.504778Z",
   "player": {
     "alias": "Bukai_",
     "riot_id": "ブカイだ#ちょっと",
@@ -77,6 +77,7 @@
       "losses": 0,
       "winrate_pct": 100.0,
       "wilson_min_95_pct": 20.65,
+      "wilson_lower_pct": 20.65,
       "kda": 3.33,
       "avg_kills": 8.0,
       "avg_deaths": 6.0,
@@ -1152,6 +1153,57 @@
           }
         }
       ],
+      "objectives": {
+        "team_100": {
+          "baron": 1,
+          "dragon": 3,
+          "herald": 0,
+          "voidgrubs": 0,
+          "tower": 13,
+          "inhibitor": 3
+        },
+        "team_200": {
+          "baron": 0,
+          "dragon": 1,
+          "herald": 0,
+          "voidgrubs": 3,
+          "tower": 2,
+          "inhibitor": 0
+        },
+        "acca": {
+          "baron": 1,
+          "dragon": 3,
+          "herald": 0,
+          "voidgrubs": 0,
+          "tower": 13,
+          "inhibitor": 3
+        },
+        "rival": {
+          "baron": 1,
+          "dragon": 3,
+          "herald": 0,
+          "voidgrubs": 0,
+          "tower": 13,
+          "inhibitor": 3
+        }
+      },
+      "bans": {
+        "team_100": [
+          78,
+          86,
+          51,
+          238
+        ],
+        "team_200": [
+          122,
+          902,
+          90,
+          202,
+          234
+        ]
+      },
+      "mode": "CLASSIC",
+      "side": "ROJO",
       "champion": "Ezreal",
       "champion_name": "Ezreal",
       "role": "BOTTOM",
