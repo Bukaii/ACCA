@@ -252,3 +252,8 @@
 .participant-profile i{position:absolute;right:-3px;bottom:-3px;padding:1px 3px;border-radius:3px;background:#080C12;color:#F8FAFC;font:700 7px var(--font-mono);font-style:normal}
 .participant-meta{display:flex;flex-direction:column;gap:3px;min-width:0;overflow:hidden}
 @media(max-width:700px){.participant-profile,.participant-profile img{width:21px;height:21px}.participant-name{gap:4px}}
+
+
+.profile-compact-row>img.profile-champion-icon{width:32px;height:32px}
+.profile-compact-row>img.profile-teammate-icon{width:30px;height:30px}
+.profile-role-row>.role-svg{width:18px;height:18px}
