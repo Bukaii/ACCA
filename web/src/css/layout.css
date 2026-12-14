@@ -256,7 +256,7 @@
 }
 .player-profile-grid {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-columns: minmax(270px, 300px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -454,7 +454,7 @@
 
 /* Player detail keeps a narrow, information-dense left rail on desktop. */
 .player-profile-grid {
-  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-columns: minmax(270px, 300px) minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -653,4 +653,22 @@
 }
 .player-identity h1 {
   font-size: 25px;
+}
+
+
+/* Keep the profile rail compact and prevent nested grids from forcing overflow. */
+.player-profile-grid,
+.profile-left,
+.profile-right,
+.profile-right > .panel,
+.profile-recent-panel,
+.match-list,
+.match-accordion {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (min-width: 901px) {
+  .player-profile-grid {
+    grid-template-columns: minmax(270px, 300px) minmax(0, 1fr);
+  }
 }
