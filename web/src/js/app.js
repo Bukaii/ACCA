@@ -11,6 +11,16 @@ const translations = {
   "common.groupAverage": "Media del grupo",
   "common.official": "Oficiales",
   "common.results": "Resultados",
+  "common.csPerMin": "CS/m",
+  "common.gold": "oro",
+  "common.kdaSuffix": "KDA",
+  "common.kdaRatio": "K / D / A",
+  "common.winShort": "W",
+  "common.lossShort": "L",
+  "common.wilsonShort": "W95",
+  "common.mvp": "MVP",
+  "common.ace": "ACE",
+  "common.ordinal": "°",
   "common.noMatches": "No hay partidas para mostrar.",
   "common.noPlayers": "No hay jugadores para mostrar.",
   "common.noItems": "No hay objetos para este filtro.",
@@ -382,10 +392,10 @@ async function loadItems(patch) {
 
 function createEmpty(root, key) {
   if (!root) return;
-  const paragraph = document.createElement("p");
-  paragraph.className = "empty-inline";
+  const fragment = cloneTemplate("tpl-empty-inline");
+  const paragraph = fragment.firstElementChild;
   paragraph.textContent = t(key);
-  root.replaceChildren(paragraph);
+  root.replaceChildren(fragment);
 }
 
 function createBadge(result) {
@@ -442,7 +452,9 @@ async function overview() {
     [t("stats.wilson"), percent(metrics.wilson_min_95_pct), t("stats.winrate")],
     [t("stats.kda"), number(averages.kda), number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)]
   ]);
-  renderTimeline($("#overview-timeline"), data.recent_matches || []);
+  const recentMatches = data.recent_matches || [];
+  $("#overview-timeline-empty").hidden = recentMatches.length > 0;
+  renderTimeline($("#overview-timeline"), recentMatches);
   fillDistribution($("#role-distribution"), leaderboards.roles || [], "role");
   fillDistribution($("#champion-distribution"), leaderboards.champions || [], "champion");
   const context = $("#overview-context");
@@ -519,7 +531,7 @@ function fillDirectoryCard(entry) {
   setText(card, "record", number(performance.wins) + " - " + number(performance.losses));
   setText(card, "winrate", performance.games ? percent(performance.winrate_pct) : "—");
   setText(card, "wilson", performance.games ? percent(performance.wilson_min_95_pct) : "—");
-  setText(card, "kda", "KDA " + number(performance.averages?.kda));
+  setText(card, "kda", t("common.kdaSuffix") + " " + number(performance.averages?.kda));
   return fragment;
 }
 
@@ -547,7 +559,7 @@ async function loadDirectory() {
     load("overview.json")
   ]);
   groupAverages = overviewData.metrics?.averages || {};
-  await loadRunes(leaderboards.players?.[0]?.patch || "16.1");
+  await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
   directory = await Promise.all((leaderboards.registered_players || []).map(async (entry) => {
     try {
       return { alias: entry.alias, profile: await load("players/" + encodeURIComponent(entry.alias) + ".json") };
@@ -667,7 +679,7 @@ function appendProfileChampions(root, champions, patch) {
     setImage(field(row, "src"), "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
       "/img/champion/" + encodeURIComponent(champion.champion) + ".png", champion.champion);
     setText(row, "name", champion.champion_name || champion.champion);
-    setText(row, "details", number(champion.kda) + " KDA · " + number(champion.cs_per_min) + " CS/m");
+    setText(row, "details", number(champion.kda) + " " + t("common.kdaSuffix") + " · " + number(champion.cs_per_min) + " " + t("common.csPerMin"));
     field(row, "winrate").textContent = percent(champion.winrate_pct);
     setText(row, "winsLosses", champion.wins + "W - " + champion.losses + "L");
     field(row, "record").classList.add(champion.winrate_pct >= 50 ? "positive" : "negative");
@@ -787,7 +799,7 @@ function appendMatchSummary(root, match, profileMode = false) {
   setText(row, "matchId", match.match_id);
   setText(row, "combat", number(primary.kills) + " / " + number(primary.deaths) + " / " + number(primary.assists));
   setText(row, "kda", number(primary.kda) + " KDA · " + number(primary.cs) + " CS");
-  setText(row, "kp", number(primary.kill_participation_pct) + "% KP");
+  setText(row, "kp", number(primary.kill_participation_pct) + "% " + t("stats.kp"));
   const champion = field(row, "champion");
   setImage(champion, Assets.champion(primary.champion_name || primary.champion, patch).src, primary.champion_name || primary.champion);
   setText(row, "level", primary.champion_level || "—");
@@ -868,11 +880,11 @@ function renderParticipant(participant, match, maxDamage, rank) {
     }
   }
   setText(row, "combat", number(participant.kills) + " / " + number(participant.deaths) + " / " + number(participant.assists));
-  setText(row, "kda", number(participant.kda) + " KDA");
+  setText(row, "kda", number(participant.kda) + " " + t("common.kdaSuffix"));
   setText(row, "kp", number(participant.kill_participation_pct) + "%");
   const utility = participant.role === "UTILITY";
   setText(row, "farm", number(utility ? participant.vision_per_min : participant.cs_per_min));
-  setText(row, "farmLabel", utility ? t("stats.vision") : "CS/m");
+  setText(row, "farmLabel", utility ? t("stats.vision") : t("common.csPerMin"));
   const damage = Number(participant.damage_to_champions) || Number(participant.damage) || 0;
   setWidth(field(row, "damageBar"), damage / Math.max(1, maxDamage) * 100);
   setText(row, "damage", compactNumber(damage) + " (" + number(participant.damage_per_min) + "/m)");
@@ -887,10 +899,10 @@ function renderMatchDetail(match) {
   const winner = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winner);
   const firstLoser = ranked.find((participant) => participant.team_id !== winner);
-  const ordinal = (index) => index === 1 ? "2nd" : index === 2 ? "3rd" : (index + 1) + "th";
+  const ordinal = (index) => index === 1 ? "2" + t("common.ordinal") : index === 2 ? "3" + t("common.ordinal") : (index + 1) + t("common.ordinal");
   const rankMap = new Map(ranked.map((participant, index) => [
     participant,
-    participant === firstWinner ? "MVP" : participant === firstLoser ? "ACE" : ordinal(index)
+    participant === firstWinner ? t("common.mvp") : participant === firstLoser ? t("common.ace") : ordinal(index)
   ]));
   [100, 200].forEach((teamId) => {
     const team = fragment.querySelector('[data-team="' + teamId + '"]');
@@ -1010,9 +1022,9 @@ function renderChampionsTab(profile) {
       setText(row, "wilson", percent(champion.wilson_min_95_pct));
       setText(row, "kda", number(champion.kda) + " KDA");
       setText(row, "kdaDetails", number(champion.avg_kills) + " / " + number(champion.avg_deaths) + " / " + number(champion.avg_assists));
-      setText(row, "farm", number(champion.cs_per_min) + " CS/m");
-      setText(row, "gold", number(champion.gold_per_min) + " Oro/m");
-      setText(row, "damage", number(champion.damage_per_min) + " Daño/m");
+      setText(row, "farm", number(champion.cs_per_min) + " " + t("common.csPerMin"));
+      setText(row, "gold", number(champion.gold_per_min) + " " + t("common.gold") + "/m");
+      setText(row, "damage", number(champion.damage_per_min) + " " + t("stats.damage") + "/m");
       setText(row, "kp", number(champion.kill_participation_pct) + "% KP");
       body.append(rowFragment);
     });
@@ -1118,13 +1130,13 @@ async function renderItemsTab(profile) {
       else field(row, "src").classList.add("item-empty");
       setText(row, "name", item.name);
       const category = item.is_trinket ? t("common.trinket") : item.is_completed ? t("common.finalItem") : t("common.component");
-      setText(row, "meta", number(item.gold_total) + " oro · " + category);
+      setText(row, "meta", number(item.gold_total) + " " + t("common.gold") + " · " + category);
       setText(row, "games", number(item.games) + " " + t("common.games"));
       setText(row, "purchases", number(item.purchases) + " " + t("common.purchases"));
       setWidth(field(row, "rateBar"), item.winrate_pct);
       setText(row, "rate", percent(item.winrate_pct));
       setText(row, "record", item.wins != null ? item.wins + "W - " + item.losses + "L" : "—");
-      setText(row, "wilson", "W95 " + percent(item.wilson_min_95_pct));
+      setText(row, "wilson", t("common.wilsonShort") + " " + percent(item.wilson_min_95_pct));
       setText(row, "kda", number(item.kda));
       list.append(rowFragment);
     });
@@ -1148,6 +1160,8 @@ function renderProfileTab(tab) {
     const fragment = renderProfileSummary(activeProfile);
     $("#player-profile-content").replaceChildren(fragment);
     const matches = activeProfile.matches || [];
+    $("#profile-performance-empty").hidden = matches.length > 0;
+    $("#profile-radar-empty").hidden = Boolean(activeProfile.radar?.length);
     renderTimeline($("#profile-performance-chart"), matches);
     renderRadar($("#profile-radar"), activeProfile.radar || [], groupAverages);
   } else if (tab === "champions") {
