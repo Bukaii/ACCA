@@ -1,4 +1,4 @@
-# ACCA — contrato de datos (v3)
+# ACCA — contrato de datos (v4)
 
 ## 1. Fuente de verdad y responsabilidades
 
@@ -20,7 +20,7 @@ Si falta algún jugador, hay alias repetidos, cuentas sin resolver o ambigüedad
 ## 3. Convenciones comunes
 
 - JSON UTF-8, nombres de propiedades `snake_case`, sin comentarios ni valores `NaN`/Infinity.
-- `schema_version` es un entero. La versión vigente de este contrato es `3`.
+- `schema_version` es un entero. La versión vigente de este contrato es `4`.
 - Fechas: ISO 8601 UTC; `generated_at` puede ser `null` en snapshots iniciales aún no generados.
 - Identificadores de partida, aliases, Riot IDs, nombres de campeones/objetos y parches son texto.
 - Contadores y duraciones son enteros no negativos; tasas, promedios y métricas pueden ser decimales.
@@ -97,7 +97,7 @@ Objeto raíz:
 Un archivo por alias real, con el alias exacto codificado como nombre de archivo. No se crean perfiles de ejemplo.
 
 - `schema_version`, `generated_at`.
-- `player: { alias: string, riot_id: string | null, riot_ids: string[] }`. Los Riot IDs son los nombres públicos vinculados al alias. No publicar PUUID ni identificadores privados de cuenta.
+- `player: { alias: string, riot_id: string | null, riot_ids: string[], profile_icon_id: integer, summoner_level: integer }`. `profile_icon_id` y `summoner_level` proceden de Riot (`profileIcon` y `summonerLevel`) de la partida más reciente; si no hay partidas, valen 0. Los Riot IDs son los nombres públicos vinculados al alias. No publicar PUUID ni identificadores privados de cuenta.
 - Se genera un perfil para cada fila de `acca_players`, aunque no tenga cuentas Riot vinculadas ni partidas oficiales. En ese caso, `performance` contiene contadores y promedios en cero, mientras que `radar`, historiales y distribuciones quedan vacíos.
 - `performance: Performance`.
 - `radar: { metric: string, value: number }[]`: promedios de KDA, participación en asesinatos, daño/min, oro/min, CS/min y visión/min. Son valores observados, no percentiles normalizados.
@@ -105,7 +105,8 @@ Un archivo por alias real, con el alias exacto codificado como nombre de archivo
 - `champions[]`: `champion`, `champion_name`, `games`, `wins`, `losses`, `winrate_pct`, `wilson_min_95_pct`, `wilson_lower_pct`, `kda`, `avg_kills`, `avg_deaths`, `avg_assists`, `cs_per_min`, `gold_per_min`, `damage_per_min`, `kill_participation_pct` y `main_role`. Los promedios se calculan sobre las partidas del campeón; `main_role` es el rol más frecuente y los empates se resuelven alfabéticamente.
 - `roles: { role, games, wins, losses, winrate_pct, wilson_min_95_pct, kda }[]`; `kda` es el promedio de KDA individual en las partidas de ese rol.
 - `items: { id, name, gold_total, is_completed, is_trinket, games, purchases, wins, losses, winrate_pct, wilson_min_95_pct, wilson_lower_pct, kda }[]`: metadatos de Data Dragon por parche, partidas donde apareció, compras observadas, resultados y KDA medio. Orden: `games` desc., `winrate_pct` desc., `gold_total` desc. y `name` asc. `purchases` puede ser 0 si solo se conoce el inventario final. `wilson_lower_pct` es un alias compatible del mismo límite inferior que `wilson_min_95_pct`.
-- `duos: { alias, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañero en partidas compartidas.
+- `played_with: { alias: string | null, riot_id: string | null, profile_icon_id: integer, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañeros del mismo equipo en partidas del jugador, agrupados por alias o Riot ID.
+- `duos: { alias, games, wins, losses, winrate_pct, wilson_min_95_pct }[]`: compañero en partidas compartidas; se conserva para compatibilidad.
 - `teams_of_five: { aliases: string[5], games, wins, losses, winrate_pct, wilson_min_95_pct }[]`.
 - `matches: PlayerMatch[]`: historial del jugador con `match_id`, `date_utc`, `result`, `duration_seconds`, `champion`, `champion_name`, `role` y métricas individuales. Cada entrada incluye `participants[]` (los diez participantes públicos con la lista permitida de `matches.json`), `item_catalog`, `objectives`, `bans`, `mode` y `side` para desplegar el enfrentamiento completo. Ninguna fila incluye PUUID.
 
@@ -117,7 +118,7 @@ Objeto raíz:
 
 Cada `Match` contiene `match_id`, `date_utc`, `result`, `duration_seconds`, `patch`, `mode`, `side`, `composition_acca`, `composition_rival`, `participants`, `acca_players`, `bans`, `item_catalog`, `objectives`, `events` y `builds`.
 
-`participants` contiene los diez participantes, ordenados por equipo (`team_id` 100 y 200) y rol (`TOP`, `JUNGLE`, `MIDDLE`, `BOTTOM`, `UTILITY`). Cada fila pública incluye `alias` (null para rivales), `riot_id`, `is_acca`, `team_id`, `win`, `champion_name`, `champion_level`, `role`, `kills`, `deaths`, `assists`, `kda`, `kill_participation_pct`, `cs`, `cs_per_min`, `gold_earned`, `damage_to_champions`, `damage_per_min`, `damage_taken`, `vision_score`, `vision_per_min`, `wards_placed`, `wards_killed`, `control_wards`, `final_items: integer[7]`, `summoner_spells: integer[2]` y `runes: { primary_style, keystone, secondary_style }`.
+`participants` contiene los diez participantes, ordenados por equipo (`team_id` 100 y 200) y rol (`TOP`, `JUNGLE`, `MIDDLE`, `BOTTOM`, `UTILITY`). Cada fila pública incluye `alias` (null para rivales), `riot_id`, `profile_icon_id`, `summoner_level`, `is_acca`, `team_id`, `win`, `champion_name`, `champion_level`, `role`, `kills`, `deaths`, `assists`, `kda`, `kill_participation_pct`, `cs`, `cs_per_min`, `gold_earned`, `damage_to_champions`, `damage_per_min`, `damage_taken`, `vision_score`, `vision_per_min`, `wards_placed`, `wards_killed`, `control_wards`, `final_items: integer[7]`, `summoner_spells: integer[2]` y `runes: { primary_style, keystone, secondary_style }`.
 
 `acca_players` conserva las cinco filas ACCA usadas para agregados. `bans` contiene `team_100` y `team_200` con IDs de campeón. `objectives` incluye ambos equipos y las claves `acca`/`rival`, con contadores `baron`, `dragon`, `herald`, `voidgrubs`, `tower` e `inhibitor`. `item_catalog` mapea cada ID a `id`, `name`, `gold_total`, `is_completed` e `is_trinket`, resueltos desde Data Dragon cacheado por parche. No se exportan PUUID, identificadores privados de cuenta ni payloads Riot completos.
 
@@ -127,7 +128,8 @@ Cada `Match` contiene `match_id`, `date_utc`, `result`, `duration_seconds`, `pat
 
 Objeto raíz con `schema_version`, `generated_at` y:
 - `players[]`: `alias` + `Performance`, solo aliases con al menos una partida oficial (para rankings).
-- `registered_players[]`: `alias`, `riot_id`, `riot_ids[]` y `games`, para el selector y la lista de perfiles; incluye todos los aliases de `acca_players`.
+- `registered_players[]`: `alias`, `riot_id`, `riot_ids[]`, `profile_icon_id`, `summoner_level` y `games`, para el selector y la lista de perfiles; incluye todos los aliases de `acca_players`.
+- `players/index.json`: índice de perfiles con `schema_version`, `generated_at`, `count` y `players[]`; cada entrada contiene los campos de identidad, icono, nivel y partidas de `registered_players[]`.
 - `champions[]`: `champion` + registro de partidas y `averages.kda`.
 - `roles[]`: `role` + registro de partidas y `averages.kda`.
 - `duos[]`: `aliases: string[2]` + registro de partidas compartidas.
@@ -142,7 +144,7 @@ Los cuatro documentos globales deben existir y ser JSON válido aunque no haya p
 - `overview.json`: `status: "EMPTY"`, contadores en 0, `metrics.games/wins/losses` y porcentajes en 0, promedios en 0 y `recent_matches: []`.
 - `matches.json`: `count: 0`, `matches: []`.
 - `leaderboards.json`: todos los arrays vacíos.
-- Se crea `players/<ALIAS>.json` para cada jugador registrado, incluso con cero partidas oficiales. No se crean perfiles ficticios; la fuente es el registro canónico `acca_players`.
+- Se crea `players/index.json` y `players/<ALIAS>.json` para cada jugador registrado, incluso con cero partidas oficiales. No se crean perfiles ficticios; la fuente es el registro canónico `acca_players`.
 - La web debe comunicar “Todavía no hay partidas oficiales registradas” o un estado vacío equivalente. No debe mostrar datos de ejemplo ni confundir cero observaciones con 0 % de rendimiento medido.
 
 ## 7. Seguridad y publicación
