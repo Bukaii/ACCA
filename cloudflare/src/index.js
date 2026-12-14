@@ -265,7 +265,7 @@ async function registerPlayer(env,aliasInput,riotInput) {
 async function sendProfileImage(env, interaction, alias) {
   const appId = interaction.application_id;
   const token = interaction.token;
-  const filename = "acca-perfil-" + alias.replace(/[^\\p{L}\\p{N}._-]/gu, "-").slice(0, 48) + ".png";
+  const filename = "acca-perfil-" + alias.replace(/[^\p{L}\p{N}._-]/gu, "-").slice(0, 48) + ".png";
   let browser;
   try {
     browser = await puppeteer.launch(env.BROWSER);
@@ -286,10 +286,10 @@ async function sendProfileImage(env, interaction, alias) {
       "#player-profile-view{display:block!important;}",
       "#player-profile-content{display:block!important;}",
       "*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}"
-    ].join("\\n") });
+    ].join("\n") });
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all(Array.from(document.images).map(image => {
+      await Promise.all(Array.from(document.images).map(image => {\n        image.loading = "eager";
         if (image.complete) return Promise.resolve();
         return new Promise(resolve => {
           image.addEventListener("load", resolve, { once: true });
