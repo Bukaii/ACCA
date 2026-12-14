@@ -16,7 +16,7 @@ on:
       - "data/web-test/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_run:
-    workflows: ["[ACCA] Sincronizar estadísticas"]
+    workflows: ["[ACCA] Sincronizar dashboard"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
