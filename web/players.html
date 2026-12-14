@@ -1,2 +1,153 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07090D"><meta name="description" content="Directorio y perfiles individuales ACCA."><title>ACCA — Jugadores</title><link rel="preconnect" href="https://ddragon.leagueoflegends.com"><link rel="preconnect" href="https://raw.communitydragon.org"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="./src/css/main.css"><script type="module" src="./src/js/app.js"></script></head><body data-page="players"><header class="site-header"><a class="brand" href="./index.html" aria-label="ACCA inicio"><img class="brand-logo" src="./src/assets/logo-acca.svg" alt=""><span>ACCA</span></a><nav aria-label="Navegación principal"><a  href="./index.html">Resumen</a><a class="active" href="./players.html">Jugadores</a><a  href="./matches.html">Partidas</a><a  href="./leaderboards.html">Rankings</a></nav><label class="searchbox header-search"><input id="dashboard-search" type="search" placeholder="Buscar jugador / partida..." aria-label="Buscar jugador o partida"></label></header><main class="page-shell"><section id="player-directory-view"><div class="page-heading"><div><p class="eyebrow">ACCA / DIRECTORIO</p><h1>Jugadores</h1><p class="muted">Perfiles registrados, con o sin partidas oficiales.</p></div><span id="directory-count" class="meta">—</span></div><div class="toolbar directory-filters"><input id="directory-search" class="field" type="search" placeholder="Buscar alias o Riot ID"><select id="directory-role" class="field" aria-label="Filtrar por rol"><option value="">Todos los roles</option><option>TOP</option><option>JUNGLE</option><option>MIDDLE</option><option>BOTTOM</option><option>UTILITY</option></select></div><div id="directory-list" class="directory-grid"></div></section><section id="player-profile-view" hidden><button id="player-directory-back" class="back-button" type="button">← Todos los jugadores</button><div class="player-hero panel"><div class="player-identity"><span class="identity-mark" id="player-avatar">A</span><div><p class="eyebrow">PERFIL ACCA</p><h1 id="player-name">—</h1><p id="player-riot-id" class="muted">—</p><div id="player-tags" class="tag-row"></div></div></div><div id="player-hero-stats" class="hero-stats"></div></div><div class="player-tabs tabs" role="tablist" aria-label="Secciones del perfil"><button class="tab" data-tab="summary" aria-selected="true">Resumen</button><button class="tab" data-tab="champions" aria-selected="false">Campeones</button><button class="tab" data-tab="duos" aria-selected="false">Dúos y 5v5</button><button class="tab" data-tab="history" aria-selected="false">Historial</button><button class="tab" data-tab="items" aria-selected="false">Objetos</button></div><div id="player-profile-content" role="tabpanel" aria-live="polite" aria-label="Contenido del perfil"></div></section><p id="page-status" class="page-status" role="status"></p></main><footer class="page-footer"><span>ACCA · Estadísticas del grupo</span><span id="footer-status">Dashboard · Datos oficiales</span></footer></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07090D">
+  <meta name="description" content="Directorio y perfiles individuales ACCA.">
+  <title>ACCA — Jugadores</title>
+  <link rel="preconnect" href="https://ddragon.leagueoflegends.com"><link rel="preconnect" href="https://raw.communitydragon.org">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/css/main.css">
+  <script type="module" src="./src/js/app.js"></script>
+</head>
+<body data-page="players">
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="ACCA inicio">
+      <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="">
+      <span>ACCA</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a class="" href="./index.html" data-i18n="nav.overview">Resumen</a>
+      <a class="active" href="./players.html" data-i18n="nav.players">Jugadores</a>
+      <a class="" href="./matches.html" data-i18n="nav.matches">Partidas</a>
+      <a class="" href="./leaderboards.html" data-i18n="nav.rankings">Rankings</a>
+    </nav>
+    <label class="searchbox header-search">
+      <input id="dashboard-search" type="search" placeholder="Buscar jugador / partida..." aria-label="Buscar jugador o partida" data-i18n-placeholder="search.global">
+    </label>
+  </header>
+  <main class="page-shell">
+    <section id="player-directory-view">
+      <div class="page-heading"><div><p class="eyebrow" data-i18n="players.directory">ACCA / DIRECTORIO</p><h1 data-i18n="nav.players">Jugadores</h1><p class="muted" data-i18n="players.directoryDescription">Perfiles registrados, con o sin partidas oficiales.</p></div><span id="directory-count" class="meta">—</span></div>
+      <div class="toolbar directory-filters">
+        <input id="directory-search" class="field" type="search" placeholder="Buscar alias o Riot ID" data-i18n-placeholder="players.search">
+        <select id="directory-role" class="field" aria-label="Filtrar por rol">
+          <option value="" data-i18n="filters.allRoles">Todos los roles</option><option>TOP</option><option>JUNGLE</option><option>MIDDLE</option><option>BOTTOM</option><option>UTILITY</option>
+        </select>
+      </div>
+      <div id="directory-list" class="directory-grid"></div>
+    </section>
+    <section id="player-profile-view" hidden>
+      <button id="player-directory-back" class="back-button" type="button" data-i18n="players.back">← Todos los jugadores</button>
+      <header class="player-hero panel">
+        <div class="player-identity">
+          <span class="identity-mark" id="player-avatar"></span>
+          <div><p class="eyebrow" data-i18n="players.profile">PERFIL ACCA</p><h1 id="player-name">—</h1><p id="player-riot-id" class="muted">—</p><div id="player-tags" class="tag-row"></div></div>
+        </div>
+        <div id="player-hero-stats" class="hero-stats"></div>
+      </header>
+      <nav class="player-tabs tabs" role="tablist" aria-label="Secciones del perfil">
+        <button class="tab" data-tab="summary" aria-selected="true" data-i18n="tabs.summary">Resumen</button>
+        <button class="tab" data-tab="champions" aria-selected="false" data-i18n="tabs.champions">Campeones</button>
+        <button class="tab" data-tab="duos" aria-selected="false" data-i18n="tabs.duos">Dúos y 5v5</button>
+        <button class="tab" data-tab="history" aria-selected="false" data-i18n="tabs.history">Historial</button>
+        <button class="tab" data-tab="items" aria-selected="false" data-i18n="tabs.items">Objetos</button>
+      </nav>
+      <div id="player-profile-content" role="tabpanel" aria-live="polite" aria-label="Contenido del perfil"></div>
+    </section>
+    <p id="page-status" class="page-status" role="status" aria-live="polite"></p>
+  </main>
+  <footer class="page-footer">
+    <span data-i18n="footer.group">ACCA · Estadísticas del grupo</span>
+    <span id="footer-status" data-i18n="footer.official">Dashboard · Datos oficiales</span>
+  </footer>
+  <template id="tpl-directory-player">
+    <a class="player-card" data-field="href">
+      <div class="player-card-top"><img class="identity-avatar" data-field="avatar" alt=""><span class="player-card-name"><strong data-field="alias"></strong><small data-field="riotIds"></small></span></div>
+      <div class="tag-row"><span class="badge" data-field="role"></span><span class="badge" data-field="games"></span></div>
+      <div class="player-card-stats">
+        <div><span data-i18n="stats.record">W - L</span><strong data-field="record"></strong></div>
+        <div><span data-i18n="stats.winrate">Winrate</span><strong data-field="winrate"></strong></div>
+        <div><span data-i18n="stats.wilson">Wilson 95%</span><strong data-field="wilson"></strong></div>
+      </div>
+      <div class="card-footer"><span data-field="kda"></span><span data-i18n="common.viewProfile">Ver perfil →</span></div>
+    </a>
+  </template>
+  <template id="tpl-profile-summary">
+    <div class="player-profile-grid">
+      <aside class="profile-left">
+        <section class="panel profile-performance">
+          <div class="panel-head"><h2 data-i18n="profile.performance">Rendimiento</h2><span class="meta" data-field="games"></span></div>
+          <div class="profile-performance-body">
+            <div class="profile-winring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"></circle><circle class="ring-value" cx="32" cy="32" r="27" data-field="ring"></circle></svg><strong data-field="winrate"></strong><small data-i18n="stats.winrate">Winrate</small><b data-field="record"></b></div>
+            <div class="profile-performance-stats">
+              <div class="summary-line"><span data-i18n="stats.wilson">Wilson 95%</span><strong data-field="wilson"></strong></div>
+              <div class="summary-line"><span data-i18n="stats.kda">KDA</span><strong data-field="kda"></strong></div>
+              <div class="summary-line"><span data-i18n="stats.csPerMin">CS/min</span><strong data-field="cs"></strong></div>
+              <div class="summary-line"><span data-i18n="stats.damagePerMin">Daño/min</span><strong data-field="damage"></strong></div>
+              <div class="summary-line"><span data-i18n="stats.streak">Racha</span><strong data-field="streak"></strong></div>
+            </div>
+          </div>
+        </section>
+        <section class="panel"><div class="panel-head"><h2 data-i18n="profile.championPerformance">Rendimiento por campeón</h2></div><div class="panel-body profile-compact-list" data-list="champions"></div></section>
+        <section class="panel"><div class="panel-head"><h2 data-i18n="profile.rolePerformance">Rendimiento por rol</h2></div><div class="panel-body profile-role-list" data-list="roles"></div></section>
+        <section class="panel"><div class="panel-head"><h2 data-i18n="profile.playedWith">Jugado con</h2></div><div class="panel-body profile-compact-list" data-list="teammates"></div></section>
+        <section class="panel"><div class="panel-head"><h2 data-i18n="profile.visionUtility">Visión y utilidad</h2><span class="meta" data-field="utilityGames"></span></div><div class="panel-body profile-utility-list" data-list="utility"></div></section>
+      </aside>
+      <div class="profile-right">
+        <div class="kpi-grid" data-list="profileKpis"></div>
+        <section class="panel"><div class="panel-head"><h2 data-i18n="profile.performancePerMatch">Performance por partida</h2><span class="meta" data-field="observations"></span></div><div class="panel-body"><canvas id="profile-performance-chart" class="chart-area"></canvas></div></section>
+        <div class="profile-panels">
+          <section class="panel"><div class="panel-head"><h2 data-i18n="profile.radar">Radar de rendimiento</h2></div><div class="panel-body"><canvas id="profile-radar" class="radar-chart"></canvas><div id="profile-radar-legend" class="radar-legend"></div></div></section>
+          <section class="panel"><div class="panel-head"><h2 data-i18n="profile.groupComparison">Comparativa con el grupo</h2></div><div class="panel-body" data-list="comparison"></div></section>
+        </div>
+        <section class="panel"><div class="panel-head"><h2 data-i18n="tabs.history">Historial</h2><a class="section-link" href="./matches.html" data-i18n="common.allMatches">Todas las partidas</a></div><div class="match-list" data-list="recentHistory"></div></section>
+      </div>
+    </div>
+  </template>
+  <template id="tpl-profile-champion"><div class="profile-compact-row"><img class="profile-champion-icon" data-field="src" alt=""><span><strong data-field="name"></strong><small data-field="details"></small></span><b data-field="record" class="profile-rate"><span data-field="winrate"></span><small data-field="winsLosses"></small></b></div></template>
+  <template id="tpl-profile-role"><div class="profile-role-row"><span class="profile-role-bar"><i data-field="bar"></i></span><img class="role-svg" data-field="src" alt=""><strong data-field="role"></strong><small data-field="games"></small><b data-field="record"></b></div></template>
+  <template id="tpl-profile-teammate"><div class="profile-compact-row"><img class="profile-teammate-icon" data-field="src" alt=""><span><strong data-field="name"></strong><small data-field="games"></small></span><b data-field="record"><span data-field="winrate"></span><small data-field="winsLosses"></small></b></div></template>
+  <template id="tpl-profile-utility"><div class="profile-utility-row"><span data-field="label"></span><b data-field="value"></b><small data-field="average"></small><i><em data-field="bar"></em></i></div></template>
+  <template id="tpl-profile-kpi"><article class="kpi"><span class="kpi-label" data-field="label"></span><strong class="kpi-value" data-field="value"></strong><p class="kpi-note" data-field="note"></p></article></template>
+  <template id="tpl-directory-empty"><p class="empty-inline" data-i18n="empty.directory">No hay jugadores para mostrar.</p></template>
+  <template id="tpl-profile-history"><div class="match-list-item"></div></template>
+  <template id="tpl-champion-row"><div class="champion-table-row"><div class="champion-cell"><img class="champion-table-icon" data-field="src" alt=""><span><strong data-field="name"></strong><small><img class="role-svg" data-field="roleIcon" alt=""><span data-field="role"></span></small></span></div><div class="champion-record"><b data-field="record"></b><small data-field="games"></small></div><div class="champion-rate" data-field="rate"></div><div class="champion-wilson" data-field="wilson"></div><div class="champion-kda"><b data-field="kda"></b><small data-field="kdaDetails"></small></div><div class="champion-farm"><b data-field="farm"></b><small data-field="gold"></small></div><div class="champion-impact"><b data-field="damage"></b><small data-field="kp"></small></div></div></template>
+  <template id="tpl-duo-row"><tr><td data-field="alias"></td><td data-field="games"></td><td data-field="record"></td><td data-field="rate"></td><td data-field="wilson"></td></tr></template>
+  <template id="tpl-team-five-row"><tr><td data-field="members"></td><td data-field="games"></td><td data-field="record"></td><td data-field="rate"></td></tr></template>
+  <template id="tpl-item-row"><article class="item-analytics-row item-row"><div class="item-cell"><img class="item-large" data-field="src" alt=""><div class="item-name"><strong data-field="name"></strong><small data-field="meta"></small></div></div><div class="item-games"><b data-field="games"></b><small data-field="purchases"></small></div><div class="item-winrate"><span class="rate-cell"><span class="rate-track"><i data-field="rateBar"></i></span><b class="rate-value" data-field="rate"></b></span><small data-field="record"></small></div><span class="badge item-wilson" data-field="wilson"></span><div class="item-kda"><b data-field="kda"></b><small data-i18n="stats.kda">KDA</small></div></article></template>
+  <template id="tpl-item-empty"><p class="empty-inline" data-i18n="empty.items">No hay objetos para este filtro.</p></template>
+  <template id="tpl-profile-match">
+    <details class="match-accordion"><summary class="match-summary"><span class="match-context"><span class="badge" data-field="result"></span><b data-field="duration"></b><small data-field="date"></small><small data-field="matchId"></small></span><span class="match-combat"><b data-field="combat"></b><small data-field="kda"></small><small data-field="kp"></small></span><span class="match-champion"><img data-field="champion" alt=""><i data-field="level"></i><img class="role-svg" data-field="role" alt=""></span><span class="match-build" data-field="build"></span></summary><div class="match-detail-host"></div></details>
+  </template>
+  <template id="tpl-items-tab">
+    <section class="panel items-panel">
+      <div class="panel-head"><h2 data-i18n="items.title">Objetos utilizados</h2><span class="meta" id="items-count"></span></div>
+      <div class="items-toolbar">
+        <input id="item-search" class="field" type="search" placeholder="Buscar objeto por nombre" data-i18n-placeholder="items.search">
+        <div class="item-type-filters">
+          <button type="button" data-item-filter="completed" aria-pressed="true" data-i18n="items.completed">Objetos finales</button>
+          <button type="button" data-item-filter="all" aria-pressed="false" data-i18n="items.all">Todos</button>
+          <button type="button" data-item-filter="components" aria-pressed="false" data-i18n="items.components">Componentes y consumibles</button>
+        </div>
+        <select id="item-sort" class="field" aria-label="Ordenar objetos">
+          <option value="games" data-i18n="sort.mostPlayed">Más jugados</option><option value="winrate" data-i18n="sort.bestWinrate">Mejor Winrate</option><option value="kda" data-i18n="sort.bestKda">Mejor KDA</option>
+        </select>
+      </div>
+      <div class="items-table-header"><span data-i18n="items.object">OBJETO</span><span data-i18n="items.gamesPurchases">PARTIDAS / COMPRAS</span><span data-i18n="items.winrateRecord">WINRATE / W-L</span><span data-i18n="stats.wilson">WILSON 95%</span><span data-i18n="stats.kda">KDA</span></div>
+      <div id="player-items-list" class="item-analytics-list"></div>
+    </section>
+  </template>
+  <template id="tpl-champions-tab">
+    <section class="panel champion-analytics">
+      <div class="panel-head"><h2 data-i18n="profile.championPerformance">Rendimiento por campeón</h2><label class="sort-box"><span data-i18n="common.sort">Ordenar</span><select id="champion-sort" class="field"><option value="games" data-i18n="sort.games">Partidas</option><option value="winrate" data-i18n="sort.winrate">Winrate</option><option value="wilson" data-i18n="stats.wilson">Wilson 95%</option><option value="kda" data-i18n="stats.kda">KDA</option></select></label></div>
+      <div class="champion-table-wrap"><div class="champion-table-head"><span data-i18n="common.champion">CAMPEÓN</span><span data-i18n="items.gamesRecord">PARTIDAS / RÉCORD</span><span data-i18n="stats.winrate">WINRATE</span><span data-i18n="stats.wilson">WILSON 95%</span><span data-i18n="stats.kda">KDA</span><span data-i18n="stats.farmEconomy">FARM Y ECONOMÍA</span><span data-i18n="stats.impact">IMPACTO</span></div><div id="champion-table-body"></div></div>
+    </section>
+  </template>
+  <template id="tpl-duos-tab"><div class="profile-panels"><section class="panel"><div class="panel-head"><h2 data-i18n="tabs.duos">Dúos</h2></div><table><thead><tr><th data-i18n="common.teammate">Compañero</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th data-i18n="stats.winrate">Winrate</th><th data-i18n="stats.wilson">Wilson 95%</th></tr></thead><tbody id="duos-table-body"></tbody></table></section><section class="panel"><div class="panel-head"><h2 data-i18n="profile.teamsOfFive">Equipos de cinco</h2></div><table><thead><tr><th data-i18n="common.members">Integrantes</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th data-i18n="stats.winrate">Winrate</th></tr></thead><tbody id="teams-table-body"></tbody></table></section></div></template>
+  <template id="tpl-history-tab"><section class="panel"><div class="panel-head"><h2 data-i18n="tabs.history">Historial completo</h2></div><div id="full-player-history" class="match-list"></div></section></template>
+</body>
+</html>
