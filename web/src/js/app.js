@@ -507,6 +507,8 @@ function deriveTestLeaderboards(matchesData, overviewData) {
   const players = new Map();
   const champions = new Map();
   const roles = new Map();
+  const duos = new Map();
+  const teams = new Map();
   const registered = new Map();
 
   matches.forEach((match) => {
@@ -525,11 +527,43 @@ function deriveTestLeaderboards(matchesData, overviewData) {
       if (player.role) update(roles, player.role, { role: player.role, games: 0, wins: 0, losses: 0 });
       registered.set(player.alias, { alias: player.alias, riot_id: player.riot_id, riot_ids: player.riot_id ? [player.riot_id] : [], games: 0 });
     });
+    const accaPlayers = asArray(match.acca_players).filter((player) => player?.alias);
+    if (accaPlayers.length >= 2) {
+      for (let index = 0; index < accaPlayers.length; index += 1) {
+        for (let next = index + 1; next < accaPlayers.length; next += 1) {
+          const aliases = [accaPlayers[index].alias, accaPlayers[next].alias].sort();
+          const key = aliases.join(" + ");
+          const row = duos.get(key) || { aliases, games: 0, wins: 0, losses: 0 };
+          row.games += 1;
+          row.wins += match.result === "VICTORIA" ? 1 : 0;
+          row.losses += match.result === "DERROTA" ? 1 : 0;
+          duos.set(key, row);
+        }
+      }
+    }
+    if (accaPlayers.length === 5) {
+      const aliases = accaPlayers.map((player) => player.alias).sort();
+      const key = aliases.join(" + ");
+      const row = teams.get(key) || { aliases, games: 0, wins: 0, losses: 0 };
+      row.games += 1;
+      row.wins += match.result === "VICTORIA" ? 1 : 0;
+      row.losses += match.result === "DERROTA" ? 1 : 0;
+      teams.set(key, row);
+    }
   });
 
   const finish = (map) => [...map.values()].map((row) => {
     row.winrate_pct = row.games ? (row.wins / row.games) * 100 : 0;
     if (row.averages) row.averages.kda = row.games ? row.averages.kda / row.games : 0;
+    const n = row.games;
+    if (n) {
+      const p = row.wins / n;
+      const z = 1.96;
+      const denominator = 1 + (z * z) / n;
+      const center = p + (z * z) / (2 * n);
+      const margin = z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n);
+      row.wilson_min_95_pct = Math.max(0, (center - margin) / denominator) * 100;
+    }
     return row;
   });
   asArray(overviewData?.registered_players).forEach((entry) => {
@@ -540,8 +574,8 @@ function deriveTestLeaderboards(matchesData, overviewData) {
     registered_players: [...registered.values()],
     champions: finish(champions),
     roles: finish(roles),
-    duos: [],
-    teams_of_five: [],
+    duos: finish(duos),
+    teams_of_five: finish(teams),
     items: [],
     test_mode: true,
   };
@@ -1839,7 +1873,6 @@ function renderRanking() {
       const right = sort === "kda" ? b.averages?.kda : b[sort];
       return Number(right || 0) - Number(left || 0);
     });
-  $("#ranking-total").textContent = rows.length + " " + t("common.records");
   $("#ranking-title").textContent = t(rankingTitles[rankingTab]);
   $("#ranking-sample").textContent = rows.length + " " + t("common.records");
   $("[data-ranking]").forEach((button) => {
