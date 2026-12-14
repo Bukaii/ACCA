@@ -5383,3 +5383,7 @@ td {
   line-height: 1.25;
   white-space: nowrap;
 }
+
+.identity-mark > i[hidden] {
+  display: none;
+}
