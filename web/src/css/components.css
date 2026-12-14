@@ -3800,7 +3800,7 @@ td {
 
 .participant-detail {
   display: grid;
-  grid-template-columns: 32px 8px minmax(150px, 1fr) 12px 42px 8px 97px 12px 78px 12px 78px 12px minmax(110px, 1fr);
+  grid-template-columns: 32px 8px minmax(150px, 1fr) 12px 42px 8px 97px 12px 78px 12px 78px 12px 100px;
   align-items: center;
   gap: 0;
   width: 100%;
@@ -3946,7 +3946,7 @@ td {
 
 .participant-damage .damage-track {
   display: block;
-  width: 42%;
+  width: 100%;
   max-width: 100px;
   height: 5px;
   overflow: hidden;
@@ -3997,7 +3997,7 @@ td {
   .match-score-ring { width: 36px; height: 36px; flex-basis: 36px; }
 
   .participant-detail {
-    grid-template-columns: 30px 8px minmax(135px, 1fr) 7px 42px 8px 97px 7px 78px 7px 78px 7px minmax(96px, 1fr);
+    grid-template-columns: 30px 8px minmax(135px, 1fr) 7px 42px 8px 97px 7px 78px 7px 78px 7px 96px;
     gap: 0;
     padding: 6px 9px;
   }
