@@ -1875,7 +1875,6 @@ function renderParticipant(participant, match, maxDamage, rank) {
     identity.append(championCell, nameCell);
     row.insertBefore(identity, row.querySelector(".match-runes"));
   }
-  setText(row, "score", participantScore(participant));
   return fragment;
 }
 
