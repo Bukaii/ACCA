@@ -992,6 +992,7 @@ function appendProfileChampions(root, champions, patch) {
     field(row, "winrate").textContent = percent(champion.winrate_pct);
     setText(row, "winsLosses", recordText(champion.wins, champion.losses));
     field(row, "record").classList.add(champion.winrate_pct >= 50 ? "positive" : "negative");
+    row.style.setProperty("--share-pct", (Number(champion.games) / Math.max(1, ...champions.map((entry) => Number(entry.games) || 0)) * 100) + "%");
     root.append(fragment);
   });
 }
@@ -1016,14 +1017,16 @@ function appendProfileRoles(root, roles) {
     }
     setText(row, "role", role.role);
     setText(row, "games", role.games + " " + t("common.games"));
-    setText(row, "record", percent(role.winrate_pct) + " · " + role.wins + "-" + role.losses);
+    setText(row, "winrate", percent(role.winrate_pct));
+    setText(row, "record", recordText(role.wins, role.losses));
     field(row, "record").classList.add(role.winrate_pct >= 50 ? "positive" : "negative");
+    row.style.setProperty("--share-pct", (Number(role.games) / maxGames * 100) + "%");
     root.append(fragment);
   });
 }
 
 function appendProfileTeammates(root, teammates, patch) {
-  teammates = asArray(teammates).filter(Boolean);
+  teammates = asArray(teammates).filter((teammate) => teammate && Number(teammate.games) >= 2);
   root.replaceChildren();
   if (!teammates.length) {
     createEmpty(root, "common.noTeammates");
@@ -1058,29 +1061,28 @@ function appendUtility(root, matches) {
     return;
   }
   const definitions = [
-    ["stats.visionPlaced", "wards_placed"],
-    ["stats.controlWards", "control_wards"],
-    ["stats.wardsDestroyed", "wards_killed"],
-    ["stats.visionScore", "vision_score"],
-    ["stats.turrets", "turret_takedowns"],
+    ["stats.visionPlaced", "wards_placed", "ward"],
+    ["stats.controlWards", "control_wards", "control"],
+    ["stats.wardsDestroyed", "wards_killed", "destroyed"],
+    ["stats.visionScore", "vision_score", "score"],
+    ["stats.turrets", "turret_takedowns", "turret"],
   ];
   const total = (key) => matches.reduce((sum, match) => sum + (Number(match[key]) || 0), 0);
   const values = definitions.map(([, key]) => total(key));
   const max = Math.max(1, ...values);
-  definitions.forEach(([label, key], index) => {
+  definitions.forEach(([label, key, icon], index) => {
     const value = values[index];
     const fragment = cloneTemplate("tpl-profile-utility");
     const row = fragment.firstElementChild;
+    row.dataset.icon = icon;
     setText(row, "label", t(label));
     setText(row, "value", number(value));
-    setText(
-      row,
-      "average",
-      number(matches.length ? value / matches.length : 0) + " " + t("stats.partida"),
-    );
-    setWidth(field(row, "bar"), (value / max) * 100);
+    setText(row, "average", number(value / matches.length) + " / " + t("stats.partida"));
+    row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
     root.append(fragment);
   });
+  const totalVision = values.reduce((sum, value) => sum + value, 0);
+  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + number(totalVision / matches.length) + " / " + t("stats.partida"));
 }
 
 function appendKpis(root, values) {
@@ -1211,18 +1213,20 @@ function appendMatchSummary(match, profileMode = false) {
   const winnerTeam = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winnerTeam);
   const firstLoser = ranked.find((participant) => participant.team_id !== winnerTeam);
-  setText(row, "score", participantScore(primary));
-  setText(
-    row,
-    "scoreRank",
-    !ranked.length
-      ? "—"
-      : primary === firstWinner
-        ? "MVP"
-        : primary === firstLoser
-          ? "ACE"
-          : primaryRank + "th",
-  );
+  const score = participantScore(primary);
+  setText(row, "score", score);
+  const rankLabel = !ranked.length ? "—" : primary === firstWinner ? "MVP" : primary === firstLoser ? "ACE" : primaryRank + "th";
+  setText(row, "scoreRank", rankLabel);
+  field(row, "scoreRank")?.classList.toggle("is-mvp", rankLabel === "MVP");
+  field(row, "scoreRank")?.classList.toggle("is-ace", rankLabel === "ACE");
+  const scoreRing = field(row, "scoreRing");
+  if (scoreRing) {
+    const circumference = 2 * Math.PI * 12;
+    scoreRing.style.strokeDasharray = String(circumference);
+    scoreRing.style.strokeDashoffset = String(circumference * (1 - score / 100));
+    scoreRing.style.stroke = score >= 80 ? "#F59E0B" : score >= 60 ? "#00D4FF" : "#6B7280";
+  }
+  row.classList.toggle("is-active-player", Boolean(activeProfile?.player?.alias && primary.alias === activeProfile.player.alias));
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -1373,10 +1377,11 @@ function renderProfileSummary(profile) {
     .sort((a, b) => String(a.date_utc || "").localeCompare(String(b.date_utc || "")));
   const patch = matches[matches.length - 1]?.patch || "16.1";
   const winrate = Number(performance.winrate_pct) || 0;
-  const circumference = 2 * Math.PI * 27;
+  const circumference = 2 * Math.PI * 42;
   const ring = field(root, "ring");
   ring.style.strokeDasharray = String(circumference);
   ring.style.strokeDashoffset = String(circumference * (1 - winrate / 100));
+  ring.style.stroke = Number(performance.losses) > 0 ? "#00D4FF" : "#10B981";
   setText(root, "games", performance.games + " " + t("common.games").toUpperCase());
   setText(root, "winrate", percent(winrate));
   setText(root, "record", recordText(performance.wins, performance.losses));
@@ -1389,6 +1394,9 @@ function renderProfileSummary(profile) {
   setText(root, "cs", number(averages.cs_per_min));
   setText(root, "damage", number(averages.damage_per_min));
   setText(root, "streak", streakFor(matches));
+  const streakNode = field(root, "streak");
+  streakNode.classList.toggle("positive", streakNode.textContent.startsWith(t("common.winShort")));
+  streakNode.classList.toggle("negative", streakNode.textContent.startsWith(t("common.lossShort")));
   appendProfileChampions($('[data-list="champions"]', root), profile.champions, patch);
   appendProfileRoles($('[data-list="roles"]', root), profile.roles);
   appendProfileTeammates(
