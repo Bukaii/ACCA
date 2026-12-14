@@ -1489,13 +1489,21 @@ function appendMatchSummary(match, profileMode = false) {
   const roleAsset = Assets.role(primary.role);
   setImage(role, roleAsset.src, primary.role || "");
   const runeContainer = field(row, "runes");
-  if (runeContainer) {
-    runeContainer.replaceChildren(
+  if (runeContainer && championGroup) {
+    const spells = document.createElement("span");
+    spells.className = "match-spells";
+    spells.append(
       Assets.spell(primary.summoner_spells?.[0], patch),
       Assets.spell(primary.summoner_spells?.[1], patch),
+    );
+    const runes = document.createElement("span");
+    runes.className = "match-rune-icons";
+    runes.append(
       Assets.rune(primary.runes?.keystone),
       Assets.style(primary.runes?.secondary_style),
     );
+    runeContainer.replaceChildren(spells, runes);
+    championGroup.append(runeContainer);
   }
   const build = field(row, "build");
   if (build) {
