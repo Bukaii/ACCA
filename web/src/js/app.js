@@ -41,6 +41,19 @@ const translations = {
   "common.noRoles": "Sin roles observados.",
   "common.noTeammates": "Sin compañeros observados.",
   "tooltip.cost": "Costo",
+  "tooltip.cooldown": "Reutilización",
+  "common.unknownItem": "Objeto sin datos",
+  "spells.cleanse": "Limpiar",
+  "spells.exhaust": "Extenuación",
+  "spells.flash": "Destello",
+  "spells.ghost": "Fantasma",
+  "spells.heal": "Curar",
+  "spells.smite": "Aplastar",
+  "spells.teleport": "Teletransportación",
+  "spells.clarity": "Claridad",
+  "spells.ignite": "Ignición",
+  "spells.barrier": "Barrera",
+  "spells.snowball": "Marca"
   "tooltip.itemStats": "Atributos",
   "itemStats.attackDamage": "Daño de ataque",
   "itemStats.abilityPower": "Poder de habilidad",
@@ -386,6 +399,19 @@ const Assets = (() => {
     21: "SummonerBarrier",
     32: "SummonerSnowball",
   };
+  const spellLabelKeys = {
+    SummonerBoost: "spells.cleanse",
+    SummonerExhaust: "spells.exhaust",
+    SummonerFlash: "spells.flash",
+    SummonerHaste: "spells.ghost",
+    SummonerHeal: "spells.heal",
+    SummonerSmite: "spells.smite",
+    SummonerTeleport: "spells.teleport",
+    SummonerMana: "spells.clarity",
+    SummonerDot: "spells.ignite",
+    SummonerBarrier: "spells.barrier",
+    SummonerSnowball: "spells.snowball",
+  };
   let runeCatalog = { styles: [], runes: new Map() };
   let spellCatalog = new Map();
 
@@ -450,7 +476,7 @@ const Assets = (() => {
       return empty;
     }
     const meta = catalog?.[String(itemId)] || {};
-    const label = meta.name || String(itemId);
+    const label = meta.name || t("common.unknownItem");
     const description = plainDescription(meta.description || meta.plaintext);
     const gold = Number(meta.gold_total ?? meta.gold?.total) || 0;
     const node = image(
@@ -478,11 +504,11 @@ const Assets = (() => {
         keys +
         ".png",
       "spell-icon",
-      meta.name || keys,
+      meta.name || t(spellLabelKeys[keys]),
     );
     return withGameTooltip(node, {
       kind: "spell",
-      name: meta.name || keys,
+      name: meta.name || t(spellLabelKeys[keys]),
       description: meta.description || meta.tooltip || "",
       cooldown: meta.cooldownBurn || "",
     });
@@ -675,7 +701,7 @@ function initializeGameTooltips() {
     }
 
     if (data.kind === "spell" && data.cooldown) {
-      addText(tooltip, "div", "game-tooltip-cooldown", "Reutilización: " + data.cooldown + " s");
+      addText(tooltip, "div", "game-tooltip-cooldown", t("tooltip.cooldown") + ": " + data.cooldown + " s");
     }
 
     if (data.description) {
@@ -696,7 +722,7 @@ function initializeGameTooltips() {
       };
       const appendNode = (source, target) => {
         if (source.nodeType === Node.TEXT_NODE) {
-          target.append(document.createTextNode(source.textContent || ""));
+          target.append(document.createTextNode((source.textContent || "").replace(/\{\{[^}]+\}\}/g, "")));
           return;
         }
         if (source.nodeType !== Node.ELEMENT_NODE) return;
