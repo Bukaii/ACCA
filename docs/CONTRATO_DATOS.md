@@ -4,7 +4,7 @@
 
 - Los payloads originales de Riot se conservan comprimidos en el bucket privado de Supabase Storage `acca-riot-json` como `<MATCH_ID>/match.json.gz` y `<MATCH_ID>/timeline.json.gz`. `acca_match_archives` mantiene su índice y hashes; `acca_player_accounts` y las tablas de registro mantienen la relación entre cuentas Riot y alias ACCA.
 - Supabase/Postgres y Storage son la única fuente canónica. Las vistas, agregados y JSON de `data/web/` son salidas derivadas y regenerables. Los archivos originales de Riot y los registros canónicos de Supabase prevalecen sobre cualquier dato derivado.
-- El único flujo operativo es Discord → Cloudflare Worker/Queues → Riot API → Supabase → exportación JSON (`data/web/*.json`) → dashboard web en GitHub Pages (`web/`). El Worker archiva y valida; el exportador genera los datos públicos desde Supabase.
+- El único flujo operativo es Discord → Cloudflare Worker/Queues → Riot API → Supabase → exportación JSON (`data/web/*.json`) → dashboard web en GitHub Pages (`web/`). El Worker archiva y valida; también sincroniza `profile_icon_id` y `summoner_level` desde Riot SUMMONER-V4 en `acca_player_accounts`, y el exportador genera los datos públicos desde Supabase.
 - El exportador web admite dos modos: `--input <archivo.json>` para pruebas/uso local con datos ya procesados, y modo Supabase (sin `--input`) para leer los archivos canónicos y `acca_player_accounts` desde un entorno confiable. El modo Supabase usa `SUPABASE_URL` y `SUPABASE_SECRET_KEY` solo en el proceso privado; transforma cada partida mediante una lista permitida de campos y nunca publica PUUID, payloads completos ni credenciales. No conecta desde el frontend.
 
 ## 2. Elegibilidad de partidas oficiales
@@ -97,7 +97,7 @@ Objeto raíz:
 Un archivo por alias real, con el alias exacto codificado como nombre de archivo. No se crean perfiles de ejemplo.
 
 - `schema_version`, `generated_at`.
-- `player: { alias: string, riot_id: string | null, riot_ids: string[], profile_icon_id: integer, summoner_level: integer }`. `profile_icon_id` y `summoner_level` proceden de Riot (`profileIcon` y `summonerLevel`) de la partida más reciente; si no hay partidas, valen 0. Los Riot IDs son los nombres públicos vinculados al alias. No publicar PUUID ni identificadores privados de cuenta.
+- `player: { alias: string, riot_id: string | null, riot_ids: string[], profile_icon_id: integer, summoner_level: integer }`. `profile_icon_id` y `summoner_level` proceden prioritariamente de Riot SUMMONER-V4 (`profileIconId` y `summonerLevel`), guardados en `acca_player_accounts` junto con `platform_region` y `profile_updated_at`. Si SUMMONER-V4 todavía no devuelve datos, se usa como fallback la participación más reciente de MATCH-V5. Si no existe ninguna fuente, ambos campos valen 0. Los Riot IDs son los nombres públicos vinculados al alias. No publicar PUUID, región de plataforma ni marcas de sincronización.
 - Se genera un perfil para cada fila de `acca_players`, aunque no tenga cuentas Riot vinculadas ni partidas oficiales. En ese caso, `performance` contiene contadores y promedios en cero, mientras que `radar`, historiales y distribuciones quedan vacíos.
 - `performance: Performance`.
 - `radar: { metric: string, value: number }[]`: promedios de KDA, participación en asesinatos, daño/min, oro/min, CS/min y visión/min. Son valores observados, no percentiles normalizados.
@@ -153,4 +153,4 @@ Los cuatro documentos globales deben existir y ser JSON válido aunque no haya p
 - El frontend estático no lee variables de entorno privadas, no llama a Supabase privado y no solicita credenciales. Solo descarga `data/web/*.json` publicados expresamente.
 - No publicar PUUID, payloads Riot completos, timelines crudos, tokens ni datos de autenticación. Publicar solo campos derivados necesarios para analítica del grupo.
 - GitHub Actions debe mantener secretos únicamente en el contexto del job confiable que prepara datos privados. `sync.yml` regenera snapshots tras la sincronización y los confirma en Git solo cuando cambia el contenido; ese commit activa el workflow de Pages a través del evento de finalización de `Sincronizar ACCA`. El artefacto público contiene solo `web/` y `data/web/`.
-- El exportador no modifica el contrato de Discord ni el ingreso gestionado por Cloudflare Worker/Queues.
+- El exportador no modifica el contrato de Discord ni el ingreso gestionado por Cloudflare Worker/Queues. El Worker actualiza los perfiles al registrar cuentas, al procesar partidas y mediante el cron; limita las consultas repetidas a una por cuenta cada 24 horas, salvo que una partida identifique otra región de plataforma. La ausencia temporal de un perfil en una región no bloquea el archivado de partidas.

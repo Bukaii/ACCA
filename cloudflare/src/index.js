@@ -3,6 +3,8 @@
 // Variables: SUPABASE_URL, DISCORD_ALLOWED_ROLE_IDS (comma-separated).
 const BUCKET = "acca-riot-json";
 const ROUTES = { LA2: "americas", NA1: "americas", BR1: "americas", EUW1: "europe", EUN1: "europe", TR1: "europe", RU: "europe", KR: "asia", JP1: "asia", OC1: "sea", SG2: "sea", TW2: "sea", VN2: "sea", PH2: "sea", TH2: "sea" };
+const PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
+const PLATFORM_REGIONS = new Set(Object.keys(ROUTES));
 const json = (body, status=200) => Response.json(body, {status});
 const hex = s => Uint8Array.from(s.match(/.{2}/g)||[], x=>parseInt(x,16));
 async function verified(request, body, key) {
@@ -61,6 +63,90 @@ async function riot(env,route,id,kind) {
   }
   return res.json();
 }
+async function riotSummonerProfile(env, platform, puuid) {
+  if (!PLATFORM_REGIONS.has(platform)) return null;
+  const endpoint = "https://" + platform.toLowerCase()
+    + ".api.riotgames.com/lol/summoner/v4/summoners/by-puuid/"
+    + encodeURIComponent(puuid);
+  const response = await fetch(endpoint, {
+    headers: { "X-Riot-Token": env.RIOT_API_KEY }
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    const error = new Error("Riot " + response.status + " (summoner profile)");
+    error.status = response.status;
+    error.retryAfter = Number(response.headers.get("Retry-After") || 0);
+    throw error;
+  }
+  const profile = await response.json();
+  const profileIconId = Number(profile.profileIconId);
+  const summonerLevel = Number(profile.summonerLevel);
+  if (!Number.isInteger(profileIconId) || profileIconId < 0
+      || !Number.isInteger(summonerLevel) || summonerLevel < 0) return null;
+  return { profile_icon_id: profileIconId, summoner_level: summonerLevel };
+}
+
+async function saveSummonerProfile(env, account, platform) {
+  const profile = await riotSummonerProfile(env, platform, account.puuid);
+  const values = {
+    platform_region: platform,
+    profile_updated_at: new Date().toISOString()
+  };
+  if (profile) Object.assign(values, profile);
+  else {
+    values.profile_icon_id = null;
+    values.summoner_level = null;
+  }
+  await supa(env,
+    "/rest/v1/acca_player_accounts?puuid=eq." + encodeURIComponent(account.puuid),
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values)
+    }
+  );
+  Object.assign(account, values);
+  return profile;
+}
+
+function profileNeedsRefresh(account, platform, now = Date.now()) {
+  if (account.platform_region !== platform) return true;
+  const checkedAt = Date.parse(account.profile_updated_at || "");
+  return !Number.isFinite(checkedAt) || now - checkedAt >= PROFILE_TTL_MS;
+}
+
+async function syncRegisteredProfiles(env) {
+  const accounts = await rosterAccounts(env);
+  for (const account of accounts) {
+    const platform = account.platform_region || "LA2";
+    if (!profileNeedsRefresh(account, platform)) continue;
+    try {
+      await saveSummonerProfile(env, account, platform);
+    } catch (error) {
+      console.warn("Riot summoner profile refresh failed", platform, error.status || "network");
+    }
+  }
+}
+
+async function syncMatchProfiles(env, match, matchId, accounts) {
+  const platform = String(matchId).split("_")[0];
+  if (!PLATFORM_REGIONS.has(platform)) return;
+  const byPuuid = new Map(accounts.map(account => [account.puuid, account]));
+  const seen = new Set();
+  for (const participant of match.info?.participants || []) {
+    const puuid = participant.puuid;
+    const account = byPuuid.get(puuid);
+    if (!account || seen.has(puuid)) continue;
+    seen.add(puuid);
+    if (!profileNeedsRefresh(account, platform)) continue;
+    try {
+      await saveSummonerProfile(env, account, platform);
+    } catch (error) {
+      console.warn("Riot summoner profile refresh failed", platform, error.status || "network");
+    }
+  }
+}
+
 async function gzip(value) {
   const bytes=new TextEncoder().encode(JSON.stringify(value));
   const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
@@ -102,7 +188,7 @@ async function archivedMatch(env,id) {
   return JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text());
 }
 async function rosterAccounts(env) {
-  const response=await supa(env,"/rest/v1/acca_player_accounts?select=puuid,alias_key");
+  const response=await supa(env,"/rest/v1/acca_player_accounts?select=puuid,alias_key,platform_region,profile_icon_id,summoner_level,profile_updated_at");
   return response.json();
 }
 async function retryPending(env) {
@@ -128,7 +214,7 @@ async function registerPlayer(env,aliasInput,riotInput) {
   }
   if (!account?.puuid) throw new Error("No se encontró ese Riot ID.");
   const aliasKey=alias.toLocaleLowerCase("es");
-  const existingRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid,alias_key,riot_id,riot_ids&puuid=eq."+encodeURIComponent(account.puuid));
+  const existingRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid,alias_key,riot_id,riot_ids,platform_region,profile_icon_id,summoner_level,profile_updated_at&puuid=eq."+encodeURIComponent(account.puuid));
   const existing=(await existingRes.json())[0];
   if (existing && existing.alias_key!==aliasKey) throw new Error("Esta cuenta ya pertenece al alias "+existing.alias_key+".");
   const playerRes=await supa(env,"/rest/v1/acca_players?select=alias&alias_key=eq."+encodeURIComponent(aliasKey));
@@ -139,13 +225,41 @@ async function registerPlayer(env,aliasInput,riotInput) {
   });
   const canonical=account.gameName&&account.tagLine?account.gameName+"#"+account.tagLine:riotId;
   const ids=[...new Set([...(existing?.riot_ids||[]),...(existing?.riot_id?[existing.riot_id]:[]),canonical])];
+  const platform = existing?.platform_region || "LA2";
+  let profile = null;
+  let profileChecked = false;
+  try {
+    profile = await riotSummonerProfile(env, platform, account.puuid);
+    profileChecked = true;
+  } catch (error) {
+    console.warn("Riot summoner profile lookup failed", platform, error.status || "network");
+  }
+  const accountValues = {
+    puuid:account.puuid,alias_key:aliasKey,riot_id:canonical,riot_ids:ids,
+    updated_at:new Date().toISOString()
+  };
+  if (profileChecked) {
+    Object.assign(accountValues, {
+      platform_region:platform,
+      profile_updated_at:new Date().toISOString()
+    });
+    if (profile) {
+      Object.assign(accountValues, {
+        profile_icon_id:profile.profile_icon_id,
+        summoner_level:profile.summoner_level
+      });
+    } else {
+      accountValues.profile_icon_id = null;
+      accountValues.summoner_level = null;
+    }
+  }
   await supa(env,"/rest/v1/acca_player_accounts?on_conflict=puuid",{
     method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
-    body:JSON.stringify({puuid:account.puuid,alias_key:aliasKey,riot_id:canonical,riot_ids:ids,updated_at:new Date().toISOString()})
+    body:JSON.stringify(accountValues)
   });
   const accountsRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid&alias_key=eq."+encodeURIComponent(aliasKey));
   const count=(await accountsRes.json()).length;
-  return (existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+".";
+  return (existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización.");
 }
 async function listPlayers(env) {
   const [playersRes,accountsRes]=await Promise.all([
@@ -221,7 +335,12 @@ async function registerCommands(env) {
   return results;
 }
 export default {
-  async scheduled(event,env,ctx) { ctx.waitUntil(retryPending(env)); },
+  async scheduled(event,env,ctx) {
+    ctx.waitUntil(Promise.allSettled([
+      retryPending(env),
+      syncRegisteredProfiles(env)
+    ]));
+  },
   async fetch(request,env) {
     const url=new URL(request.url);
     if (request.method==="POST" && url.pathname==="/__register-commands") {
@@ -265,7 +384,7 @@ export default {
       const riotId=interaction.data.options?.find(x=>x.name==="riot_id")?.value;
       try {
         const result=await registerPlayer(env,alias,riotId);
-        return json({type:4,data:{content:result+" El perfil ya está actualizado en el registro ACCA.",flags:64}});
+        return json({type:4,data:{content:result,flags:64}});
       } catch(error) {
         console.error("Error registrando jugador",String(error));
         return json({type:4,data:{content:String(error.message||error).slice(0,190),flags:64}});
@@ -278,7 +397,9 @@ export default {
       if (current?.status==="ARCHIVADA") {
         const stored=await archivedMatch(env,id);
         if(stored) {
-          const check=validateAccaRoster(stored,await rosterAccounts(env));
+          const accounts=await rosterAccounts(env);
+          await syncMatchProfiles(env,stored,id,accounts);
+          const check=validateAccaRoster(stored,accounts);
           if(!check.valid) {
             await setJob(env,id,{status:"PENDIENTE",error_message:check.reason});
             await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token,type:"recheck"});
@@ -320,7 +441,9 @@ export default {
           match=downloaded;
           await setJob(env,id,{status:"PENDIENTE",archived_at:new Date().toISOString(),error_message:null});
         }
-        const validation=validateAccaRoster(match,await rosterAccounts(env));
+        const accounts=await rosterAccounts(env);
+        await syncMatchProfiles(env,match,id,accounts);
+        const validation=validateAccaRoster(match,accounts);
         if(!validation.valid) {
           await setJob(env,id,{status:"PENDIENTE",error_message:validation.reason});
           await followup(env,appId,token,"Partida "+id+" pendiente: "+validation.reason+" Se verificará automáticamente cada 5 minutos. También podés usar /partida nuevamente.");

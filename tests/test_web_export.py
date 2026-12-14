@@ -236,7 +236,12 @@ def test_supabase_document_matches_exported_json_contract(tmp_path):
 
 def test_registered_players_get_profiles_without_official_matches(tmp_path):
     registry = [
-        {"alias": "RegisteredNoGames", "riot_ids": ["Player#LAS"]},
+        {
+            "alias": "RegisteredNoGames",
+            "riot_ids": ["Player#LAS"],
+            "profile_icon_id": 987,
+            "summoner_level": 321,
+        },
         {"alias": "RegisteredWithoutRiot", "riot_ids": []},
     ]
     result = build_web_data({"matches": [], "players": registry}, tmp_path)
@@ -254,12 +259,35 @@ def test_registered_players_get_profiles_without_official_matches(tmp_path):
         "RegisteredNoGames", "RegisteredWithoutRiot"
     ]
     assert no_games["player"]["riot_ids"] == ["Player#LAS"]
+    assert no_games["player"]["profile_icon_id"] == 987
+    assert no_games["player"]["summoner_level"] == 321
     assert no_games["performance"]["games"] == 0
     assert no_games["radar"] == []
     assert no_games["matches"] == []
     assert no_games["champions"] == []
     assert no_riot["player"]["riot_id"] is None
 
+
+
+def test_registered_summoner_profile_takes_precedence_over_match_snapshot(tmp_path):
+    latest_match = match()
+    latest_match["participants"][0]["profile_icon_id"] = 100
+    latest_match["participants"][0]["summoner_level"] = 150
+    registry = [{
+        "alias": "Member0",
+        "riot_ids": ["Player#LAS"],
+        "profile_icon_id": 987,
+        "summoner_level": 321,
+    }]
+
+    build_web_data({"matches": [latest_match], "players": registry}, tmp_path)
+
+    player = read_json(tmp_path / "players" / "Member0.json")
+    index = read_json(tmp_path / "players" / "index.json")
+    assert player["player"]["profile_icon_id"] == 987
+    assert player["player"]["summoner_level"] == 321
+    assert index["players"][0]["profile_icon_id"] == 987
+    assert index["players"][0]["summoner_level"] == 321
 
 def test_item_metadata_and_ordering_uses_games_then_winrate(tmp_path):
     first = match("ITEM_1", "VICTORIA")
