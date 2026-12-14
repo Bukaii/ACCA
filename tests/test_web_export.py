@@ -57,6 +57,8 @@ def test_exports_contract_and_types(tmp_path):
     assert overview["metrics"]["games"] == 1
     assert isinstance(overview["metrics"]["wilson_min_95_pct"], float)
     assert matches["count"] == 1 and len(matches["matches"][0]["participants"]) == 5
+    assert matches["matches"][0]["participants"][0]["profile_icon_id"] == 100
+    assert matches["matches"][0]["participants"][0]["summoner_level"] == 150
     assert len(boards["duos"]) == 10
     assert len(boards["teams_of_five"]) == 1
     assert player["performance"]["wins"] == 1
