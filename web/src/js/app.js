@@ -1,88 +1,20 @@
-const DATA_ROOT = "./data/web";
-const $ = (selector) => document.querySelector(selector);
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[char]));
-const number = (value) => new Intl.NumberFormat("es-UY", { maximumFractionDigits: 2 }).format(value ?? 0);
-const date = (value) => value ? new Date(value).toLocaleDateString("es-UY", { timeZone: "UTC" }) : "—";
-const empty = (message) => '<p class="empty-state">' + escapeHtml(message) + "</p>";
-async function load(path) {
-  const response = await fetch(DATA_ROOT + "/" + path, { cache: "no-cache" });
-  if (!response.ok) throw new Error("No se pudo cargar " + path);
-  return response.json();
-}
-function table(headers, rows) {
-  if (!rows.length) return empty("Todavía no hay partidas oficiales registradas.");
-  return "<table><thead><tr>" + headers.map((h) => "<th>" + escapeHtml(h) + "</th>").join("") +
-    "</tr></thead><tbody>" + rows.map((row) => "<tr>" + row.map((cell) => "<td>" + escapeHtml(cell) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
-}
-function status(message) { const node = $("#page-status"); if (node) node.textContent = message; }
-async function overviewPage() {
-  const data = await load("overview.json");
-  const hasSample = data.metrics.games > 0;
-  const values = [
-    ["Partidas oficiales", data.matches_count, "Roster ACCA completo"],
-    ["Jugadores", data.players_count, "Con actividad registrada"],
-    ["Winrate", hasSample ? number(data.metrics.winrate_pct) + "%" : "—", hasSample ? number(data.metrics.games) + " partidas" : "Sin muestra"],
-    ["Límite inferior Wilson 95%", hasSample ? number(data.metrics.wilson_min_95_pct) + "%" : "—", hasSample ? "Intervalo de confianza al 95%" : "Sin muestra"],
-  ];
-  $("#overview-kpis").innerHTML = values.map(([label, value, note]) =>
-    '<div class="kpi"><span class="kpi-label">' + escapeHtml(label) + '</span><strong class="kpi-value">' +
-    escapeHtml(value) + '</strong><p class="kpi-note">' + escapeHtml(note) + "</p></div>").join("");
-  $("#generated-at").textContent = data.generated_at ? "Actualizado " + date(data.generated_at) : "Snapshot no generado";
-  $("#recent-matches").innerHTML = table(["Partida", "Fecha", "Resultado", "Duración", "Jugadores"], (data.recent_matches || []).map((m) =>
-    [m.match_id, date(m.date_utc), m.result, Math.round((m.duration_seconds || 0) / 60) + " min", (m.participants || []).map((p) => p.alias).join(", ")]));
-  if (data.status === "EMPTY") status("Todavía no hay partidas oficiales registradas.");
-}
-async function playersPage() {
-  const data = await load("leaderboards.json");
-  const root = $("#players-list");
-  if (!data.players.length) { root.innerHTML = empty("Todavía no hay perfiles con partidas oficiales."); return; }
-  root.innerHTML = data.players.map((p) => '<a class="player-link" href="#' + encodeURIComponent(p.alias) +
-    '"><strong>' + escapeHtml(p.alias) + '</strong><span>' + p.games + " partidas · " + number(p.winrate_pct) + "% WR</span></a>").join("");
-  root.addEventListener("click", async (event) => {
-    const link = event.target.closest("a[href^='#']");
-    if (!link) return;
-    event.preventDefault();
-    const alias = decodeURIComponent(link.getAttribute("href").slice(1));
-    const detail = await load("players/" + encodeURIComponent(alias) + ".json");
-    const target = $("#player-detail");
-    target.hidden = false;
-    target.innerHTML = "<h2>" + escapeHtml(detail.player.alias) + "</h2><p>Winrate " + number(detail.performance.winrate_pct) +
-      "% · Wilson 95% " + number(detail.performance.wilson_min_95_pct) + "% · " +
-      detail.performance.games + " partidas</p>" +
-      table(["Fecha", "Campeón", "Rol", "KDA", "Resultado"], detail.matches.map((m) =>
-        [date(m.date_utc), m.champion, m.role, number(m.kda), m.result]));
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-}
-async function matchesPage() {
-  const data = await load("matches.json");
-  $("#matches-table").innerHTML = table(["Partida", "Fecha", "Resultado", "Duración", "Composición ACCA"], data.matches.map((m) =>
-    [m.match_id, date(m.date_utc), m.result, Math.round(m.duration_seconds / 60) + " min", m.composition_acca || "—"]));
-}
-async function leaderboardsPage() {
-  const data = await load("leaderboards.json");
-  const groups = [
-    ["Jugadores", data.players, "alias"],
-    ["Campeones", data.champions, "champion"],
-    ["Roles", data.roles, "role"],
-    ["Dúos", data.duos, "aliases"],
-    ["Equipos de cinco", data.teams_of_five, "aliases"],
-  ];
-  $("#leaderboards").innerHTML = groups.map(([title, rows, key]) =>
-    '<section class="leaderboard-block"><h2>' + escapeHtml(title) + '</h2><div class="table-wrap">' +
-    table(["Nombre", "Partidas", "Winrate", "Wilson 95%"], rows.map((r) => [
-      Array.isArray(r[key]) ? r[key].join(" + ") : r[key], r.games, number(r.winrate_pct) + "%",
-      number(r.wilson_min_95_pct) + "%"
-    ])) + "</div></section>").join("");
-}
-(async () => {
-  try {
-    const page = document.body.dataset.page;
-    if (page === "overview") await overviewPage();
-    else if (page === "players") await playersPage();
-    else if (page === "matches") await matchesPage();
-    else if (page === "leaderboards") await leaderboardsPage();
-  } catch (error) { status("No se pudieron cargar los datos del dashboard: " + error.message); }
-})();
+import {renderTimeline,renderRadar} from "./charts.js";
+const ROOT="./data/web", $=s=>document.querySelector(s), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=v=>new Intl.NumberFormat("es-UY",{maximumFractionDigits:2}).format(Number(v)||0),pct=v=>v==null?"—":n(v)+"%",d=v=>v?new Date(v).toLocaleDateString("es-UY",{timeZone:"UTC"}):"—";
+const empty=(title,detail="Todavía no hay partidas oficiales registradas.")=>'<div class="empty-state"><strong>'+esc(title)+'</strong>'+esc(detail)+'</div>';
+async function load(path){const r=await fetch(ROOT+"/"+path,{cache:"no-cache"});if(!r.ok)throw Error("No se pudo cargar "+path);return r.json();}
+function table(head,rows,message="Todavía no hay datos para mostrar."){if(!rows.length)return empty("Sin observaciones",message);return '<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table>';}
+function status(msg){const x=$("#page-status");if(x)x.textContent=msg;}
+function kpis(data){const m=data.metrics,ok=m.games>0;const values=[["Partidas oficiales",data.matches_count,"Roster completo"],["Jugadores activos",data.players_count,"Con partidas registradas"],["Winrate",ok?pct(m.winrate_pct):"—",ok?m.games+" partidas":"Sin muestra"],["Wilson 95%",ok?pct(m.wilson_min_95_pct):"—",ok?"Límite inferior de confianza":"Sin muestra"]];$("#overview-kpis").innerHTML=values.map(([a,b,c])=>'<div class="kpi"><span class="kpi-label">'+esc(a)+'</span><strong class="kpi-value">'+esc(b)+'</strong><p class="kpi-note">'+esc(c)+'</p></div>').join("");}
+function distribution(node,rows,key){if(!rows?.length){node.innerHTML=empty("Sin distribución disponible");return;}const max=Math.max(1,...rows.map(x=>x.games||0));node.innerHTML=rows.slice(0,6).map(x=>'<div class="role-bar"><span>'+esc(x[key])+'</span><div class="role-track"><i style="width:'+((x.games||0)/max*100)+'%"></i></div><b>'+esc(x.games||0)+'</b></div>').join("");}
+async function overview(){const [o,m,l]=await Promise.all([load("overview.json"),load("matches.json"),load("leaderboards.json")]);kpis(o);$("#generated-at").textContent=o.generated_at?"ACTUALIZADO · "+d(o.generated_at):"SNAPSHOT NO GENERADO";renderTimeline($("#overview-timeline"),(m.matches||[]).slice().reverse().map(x=>({match_id:x.match_id,date_utc:x.date_utc,result:x.result,kda:(x.participants||[]).reduce((s,p)=>s+(Number(p.kda)||0),0)/Math.max(1,(x.participants||[]).length)})));distribution($("#role-distribution"),l.roles,"role");distribution($("#champion-distribution"),l.champions,"champion");$("#recent-matches").innerHTML=table(["Partida","Fecha","Resultado","Duración","Composición ACCA"],(o.recent_matches||[]).map(x=>[x.match_id,d(x.date_utc),x.result,Math.round((x.duration_seconds||0)/60)+" min",x.composition_acca|| (x.participants||[]).map(p=>p.alias+" · "+p.champion).join(" / ")]));if(o.status==="EMPTY")status("Todavía no hay partidas oficiales registradas.");}
+let playerData=null,groupData=null;
+async function renderPlayer(alias){if(!alias)return;playerData=await load("players/"+encodeURIComponent(alias)+".json");const p=playerData,perf=p.performance;$("#player-empty").hidden=true;$("#player-content").hidden=false;$("#player-name").textContent=p.player.alias;$("#player-winrate").textContent=perf.games?pct(perf.winrate_pct):"—";$("#player-wilson").textContent=perf.games?pct(perf.wilson_min_95_pct):"—";$("#player-kda").textContent=perf.games?n(perf.averages?.kda):"—";$("#player-games").textContent=perf.games;renderRadar($("#player-radar"),p.radar||[],groupData.metrics.averages||{});const defs=[["KDA / Combate","kda"],["CS / min","cs_per_min"],["Oro / min","gold_per_min"],["Daño / min","damage_per_min"],["Visión / min","vision_per_min"],["Participación kills","kill_participation_pct"]];$("#player-comparison").innerHTML=table(["Métrica","Jugador","Media grupo"],defs.map(([label,key])=>[label,n(perf.averages?.[key]),n(groupData.metrics.averages?.[key])]));renderPlayerTab("champions");}
+function renderPlayerTab(tab){const p=playerData,root=$("#player-tab-content .panel-body");document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));if(tab==="champions")root.innerHTML=table(["Campeón","Partidas","WR","Wilson 95%"],(p.champions||[]).map(x=>[x.champion,x.games,pct(x.winrate_pct),pct(x.wilson_min_95_pct)]));else if(tab==="duos")root.innerHTML=table(["Compañero","Partidas","WR","Wilson 95%"],(p.duos||[]).map(x=>[x.alias,x.games,pct(x.winrate_pct),pct(x.wilson_min_95_pct)]));else if(tab==="teams")root.innerHTML=table(["Equipo","Partidas","WR","Wilson 95%"],(p.teams_of_five||[]).map(x=>[(x.aliases||[]).join(" + "),x.games,pct(x.winrate_pct),pct(x.wilson_min_95_pct)]));else if(tab==="items")root.innerHTML=table(["Objeto","Partidas","Compras"],(p.items||[]).map(x=>[x.item,x.games,x.purchases]));else root.innerHTML=table(["Fecha","Partida","Campeón","Rol","KDA","Resultado"],(p.matches||[]).map(x=>[d(x.date_utc),x.match_id,x.champion,x.role,n(x.kda),x.result]));}
+async function players(){const [l,o]=await Promise.all([load("leaderboards.json"),load("overview.json")]);groupData=o;const select=$("#player-select");if(!l.players?.length){$("#player-empty").innerHTML=empty("No hay perfiles disponibles","Se necesitan partidas oficiales con cinco integrantes ACCA.");return;}select.innerHTML='<option value="">Seleccionar jugador</option>'+l.players.map(x=>'<option value="'+esc(x.alias)+'">'+esc(x.alias)+'</option>').join("");select.addEventListener("change",()=>renderPlayer(select.value).catch(e=>status(e.message)));select.value=l.players[0].alias;await renderPlayer(select.value);document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>renderPlayerTab(b.dataset.tab)));}
+let allMatches=[];
+function matchMarkup(m){const parts=m.participants||[],win=m.result==="VICTORIA";return '<article class="match-card"><div class="match-top"><div><div class="match-title">'+esc(m.match_id)+' <span class="badge '+(win?"win":"loss")+'">'+esc(m.result)+'</span></div><div class="match-meta">'+d(m.date_utc)+' · '+Math.round((m.duration_seconds||0)/60)+' min · '+esc(m.patch||"Parche —")+' · '+esc(m.mode||"")+'</div></div><span class="section-kicker">'+esc(m.side||"")+'</span></div><div class="match-meta">ACCA: '+esc(m.composition_acca||parts.map(p=>p.champion).join(" · ")||"—")+' · Rival: '+esc(m.composition_rival||"—")+'</div><div class="match-details">'+parts.map(p=>'<div class="participant-chip"><strong>'+esc(p.alias)+' · '+esc(p.champion)+'</strong><span>'+esc(p.role)+' · '+esc(p.kills)+'/'+esc(p.deaths)+'/'+esc(p.assists)+' · '+n(p.kda)+' KDA</span></div>').join("")+'</div><details><summary class="match-meta">Objetivos y rendimiento detallado</summary><div class="match-meta">'+esc(JSON.stringify(m.objectives||{}))+'</div>'+table(["Jugador","KDA","Daño","Oro","CS","Visión"],parts.map(p=>[p.alias,n(p.kda),n(p.damage),n(p.gold),n(p.cs),n(p.vision)]))+'</details></article>';}
+function filterMatches(){const q=$("#match-search").value.toLowerCase(),res=$("#match-result").value,role=$("#match-role").value;const rows=allMatches.filter(m=>(!res||m.result===res)&&(!role||(m.participants||[]).some(p=>p.role===role))&&(!q||[m.match_id,...(m.participants||[]).flatMap(p=>[p.alias,p.champion,p.role])].join(" ").toLowerCase().includes(q)));$("#matches-list").innerHTML=rows.length?rows.map(matchMarkup).join(""):empty("No hay coincidencias","Modificá los filtros o la búsqueda.");$("#matches-count").textContent=rows.length+" / "+allMatches.length+" partidas";}
+async function matches(){const data=await load("matches.json");allMatches=data.matches||[];const roles=[...new Set(allMatches.flatMap(m=>(m.participants||[]).map(p=>p.role)).filter(Boolean))].sort();$("#match-role").innerHTML='<option value="">Todos los roles</option>'+roles.map(x=>'<option>'+esc(x)+'</option>').join("");["match-search","match-result","match-role"].forEach(id=>$("#"+id).addEventListener(id==="match-search"?"input":"change",filterMatches));filterMatches();}
+async function leaderboards(){const data=await load("leaderboards.json"),root=$("#leaderboards");const groups=[["Jugadores",data.players||[],"alias"],["Campeones",data.champions||[],"champion"],["Dúos",data.duos||[],"aliases"],["Equipos de cinco",data.teams_of_five||[],"aliases"]];const render=()=>{const sort=$("#ranking-sort").value;root.innerHTML=groups.map(([title,rows,key])=>{const ordered=rows.slice().sort((a,b)=>Number(b[sort]??(sort==="kda"?b.averages?.kda:0)??0)-Number(a[sort]??(sort==="kda"?a.averages?.kda:0)??0));return '<section class="panel"><div class="panel-head"><div><p class="eyebrow">RANKING</p><h2>'+title+'</h2></div><span class="section-kicker">'+ordered.length+' REGISTROS</span></div><div class="table-wrap">'+table(["#","Nombre","Partidas","Winrate","Wilson 95%","KDA"],ordered.map((x,i)=>[i+1,Array.isArray(x[key])?x[key].join(" + "):x[key],x.games??"—",pct(x.winrate_pct),pct(x.wilson_min_95_pct),x.averages?.kda==null?"—":n(x.averages.kda)]))+'</div></section>';}).join("")||empty("Sin rankings disponibles");};$("#ranking-sort").addEventListener("change",render);render();}
+(async()=>{try{const page=document.body.dataset.page;if(page==="overview")await overview();else if(page==="players")await players();else if(page==="matches")await matches();else if(page==="leaderboards")await leaderboards();}catch(e){status("No se pudieron cargar los datos: "+e.message);}})();

@@ -18,7 +18,8 @@ jobs:
         run: |
           node --check cloudflare/src/index.js
           node --check cloudflare/src/sheets.js
-          node --check web/src/js/app.js
+          node --input-type=module --check < web/src/js/app.js
+          node --input-type=module --check < web/src/js/charts.js
       - name: Validate Pages workflow and relative artifact layout
         run: |
           set -euo pipefail
@@ -27,14 +28,19 @@ jobs:
           cp -R web/. _site/
           cp -R data/web/. _site/data/web/
           python - <<'PY'
-          import json
+          import json, re
           from pathlib import Path
           site = Path("_site")
-          for name in ("overview.json", "matches.json", "leaderboards.json"):
-              json.loads((site / "data" / "web" / name).read_text(encoding="utf-8"))
+          for path in site.rglob("*.json"):
+              json.loads(path.read_text(encoding="utf-8"))
           for page in ("index.html", "players.html", "matches.html", "leaderboards.html"):
               assert (site / page).is_file(), page
               content = (site / page).read_text(encoding="utf-8")
-              assert 'href="/' not in content and 'src="/' not in content
-          assert (site / "src" / "js" / "app.js").is_file()
+              for target in re.findall(r'(?:href|src)="([^"]+)"', content):
+                  if target.startswith(("https://", "http://", "mailto:", "#")):
+                      continue
+                  local = (site / page).parent / target.split("#")[0].split("?")[0]
+                  assert local.exists(), f"{page}: broken relative reference {target}"
+          for required in ("src/css/tokens.css", "src/css/layout.css", "src/css/components.css", "src/js/app.js", "src/js/charts.js"):
+              assert (site / required).is_file(), required
           PY
