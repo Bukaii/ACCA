@@ -4196,108 +4196,6 @@ td {
   font-size: 12px;
 }
 
-.profile-utility-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px 9px;
-  min-width: 0;
-  min-height: 54px;
-  height: auto;
-  padding: 7px 14px;
-  background: transparent;
-}
-
-.profile-utility-icon {
-  position: relative;
-  z-index: 1;
-  display: none;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.profile-utility-icon[data-icon="ward"] { color: var(--accent); }
-.profile-utility-icon[data-icon="control"] { color: var(--violet); }
-.profile-utility-icon[data-icon="destroyed"] { color: var(--loss); }
-.profile-utility-icon[data-icon="score"] { color: var(--gold); }
-.profile-utility-icon[data-icon="turret"] { color: var(--win); }
-
-.profile-utility-row[data-icon="ward"] [data-icon="ward"],
-.profile-utility-row[data-icon="control"] [data-icon="control"],
-.profile-utility-row[data-icon="destroyed"] [data-icon="destroyed"],
-.profile-utility-row[data-icon="score"] [data-icon="score"],
-.profile-utility-row[data-icon="turret"] [data-icon="turret"] {
-  display: block;
-}
-
-.profile-utility-label {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  color: var(--text);
-  font-size: 12px;
-}
-
-.profile-utility-value {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  white-space: nowrap;
-}
-
-.profile-utility-value b {
-  color: var(--text);
-  font: 700 12px var(--font-mono);
-}
-
-.profile-utility-value small {
-  color: var(--subtle);
-  font-size: 10px;
-}
-
-.profile-utility-track {
-  grid-column: 1 / -1;
-  display: block;
-  width: 100%;
-  height: 5px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--surface-3);
-}
-
-.profile-utility-track i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-}
-
-.profile-utility-row[data-icon="control"] .profile-utility-track i {
-  background: color-mix(in srgb, var(--violet) 18%, transparent);
-}
-
-.profile-utility-row[data-icon="destroyed"] .profile-utility-track i {
-  background: color-mix(in srgb, var(--loss) 18%, transparent);
-}
-
-.profile-utility-row[data-icon="score"] .profile-utility-track i {
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
-}
-
-.profile-utility-row[data-icon="turret"] .profile-utility-track i {
-  background: color-mix(in srgb, var(--win) 18%, transparent);
-}
-
 .profile-utility-total {
   display: flex;
   align-items: center;
@@ -4548,3 +4446,30 @@ td {
 .game-tooltip-stat--PercentAttackSpeedMod { color: #F0D47A; }
 .game-tooltip-stat--PercentMovementSpeedMod { color: #8ED6A8; }
 .game-tooltip-stat--FlatHasteMod { color: #B7A0F5; }
+
+
+/* Keep the selected role attached to the player name and readable. */
+#player-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#player-name .profile-role-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  vertical-align: middle;
+  font-size: 11px;
+}
+
+#player-name .profile-role-tag .role-svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  object-fit: contain;
+  opacity: 1;
+}

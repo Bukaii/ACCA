@@ -140,6 +140,7 @@ const translations = {
   "profile.noTeammates": "No hay compañeros con 2 o más partidas juntos.",
   "profile.noRoles": "Sin roles observados.",
   "profile.utilityGames": "PARTIDAS",
+  "profile.utilityTotal": "TOTAL",
   "profile.observations": "OBSERVACIONES",
   "profile.wins": "W",
   "profile.losses": "L",
@@ -1481,13 +1482,13 @@ function setProfileHeader(alias, profile) {
   avatar.id = "player-avatar";
   $("#player-avatar").replaceWith(avatar);
   $("#player-riot-id").textContent = asArray(player.riot_ids).join(" · ") || "—";
-  const tags = $("#player-tags");
-  tags.replaceChildren();
-  const role = Assets.role(primaryRole(roles));
+  $("#player-tags").replaceChildren();
+  const roleName = primaryRole(roles);
+  const role = Assets.role(roleName);
   const roleTag = document.createElement("span");
   roleTag.className = "badge profile-role-tag";
-  roleTag.append(role, document.createTextNode(primaryRole(roles)));
-  tags.append(roleTag);
+  roleTag.append(role, document.createTextNode(roleName));
+  $("#player-name").append(" ", roleTag);
 }
 
 async function selectPlayer(alias, push = true) {
@@ -1607,14 +1608,23 @@ function appendUtility(root, matches) {
   const total = (key) => matches.reduce((sum, match) => sum + (Number(match[key]) || 0), 0);
   const values = definitions.map(([, key]) => total(key));
   const max = Math.max(1, ...values);
-  definitions.forEach(([label, key, icon], index) => {
+  definitions.forEach(([label], index) => {
     const value = values[index];
-    const fragment = cloneTemplate("tpl-profile-utility");
+    const fragment = cloneTemplate("tpl-profile-data-row");
     const row = fragment.firstElementChild;
-    row.dataset.icon = icon;
-    setText(row, "label", t(label));
-    setText(row, "value", number(value));
-    setText(row, "average", formatAverage(value / matches.length) + " / " + t("stats.partida"));
+    field(row, "src")?.remove();
+    setText(row, "name", t(label));
+    setText(
+      row,
+      "details",
+      formatAverage(value / matches.length) + " / " + t("stats.partida"),
+    );
+    const stats = $(".profile-row-stats", row);
+    const valueNode = document.createElement("span");
+    valueNode.textContent = number(value);
+    const totalLabel = document.createElement("small");
+    totalLabel.textContent = t("profile.utilityTotal");
+    stats.replaceChildren(valueNode, totalLabel);
     setWidth(field(row, "bar"), (value / max) * 100);
     root.append(fragment);
   });
