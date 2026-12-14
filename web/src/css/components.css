@@ -6951,3 +6951,257 @@ td {
 .profile-role-icon {
   background: transparent;
 }
+
+
+/* Single-surface cards and balanced collapsed match summaries. */
+.panel .summary-line,
+.panel .role-row,
+.panel .performance-row,
+.panel .profile-data-row,
+.panel .profile-utility-row,
+.panel .profile-compact-row,
+.panel .profile-role-row,
+.panel .list-item,
+.panel .stat-row,
+.panel .bar-fill,
+.panel .overview-leader {
+  background: transparent;
+  box-shadow: none;
+}
+
+.panel .profile-row-share,
+.panel .profile-role-row .profile-role-bar,
+.panel .performance-row-fill {
+  background: transparent;
+}
+
+.panel .summary-line,
+.panel .role-row,
+.panel .performance-row,
+.panel .profile-data-row,
+.panel .profile-utility-row,
+.panel .profile-compact-row,
+.panel .profile-role-row,
+.panel .list-item,
+.panel .stat-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.panel .summary-line:last-child,
+.panel .role-row:last-child,
+.panel .performance-row:last-child,
+.panel .profile-data-row:last-child,
+.panel .profile-utility-row:last-child,
+.panel .profile-compact-row:last-child,
+.panel .profile-role-row:last-child,
+.panel .list-item:last-child,
+.panel .stat-row:last-child {
+  border-bottom: 0;
+}
+
+.panel .summary-line:hover,
+.panel .role-row:hover,
+.panel .performance-row:hover,
+.panel .profile-data-row:hover,
+.panel .profile-utility-row:hover,
+.panel .profile-compact-row:hover,
+.panel .profile-role-row:hover,
+.panel .list-item:hover,
+.panel .stat-row:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.match-accordion {
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.match-accordion.loss {
+  border-left-color: rgba(255, 255, 255, 0.06);
+}
+
+.match-summary,
+.match-summary:hover,
+.match-score,
+.match-score-text,
+.match-champion {
+  background: transparent;
+}
+
+.match-detail,
+.match-team,
+.participant-detail {
+  background: transparent;
+}
+
+.match-team + .match-team {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.overview-registry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+}
+
+.overview-registry-kpi {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.overview-registry-kpi + .overview-registry-kpi {
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.overview-registry-kpi strong {
+  color: #F9FAFB;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-registry-kpi span {
+  color: #9CA3AF;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .match-summary {
+    display: grid;
+    grid-template-columns: max-content 46px max-content;
+    grid-template-areas:
+      "context champion score"
+      "combat champion score";
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 0;
+    padding: 12px 14px 12px 16px;
+    min-width: 0;
+  }
+
+  .match-context {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 7px;
+  }
+
+  .match-context-meta {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: max-content;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .match-context-meta .match-duration,
+  .match-context-meta small {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .match-result {
+    flex: 0 0 auto;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .match-combat {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    white-space: nowrap;
+  }
+
+  .match-combat > .match-kda-line,
+  .match-combat > .match-kda-ratio {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .match-champion {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    align-self: center;
+    justify-content: center;
+    background: transparent;
+  }
+
+  .match-champion .champion-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+  }
+
+  .match-champion .match-role-icon {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    padding: 2px;
+    border: 1px solid #111827;
+    border-radius: 50%;
+    background: #111827;
+  }
+
+  .match-score {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    display: flex;
+    width: auto;
+    min-width: 0;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    background: transparent;
+  }
+
+  .match-score-text {
+    flex: 0 0 auto;
+    align-items: flex-end;
+    white-space: nowrap;
+    background: transparent;
+  }
+
+  .match-score-ring {
+    display: block;
+    position: static;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .match-chevron {
+    display: none !important;
+  }
+}
