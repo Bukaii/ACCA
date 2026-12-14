@@ -1552,13 +1552,8 @@ function appendMatchSummary(match, profileMode = false) {
     const combat = summary.querySelector(".match-combat");
     const championGroup = summary.querySelector(".match-champion");
     const scoreGroup = summary.querySelector(".match-score");
-    summary.replaceChildren(
-      context,
-      championGroup,
-      combat,
-      build,
-      scoreGroup,
-    );
+    summary.classList.add("match-summary-grid");
+    summary.replaceChildren(context, championGroup, combat, build, scoreGroup);
   }
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
@@ -1713,6 +1708,7 @@ function renderMatchDetail(match) {
     setText(team, "kills", kills);
     setText(team, "gold", compactNumber(gold));
     const host = $(".team-participants", team);
+    host?.classList.add("scoreboard-table");
     const maxDamage = Math.max(
       1,
       ...rows.map((player) => Number(player.damage_to_champions) || Number(player.damage) || 0),
