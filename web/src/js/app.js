@@ -872,7 +872,10 @@ function profileIdentity(profile, patch) {
     latestParticipant?.level,
     latestParticipant?.accountLevel,
   );
+  const mostPlayed = asArray(profile.champions).slice().sort((a, b) => Number(b.games || 0) - Number(a.games || 0))[0];
   const championName =
+    mostPlayed?.champion_name ||
+    mostPlayed?.champion ||
     latestParticipant?.champion_name ||
     latestParticipant?.championName ||
     latestParticipant?.champion ||
@@ -2073,9 +2076,12 @@ function renderRanking() {
         if (champion) setImage(champion, Assets.champion(entry.champion, "16.1").src, entry.champion_name || entry.champion);
       }
       if (rankingTab === "players") {
-        setText(row, "role", roleLabel(primaryRole(asArray(profile?.roles))));
-        const roleIcon = Assets.role(primaryRole(asArray(profile?.roles)));
-        setImage(field(row, "roleIcon"), roleIcon.src, primaryRole(asArray(profile?.roles)));
+        const mainRole = primaryRole(asArray(profile?.roles)) !== "—"
+          ? primaryRole(asArray(profile?.roles))
+          : entry.role || entry.primary_role || "—";
+        setText(row, "role", roleLabel(mainRole));
+        const roleIcon = Assets.role(mainRole);
+        setImage(field(row, "roleIcon"), roleIcon.src, mainRole);
       }
       if (rankingTab === "duos" || rankingTab === "teams_of_five") {
         const aliases = asArray(entry.aliases);
