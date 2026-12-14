@@ -7912,7 +7912,7 @@ td {
     justify-self: end;
   }
 
-  .match-summary > .match-score-ring {
+  .match-summary > .match-score .match-score-ring {
     width: 34px;
     height: 34px;
     flex: 0 0 34px;
@@ -8023,5 +8023,12 @@ td {
   .participant-detail > .participant-score {
     justify-self: end;
     text-align: right;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .participant-detail > .participant-identity {
+    display: contents;
   }
 }
