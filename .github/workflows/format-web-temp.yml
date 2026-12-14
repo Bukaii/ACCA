@@ -28,6 +28,49 @@ jobs:
       - name: Format HTML, CSS and JavaScript
         run: npx --yes prettier@3.6.2 --write "web/*.html" "web/src/css/*.css" "web/src/js/*.js"
 
+      - name: Remove blank lines inside CSS rule blocks
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          container_rules = (
+              "@media",
+              "@supports",
+              "@container",
+              "@layer",
+              "@keyframes",
+              "@-webkit-keyframes",
+              "@document",
+              "@scope",
+          )
+
+          for path in Path("web/src/css").glob("*.css"):
+              lines = path.read_text(encoding="utf-8").splitlines()
+              output = []
+              stack = []
+
+              for line in lines:
+                  stripped = line.strip()
+
+                  if not stripped:
+                      if stack and not all(stack):
+                          continue
+                      if output and output[-1] != "":
+                          output.append("")
+                      continue
+
+                  output.append(line)
+
+                  if stripped == "}":
+                      if stack:
+                          stack.pop()
+                  elif stripped.endswith("{"):
+                      prelude = stripped[:-1].strip()
+                      stack.append(prelude.startswith(container_rules))
+
+              path.write_text("\\n".join(output).rstrip() + "\\n", encoding="utf-8")
+          PY
+
       - name: Commit formatted files
         run: |
           git config user.name "github-actions[bot]"
