@@ -335,9 +335,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         )},
         "kda": sum(player["kda"] for player in (match.get("acca_players") or match["participants"])) / max(1, len(match.get("acca_players") or match["participants"])),
         "damage_per_min": sum(player["damage"] for player in (match.get("acca_players") or match["participants"])) / max(match["duration_seconds"] / 60, 1 / 60),
-        "gold_per_min": sum(player["gold"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
-        "cs_per_min": sum(player["cs"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
-        "vision_per_min": sum(player["vision"] for player in match["participants"]) / max(match["duration_seconds"] / 60, 1 / 60),
+        "gold_per_min": sum(player["gold"] for player in (match.get("acca_players") or match["participants"])) / max(match["duration_seconds"] / 60, 1 / 60),
+        "cs_per_min": sum(player["cs"] for player in (match.get("acca_players") or match["participants"])) / max(match["duration_seconds"] / 60, 1 / 60),
+        "vision_per_min": sum(player["vision"] for player in (match.get("acca_players") or match["participants"])) / max(match["duration_seconds"] / 60, 1 / 60),
         "kill_participation_pct": sum(player.get("kill_participation_pct", 0) for player in (match.get("acca_players") or match["participants"])) / max(1, len(match.get("acca_players") or match["participants"])),
     } for match in matches]
     overview = {
