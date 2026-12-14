@@ -21,18 +21,10 @@ function contextFor(canvas) {
   return { context, width, height };
 }
 
-function drawText(
-  context,
-  text,
-  x,
-  y,
-  align = "center",
-  color = "#94A3B8",
-  fontSize = 10,
-) {
+function drawText(context, text, x, y, align = "center") {
   context.textAlign = align;
-  context.fillStyle = color;
-  context.font = "600 " + fontSize + "px 'JetBrains Mono', monospace";
+  context.fillStyle = "#94A3B8";
+  context.font = "10px 'JetBrains Mono', monospace";
   context.fillText(text, x, y);
 }
 
@@ -40,22 +32,34 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
   series = Array.isArray(series) ? series.filter(Boolean) : [];
   const surface = contextFor(canvas);
   if (!surface) return;
+
   const { context, width, height } = surface;
-  const left = 42;
-  const right = 16;
+  const left = 34;
+  const right = 18;
   const top = 24;
-  const bottom = 28;
+  const bottom = 30;
   const chartWidth = Math.max(1, width - left - right);
   const chartHeight = Math.max(1, height - top - bottom);
-  if (!series.length) return;
+  if (!series.length) {
+    canvas.removeAttribute("title");
+    return;
+  }
+
   const metricKeys = {
     kda: "kda",
     cs_per_min: "cs_per_min",
     damage_per_min: "damage_per_min",
   };
+  const metricLabels = {
+    kda: "KDA",
+    cs_per_min: "CS/m",
+    damage_per_min: "Daño/m",
+    score: "Score",
+  };
   const values = series.map((entry) => {
     if (metric !== "score") {
-      return Number(entry[metricKeys[metric]] ?? entry.averages?.[metricKeys[metric]] ?? 0) || 0;
+      const key = metricKeys[metric];
+      return Number(entry[key] ?? entry.averages?.[key] ?? 0) || 0;
     }
     if (entry.score != null || entry.participant_score != null) {
       return Number(entry.score ?? entry.participant_score) || 0;
@@ -70,17 +74,22 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
     const kp = Number(primary.kill_participation_pct) || 0;
     const damage = Number(primary.damage_per_min) || 0;
     const cs = Number(primary.cs_per_min) || 0;
-    return Math.max(0, Math.min(100, Math.round(
-      kda * 7 + kp * 0.25 + Math.min(damage / 100, 20) + Math.min(cs * 2, 18),
-    )));
+    return Math.max(
+      0,
+      Math.min(
+        100,
+        Math.round(kda * 7 + kp * 0.25 + Math.min(damage / 100, 20) + Math.min(cs * 2, 18)),
+      ),
+    );
   });
-  const maximum = Math.max(1, ...values) * 1.12;
-  const metricLabels = {
-    kda: "KDA",
-    cs_per_min: "CS/m",
-    damage_per_min: "Daño/m",
-    score: "Score",
-  };
+  const maximum = Math.max(1, ...values) * 1.25;
+  const points = values.map((value, index) => ({
+    x:
+      left +
+      (series.length === 1 ? chartWidth / 2 : (chartWidth * index) / (series.length - 1)),
+    y: top + chartHeight - (value / maximum) * chartHeight,
+  }));
+
   canvas.title = values
     .map((value, index) => {
       const matchDate = series[index].date_utc
@@ -89,14 +98,10 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
       return matchDate + " · " + metricLabels[metric] + ": " + numberFormat.format(value);
     })
     .join("\n");
-  const points = values.map((value, index) => ({
-    x: left + (series.length === 1 ? chartWidth / 2 : (chartWidth * index) / (series.length - 1)),
-    y: top + chartHeight - (value / maximum) * chartHeight,
-  }));
 
   for (let index = 0; index <= 4; index += 1) {
     const y = top + (chartHeight * index) / 4;
-    context.strokeStyle = "rgba(148, 163, 184, 0.14)";
+    context.strokeStyle = "rgba(148, 163, 184, 0.16)";
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(left, y);
@@ -105,11 +110,9 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
     drawText(
       context,
       numberFormat.format(maximum * (1 - index / 4)),
-      left - 8,
-      y - 5,
+      left - 7,
+      y + 3,
       "right",
-      "#9CA3AF",
-      10,
     );
   }
 
@@ -142,29 +145,28 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
 
   points.forEach((point, index) => {
     context.beginPath();
-    context.arc(point.x, point.y, series.length === 1 ? 4 : 3, 0, Math.PI * 2);
+    context.arc(point.x, point.y, 4, 0, Math.PI * 2);
     context.fillStyle = "#00D4FF";
     context.fill();
     context.strokeStyle = "#0B111B";
     context.lineWidth = 1.5;
     context.stroke();
+
     if (series.length === 1) {
-      drawText(
-        context,
-        numberFormat.format(values[index]),
-        point.x,
-        Math.max(top + 13, point.y - 13),
-        "center",
-        "#E5E7EB",
-        12,
-      );
-    }
-    if (index % Math.max(1, Math.ceil(series.length / 12)) === 0 || index === series.length - 1) {
+      context.font = "700 12px 'JetBrains Mono', monospace";
+      context.textAlign = "center";
+      context.textBaseline = "bottom";
+      context.fillStyle = "#E5E7EB";
+      context.fillText(numberFormat.format(values[index]), point.x, Math.max(top + 14, point.y - 10));
+      context.textBaseline = "alphabetic";
+    } else if (
+      index % Math.max(1, Math.ceil(series.length / 12)) === 0 ||
+      index === series.length - 1
+    ) {
       drawText(context, String(index + 1), point.x, height - 8);
     }
   });
 }
-
 export function renderRadar(canvas, playerRadar = [], groupAverages = {}, axisLabels = []) {
   playerRadar = Array.isArray(playerRadar) ? playerRadar.filter(Boolean) : [];
   groupAverages = groupAverages && typeof groupAverages === "object" ? groupAverages : {};
