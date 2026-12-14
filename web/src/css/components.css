@@ -4766,3 +4766,39 @@ tbody tr:last-child td {
     grid-template-columns: 1fr 54px 48px 1fr 20px;
   }
 }
+
+.match-summary {
+  grid-template-columns:
+    minmax(130px, 1.05fr) 62px 52px minmax(115px, 0.9fr) minmax(170px, 1.2fr)
+    52px 108px;
+}
+.match-versus-portrait > img[data-field="rival"] {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.champion-kda b.kda-elite,
+.item-kda b.kda-elite { color: #F59E0B; }
+.champion-kda b.kda-strong,
+.item-kda b.kda-strong { color: #38BDF8; }
+.champion-kda b.kda-low,
+.item-kda b.kda-low { color: #9CA3AF; }
+.items-table-header {
+  color: #6B7280;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.profile-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 1050px) {
+  .match-summary {
+    grid-template-columns: minmax(110px, 1fr) 55px 48px 100px minmax(140px, 1fr) 42px 108px;
+    gap: 7px;
+  }
+}
