@@ -1694,9 +1694,8 @@ function renderBuild(container, participant, match, patch) {
   }
 }
 
-function appendMatchSummary(match, profileMode = false) {
-  const templateId = profileMode ? "tpl-profile-match" : "tpl-match-row";
-  const fragment = cloneTemplate(templateId);
+function appendMatchSummary(match) {
+  const fragment = cloneTemplate("tpl-match-row");
   const row = fragment.firstElementChild;
   const participants = asArray(match.participants).filter(Boolean);
   const own = participants.filter((participant) => participant?.is_acca);
@@ -2013,7 +2012,7 @@ function renderProfileSummary(profile) {
       .slice(0, 10)
       .forEach((match) =>
         recentHistory.append(
-          appendMatchSummary({ ...match, preferred_alias: profile.player?.alias }, true),
+          appendMatchSummary({ ...match, preferred_alias: profile.player?.alias }),
         ),
       );
   return fragment;
@@ -2192,7 +2191,7 @@ function renderHistoryTab(profile) {
     );
     list.replaceChildren();
     if (!filtered.length) createEmpty(list, "common.noHistory");
-    else filtered.forEach((match) => list.append(appendMatchSummary(match, true)));
+    else filtered.forEach((match) => list.append(appendMatchSummary(match)));
   }
 
   search.addEventListener("input", render);
