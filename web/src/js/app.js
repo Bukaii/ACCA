@@ -854,16 +854,16 @@ async function loadDirectory() {
     : asArray(playerIndex.players);
   groupAverages = overviewData.metrics?.averages || {};
   await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
+  const fullMatches = new Map(
+    asArray(matchesData.matches)
+      .filter(Boolean)
+      .map((match) => [String(match.match_id), match]),
+  );
   directory = await Promise.all(
     asArray(registeredPlayers).map(async (entry) => {
       if (!entry?.alias) return null;
       try {
         const profile = (await load("players/" + encodeURIComponent(entry.alias) + ".json")) || {};
-        const fullMatches = new Map(
-          asArray(matchesData.matches)
-            .filter(Boolean)
-            .map((match) => [String(match.match_id), match]),
-        );
         profile.matches = asArray(profile.matches).map((playerMatch) => {
           const fullMatch = fullMatches.get(String(playerMatch.match_id));
           if (!fullMatch) return playerMatch;
