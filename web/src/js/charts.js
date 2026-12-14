@@ -61,7 +61,9 @@ export function renderTimeline(canvas, series = [], metric = "kda") {
   const values = series.map((entry) => {
     if (metric !== "score") {
       const key = metricKeys[metric];
-      return Number(entry[key] ?? entry.averages?.[key] ?? 0) || 0;
+      const raw = entry[key] ?? entry.averages?.[key] ?? entry.metrics?.[key];
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : 0;
     }
     if (entry.score != null || entry.participant_score != null) {
       return Number(entry.score ?? entry.participant_score) || 0;
