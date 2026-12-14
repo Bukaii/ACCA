@@ -3905,8 +3905,6 @@ td {
   object-fit: contain;
 }
 
-
-
 .match-build > .item-slot.empty {
   width: 22px;
   height: 22px;
@@ -4421,9 +4419,6 @@ td {
 .game-tooltip-description .is-rules {
   color: var(--muted);
 }
-
-
-
 
 .game-tooltip-stat--FlatPhysicalDamageMod { color: #F28C78; }
 .game-tooltip-stat--FlatMagicDamageMod { color: #A8A3FF; }
