@@ -1,35 +1,40 @@
-# ACCA Bot — interfaz y navegación
+# ACCA Bot — sistema visual y navegación
 
-## Objetivo
+## Dirección visual
 
-ACCA Bot es una interfaz de Discord para las mismas fuentes y reglas de datos que utiliza ACCA Web. No mantiene estadísticas paralelas ni introduce datos de demostración.
+ACCA Bot utiliza la misma identidad del dashboard: fondo grafito, texto claro, acento cian `#00D4FF` y estados semánticos de éxito, advertencia y error. Discord no permite CSS arbitrario dentro de embeds; por eso el diseño utiliza una composición nativa consistente, no intenta simular una página web.
 
-La identidad visual toma los tokens de web/src/css/tokens.css: fondo oscuro, superficies grafito, texto claro, acento cian #00D4FF y estados de victoria/derrota coherentes con la web.
+Cada pantalla debe tener:
+- Marca y contexto de sección en el encabezado.
+- Título jerárquico y descripción breve.
+- Campos agrupados por función, con columnas cuando la información lo permite.
+- Color de acento semántico según sección o resultado.
+- Pie de marca constante.
+- Navegación con botones en filas diferenciadas y estado activo.
+- Respuestas operativas efímeras, con título, estado, detalle y color correspondiente.
 
-## Etapa 1
+No se aceptan embeds que sean únicamente un título, un párrafo y botones sin estructura. No se inventan KPIs, rankings, actividad ni datos de demostración para llenar espacios.
 
-- /acca: panel principal público.
-- /ayuda: documentación pública con navegación interactiva.
-- Botones que actualizan el mensaje original mediante interacciones de componente.
-- Los paneles pertenecen al usuario que los abrió; otro usuario recibe una respuesta efímera y no puede cambiar el panel compartido.
-- /partida, /jugador y /lista conservan sus opciones, contratos y permisos actuales.
-- Los comandos visuales son de consulta y no requieren los roles operativos.
+## Pantallas
+
+- `/acca`: centro de control con accesos directos a Jugadores, Partidas y Estadísticas; segunda fila para guía y sistema.
+- `/ayuda`: navegación por secciones, con contenido específico y resaltado de la sección seleccionada.
+- `/lista`: directorio en campos estructurados, con alias y Riot IDs; estado vacío explícito y paginación visual.
+- `/jugador`: confirmación o rechazo con estado semántico y detalle de la operación.
+- `/partida`: estados de descarga, archivo, pendiente, procesamiento y error con presentación uniforme.
+- Las notificaciones asíncronas de la cola mantienen el mismo sistema visual.
 
 ## Arquitectura
 
-- cloudflare/src/discord-ui.mjs: definiciones de slash commands, embeds y botones reutilizables.
-- cloudflare/src/index.js: verificación de firmas, enrutamiento de interacciones, permisos y lógica operativa existente.
-- cloudflare/tests/discord-ui.test.mjs: pruebas de comandos, payloads, navegación y propiedad del panel.
+- `cloudflare/src/discord-ui.mjs`: tokens de color, composición de pantallas, navegación y constructores de respuestas.
+- `cloudflare/src/index.js`: verificación de firmas, permisos, operaciones y enrutamiento.
+- `cloudflare/tests/discord-ui.test.mjs`: pruebas de estructura visual, navegación, estados y directorio.
 
-## Convenciones
+## Reglas de datos y seguridad
 
-- Usar embeds nativos para paneles y navegación.
-- Reservar imágenes PNG para gráficos o composiciones que no puedan expresarse correctamente con embeds en etapas posteriores.
-- No inventar estadísticas, jugadores ni partidas para completar el dashboard.
-- Mantener allowed_mentions vacío en los mensajes generados.
-- Los comandos operativos mantienen el control de roles existente.
-- El registro de comandos continúa siendo por servidor (guild), como en la implementación actual.
-
-## Límites de esta etapa
-
-El panel principal y la ayuda no muestran KPIs ni rankings hasta conectar las pantallas de consulta con los datos públicos reales. La Etapa 1 establece la identidad visual y la navegación; las consultas de jugadores, partidas y estadísticas se implementan en etapas posteriores.
+- Supabase sigue siendo la única fuente canónica.
+- El bot no calcula estadísticas paralelas ni introduce valores ficticios.
+- `allowed_mentions` permanece vacío en los mensajes generados.
+- Los comandos operativos mantienen sus permisos existentes.
+- Los paneles personales no pueden ser controlados por otro usuario.
+- El registro de comandos continúa siendo por servidor (guild).
