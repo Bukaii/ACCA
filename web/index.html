@@ -1,99 +1,73 @@
 <!doctype html>
 <html lang="es">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#07090D">
-    <meta name="description" content="Dashboard analítico del grupo ACCA.">
-    <title>
-      ACCA — Resumen
-    </title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./src/css/main.css">
-    <script type="module" src="./src/js/app.js">
-    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07090D" />
+    <meta name="description" content="Dashboard analítico del grupo ACCA." />
+    <title>ACCA — Resumen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/css/main.css" />
+    <script type="module" src="./src/js/app.js"></script>
   </head>
   <body data-page="overview">
     <header class="site-header">
       <a class="brand" href="./index.html" aria-label="ACCA inicio">
-        <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="">
-        <span>
-          ACCA
-        </span>
+        <img class="brand-logo" src="./src/assets/logo-acca.svg" alt="" />
+        <span> ACCA </span>
       </a>
       <nav aria-label="Navegación principal">
-        <a class="active" href="./index.html" data-i18n="nav.overview">
-          Resumen
-        </a>
-        <a class="" href="./players.html" data-i18n="nav.players">
-          Jugadores
-        </a>
-        <a class="" href="./matches.html" data-i18n="nav.matches">
-          Partidas
-        </a>
-        <a class="" href="./leaderboards.html" data-i18n="nav.rankings">
-          Rankings
-        </a>
+        <a class="active" href="./index.html" data-i18n="nav.overview"> Resumen </a>
+        <a class="" href="./players.html" data-i18n="nav.players"> Jugadores </a>
+        <a class="" href="./matches.html" data-i18n="nav.matches"> Partidas </a>
+        <a class="" href="./leaderboards.html" data-i18n="nav.rankings"> Rankings </a>
       </nav>
       <label class="searchbox header-search">
-        <input id="dashboard-search" type="search" placeholder="Buscar jugador / partida..." aria-label="Buscar jugador o partida" data-i18n-placeholder="search.global">
+        <input
+          id="dashboard-search"
+          type="search"
+          placeholder="Buscar jugador / partida..."
+          aria-label="Buscar jugador o partida"
+          data-i18n-placeholder="search.global"
+        />
       </label>
     </header>
     <main class="page-shell">
       <section class="page-heading">
         <div>
-          <p class="eyebrow" data-i18n="overview.eyebrow">
-            ACCA / RESUMEN GENERAL
-          </p>
-          <h1 data-i18n="overview.title">
-            Rendimiento del grupo
-          </h1>
+          <p class="eyebrow" data-i18n="overview.eyebrow">ACCA / RESUMEN GENERAL</p>
+          <h1 data-i18n="overview.title">Rendimiento del grupo</h1>
           <p class="muted" data-i18n="overview.description">
             Estadísticas calculadas sobre partidas oficiales con roster completo.
           </p>
         </div>
-        <span id="generated-at" class="meta">
-          —
-        </span>
+        <span id="generated-at" class="meta"> — </span>
       </section>
       <section id="overview-kpis" class="kpi-grid" aria-label="Indicadores principales">
         <article class="kpi">
-          <span class="kpi-label" data-i18n="stats.games">
-            Partidas
-          </span>
-          <strong class="kpi-value" data-field="value">
-          </strong>
-          <p class="kpi-note" data-field="note">
-          </p>
+          <span class="kpi-label" data-i18n="stats.games"> Partidas </span>
+          <strong class="kpi-value" data-field="value"> </strong>
+          <p class="kpi-note" data-field="note"></p>
         </article>
         <article class="kpi">
-          <span class="kpi-label" data-i18n="stats.winrate">
-            Winrate
-          </span>
-          <strong class="kpi-value" data-field="value">
-          </strong>
-          <p class="kpi-note" data-field="note">
-          </p>
+          <span class="kpi-label" data-i18n="stats.winrate"> Winrate </span>
+          <strong class="kpi-value" data-field="value"> </strong>
+          <p class="kpi-note" data-field="note"></p>
         </article>
         <article class="kpi">
-          <span class="kpi-label" data-i18n="stats.wilson">
-            Wilson 95%
-          </span>
-          <strong class="kpi-value" data-field="value">
-          </strong>
-          <p class="kpi-note" data-field="note">
-          </p>
+          <span class="kpi-label" data-i18n="stats.wilson"> Wilson 95% </span>
+          <strong class="kpi-value" data-field="value"> </strong>
+          <p class="kpi-note" data-field="note"></p>
         </article>
         <article class="kpi">
-          <span class="kpi-label" data-i18n="stats.kda">
-            KDA
-          </span>
-          <strong class="kpi-value" data-field="value">
-          </strong>
-          <p class="kpi-note" data-field="note">
-          </p>
+          <span class="kpi-label" data-i18n="stats.kda"> KDA </span>
+          <strong class="kpi-value" data-field="value"> </strong>
+          <p class="kpi-note" data-field="note"></p>
         </article>
       </section>
       <div class="dashboard-grid overview-grid">
@@ -101,18 +75,23 @@
           <section class="content-section">
             <div class="section-heading">
               <div>
-                <p class="eyebrow" data-i18n="overview.performance">
-                  PERFORMANCE
-                </p>
-                <h2 data-i18n="overview.timeline">
-                  Rendimiento cronológico
-                </h2>
+                <p class="eyebrow" data-i18n="overview.performance">PERFORMANCE</p>
+                <h2 data-i18n="overview.timeline">Rendimiento cronológico</h2>
               </div>
             </div>
             <div class="panel panel-body">
-              <canvas id="overview-timeline" class="chart-area" aria-label="Rendimiento cronológico">
+              <canvas
+                id="overview-timeline"
+                class="chart-area"
+                aria-label="Rendimiento cronológico"
+              >
               </canvas>
-              <p id="overview-timeline-empty" class="empty-inline" hidden data-i18n="common.noMatches">
+              <p
+                id="overview-timeline-empty"
+                class="empty-inline"
+                hidden
+                data-i18n="common.noMatches"
+              >
                 No hay partidas para mostrar.
               </p>
             </div>
@@ -120,133 +99,95 @@
           <section class="content-section">
             <div class="section-heading">
               <div>
-                <p class="eyebrow" data-i18n="overview.history">
-                  MATCH HISTORY
-                </p>
-                <h2 data-i18n="overview.recent">
-                  Últimas partidas
-                </h2>
+                <p class="eyebrow" data-i18n="overview.history">MATCH HISTORY</p>
+                <h2 data-i18n="overview.recent">Últimas partidas</h2>
               </div>
               <a class="section-link" href="./matches.html" data-i18n="common.viewAll">
                 Ver todas
               </a>
             </div>
             <div class="panel">
-              <div id="recent-matches" class="match-list">
-              </div>
+              <div id="recent-matches" class="match-list"></div>
             </div>
           </section>
         </div>
         <aside class="side-column">
           <section class="panel">
             <div class="panel-head">
-              <h2 data-i18n="common.roles">
-                Roles
-              </h2>
+              <h2 data-i18n="common.roles">Roles</h2>
             </div>
-            <div id="role-distribution" class="panel-body compact">
-            </div>
+            <div id="role-distribution" class="panel-body compact"></div>
           </section>
           <section class="panel">
             <div class="panel-head">
-              <h2 data-i18n="common.frequentChampions">
-                Campeones frecuentes
-              </h2>
+              <h2 data-i18n="common.frequentChampions">Campeones frecuentes</h2>
             </div>
-            <div id="champion-distribution" class="panel-body compact">
-            </div>
+            <div id="champion-distribution" class="panel-body compact"></div>
           </section>
           <section class="panel">
             <div class="panel-head">
-              <h2 data-i18n="overview.leaders">
-                Líderes destacados
-              </h2>
+              <h2 data-i18n="overview.leaders">Líderes destacados</h2>
             </div>
-            <div id="overview-leaders" class="panel-body compact">
-            </div>
+            <div id="overview-leaders" class="panel-body compact"></div>
           </section>
           <section class="panel">
             <div class="panel-head">
-              <h2 data-i18n="overview.registry">
-                Registro ACCA
-              </h2>
+              <h2 data-i18n="overview.registry">Registro ACCA</h2>
             </div>
-            <div id="overview-context" class="panel-body compact">
-            </div>
+            <div id="overview-context" class="panel-body compact"></div>
           </section>
         </aside>
       </div>
-      <p id="page-status" class="page-status" role="status" aria-live="polite">
-      </p>
+      <p id="page-status" class="page-status" role="status" aria-live="polite"></p>
     </main>
     <footer class="page-footer">
-      <span data-i18n="footer.group">
-        ACCA · Estadísticas del grupo
-      </span>
-      <span id="footer-status" data-i18n="footer.official">
-        Dashboard · Datos oficiales
-      </span>
+      <span data-i18n="footer.group"> ACCA · Estadísticas del grupo </span>
+      <span id="footer-status" data-i18n="footer.official"> Dashboard · Datos oficiales </span>
     </footer>
     <template id="tpl-recent-match">
       <article class="match-row">
         <div class="match-row-head">
           <div class="match-row-title">
-            <span class="badge" data-field="result">
-            </span>
-            <strong data-field="matchId">
-            </strong>
+            <span class="badge" data-field="result"> </span>
+            <strong data-field="matchId"> </strong>
           </div>
-          <span class="meta" data-field="date">
-          </span>
+          <span class="meta" data-field="date"> </span>
         </div>
         <div class="match-row-meta">
-          <span data-field="players">
-          </span>
-          <span data-field="champion">
-          </span>
+          <span data-field="players"> </span>
+          <span data-field="champion"> </span>
         </div>
       </article>
     </template>
     <template id="tpl-overview-leader">
       <a class="overview-leader" data-field="href">
-        <span class="overview-leader-rank" data-field="rank">
-        </span>
+        <span class="overview-leader-rank" data-field="rank"> </span>
         <span>
-          <strong data-field="name">
-          </strong>
-          <small data-field="record">
-          </small>
+          <strong data-field="name"> </strong>
+          <small data-field="record"> </small>
         </span>
-        <b data-field="value">
-        </b>
+        <b data-field="value"> </b>
       </a>
     </template>
     <template id="tpl-distribution-row">
       <div class="role-row">
-        <span class="role-row-label" data-field="label">
-        </span>
+        <span class="role-row-label" data-field="label"> </span>
         <span class="bar-track">
-          <i data-field="bar">
-          </i>
+          <i data-field="bar"> </i>
         </span>
-        <b data-field="value">
-        </b>
+        <b data-field="value"> </b>
       </div>
     </template>
     <template id="tpl-test-mode">
       <aside class="test-mode-banner">
-        <strong data-i18n="common.testMode">
-          VISTA DE PRUEBA · NO OFICIAL
-        </strong>
+        <strong data-i18n="common.testMode"> VISTA DE PRUEBA · NO OFICIAL </strong>
         <span data-i18n="common.testDetails">
           Datos parciales aislados de las estadísticas oficiales.
         </span>
       </aside>
     </template>
     <template id="tpl-empty-inline">
-      <p class="empty-inline" data-i18n="common.empty">
-        Sin observaciones oficiales.
-      </p>
+      <p class="empty-inline" data-i18n="common.empty">Sin observaciones oficiales.</p>
     </template>
   </body>
 </html>

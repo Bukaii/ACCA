@@ -144,7 +144,8 @@ const translations = {
   "rankings.eyebrow": "ACCA / CLASIFICACIONES",
   "rankings.description": "Comparaciones basadas en resultados observados y tamaño de muestra.",
   "rankings.sampleSummary": "Resumen de muestra",
-  "rankings.wilsonHelp": "Límite inferior del intervalo de confianza bilateral de Wilson al 95 %. " +
+  "rankings.wilsonHelp":
+    "Límite inferior del intervalo de confianza bilateral de Wilson al 95 %. " +
     "Reduce el peso aparente de porcentajes obtenidos con pocas partidas. " +
     "Siempre debe leerse junto al tamaño de muestra.",
   "rankings.teamsOfFive": "Equipos de 5",
@@ -196,7 +197,7 @@ const translations = {
   "tabs.champions": "Campeones",
   "tabs.duos": "Dúos y 5v5",
   "tabs.history": "Historial",
-  "tabs.items": "Objetos"
+  "tabs.items": "Objetos",
 };
 
 function applyTranslations(root = document) {
@@ -246,7 +247,9 @@ function number(value) {
 }
 
 function compactNumber(value) {
-  return new Intl.NumberFormat("es-UY", { notation: "compact", maximumFractionDigits: 1 }).format(Number(value) || 0);
+  return new Intl.NumberFormat("es-UY", { notation: "compact", maximumFractionDigits: 1 }).format(
+    Number(value) || 0,
+  );
 }
 
 function percent(value) {
@@ -281,10 +284,17 @@ function status(key) {
 
 const Assets = (() => {
   const spellKeys = {
-    1: "SummonerBoost", 3: "SummonerExhaust", 4: "SummonerFlash",
-    6: "SummonerHaste", 7: "SummonerHeal", 11: "SummonerSmite",
-    12: "SummonerTeleport", 13: "SummonerMana", 14: "SummonerDot",
-    21: "SummonerBarrier", 32: "SummonerSnowball"
+    1: "SummonerBoost",
+    3: "SummonerExhaust",
+    4: "SummonerFlash",
+    6: "SummonerHaste",
+    7: "SummonerHeal",
+    11: "SummonerSmite",
+    12: "SummonerTeleport",
+    13: "SummonerMana",
+    14: "SummonerDot",
+    21: "SummonerBarrier",
+    32: "SummonerSnowball",
   };
   let runeCatalog = { styles: [], keystones: new Map() };
 
@@ -307,8 +317,16 @@ const Assets = (() => {
 
   function champion(name, patch, className = "champion-icon") {
     if (!name) return emptySlot(className);
-    return image("https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
-      "/img/champion/" + encodeURIComponent(name) + ".png", className, name, name);
+    return image(
+      "https://ddragon.leagueoflegends.com/cdn/" +
+        patchFor(patch) +
+        "/img/champion/" +
+        encodeURIComponent(name) +
+        ".png",
+      className,
+      name,
+      name,
+    );
   }
 
   function item(id, patch, catalog, className = "item-icon") {
@@ -322,55 +340,104 @@ const Assets = (() => {
     const meta = catalog?.[String(itemId)] || {};
     const label = meta.name || String(itemId);
     const title = label + " · " + number(meta.gold_total || 0) + " oro";
-    return image("https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
-      "/img/item/" + itemId + ".png", className, label, title);
+    return image(
+      "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/item/" + itemId + ".png",
+      className,
+      label,
+      title,
+    );
   }
 
   function spell(id, patch) {
     const keys = spellKeys[Number(id)];
-    return keys ? image("https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
-      "/img/spell/" + keys + ".png", "spell-icon", keys, keys) : emptySlot("spell-icon");
+    return keys
+      ? image(
+          "https://ddragon.leagueoflegends.com/cdn/" +
+            patchFor(patch) +
+            "/img/spell/" +
+            keys +
+            ".png",
+          "spell-icon",
+          keys,
+          keys,
+        )
+      : emptySlot("spell-icon");
   }
 
   function rune(id) {
     const found = runeCatalog.keystones.get(Number(id));
-    return found?.icon ? image("https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
-      "rune-icon", found.name, found.name) : emptySlot("rune-icon");
+    return found?.icon
+      ? image(
+          "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
+          "rune-icon",
+          found.name,
+          found.name,
+        )
+      : emptySlot("rune-icon");
   }
 
   function style(id) {
     const found = runeCatalog.styles.find((entry) => Number(entry.id) === Number(id));
-    return found?.icon ? image("https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
-      "rune-icon", found.name, found.name) : emptySlot("rune-icon");
+    return found?.icon
+      ? image(
+          "https://ddragon.leagueoflegends.com/cdn/img/" + found.icon,
+          "rune-icon",
+          found.name,
+          found.name,
+        )
+      : emptySlot("rune-icon");
   }
 
   function role(roleName) {
     const key = {
-      TOP: "top", JUNGLE: "jungle", MIDDLE: "middle",
-      BOTTOM: "bottom", UTILITY: "utility"
+      TOP: "top",
+      JUNGLE: "jungle",
+      MIDDLE: "middle",
+      BOTTOM: "bottom",
+      UTILITY: "utility",
     }[roleName];
     if (!key) return emptySlot("role-svg");
-    return image("https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-" +
-      key + ".png", "role-svg", roleName, roleName);
+    return image(
+      "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-" +
+        key +
+        ".png",
+      "role-svg",
+      roleName,
+      roleName,
+    );
   }
 
   function objective(type, teamId) {
     const files = {
-      baron: "baron", dragon: "dragon", herald: "herald",
-      voidgrubs: "right_icons_grub", tower: "tower", inhibitor: "inhibitor"
+      baron: "baron",
+      dragon: "dragon",
+      herald: "herald",
+      voidgrubs: "right_icons_grub",
+      tower: "tower",
+      inhibitor: "inhibitor",
     };
     const side = ["baron", "dragon", "herald", "tower", "inhibitor"].includes(type)
-      ? "-" + teamId : "";
-    return image("https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/" +
-      files[type] + side + ".png", "objective-svg objective-" + type, "");
+      ? "-" + teamId
+      : "";
+    return image(
+      "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/" +
+        files[type] +
+        side +
+        ".png",
+      "objective-svg objective-" + type,
+      "",
+    );
   }
 
   function setRunes(data) {
     const styles = data || [];
     runeCatalog = {
       styles,
-      keystones: new Map(styles.flatMap((entry) =>
-        (entry.slots?.[0]?.runes || []).map((runeData) => [Number(runeData.id), runeData])))
+      keystones: new Map(
+        styles.flatMap((entry) =>
+          (entry.slots?.[0]?.runes || []).map((runeData) => [Number(runeData.id), runeData]),
+        ),
+      ),
     };
   }
 
@@ -402,8 +469,12 @@ async function loadRunes(patch) {
   for (const locale of ["es_MX", "en_US"]) {
     try {
       const data = await cachedJson(
-        "https://ddragon.leagueoflegends.com/cdn/" + version + "/data/" + locale + "/runesReforged.json",
-        "acca-runes-" + version + "-" + locale
+        "https://ddragon.leagueoflegends.com/cdn/" +
+          version +
+          "/data/" +
+          locale +
+          "/runesReforged.json",
+        "acca-runes-" + version + "-" + locale,
       );
       Assets.setRunes(data);
       return;
@@ -418,7 +489,7 @@ async function loadItems(patch) {
     try {
       const data = await cachedJson(
         "https://ddragon.leagueoflegends.com/cdn/" + version + "/data/" + locale + "/item.json",
-        "acca-items-" + version + "-" + locale
+        "acca-items-" + version + "-" + locale,
       );
       return data.data || {};
     } catch {}
@@ -462,7 +533,7 @@ function fillDistribution(root, rows, key) {
     const element = fragment.firstElementChild;
     setText(element, "label", row[key]);
     setText(element, "value", row.games);
-    setWidth(field(element, "bar"), Number(row.games) / max * 100);
+    setWidth(field(element, "bar"), (Number(row.games) / max) * 100);
     root.append(fragment);
   });
 }
@@ -486,7 +557,10 @@ async function overview() {
     [number(metrics.games), t("common.matches")],
     [percent(metrics.winrate_pct), recordText(metrics.wins, metrics.losses)],
     [percent(metrics.wilson_min_95_pct), t("stats.winrate")],
-    [number(averages.kda), number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)]
+    [
+      number(averages.kda),
+      number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists),
+    ],
   ]);
   const recentMatches = data.recent_matches || [];
   $("#overview-timeline-empty").hidden = recentMatches.length > 0;
@@ -495,8 +569,10 @@ async function overview() {
   fillDistribution($("#champion-distribution"), leaderboards.champions || [], "champion");
   const leaders = $("#overview-leaders");
   leaders.replaceChildren();
-  const featured = (leaderboards.players || []).slice().sort((a, b) =>
-    Number(b.wilson_min_95_pct || 0) - Number(a.wilson_min_95_pct || 0)).slice(0, 5);
+  const featured = (leaderboards.players || [])
+    .slice()
+    .sort((a, b) => Number(b.wilson_min_95_pct || 0) - Number(a.wilson_min_95_pct || 0))
+    .slice(0, 5);
   featured.forEach((player, index) => {
     const fragment = cloneTemplate("tpl-overview-leader");
     const row = fragment.firstElementChild;
@@ -514,7 +590,7 @@ async function overview() {
   const rows = [
     [t("common.visibleEntities"), number(data.players_count)],
     [t("common.games"), number(data.matches_count)],
-    [t("common.records"), number(data.registered_players_count)]
+    [t("common.records"), number(data.registered_players_count)],
   ];
   rows.forEach(([label, value]) => {
     const row = document.createElement("div");
@@ -538,7 +614,14 @@ async function overview() {
       field(row, "result").replaceWith(createBadge(match.result));
       setText(row, "matchId", match.match_id);
       setText(row, "date", date(match.date_utc) + " · " + duration(match.duration_seconds));
-      setText(row, "players", (match.acca_players || []).map((player) => player.alias).filter(Boolean).join(" · "));
+      setText(
+        row,
+        "players",
+        (match.acca_players || [])
+          .map((player) => player.alias)
+          .filter(Boolean)
+          .join(" · "),
+      );
       setText(row, "champion", match.champion_name || match.champion || "");
       recent.append(fragment);
     });
@@ -554,10 +637,13 @@ function profileAvatar(profile, patch) {
   const avatar = document.createElement("span");
   avatar.className = "identity-mark";
   const image = Assets.image(
-    "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/profileicon/" +
-    (Number(profile.player?.profile_icon_id) || 29) + ".png",
+    "https://ddragon.leagueoflegends.com/cdn/" +
+      patchFor(patch) +
+      "/img/profileicon/" +
+      (Number(profile.player?.profile_icon_id) || 29) +
+      ".png",
     "profile-icon",
-    ""
+    "",
   );
   const level = document.createElement("i");
   level.textContent = number(profile.player?.summoner_level || 0);
@@ -573,9 +659,15 @@ function fillDirectoryCard(entry) {
   const fragment = cloneTemplate("tpl-directory-player");
   const card = fragment.firstElementChild;
   card.href = playerHref(entry.alias);
-  setImage(field(card, "avatar"),
-    "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/profileicon/" +
-    (Number(profile.player.profile_icon_id) || 29) + ".png", entry.alias);
+  setImage(
+    field(card, "avatar"),
+    "https://ddragon.leagueoflegends.com/cdn/" +
+      patchFor(patch) +
+      "/img/profileicon/" +
+      (Number(profile.player.profile_icon_id) || 29) +
+      ".png",
+    entry.alias,
+  );
   setText(card, "alias", entry.alias);
   setText(card, "riotIds", (profile.player.riot_ids || []).join(" · ") || "—");
   setText(card, "role", roleName);
@@ -588,14 +680,19 @@ function fillDirectoryCard(entry) {
 }
 
 function filterDirectory() {
-  const query = ($("#directory-search")?.value || $("#dashboard-search")?.value || "").trim().toLocaleLowerCase("es");
+  const query = ($("#directory-search")?.value || $("#dashboard-search")?.value || "")
+    .trim()
+    .toLocaleLowerCase("es");
   const role = $("#directory-role")?.value || "";
   const rows = directory.filter((entry) => {
     const player = entry.profile.player;
     const haystack = [entry.alias, ...(player.riot_ids || [])].join(" ").toLocaleLowerCase("es");
-    return (!query || haystack.includes(query)) && (!role || primaryRole(entry.profile.roles) === role);
+    return (
+      (!query || haystack.includes(query)) && (!role || primaryRole(entry.profile.roles) === role)
+    );
   });
-  $("#directory-count").textContent = rows.length + " / " + directory.length + " " + t("nav.players").toLocaleLowerCase("es");
+  $("#directory-count").textContent =
+    rows.length + " / " + directory.length + " " + t("nav.players").toLocaleLowerCase("es");
   const root = $("#directory-list");
   root.replaceChildren();
   if (!rows.length) {
@@ -608,17 +705,22 @@ function filterDirectory() {
 async function loadDirectory() {
   const [leaderboards, overviewData] = await Promise.all([
     load("leaderboards.json"),
-    load("overview.json")
+    load("overview.json"),
   ]);
   groupAverages = overviewData.metrics?.averages || {};
   await loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1");
-  directory = await Promise.all((leaderboards.registered_players || []).map(async (entry) => {
-    try {
-      return { alias: entry.alias, profile: await load("players/" + encodeURIComponent(entry.alias) + ".json") };
-    } catch {
-      return null;
-    }
-  }));
+  directory = await Promise.all(
+    (leaderboards.registered_players || []).map(async (entry) => {
+      try {
+        return {
+          alias: entry.alias,
+          profile: await load("players/" + encodeURIComponent(entry.alias) + ".json"),
+        };
+      } catch {
+        return null;
+      }
+    }),
+  );
   directory = directory.filter(Boolean).sort((a, b) => a.alias.localeCompare(b.alias, "es"));
   $("#directory-search").addEventListener("input", filterDirectory);
   $("#directory-role").addEventListener("change", filterDirectory);
@@ -628,7 +730,8 @@ async function loadDirectory() {
   });
   filterDirectory();
   const params = new URLSearchParams(location.search);
-  const initial = params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
+  const initial =
+    params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
   if (initial) selectPlayer(initial, false);
 }
 
@@ -665,7 +768,7 @@ function setProfileHeader(alias, profile) {
     games: performance.games,
     gamesNote: t("common.official"),
     record: recordText(performance.wins, performance.losses),
-    recordNote: t("common.results")
+    recordNote: t("common.results"),
   };
   Object.entries(heroValues).forEach(([key, value]) => setText(heroStats, key, value));
 }
@@ -696,7 +799,8 @@ function streakFor(matches) {
   if (!matches.length) return "—";
   const latest = matches[matches.length - 1].result;
   let count = 0;
-  for (let index = matches.length - 1; index >= 0 && matches[index].result === latest; index -= 1) count += 1;
+  for (let index = matches.length - 1; index >= 0 && matches[index].result === latest; index -= 1)
+    count += 1;
   return (latest === "VICTORIA" ? t("common.winShort") : t("common.lossShort")) + count;
 }
 
@@ -709,10 +813,27 @@ function appendProfileChampions(root, champions, patch) {
   champions.slice(0, 5).forEach((champion) => {
     const fragment = cloneTemplate("tpl-profile-champion");
     const row = fragment.firstElementChild;
-    setImage(field(row, "src"), "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
-      "/img/champion/" + encodeURIComponent(champion.champion) + ".png", champion.champion);
+    setImage(
+      field(row, "src"),
+      "https://ddragon.leagueoflegends.com/cdn/" +
+        patchFor(patch) +
+        "/img/champion/" +
+        encodeURIComponent(champion.champion) +
+        ".png",
+      champion.champion,
+    );
     setText(row, "name", champion.champion_name || champion.champion);
-    setText(row, "details", number(champion.kda) + " " + t("common.kdaSuffix") + " · " + number(champion.cs_per_min) + " " + t("common.csPerMin"));
+    setText(
+      row,
+      "details",
+      number(champion.kda) +
+        " " +
+        t("common.kdaSuffix") +
+        " · " +
+        number(champion.cs_per_min) +
+        " " +
+        t("common.csPerMin"),
+    );
     field(row, "winrate").textContent = percent(champion.winrate_pct);
     setText(row, "winsLosses", recordText(champion.wins, champion.losses));
     field(row, "record").classList.add(champion.winrate_pct >= 50 ? "positive" : "negative");
@@ -730,7 +851,7 @@ function appendProfileRoles(root, roles) {
   roles.forEach((role) => {
     const fragment = cloneTemplate("tpl-profile-role");
     const row = fragment.firstElementChild;
-    setWidth(field(row, "bar"), Number(role.games) / maxGames * 100);
+    setWidth(field(row, "bar"), (Number(role.games) / maxGames) * 100);
     const icon = field(row, "src");
     const iconNode = Assets.role(role.role);
     if (iconNode.tagName === "IMG") {
@@ -754,8 +875,15 @@ function appendProfileTeammates(root, teammates, patch) {
   teammates.slice(0, 7).forEach((teammate) => {
     const fragment = cloneTemplate("tpl-profile-teammate");
     const row = fragment.firstElementChild;
-    setImage(field(row, "src"), "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) +
-      "/img/profileicon/" + (Number(teammate.profile_icon_id) || 29) + ".png", "");
+    setImage(
+      field(row, "src"),
+      "https://ddragon.leagueoflegends.com/cdn/" +
+        patchFor(patch) +
+        "/img/profileicon/" +
+        (Number(teammate.profile_icon_id) || 29) +
+        ".png",
+      "",
+    );
     setText(row, "name", teammate.alias || teammate.riot_id || t("common.account"));
     setText(row, "games", teammate.games + " " + t("common.games"));
     field(row, "winrate").textContent = percent(teammate.winrate_pct);
@@ -776,7 +904,7 @@ function appendUtility(root, matches) {
     ["stats.controlWards", "control_wards"],
     ["stats.wardsDestroyed", "wards_killed"],
     ["stats.visionScore", "vision_score"],
-    ["stats.turrets", "turret_takedowns"]
+    ["stats.turrets", "turret_takedowns"],
   ];
   const total = (key) => matches.reduce((sum, match) => sum + (Number(match[key]) || 0), 0);
   const values = definitions.map(([, key]) => total(key));
@@ -787,8 +915,12 @@ function appendUtility(root, matches) {
     const row = fragment.firstElementChild;
     setText(row, "label", t(label));
     setText(row, "value", number(value));
-    setText(row, "average", number(matches.length ? value / matches.length : 0) + " " + t("stats.partida"));
-    setWidth(field(row, "bar"), value / max * 100);
+    setText(
+      row,
+      "average",
+      number(matches.length ? value / matches.length : 0) + " " + t("stats.partida"),
+    );
+    setWidth(field(row, "bar"), (value / max) * 100);
     root.append(fragment);
   });
 }
@@ -809,7 +941,7 @@ function appendComparison(root, profile) {
     gold: averages.gold_per_min,
     damage: averages.damage_per_min,
     vision: averages.vision_per_min,
-    kp: averages.kill_participation_pct
+    kp: averages.kill_participation_pct,
   };
   const groupKeys = {
     kda: "kda",
@@ -817,7 +949,7 @@ function appendComparison(root, profile) {
     gold: "gold_per_min",
     damage: "damage_per_min",
     vision: "vision_per_min",
-    kp: "kill_participation_pct"
+    kp: "kill_participation_pct",
   };
   Object.entries(values).forEach(([key, value]) => {
     const node = field(root, key);
@@ -833,21 +965,45 @@ function appendMatchSummary(root, match, profileMode = false) {
   const row = fragment.firstElementChild;
   const participants = match.participants || [];
   const own = participants.filter((participant) => participant.is_acca);
-  const primary = participants.find((participant) => participant.alias === match.preferred_alias) ||
-    own[0] || match.acca_players?.[0] || participants[0] || {};
-  const rival = participants.find((participant) =>
-    Number(participant.team_id) !== Number(primary.team_id) && participant.role === primary.role);
+  const primary =
+    participants.find((participant) => participant.alias === match.preferred_alias) ||
+    own[0] ||
+    match.acca_players?.[0] ||
+    participants[0] ||
+    {};
+  const rival = participants.find(
+    (participant) =>
+      Number(participant.team_id) !== Number(primary.team_id) && participant.role === primary.role,
+  );
   const patch = match.patch || "16.1";
   const result = field(row, "result");
   if (result) result.replaceWith(createBadge(match.result));
   setText(row, "duration", duration(match.duration_seconds));
   setText(row, "date", date(match.date_utc));
   setText(row, "matchId", match.match_id);
-  setText(row, "combat", number(primary.kills) + " / " + number(primary.deaths) + " / " + number(primary.assists));
-  setText(row, "kda", number(primary.kda) + " " + t("common.kdaSuffix") + " · " + number(primary.cs) + " " + t("common.cs"));
+  setText(
+    row,
+    "combat",
+    number(primary.kills) + " / " + number(primary.deaths) + " / " + number(primary.assists),
+  );
+  setText(
+    row,
+    "kda",
+    number(primary.kda) +
+      " " +
+      t("common.kdaSuffix") +
+      " · " +
+      number(primary.cs) +
+      " " +
+      t("common.cs"),
+  );
   setText(row, "kp", number(primary.kill_participation_pct) + "% " + t("stats.kp"));
   const champion = field(row, "champion");
-  setImage(champion, Assets.champion(primary.champion_name || primary.champion, patch).src, primary.champion_name || primary.champion);
+  setImage(
+    champion,
+    Assets.champion(primary.champion_name || primary.champion, patch).src,
+    primary.champion_name || primary.champion,
+  );
   setText(row, "level", primary.champion_level || "—");
   const role = field(row, "role");
   const roleAsset = Assets.role(primary.role);
@@ -858,17 +1014,23 @@ function appendMatchSummary(root, match, profileMode = false) {
       Assets.spell(primary.summoner_spells?.[0], patch),
       Assets.rune(primary.runes?.keystone),
       Assets.spell(primary.summoner_spells?.[1], patch),
-      Assets.style(primary.runes?.secondary_style)
+      Assets.style(primary.runes?.secondary_style),
     );
   }
   const build = field(row, "build");
   if (build) {
     build.replaceChildren();
-    (primary.final_items || []).slice(0, 7).forEach((id) =>
-      build.append(Assets.item(id, patch, match.item_catalog || {})));
+    (primary.final_items || [])
+      .slice(0, 7)
+      .forEach((id) => build.append(Assets.item(id, patch, match.item_catalog || {})));
   }
   const versus = field(row, "rival");
-  if (versus) setImage(versus, rival ? Assets.champion(rival.champion_name || rival.champion, patch).src : "", rival?.champion_name || "");
+  if (versus)
+    setImage(
+      versus,
+      rival ? Assets.champion(rival.champion_name || rival.champion, patch).src : "",
+      rival?.champion_name || "",
+    );
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
@@ -879,7 +1041,13 @@ function participantScore(participant) {
   const kp = Number(participant.kill_participation_pct) || 0;
   const damage = Number(participant.damage_per_min) || 0;
   const cs = Number(participant.cs_per_min) || 0;
-  return Math.max(0, Math.min(100, Math.round(kda * 7 + kp * 0.25 + Math.min(damage / 100, 20) + Math.min(cs * 2, 18))));
+  return Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(kda * 7 + kp * 0.25 + Math.min(damage / 100, 20) + Math.min(cs * 2, 18)),
+    ),
+  );
 }
 
 function renderParticipant(participant, match, maxDamage, rank) {
@@ -893,9 +1061,15 @@ function renderParticipant(participant, match, maxDamage, rank) {
   const champion = Assets.champion(participant.champion_name || participant.champion, patch);
   setImage(field(row, "champion"), champion.src, participant.champion_name || "");
   setText(row, "level", participant.champion_level || "—");
-  setImage(field(row, "profileIcon"),
-    "https://ddragon.leagueoflegends.com/cdn/" + patchFor(patch) + "/img/profileicon/" +
-    (Number(participant.profile_icon_id) || 29) + ".png", "");
+  setImage(
+    field(row, "profileIcon"),
+    "https://ddragon.leagueoflegends.com/cdn/" +
+      patchFor(patch) +
+      "/img/profileicon/" +
+      (Number(participant.profile_icon_id) || 29) +
+      ".png",
+    "",
+  );
   setText(row, "summonerLevel", participant.summoner_level || 0);
   const name = field(row, "name");
   if (participant.alias) {
@@ -917,7 +1091,8 @@ function renderParticipant(participant, match, maxDamage, rank) {
   setImage(field(row, "secondaryStyle"), Assets.style(runes.secondary_style).src);
   const items = participant.final_items || [];
   for (let index = 0; index < 7; index += 1) {
-    const node = field(row, "item" + index) || row.querySelector('[data-item-slot="' + index + '"]');
+    const node =
+      field(row, "item" + index) || row.querySelector('[data-item-slot="' + index + '"]');
     const asset = Assets.item(items[index], patch, match.item_catalog || {});
     if (asset.tagName === "IMG") setImage(node, asset.src, asset.alt);
     else {
@@ -925,14 +1100,22 @@ function renderParticipant(participant, match, maxDamage, rank) {
       node.classList.add("item-empty");
     }
   }
-  setText(row, "combat", number(participant.kills) + " / " + number(participant.deaths) + " / " + number(participant.assists));
+  setText(
+    row,
+    "combat",
+    number(participant.kills) +
+      " / " +
+      number(participant.deaths) +
+      " / " +
+      number(participant.assists),
+  );
   setText(row, "kda", number(participant.kda) + " " + t("common.kdaSuffix"));
   setText(row, "kp", number(participant.kill_participation_pct) + "%");
   const utility = participant.role === "UTILITY";
   setText(row, "farm", number(utility ? participant.vision_per_min : participant.cs_per_min));
   setText(row, "farmLabel", utility ? t("stats.vision") : t("common.csPerMin"));
   const damage = Number(participant.damage_to_champions) || Number(participant.damage) || 0;
-  setWidth(field(row, "damageBar"), damage / Math.max(1, maxDamage) * 100);
+  setWidth(field(row, "damageBar"), (damage / Math.max(1, maxDamage)) * 100);
   setText(row, "damage", compactNumber(damage) + " (" + number(participant.damage_per_min) + "/m)");
   setText(row, "score", participantScore(participant));
   return fragment;
@@ -945,16 +1128,31 @@ function renderMatchDetail(match) {
   const winner = participants.find((participant) => participant.win === true)?.team_id;
   const firstWinner = ranked.find((participant) => participant.team_id === winner);
   const firstLoser = ranked.find((participant) => participant.team_id !== winner);
-  const ordinal = (index) => index === 1 ? "2" + t("common.ordinal") : index === 2 ? "3" + t("common.ordinal") : (index + 1) + t("common.ordinal");
-  const rankMap = new Map(ranked.map((participant, index) => [
-    participant,
-    participant === firstWinner ? t("common.mvp") : participant === firstLoser ? t("common.ace") : ordinal(index)
-  ]));
+  const ordinal = (index) =>
+    index === 1
+      ? "2" + t("common.ordinal")
+      : index === 2
+        ? "3" + t("common.ordinal")
+        : index + 1 + t("common.ordinal");
+  const rankMap = new Map(
+    ranked.map((participant, index) => [
+      participant,
+      participant === firstWinner
+        ? t("common.mvp")
+        : participant === firstLoser
+          ? t("common.ace")
+          : ordinal(index),
+    ]),
+  );
   [100, 200].forEach((teamId) => {
     const team = fragment.querySelector('[data-team="' + teamId + '"]');
-    const rows = participants.filter((participant) => Number(participant.team_id) === teamId)
-      .sort((a, b) => ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"].indexOf(a.role) -
-        ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"].indexOf(b.role));
+    const rows = participants
+      .filter((participant) => Number(participant.team_id) === teamId)
+      .sort(
+        (a, b) =>
+          ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"].indexOf(a.role) -
+          ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"].indexOf(b.role),
+      );
     const won = rows[0]?.win === true;
     team.classList.add(won ? "team-win" : "team-loss", teamId === 100 ? "side-blue" : "side-red");
     setText(team, "result", t(won ? "common.win" : "common.loss"));
@@ -966,12 +1164,20 @@ function renderMatchDetail(match) {
       setImage(icon, asset.src, "");
     });
     const kills = rows.reduce((sum, player) => sum + (Number(player.kills) || 0), 0);
-    const gold = rows.reduce((sum, player) => sum + (Number(player.gold_earned) || Number(player.gold) || 0), 0);
+    const gold = rows.reduce(
+      (sum, player) => sum + (Number(player.gold_earned) || Number(player.gold) || 0),
+      0,
+    );
     setText(team, "kills", kills);
     setText(team, "gold", compactNumber(gold));
     const host = $(".team-participants", team);
-    const maxDamage = Math.max(1, ...rows.map((player) => Number(player.damage_to_champions) || Number(player.damage) || 0));
-    rows.forEach((player) => host.append(renderParticipant(player, match, maxDamage, rankMap.get(player) || "—")));
+    const maxDamage = Math.max(
+      1,
+      ...rows.map((player) => Number(player.damage_to_champions) || Number(player.damage) || 0),
+    );
+    rows.forEach((player) =>
+      host.append(renderParticipant(player, match, maxDamage, rankMap.get(player) || "—")),
+    );
   });
   return fragment;
 }
@@ -981,8 +1187,9 @@ function renderProfileSummary(profile) {
   const root = fragment.firstElementChild;
   const performance = profile.performance || {};
   const averages = performance.averages || {};
-  const matches = (profile.matches || []).slice().sort((a, b) =>
-    String(a.date_utc || "").localeCompare(String(b.date_utc || "")));
+  const matches = (profile.matches || [])
+    .slice()
+    .sort((a, b) => String(a.date_utc || "").localeCompare(String(b.date_utc || "")));
   const patch = matches[matches.length - 1]?.patch || "16.1";
   const winrate = Number(performance.winrate_pct) || 0;
   const circumference = 2 * Math.PI * 27;
@@ -993,28 +1200,50 @@ function renderProfileSummary(profile) {
   setText(root, "winrate", percent(winrate));
   setText(root, "record", recordText(performance.wins, performance.losses));
   setText(root, "wilson", percent(performance.wilson_min_95_pct));
-  setText(root, "kda", number(averages.kills) + "/" + number(averages.deaths) + "/" + number(averages.assists));
+  setText(
+    root,
+    "kda",
+    number(averages.kills) + "/" + number(averages.deaths) + "/" + number(averages.assists),
+  );
   setText(root, "cs", number(averages.cs_per_min));
   setText(root, "damage", number(averages.damage_per_min));
   setText(root, "streak", streakFor(matches));
   appendProfileChampions($('[data-list="champions"]', root), profile.champions || [], patch);
   appendProfileRoles($('[data-list="roles"]', root), profile.roles || []);
-  appendProfileTeammates($('[data-list="teammates"]', root), profile.played_with || profile.duos || [], patch);
+  appendProfileTeammates(
+    $('[data-list="teammates"]', root),
+    profile.played_with || profile.duos || [],
+    patch,
+  );
   appendUtility($('[data-list="utility"]', root), matches);
   setText(root, "utilityGames", matches.length + " " + t("profile.utilityGames"));
   setText(root, "observations", matches.length + " " + t("profile.observations"));
   appendKpis($('[data-list="profileKpis"]', root), [
     [performance.games ? percent(winrate) : "—", recordText(performance.wins, performance.losses)],
-    [performance.games ? percent(performance.wilson_min_95_pct) : "—", performance.games + " " + t("common.games")],
-    [performance.games ? number(averages.kda) : "—", number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists)],
-    [number(averages.cs_per_min), number(averages.damage_per_min) + " " + t("stats.damagePerMin")]
+    [
+      performance.games ? percent(performance.wilson_min_95_pct) : "—",
+      performance.games + " " + t("common.games"),
+    ],
+    [
+      performance.games ? number(averages.kda) : "—",
+      number(averages.kills) + " / " + number(averages.deaths) + " / " + number(averages.assists),
+    ],
+    [number(averages.cs_per_min), number(averages.damage_per_min) + " " + t("stats.damagePerMin")],
   ]);
   appendComparison($('[data-list="comparison"]', root), profile);
   const recentHistory = $('[data-list="recentHistory"]', root);
   recentHistory.replaceChildren();
   if (!matches.length) createEmpty(recentHistory, "common.noHistory");
-  else matches.slice().reverse().slice(0, 10).forEach((match) =>
-    recentHistory.append(appendMatchSummary({ ...match, preferred_alias: profile.player.alias }, true)));
+  else
+    matches
+      .slice()
+      .reverse()
+      .slice(0, 10)
+      .forEach((match) =>
+        recentHistory.append(
+          appendMatchSummary({ ...match, preferred_alias: profile.player.alias }, true),
+        ),
+      );
   return fragment;
 }
 
@@ -1034,9 +1263,21 @@ function appendRate(root, value) {
 }
 
 function sortChampions(rows, sort) {
-  const metric = sort === "winrate" ? "winrate_pct" : sort === "wilson" ? "wilson_min_95_pct" : sort === "kda" ? "kda" : "games";
-  return rows.slice().sort((a, b) => (Number(b[metric]) || 0) - (Number(a[metric]) || 0) ||
-    (Number(b.games) || 0) - (Number(a.games) || 0));
+  const metric =
+    sort === "winrate"
+      ? "winrate_pct"
+      : sort === "wilson"
+        ? "wilson_min_95_pct"
+        : sort === "kda"
+          ? "kda"
+          : "games";
+  return rows
+    .slice()
+    .sort(
+      (a, b) =>
+        (Number(b[metric]) || 0) - (Number(a[metric]) || 0) ||
+        (Number(b.games) || 0) - (Number(a.games) || 0),
+    );
 }
 
 function renderChampionsTab(profile) {
@@ -1067,7 +1308,15 @@ function renderChampionsTab(profile) {
       appendRate(field(row, "rate"), champion.winrate_pct);
       setText(row, "wilson", percent(champion.wilson_min_95_pct));
       setText(row, "kda", number(champion.kda) + " " + t("common.kdaSuffix"));
-      setText(row, "kdaDetails", number(champion.avg_kills) + " / " + number(champion.avg_deaths) + " / " + number(champion.avg_assists));
+      setText(
+        row,
+        "kdaDetails",
+        number(champion.avg_kills) +
+          " / " +
+          number(champion.avg_deaths) +
+          " / " +
+          number(champion.avg_assists),
+      );
       setText(row, "farm", number(champion.cs_per_min) + " " + t("common.csPerMin"));
       setText(row, "gold", number(champion.gold_per_min) + " " + t("stats.goldPerMin"));
       setText(row, "damage", number(champion.damage_per_min) + " " + t("stats.damagePerMin"));
@@ -1090,9 +1339,13 @@ function renderDuosTab(profile) {
   function render() {
     const query = search.value.trim().toLocaleLowerCase("es");
     const filteredDuos = duoRows.filter((entry) =>
-      String(entry.alias || "").toLocaleLowerCase("es").includes(query));
+      String(entry.alias || "")
+        .toLocaleLowerCase("es")
+        .includes(query),
+    );
     const filteredTeams = teamRows.filter((entry) =>
-      (entry.aliases || []).join(" ").toLocaleLowerCase("es").includes(query));
+      (entry.aliases || []).join(" ").toLocaleLowerCase("es").includes(query),
+    );
     const duos = $("#duos-table-body", host);
     const teams = $("#teams-table-body", host);
     duos.replaceChildren();
@@ -1136,10 +1389,21 @@ function renderHistoryTab(profile) {
 
   function render() {
     const query = search.value.trim().toLocaleLowerCase("es");
-    const filtered = matches.filter((match) => [
-      match.match_id, match.result, ...(match.participants || []).flatMap((participant) =>
-        [participant.champion_name, participant.champion, participant.role, participant.alias])
-    ].join(" ").toLocaleLowerCase("es").includes(query));
+    const filtered = matches.filter((match) =>
+      [
+        match.match_id,
+        match.result,
+        ...(match.participants || []).flatMap((participant) => [
+          participant.champion_name,
+          participant.champion,
+          participant.role,
+          participant.alias,
+        ]),
+      ]
+        .join(" ")
+        .toLocaleLowerCase("es")
+        .includes(query),
+    );
     list.replaceChildren();
     if (!filtered.length) createEmpty(list, "common.noHistory");
     else filtered.forEach((match) => list.append(appendMatchSummary(match, true)));
@@ -1156,9 +1420,13 @@ async function enrichItems(items, patch) {
     const raw = catalog[String(id)] || {};
     const gold = raw.gold || {};
     const tags = raw.tags || [];
-    const isTrinket = source.is_trinket ?? (tags.includes("Trinket") || [3340, 3363, 3364, 2055].includes(id));
-    const isCompleted = source.is_completed ?? (!!raw.name && !tags.some((tag) =>
-      ["Consumable", "Trinket", "Vision"].includes(tag)) && (!raw.into?.length || Number(gold.total) >= 2000));
+    const isTrinket =
+      source.is_trinket ?? (tags.includes("Trinket") || [3340, 3363, 3364, 2055].includes(id));
+    const isCompleted =
+      source.is_completed ??
+      (!!raw.name &&
+        !tags.some((tag) => ["Consumable", "Trinket", "Vision"].includes(tag)) &&
+        (!raw.into?.length || Number(gold.total) >= 2000));
     return {
       ...source,
       id,
@@ -1170,7 +1438,7 @@ async function enrichItems(items, patch) {
       purchases: Number(source.purchases) || 0,
       winrate_pct: Number(source.winrate_pct) || 0,
       wilson_min_95_pct: Number(source.wilson_lower_pct ?? source.wilson_min_95_pct) || 0,
-      kda: Number(source.kda) || 0
+      kda: Number(source.kda) || 0,
     };
   });
 }
@@ -1189,13 +1457,20 @@ async function renderItemsTab(profile) {
 
   function render() {
     const query = search.value.trim().toLocaleLowerCase("es");
-    const visible = items.filter((item) =>
-      (activeFilter === "all" || (activeFilter === "completed" ? item.is_completed : !item.is_completed)) &&
-      (!query || item.name.toLocaleLowerCase("es").includes(query)));
+    const visible = items.filter(
+      (item) =>
+        (activeFilter === "all" ||
+          (activeFilter === "completed" ? item.is_completed : !item.is_completed)) &&
+        (!query || item.name.toLocaleLowerCase("es").includes(query)),
+    );
     const sortKey = sort.value;
-    visible.sort((a, b) => sortKey === "winrate"
-      ? b.winrate_pct - a.winrate_pct || b.games - a.games
-      : sortKey === "kda" ? b.kda - a.kda || b.games - a.games : b.games - a.games || b.winrate_pct - a.winrate_pct);
+    visible.sort((a, b) =>
+      sortKey === "winrate"
+        ? b.winrate_pct - a.winrate_pct || b.games - a.games
+        : sortKey === "kda"
+          ? b.kda - a.kda || b.games - a.games
+          : b.games - a.games || b.winrate_pct - a.winrate_pct,
+    );
     list.replaceChildren();
     if (!visible.length) {
       createEmpty(list, "items.emptyFilter");
@@ -1204,11 +1479,20 @@ async function renderItemsTab(profile) {
     visible.forEach((item) => {
       const rowFragment = cloneTemplate("tpl-item-row");
       const row = rowFragment.firstElementChild;
-      const asset = Assets.item(item.id, patch, { name: item.name, gold_total: item.gold_total }, "item-large");
+      const asset = Assets.item(
+        item.id,
+        patch,
+        { name: item.name, gold_total: item.gold_total },
+        "item-large",
+      );
       if (asset.tagName === "IMG") setImage(field(row, "src"), asset.src, asset.alt);
       else field(row, "src").classList.add("item-empty");
       setText(row, "name", item.name);
-      const category = item.is_trinket ? t("common.trinket") : item.is_completed ? t("common.finalItem") : t("common.component");
+      const category = item.is_trinket
+        ? t("common.trinket")
+        : item.is_completed
+          ? t("common.finalItem")
+          : t("common.component");
       setText(row, "meta", number(item.gold_total) + " " + t("common.gold") + " · " + category);
       setText(row, "games", number(item.games) + " " + t("common.games"));
       setText(row, "purchases", number(item.purchases) + " " + t("common.purchases"));
@@ -1223,18 +1507,21 @@ async function renderItemsTab(profile) {
 
   search.addEventListener("input", render);
   sort.addEventListener("change", render);
-  filters.forEach((button) => button.addEventListener("click", () => {
-    activeFilter = button.dataset.itemFilter;
-    filters.forEach((entry) => entry.setAttribute("aria-pressed", String(entry === button)));
-    render();
-  }));
+  filters.forEach((button) =>
+    button.addEventListener("click", () => {
+      activeFilter = button.dataset.itemFilter;
+      filters.forEach((entry) => entry.setAttribute("aria-pressed", String(entry === button)));
+      render();
+    }),
+  );
   render();
 }
 
 function renderProfileTab(tab) {
   if (!activeProfile) return;
   $$("[data-tab]").forEach((button) =>
-    button.setAttribute("aria-selected", String(button.dataset.tab === tab)));
+    button.setAttribute("aria-selected", String(button.dataset.tab === tab)),
+  );
   if (tab === "summary") {
     const fragment = renderProfileSummary(activeProfile);
     $("#player-profile-content").replaceChildren(fragment);
@@ -1242,19 +1529,14 @@ function renderProfileTab(tab) {
     $("#profile-performance-empty").hidden = matches.length > 0;
     $("#profile-radar-empty").hidden = Boolean(activeProfile.radar?.length);
     renderTimeline($("#profile-performance-chart"), matches);
-    renderRadar(
-      $("#profile-radar"),
-      activeProfile.radar || [],
-      groupAverages,
-      [
-        t("stats.kda"),
-        t("common.csPerMin"),
-        t("stats.goldPerMin"),
-        t("stats.damagePerMin"),
-        t("stats.vision"),
-        t("stats.kp")
-      ]
-    );
+    renderRadar($("#profile-radar"), activeProfile.radar || [], groupAverages, [
+      t("stats.kda"),
+      t("common.csPerMin"),
+      t("stats.goldPerMin"),
+      t("stats.damagePerMin"),
+      t("stats.vision"),
+      t("stats.kp"),
+    ]);
   } else if (tab === "champions") {
     renderChampionsTab(activeProfile);
   } else if (tab === "duos") {
@@ -1268,10 +1550,12 @@ function renderProfileTab(tab) {
 
 async function players() {
   await loadDirectory();
-  $$("[data-tab]").forEach((button) => button.addEventListener("click", () => {
-    activeTab = button.dataset.tab;
-    renderProfileTab(activeTab);
-  }));
+  $$("[data-tab]").forEach((button) =>
+    button.addEventListener("click", () => {
+      activeTab = button.dataset.tab;
+      renderProfileTab(activeTab);
+    }),
+  );
   $("#player-directory-back").addEventListener("click", () => {
     activeProfile = null;
     $("#player-profile-view").hidden = true;
@@ -1285,7 +1569,8 @@ async function players() {
   });
   window.addEventListener("popstate", () => {
     const params = new URLSearchParams(location.search);
-    const alias = params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
+    const alias =
+      params.get("jugador") || params.get("player") || decodeURIComponent(location.hash.slice(1));
     if (alias) selectPlayer(alias, false);
     else {
       $("#player-profile-view").hidden = true;
@@ -1300,11 +1585,23 @@ function filterMatches() {
   const query = $("#match-search").value.toLocaleLowerCase("es");
   const result = $("#match-result").value;
   const role = $("#match-role").value;
-  const rows = allMatches.filter((match) =>
-    (!result || match.result === result) &&
-    (!role || (match.participants || []).some((participant) => participant.role === role)) &&
-    (!query || [match.match_id, ...(match.participants || []).flatMap((participant) =>
-      [participant.alias, participant.champion, participant.role])].join(" ").toLocaleLowerCase("es").includes(query)));
+  const rows = allMatches.filter(
+    (match) =>
+      (!result || match.result === result) &&
+      (!role || (match.participants || []).some((participant) => participant.role === role)) &&
+      (!query ||
+        [
+          match.match_id,
+          ...(match.participants || []).flatMap((participant) => [
+            participant.alias,
+            participant.champion,
+            participant.role,
+          ]),
+        ]
+          .join(" ")
+          .toLocaleLowerCase("es")
+          .includes(query)),
+  );
   const list = $("#matches-list");
   list.replaceChildren();
   $("#matches-empty").hidden = rows.length > 0;
@@ -1326,8 +1623,9 @@ async function prepareMatchCatalog(match) {
         id: Number(id),
         name: current.name || raw.name,
         gold_total: Number(current.gold_total) || Number(raw.gold?.total) || 0,
-        is_completed: current.is_completed ?? (!raw.into?.length || Number(raw.gold?.total) >= 2000),
-        is_trinket: current.is_trinket ?? (raw.tags || []).includes("Trinket")
+        is_completed:
+          current.is_completed ?? (!raw.into?.length || Number(raw.gold?.total) >= 2000),
+        is_trinket: current.is_trinket ?? (raw.tags || []).includes("Trinket"),
       };
     });
   });
@@ -1354,29 +1652,38 @@ const rankingTitles = {
   players: "nav.players",
   champions: "tabs.champions",
   duos: "tabs.duos",
-  teams_of_five: "rankings.teamsOfFive"
+  teams_of_five: "rankings.teamsOfFive",
 };
 let rankingData = null;
 let rankingTab = "players";
 
 function renderRanking() {
-  const key = rankingTab === "players" ? "alias" :
-    rankingTab === "champions" ? "champion" : "aliases";
+  const key =
+    rankingTab === "players" ? "alias" : rankingTab === "champions" ? "champion" : "aliases";
   const sort = $("#ranking-sort").value;
   const query = $("#dashboard-search").value.toLocaleLowerCase("es");
-  const rows = (rankingData[rankingTab] || []).filter((entry) => {
-    const value = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
-    return !query || String(value || "").toLocaleLowerCase("es").includes(query);
-  }).slice().sort((a, b) => {
-    const left = sort === "kda" ? a.averages?.kda : a[sort];
-    const right = sort === "kda" ? b.averages?.kda : b[sort];
-    return Number(right || 0) - Number(left || 0);
-  });
+  const rows = (rankingData[rankingTab] || [])
+    .filter((entry) => {
+      const value = Array.isArray(entry[key]) ? entry[key].join(" + ") : entry[key];
+      return (
+        !query ||
+        String(value || "")
+          .toLocaleLowerCase("es")
+          .includes(query)
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      const left = sort === "kda" ? a.averages?.kda : a[sort];
+      const right = sort === "kda" ? b.averages?.kda : b[sort];
+      return Number(right || 0) - Number(left || 0);
+    });
   $("#ranking-total").textContent = rows.length + " " + t("common.records");
   $("#ranking-title").textContent = t(rankingTitles[rankingTab]);
   $("#ranking-sample").textContent = rows.length + " " + t("common.records").toUpperCase();
   $$("[data-ranking]").forEach((button) =>
-    button.setAttribute("aria-selected", String(button.dataset.ranking === rankingTab)));
+    button.setAttribute("aria-selected", String(button.dataset.ranking === rankingTab)),
+  );
   const header = cloneTemplate("tpl-ranking-head-" + rankingTab);
   $("#ranking-head").replaceChildren(header);
   const body = $("#ranking-body");
@@ -1409,7 +1716,11 @@ function renderRanking() {
   }
   const summary = $("#ranking-summary");
   setText(summary, "entities", number(rows.length));
-  setText(summary, "games", number(rows.reduce((sum, entry) => sum + (Number(entry.games) || 0), 0)));
+  setText(
+    summary,
+    "games",
+    number(rows.reduce((sum, entry) => sum + (Number(entry.games) || 0), 0)),
+  );
   setText(summary, "wins", number(rows.reduce((sum, entry) => sum + (Number(entry.wins) || 0), 0)));
   setText(summary, "order", $("#ranking-sort").selectedOptions[0].textContent);
   fillDistribution($("#ranking-roles"), rankingData.roles || [], "role");
@@ -1417,10 +1728,12 @@ function renderRanking() {
 
 async function leaderboards() {
   rankingData = await load("leaderboards.json");
-  $$("[data-ranking]").forEach((button) => button.addEventListener("click", () => {
-    rankingTab = button.dataset.ranking;
-    renderRanking();
-  }));
+  $$("[data-ranking]").forEach((button) =>
+    button.addEventListener("click", () => {
+      rankingTab = button.dataset.ranking;
+      renderRanking();
+    }),
+  );
   $("#ranking-sort").addEventListener("change", renderRanking);
   $("#dashboard-search").addEventListener("input", renderRanking);
   renderRanking();

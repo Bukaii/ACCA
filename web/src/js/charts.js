@@ -36,7 +36,7 @@ export function renderTimeline(canvas, series = []) {
   const maximum = Math.max(1, ...values) * 1.15;
 
   for (let index = 0; index <= 4; index += 1) {
-    const y = top + chartHeight * index / 4;
+    const y = top + (chartHeight * index) / 4;
     context.strokeStyle = "#27313F";
     context.lineWidth = 1;
     context.beginPath();
@@ -50,7 +50,7 @@ export function renderTimeline(canvas, series = []) {
   const barWidth = Math.max(4, Math.min(24, step * 0.55));
   series.forEach((entry, index) => {
     const value = values[index];
-    const barHeight = Math.max(1, value / maximum * chartHeight);
+    const barHeight = Math.max(1, (value / maximum) * chartHeight);
     const x = left + step * index + (step - barWidth) / 2;
     const y = top + chartHeight - barHeight;
     context.fillStyle = entry.result === "VICTORIA" ? "#22C55E" : "#EF4444";
@@ -67,8 +67,20 @@ export function renderRadar(canvas, playerRadar = [], groupAverages = {}, axisLa
   const surface = contextFor(canvas);
   if (!surface) return;
   const { context, width, height } = surface;
-  const axes = ["kda", "cs_per_min", "gold_per_min", "damage_per_min", "vision_per_min", "kill_participation_pct"];
-  const values = new Map((playerRadar || []).map((entry) => [String(entry.metric).toLowerCase(), Number(entry.value) || 0]));
+  const axes = [
+    "kda",
+    "cs_per_min",
+    "gold_per_min",
+    "damage_per_min",
+    "vision_per_min",
+    "kill_participation_pct",
+  ];
+  const values = new Map(
+    (playerRadar || []).map((entry) => [
+      String(entry.metric).toLowerCase(),
+      Number(entry.value) || 0,
+    ]),
+  );
   const player = axes.map((key) => values.get(key) || 0);
   const group = axes.map((key) => Number(groupAverages[key]) || 0);
   const maxima = player.map((value, index) => Math.max(value, group[index], 0.01));
@@ -78,7 +90,7 @@ export function renderRadar(canvas, playerRadar = [], groupAverages = {}, axisLa
   const centerY = height / 2 + 4;
   const radius = Math.min(width * 0.28, height * 0.32);
   const point = (index, value) => {
-    const angle = -Math.PI / 2 + index * Math.PI / 3;
+    const angle = -Math.PI / 2 + (index * Math.PI) / 3;
     return [centerX + Math.cos(angle) * radius * value, centerY + Math.sin(angle) * radius * value];
   };
 
@@ -114,8 +126,12 @@ export function renderRadar(canvas, playerRadar = [], groupAverages = {}, axisLa
   polygon(normalizedGroup, "#8B5CF6");
   polygon(normalizedPlayer, "#00D4FF");
   axes.forEach((key, index) => {
-    const angle = -Math.PI / 2 + index * Math.PI / 3;
-    drawText(context, axisLabels[index] || key, centerX + Math.cos(angle) * (radius + 22),
-      centerY + Math.sin(angle) * (radius + 22));
+    const angle = -Math.PI / 2 + (index * Math.PI) / 3;
+    drawText(
+      context,
+      axisLabels[index] || key,
+      centerX + Math.cos(angle) * (radius + 22),
+      centerY + Math.sin(angle) * (radius + 22),
+    );
   });
 }
