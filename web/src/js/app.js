@@ -774,43 +774,75 @@ let activeProfileAlias = null;
 let activeTab = "summary";
 let groupAverages = {};
 
-function profileAvatar(profile, patch) {
-  const avatar = document.createElement("span");
-  avatar.className = "identity-mark";
+function positiveNumber(...values) {
+  return values
+    .map((value) => Number(value))
+    .find((value) => Number.isFinite(value) && value > 0) || 0;
+}
+
+function profileAvatarDetails(profile, patch) {
   const player = profile.player || {};
-  const iconId = [
+  const participant = profile.latest_participant || {};
+  const iconId = positiveNumber(
     player.profile_icon_id,
     player.profileIconId,
     player.profile_icon,
     player.profileIcon,
-  ].map(Number).find((value) => value > 0) || 0;
-  const mainChampion =
-    asArray(profile.champions)[0]?.champion || asArray(profile.champions)[0]?.champion_name;
-  const image = iconId > 0
-    ? Assets.image(
-        "https://ddragon.leagueoflegends.com/cdn/" +
-          patchFor(patch) +
-          "/img/profileicon/" +
-          iconId +
-          ".png",
-        "profile-icon",
-        "",
-      )
-    : Assets.champion(mainChampion, patch);
+    participant.profile_icon_id,
+    participant.profileIconId,
+    participant.profile_icon,
+    participant.profileIcon,
+  );
+  const champion = participant.champion_name || participant.champion || "";
+  const level = positiveNumber(
+    player.summoner_level,
+    player.summonerLevel,
+    player.level,
+    player.account_level,
+    player.accountLevel,
+    participant.summoner_level,
+    participant.summonerLevel,
+    participant.level,
+    participant.account_level,
+    participant.accountLevel,
+  );
+  const championImage = champion ? Assets.champion(champion, patch) : null;
+  const source = iconId > 0
+    ? "https://ddragon.leagueoflegends.com/cdn/" +
+      patchFor(patch) +
+      "/img/profileicon/" +
+      iconId +
+      ".png"
+    : championImage?.src || "";
+  return { iconId, champion, level, source };
+}
+
+function profileAvatar(profile, patch) {
+  const avatar = document.createElement("span");
+  avatar.className = "identity-mark";
+  const details = profileAvatarDetails(profile, patch);
+  const image = details.iconId > 0
+    ? Assets.image(details.source, "profile-icon", "")
+    : details.champion
+      ? Assets.champion(details.champion, patch)
+      : null;
   if (image) {
     image.classList.add("profile-avatar-image");
-    if (iconId > 0) {
+    if (details.iconId > 0 && details.champion) {
       image.addEventListener("error", () => {
-        const fallback = Assets.champion(mainChampion, patch);
-        image.src = fallback.src;
+        const fallback = Assets.champion(details.champion, patch);
+        if (fallback?.src) image.src = fallback.src;
+        else image.remove();
       }, { once: true });
     }
     avatar.append(image);
+  } else {
+    avatar.textContent = String(profile.player?.alias || "").slice(0, 1).toUpperCase();
   }
-  const levelValue = Number(player.summoner_level ?? player.summonerLevel ?? 0);
-  if (levelValue > 0) {
-    const level = document.createElement("i");
-    level.textContent = number(levelValue);
+  const level = document.createElement("i");
+  level.hidden = details.level <= 0;
+  if (!level.hidden) {
+    level.textContent = number(details.level);
     avatar.append(level);
   }
   return avatar;
@@ -822,19 +854,15 @@ function fillDirectoryCard(entry) {
   const performance = profile.performance || {};
   const roles = asArray(profile.roles);
   const roleName = primaryRole(roles);
-  const patch = asArray(profile.matches)[0]?.patch || "16.1";
+  const latestMatch = asArray(profile.matches)
+    .slice()
+    .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0];
+  const patch = latestMatch?.patch || "16.1";
   const fragment = cloneTemplate("tpl-directory-player");
   const card = fragment.firstElementChild;
   card.href = playerHref(entry.alias);
-  setImage(
-    field(card, "avatar"),
-    "https://ddragon.leagueoflegends.com/cdn/" +
-      patchFor(patch) +
-      "/img/profileicon/" +
-      (Number(player.profile_icon_id) || 29) +
-      ".png",
-    entry.alias,
-  );
+  const avatarDetails = profileAvatarDetails(profile, patch);
+  setImage(field(card, "avatar"), avatarDetails.source, entry.alias);
   setText(card, "alias", entry.alias);
   setText(card, "riotIds", asArray(player.riot_ids).join(" · ") || "—");
   setText(card, "role", roleName);
@@ -912,23 +940,41 @@ async function loadDirectory() {
         const latestMatch = profile.matches
           .slice()
           .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0];
+        const riotIds = [
+          ...asArray(player.riot_ids),
+          player.riot_id,
+        ].filter(Boolean);
         const latestParticipant = asArray(latestMatch?.participants).find(
           (participant) =>
-            participant.alias === entry.alias ||
-            asArray(player.riot_ids).includes(participant.riot_id),
+            participant.alias === entry.alias || riotIds.includes(participant.riot_id),
         );
-        if (!(Number(player.profile_icon_id ?? player.profileIconId ?? 0) > 0) && latestParticipant) {
-          player.profile_icon_id = Number(
-            latestParticipant.profile_icon_id ??
-              latestParticipant.profileIconId ??
-              latestParticipant.profile_icon ??
-              latestParticipant.profileIcon ??
-              0,
+        profile.latest_participant = latestParticipant || null;
+        if (!positiveNumber(
+          player.profile_icon_id,
+          player.profileIconId,
+          player.profile_icon,
+          player.profileIcon,
+        )) {
+          player.profile_icon_id = positiveNumber(
+            latestParticipant?.profile_icon_id,
+            latestParticipant?.profileIconId,
+            latestParticipant?.profile_icon,
+            latestParticipant?.profileIcon,
           );
         }
-        if (!(Number(player.summoner_level ?? player.summonerLevel ?? 0) > 0) && latestParticipant) {
-          player.summoner_level = Number(
-            latestParticipant.summoner_level ?? latestParticipant.summonerLevel ?? 0,
+        if (!positiveNumber(
+          player.summoner_level,
+          player.summonerLevel,
+          player.level,
+          player.account_level,
+          player.accountLevel,
+        )) {
+          player.summoner_level = positiveNumber(
+            latestParticipant?.summoner_level,
+            latestParticipant?.summonerLevel,
+            latestParticipant?.level,
+            latestParticipant?.account_level,
+            latestParticipant?.accountLevel,
           );
         }
         return { alias: entry.alias, profile };
@@ -949,7 +995,9 @@ function setProfileHeader(alias, profile) {
   const performance = profile.performance || {};
   const player = profile.player || {};
   const roles = asArray(profile.roles);
-  const patch = asArray(profile.matches)[0]?.patch || "16.1";
+  const patch = asArray(profile.matches)
+    .slice()
+    .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0]?.patch || "16.1";
   $("#player-name").textContent = alias;
   const avatar = profileAvatar(profile, patch);
   avatar.id = "player-avatar";
@@ -968,20 +1016,6 @@ function setProfileHeader(alias, profile) {
   games.className = "badge";
   games.textContent = performance.games + " " + t("common.games");
   tags.append(roleTag, record, games);
-  const heroStats = $("#player-hero-stats");
-  const heroValues = {
-    winrate: performance.games ? percent(performance.winrate_pct) : "—",
-    winrateNote: performance.games + " " + t("common.games"),
-    wilson: performance.games ? percent(performance.wilson_min_95_pct) : "—",
-    wilsonNote: t("stats.winrate"),
-    kda: performance.games ? number(performance.averages?.kda) : "—",
-    kdaNote: t("common.kdRatio"),
-    games: performance.games,
-    gamesNote: t("common.official"),
-    record: recordText(performance.wins, performance.losses),
-    recordNote: t("common.results"),
-  };
-  Object.entries(heroValues).forEach(([key, value]) => setText(heroStats, key, value));
 }
 
 function selectPlayer(alias, push = true) {
