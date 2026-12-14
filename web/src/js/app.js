@@ -13,6 +13,8 @@ const translations = {
   "common.results": "Resultados",
   "profile.player": "Jugador",
   "profile.group": "Media grupo",
+  "profile.searchDuos": "Buscar compañero o equipo",
+  "profile.searchHistory": "Buscar partida, campeón o resultado",
   "rankings.sample": "Muestra",
   "common.csPerMin": "CS/m",
   "common.gold": "oro",
@@ -1058,31 +1060,47 @@ function renderDuosTab(profile) {
   const fragment = cloneTemplate("tpl-duos-tab");
   const host = $("#player-profile-content");
   host.replaceChildren(fragment);
-  const duos = $("#duos-table-body", host);
-  const teams = $("#teams-table-body", host);
   const duoRows = profile.duos || [];
-  if (!duoRows.length) duos.append(cloneTemplate("tpl-duo-empty"));
-  duoRows.forEach((entry) => {
-    const row = cloneTemplate("tpl-duo-row");
-    const tr = row.firstElementChild;
-    setText(tr, "alias", entry.alias);
-    setText(tr, "games", entry.games);
-    setText(tr, "record", entry.wins + "-" + entry.losses);
-    appendRate(field(tr, "rate"), entry.winrate_pct);
-    setText(tr, "wilson", percent(entry.wilson_min_95_pct));
-    duos.append(row);
-  });
   const teamRows = profile.teams_of_five || [];
-  if (!teamRows.length) teams.append(cloneTemplate("tpl-team-empty"));
-  teamRows.forEach((entry) => {
-    const row = cloneTemplate("tpl-team-five-row");
-    const tr = row.firstElementChild;
-    setText(tr, "members", (entry.aliases || []).join(" · "));
-    setText(tr, "games", entry.games);
-    setText(tr, "record", entry.wins + "-" + entry.losses);
-    appendRate(field(tr, "rate"), entry.winrate_pct);
-    teams.append(row);
-  });
+  const search = $("#duos-search", host);
+
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase("es");
+    const filteredDuos = duoRows.filter((entry) =>
+      String(entry.alias || "").toLocaleLowerCase("es").includes(query));
+    const filteredTeams = teamRows.filter((entry) =>
+      (entry.aliases || []).join(" ").toLocaleLowerCase("es").includes(query));
+    const duos = $("#duos-table-body", host);
+    const teams = $("#teams-table-body", host);
+    duos.replaceChildren();
+    teams.replaceChildren();
+
+    if (!filteredDuos.length) duos.append(cloneTemplate("tpl-duo-empty"));
+    filteredDuos.forEach((entry) => {
+      const row = cloneTemplate("tpl-duo-row");
+      const tr = row.firstElementChild;
+      setText(tr, "alias", entry.alias);
+      setText(tr, "games", entry.games);
+      setText(tr, "record", entry.wins + "-" + entry.losses);
+      appendRate(field(tr, "rate"), entry.winrate_pct);
+      setText(tr, "wilson", percent(entry.wilson_min_95_pct));
+      duos.append(row);
+    });
+
+    if (!filteredTeams.length) teams.append(cloneTemplate("tpl-team-empty"));
+    filteredTeams.forEach((entry) => {
+      const row = cloneTemplate("tpl-team-five-row");
+      const tr = row.firstElementChild;
+      setText(tr, "members", (entry.aliases || []).join(" · "));
+      setText(tr, "games", entry.games);
+      setText(tr, "record", entry.wins + "-" + entry.losses);
+      appendRate(field(tr, "rate"), entry.winrate_pct);
+      teams.append(row);
+    });
+  }
+
+  search.addEventListener("input", render);
+  render();
 }
 
 function renderHistoryTab(profile) {
@@ -1090,9 +1108,22 @@ function renderHistoryTab(profile) {
   const host = $("#player-profile-content");
   host.replaceChildren(fragment);
   const list = $("#full-player-history", host);
+  const search = $("#history-search", host);
   const matches = (profile.matches || []).slice().reverse();
-  if (!matches.length) createEmpty(list, "common.noHistory");
-  else matches.forEach((match) => list.append(appendMatchSummary(match, true)));
+
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase("es");
+    const filtered = matches.filter((match) => [
+      match.match_id, match.result, ...(match.participants || []).flatMap((participant) =>
+        [participant.champion_name, participant.champion, participant.role, participant.alias])
+    ].join(" ").toLocaleLowerCase("es").includes(query));
+    list.replaceChildren();
+    if (!filtered.length) createEmpty(list, "common.noHistory");
+    else filtered.forEach((match) => list.append(appendMatchSummary(match, true)));
+  }
+
+  search.addEventListener("input", render);
+  render();
 }
 
 async function enrichItems(items, patch) {
