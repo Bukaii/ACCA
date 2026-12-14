@@ -205,7 +205,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                     "kill_participation_pct", "cs", "cs_per_min", "gold_earned",
                     "damage_to_champions", "damage_per_min", "damage_taken",
                     "vision_score", "vision_per_min", "wards_placed", "wards_killed",
-                    "control_wards", "final_items", "summoner_spells", "runes"
+                    "control_wards", "turret_takedowns", "final_items", "summoner_spells", "runes"
                 ) if key in person
             } for person in all_participants]
             for public_person, source_person in zip(public_match_participants, all_participants):
@@ -617,6 +617,7 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
             "vision_per_min": round(_int(player.get("visionScore")) / minutes, 2),
             "wards_placed": _int(player.get("wardsPlaced")), "wards_killed": _int(player.get("wardsKilled")),
             "control_wards": _int(player.get("visionWardsBoughtInGame")),
+            "turret_takedowns": _int(player.get("turretTakedowns")),
             "final_items": [_int(player.get(f"item{i}")) for i in range(7)],
             "summoner_spells": spells,
             "runes": {"primary_style": _int(primary.get("style")),
