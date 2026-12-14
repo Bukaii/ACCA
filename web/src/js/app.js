@@ -415,19 +415,6 @@ const Assets = (() => {
   let runeCatalog = { styles: [], runes: new Map() };
   let spellCatalog = new Map();
 
-  function plainDescription(value) {
-    return String(value || "")
-      .replace(/<br\s*\/?\s*>/gi, " ")
-      .replace(/<[^>]*>/g, " ")
-      .replace(/\{\{[^}]+\}\}/g, " ")
-      .replace(/&nbsp;/gi, " ")
-      .replace(/&amp;/gi, "&")
-      .replace(/&quot;/gi, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
   function image(src, className, alt = "", title = "") {
     const node = document.createElement("img");
     node.className = className;
