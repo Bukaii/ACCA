@@ -1963,8 +1963,9 @@ tbody tr:last-child td {
 }
 
 .profile-compact-row > img.profile-champion-icon {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
+  background: transparent;
 }
 
 .profile-compact-row > img.profile-teammate-icon {
@@ -2227,20 +2228,20 @@ tbody tr:last-child td {
 .profile-performance-stats .summary-line span { color: #9CA3AF; }
 .profile-performance-stats .summary-line strong { color: #F3F4F6; font: 700 11px var(--font-mono); }
 .profile-compact-list, .profile-role-list, .profile-utility-list { display: flex; flex-direction: column; gap: 0; padding: 0; }
-.profile-data-row { position: relative; box-sizing: border-box; height: 46px; min-height: 46px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #141B29; overflow: hidden; }
+.profile-data-row { position: relative; box-sizing: border-box; height: 52px; min-height: 52px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #141B29; overflow: hidden; }
 .profile-data-row:last-child { border-bottom: 0; }
 .profile-row-share { position: absolute; left: 0; top: 0; bottom: 0; width: var(--share-pct, 0%); background: rgba(255, 255, 255, 0.035); pointer-events: none; }
 .profile-row-main { position: relative; z-index: 1; display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
-.profile-row-main strong { overflow: hidden; color: #F3F4F6; font-size: 12.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.profile-row-main small { color: #6B7280; font-size: 11px; }
-.profile-data-row > img { position: relative; z-index: 1; width: 32px; height: 32px; flex: none; border-radius: 6px; object-fit: cover; }
-.profile-row-stats { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: #F3F4F6; font: 700 12.5px var(--font-mono); white-space: nowrap; }
+.profile-row-main strong { overflow: hidden; color: #F3F4F6; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.profile-row-main small { color: #94A3B8; font-size: 11px; }
+.profile-data-row > img { position: relative; z-index: 1; width: 38px; height: 38px; flex: none; border-radius: 6px; object-fit: cover; background: transparent; }
+.profile-row-stats { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: #F3F4F6; font: 700 13px var(--font-mono); white-space: nowrap; }
 .profile-row-stats > span { display: flex; align-items: baseline; gap: 3px; }
-.profile-row-stats > span small { color: #6B7280; font: 10px var(--font-sans); }
+.profile-row-stats > span small { color: #94A3B8; font: 11px var(--font-sans); }
 .profile-row-stats > small { color: #6B7280; font: 11px var(--font-sans); }
-.profile-role-row { height: 44px; min-height: 44px; padding: 6px 14px; display: flex; }
-.profile-role-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 6px; background: #161D2C; }
-.profile-role-icon img { width: 16px; height: 16px; object-fit: contain; }
+.profile-role-row { height: 52px; min-height: 52px; padding: 6px 14px; display: flex; }
+.profile-role-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 6px; background: transparent; }
+.profile-role-icon img { width: 24px; height: 24px; object-fit: contain; }
 .profile-role-row .profile-row-main { margin-left: 0; }
 .profile-role-row .profile-row-stats { min-width: 58px; }
 .profile-utility-row { height: 42px; min-height: 42px; padding: 5px 14px; display: flex; }
@@ -2284,12 +2285,12 @@ tbody tr:last-child td {
 .profile-chart-wrap {
   position: relative;
   width: 100%;
-  height: 220px;
+  height: 250px;
 }
 .profile-chart-wrap .chart-area {
   display: block;
   width: 100%;
-  height: 220px;
+  height: 250px;
   min-height: 0;
 }
 .profile-chart-controls {
@@ -2298,12 +2299,12 @@ tbody tr:last-child td {
   gap: 5px;
 }
 .chart-metric-pill {
-  padding: 5px 9px;
+  padding: 6px 10px;
   border: 1px solid #263042;
   border-radius: 999px;
   background: #121826;
   color: #94A3B8;
-  font: 600 9px var(--font-mono);
+  font: 600 11px var(--font-mono);
   cursor: pointer;
 }
 .chart-metric-pill.is-active,
@@ -3075,10 +3076,10 @@ td {
 
 .chart-tooltip {
   display: block;
-  min-height: 16px;
+  min-height: 18px;
   margin-top: 8px;
   color: #cbd5e1;
-  font: 10px var(--font-mono);
+  font: 12px/1.5 var(--font-mono);
 }
 
 .chart-tooltip[hidden] {
