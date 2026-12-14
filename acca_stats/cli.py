@@ -118,14 +118,14 @@ def present(book, players_book, matches=None, participants=None, details=None):
         values = source_ws.get_all_values()
         if values:
             write_view(book, destination, values[0], values[1:])
-    visible = set(GENERAL) | {"CAMPEONES"} | set(friendly.values())
+    visible = set(GENERAL) | {"PARTIDAS_PENDIENTES", "CAMPEONES"} | set(friendly.values())
     style(book, visible)
     hide_legacy(book, visible)
     for ws in book.worksheets():
         if ws.title in visible and ws._properties.get("hidden", False):
             book.batch_update({"requests": [{"updateSheetProperties": {"properties": {"sheetId": ws.id, "hidden": False}, "fields": "hidden"}}]})
     # Display the most useful views first, keeping all technical tables intact.
-    ordered = ["REGISTRO", "RESUMEN", "PARTIDAS",
+    ordered = ["REGISTRO", "PARTIDAS_PENDIENTES", "RESUMEN", "PARTIDAS",
                "CAMPEONES", "EQUIPOS", "COMPOSICIONES", "OBJETOS"]
     book.batch_update({"requests": [
         {"updateSheetProperties": {
@@ -328,10 +328,16 @@ def save_submission_queue(book, queue):
         if latest and str(latest.get("ESTADO", "")).upper() not in ("", "PENDIENTE"):
             for key in ("ESTADO", "MENSAJE", "PROCESADA_UTC"):
                 row[key] = latest.get(key, "")
-    for tab, header in (("PARTIDAS_PENDIENTES", TABS["PARTIDAS_PENDIENTES"]),
-                        ("REGISTRO", GENERAL["REGISTRO"])):
-        write_rows(book, tab, header,
-                   [[row.get(key, "") for key in header] for row in merged])
+    pending = [
+        row for row in merged
+        if str(row.get("ESTADO", "")).strip().upper() == "PENDIENTE"
+    ]
+    write_rows(book, "PARTIDAS_PENDIENTES", TABS["PARTIDAS_PENDIENTES"],
+               [[row.get(key, "") for key in TABS["PARTIDAS_PENDIENTES"]]
+                for row in pending])
+    write_rows(book, "REGISTRO", GENERAL["REGISTRO"],
+               [[row.get(key, "") for key in GENERAL["REGISTRO"]]
+                for row in merged])
 
 
 def expanded_match(data, match, members):
@@ -550,11 +556,27 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
             job=jobs.get(mid,{})
             row["ESTADO"]=job.get("status") or "PENDIENTE"
             row["MENSAJE"]=job.get("error_message") or "Esperando archivo en Supabase (usá /partida en Discord)"
-    write_rows(book,"REGISTRO",GENERAL["REGISTRO"],
-               [[r.get(k,"") for k in GENERAL["REGISTRO"]] for r in queue])
+    save_submission_queue(book, queue)
     rebuild(book,matches,participants)
     present(book,players_book,matches,participants,details)
-    write_web_snapshots(web_documents)
+    snapshots = write_web_snapshots(web_documents)
+    pending_count = sum(
+        str(row.get("ESTADO", "")).strip().upper() == "PENDIENTE"
+        for row in queue
+    )
+    if not matches:
+        print(
+            "Sin estadísticas oficiales: no hay partidas que cumplan el roster "
+            "ACCA completo de cinco jugadores. "
+            f"Partidas archivadas: {len(archived)}; pendientes: {pending_count}; "
+            f"cuentas ACCA registradas: {len(registered)}."
+        )
+    else:
+        print(
+            f"Sincronización de estadísticas: {len(matches)} partidas oficiales, "
+            f"{len({p.get('ALIAS') for p in participants if p.get('ALIAS')})} "
+            f"jugadores ACCA."
+        )
 
 
 
