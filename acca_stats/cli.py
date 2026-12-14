@@ -101,9 +101,13 @@ def main():
     export_web = sub.add_parser("export-web", help="Genera JSON públicos desde datos procesados o Supabase")
     export_web.add_argument("--input", help="JSON local de partidas procesadas; si se omite, lee los archivos canónicos de Supabase")
     export_web.add_argument("--output", default="data/web", help="Directorio de salida")
+    sub.add_parser("test-pending", help="Regenera la vista aislada de la partida pendiente de prueba")
     args = parser.parse_args()
     try:
-        if args.input:
+        if args.command == "test-pending":
+            from .test_pending_bypass import export_pending_match
+            export_pending_match()
+        elif args.input:
             with open(args.input, encoding="utf-8") as source_file:
                 source = json.load(source_file)
             result = build_web_data(source, args.output)
