@@ -3940,6 +3940,10 @@ td {
 
 .participant-cs > span:last-child b { color: var(--muted); }
 
+.participant-damage {
+  align-items: flex-end;
+}
+
 .participant-damage .damage-track {
   display: block;
   width: 42%;
@@ -3965,7 +3969,7 @@ td {
   overflow: hidden;
   color: var(--muted);
   font: 11px var(--font-mono);
-  text-align: left;
+  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
