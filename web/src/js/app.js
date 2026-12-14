@@ -89,7 +89,7 @@ const translations = {
   "stats.totalGold": "Oro total",
   "stats.kp": "KP",
   "stats.vision": "Visión",
-  "stats.partida": "/partida",
+  "stats.partida": "partida",
   "stats.farmEconomy": "FARM Y ECONOMÍA",
   "stats.impact": "IMPACTO",
   "stats.damage": "Daño",
@@ -878,6 +878,29 @@ async function loadDirectory() {
             preferred_alias: entry.alias,
           };
         });
+        const player = profile.player || (profile.player = {});
+        const latestMatch = profile.matches
+          .slice()
+          .sort((a, b) => String(b.date_utc || "").localeCompare(String(a.date_utc || "")))[0];
+        const latestParticipant = asArray(latestMatch?.participants).find(
+          (participant) =>
+            participant.alias === entry.alias ||
+            asArray(player.riot_ids).includes(participant.riot_id),
+        );
+        if (!(Number(player.profile_icon_id ?? player.profileIconId ?? 0) > 0) && latestParticipant) {
+          player.profile_icon_id = Number(
+            latestParticipant.profile_icon_id ??
+              latestParticipant.profileIconId ??
+              latestParticipant.profile_icon ??
+              latestParticipant.profileIcon ??
+              0,
+          );
+        }
+        if (!(Number(player.summoner_level ?? player.summonerLevel ?? 0) > 0) && latestParticipant) {
+          player.summoner_level = Number(
+            latestParticipant.summoner_level ?? latestParticipant.summonerLevel ?? 0,
+          );
+        }
         return { alias: entry.alias, profile };
       } catch {
         return null;
@@ -1083,12 +1106,12 @@ function appendUtility(root, matches) {
     row.dataset.icon = icon;
     setText(row, "label", t(label));
     setText(row, "value", number(value));
-    setText(row, "average", number(value / matches.length) + " / " + t("stats.partida"));
+    setText(row, "average", new Intl.NumberFormat("es-UY", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / matches.length) + " / " + t("stats.partida"));
     row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
     root.append(fragment);
   });
   const totalVision = values[3];
-  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + number(totalVision / matches.length) + " / " + t("stats.partida"));
+  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + new Intl.NumberFormat("es-UY", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(totalVision / matches.length) + " / " + t("stats.partida"));
 }
 
 function appendKpis(root, values) {
@@ -1436,6 +1459,7 @@ function appendRate(root, value) {
   track.className = "rate-track";
   const bar = document.createElement("i");
   setWidth(bar, value);
+  bar.style.background = value >= 60 ? "#10B981" : value >= 50 ? "#00D4FF" : "#F97316";
   track.append(bar);
   const amount = document.createElement("b");
   amount.className = "rate-value " + (value >= 50 ? "positive" : "negative");
@@ -1679,6 +1703,11 @@ async function renderItemsTab(profile) {
       setText(row, "games", number(item.games) + " " + t("common.games"));
       setText(row, "purchases", number(item.purchases) + " " + t("common.purchases"));
       setWidth(field(row, "rateBar"), item.winrate_pct);
+      field(row, "rateBar").style.background =
+        item.winrate_pct >= 60 ? "#10B981" : item.winrate_pct >= 50 ? "#00D4FF" : "#F97316";
+      const rateValue = field(row, "rate");
+      rateValue.classList.remove("positive", "neutral", "negative");
+      rateValue.classList.add(item.winrate_pct >= 60 ? "positive" : item.winrate_pct >= 50 ? "neutral" : "negative");
       setText(row, "rate", percent(item.winrate_pct));
       setText(row, "record", item.wins != null ? recordText(item.wins, item.losses) : "—");
       setText(row, "wilson", t("common.wilsonShort") + " " + percent(item.wilson_min_95_pct));
@@ -1910,6 +1939,7 @@ function bindPageInteractions() {
   document.addEventListener("click", (event) => {
     const action = event.target.closest("[data-action]");
     if (action?.dataset.action === "champions") renderProfileTab("champions");
+    if (action?.dataset.action === "history") renderProfileTab("history");
   });
   $$("[data-ranking]").forEach((button) => {
     button.addEventListener("click", () => {
