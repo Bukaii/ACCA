@@ -5,6 +5,8 @@ import argparse
 import itertools
 import json
 import re
+import urllib.error
+import urllib.request
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,6 +16,68 @@ from .core import wilson
 
 SCHEMA_VERSION = 1
 RESULTS = {"VICTORIA", "DERROTA"}
+_ITEM_CACHE: dict[str, dict[int, dict[str, Any]]] = {}
+
+
+def _load_ddragon_items(patch: str) -> dict[int, dict[str, Any]]:
+    if patch in _ITEM_CACHE:
+        return _ITEM_CACHE[patch]
+    for version in (patch,):
+        for locale in ("es_MX", "en_US"):
+            url = f"https://ddragon.leagueoflegends.com/cdn/{version}.1/data/{locale}/item.json"
+            try:
+                with urllib.request.urlopen(url, timeout=8) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                result = {int(key): value for key, value in (payload.get("data") or {}).items()
+                          if str(key).isdigit()}
+                _ITEM_CACHE[patch] = result
+                return result
+            except (OSError, ValueError, urllib.error.URLError):
+                continue
+    try:
+        with urllib.request.urlopen("https://ddragon.leagueoflegends.com/api/versions.json", timeout=8) as response:
+            versions = json.loads(response.read().decode("utf-8"))
+        for version in versions[:3]:
+            for locale in ("es_MX", "en_US"):
+                url = f"https://ddragon.leagueoflegends.com/cdn/{version}/data/{locale}/item.json"
+                try:
+                    with urllib.request.urlopen(url, timeout=8) as response:
+                        payload = json.loads(response.read().decode("utf-8"))
+                    result = {int(key): value for key, value in (payload.get("data") or {}).items()
+                              if str(key).isdigit()}
+                    _ITEM_CACHE[patch] = result
+                    return result
+                except (OSError, ValueError, urllib.error.URLError):
+                    continue
+    except (OSError, ValueError, urllib.error.URLError):
+        pass
+    _ITEM_CACHE[patch] = {}
+    return {}
+
+
+def _item_metadata(item_id: int, catalog: dict[int, dict[str, Any]]) -> dict[str, Any]:
+    raw = catalog.get(item_id) or {}
+    gold = raw.get("gold") or {}
+    tags = raw.get("tags") or []
+    return {
+        "id": item_id,
+        "name": str(raw.get("name") or f"Objeto desconocido ({item_id})"),
+        "gold_total": _int(gold.get("total")),
+        "is_completed": not bool(raw.get("into")) or _int(gold.get("total")) >= 2000 or "Boots" in tags,
+        "is_trinket": "Trinket" in tags or item_id in {3340, 3363, 3364, 2055},
+    }
+
+
+def _standard_role(player: dict[str, Any]) -> str:
+    role = str(player.get("teamPosition") or player.get("individualPosition") or player.get("role") or "").upper()
+    return {"TOP": "TOP", "JUNGLE": "JUNGLE", "MIDDLE": "MIDDLE", "MID": "MIDDLE",
+            "BOTTOM": "BOTTOM", "BOT": "BOTTOM", "UTILITY": "UTILITY", "SUPPORT": "UTILITY"}.get(role, "UNKNOWN")
+
+
+def _participant_order(row: dict[str, Any]) -> tuple[int, int]:
+    order = {"TOP": 0, "JUNGLE": 1, "MIDDLE": 2, "BOTTOM": 3, "UTILITY": 4}
+    return (_int(row.get("team_id")), order.get(row.get("role"), 5))
+
 
 
 
@@ -74,9 +138,10 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {**_record(games, wins), "averages": averages}
 
 
-def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_incomplete_roster: bool = False) -> dict[str, Any]:
+def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_incomplete_roster: bool = False, item_data_loader=None) -> dict[str, Any]:
     """Export complete official matches; incomplete mode is reserved for isolated previews."""
     generated_at = source.get("generated_at") or datetime.now(timezone.utc).isoformat()
+    item_data_loader = item_data_loader or _load_ddragon_items
     matches = []
     player_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     identities: dict[str, dict[str, Any]] = {}
@@ -96,7 +161,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
     champions: dict[str, list[dict[str, Any]]] = defaultdict(list)
     roles: dict[str, list[dict[str, Any]]] = defaultdict(list)
     player_items: dict[str, dict[str, dict[str, Any]]] = defaultdict(
-        lambda: defaultdict(lambda: {"match_ids": set(), "purchases": 0})
+        lambda: defaultdict(lambda: {"match_ids": set(), "purchases": 0, "results": [], "kda_values": []})
     )
 
     for raw in source.get("matches") or []:
