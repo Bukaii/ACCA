@@ -384,6 +384,7 @@ const Assets = (() => {
     return String(value || "")
       .replace(/<br\s*\/?\s*>/gi, " ")
       .replace(/<[^>]*>/g, " ")
+      .replace(/\{\{[^}]+\}\}/g, " ")
       .replace(/&nbsp;/gi, " ")
       .replace(/&amp;/gi, "&")
       .replace(/&quot;/gi, '"')
@@ -2145,7 +2146,7 @@ async function enrichItems(items, patch) {
       id,
       name: source.name || raw.name || "—",
       description: source.description || raw.description || raw.plaintext || "",
-      stats: source.stats || raw.stats || {},
+      stats: Object.keys(source.stats || {}).length ? source.stats : raw.stats || {},
       gold_total: Number(source.gold_total) || Number(gold.total) || 0,
       is_trinket: Boolean(isTrinket),
       is_completed: Boolean(isCompleted),
@@ -2360,7 +2361,7 @@ async function prepareMatchCatalog(match) {
         id: Number(id),
         name: current.name || raw.name,
         description: current.description || raw.description || raw.plaintext || "",
-        stats: current.stats || raw.stats || {},
+        stats: Object.keys(current.stats || {}).length ? current.stats : raw.stats || {},
         gold_total: Number(current.gold_total) || Number(raw.gold?.total) || 0,
         is_completed:
           current.is_completed ?? (!raw.into?.length || Number(raw.gold?.total) >= 2000),
