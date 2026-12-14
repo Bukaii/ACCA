@@ -3948,7 +3948,7 @@ td {
   white-space: nowrap;
 }
 
- .participant-score {
+.participant-score {
   justify-self: end;
   color: var(--text);
   font: 700 12px var(--font-mono);
