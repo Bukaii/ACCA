@@ -1603,10 +1603,20 @@ function renderParticipant(participant, match, maxDamage, rank) {
   setText(row, "riotId", participant.riot_id || t("common.account"));
   const spells = asArray(participant.summoner_spells);
   const runes = participant.runes || {};
-  setImage(field(row, "spellOne"), Assets.spell(spells[0], patch).src);
-  setImage(field(row, "spellTwo"), Assets.spell(spells[1], patch).src);
-  setImage(field(row, "keystone"), Assets.rune(runes.keystone).src);
-  setImage(field(row, "secondaryStyle"), Assets.style(runes.secondary_style).src);
+  const spellOne = Assets.spell(spells[0], patch);
+  const spellTwo = Assets.spell(spells[1], patch);
+  const keystone = Assets.rune(runes.keystone);
+  const secondaryStyle = Assets.style(runes.secondary_style);
+  [
+    ["spellOne", spellOne],
+    ["spellTwo", spellTwo],
+    ["keystone", keystone],
+    ["secondaryStyle", secondaryStyle],
+  ].forEach(([name, asset]) => {
+    const image = field(row, name);
+    setImage(image, asset.src, asset.alt);
+    if (image && asset.title) image.title = asset.title;
+  });
   const items = asArray(participant.final_items);
   for (let index = 0; index < 7; index += 1) {
     const node = row.querySelector('[data-item-slot="' + index + '"]');
