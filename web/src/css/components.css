@@ -7625,3 +7625,15 @@ td {
   height: 15px;
   object-fit: contain;
 }
+
+.item-winrate-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.item-winrate-value > small {
+  color: #9CA3AF;
+  font-size: 9px;
+  font-weight: 600;
+}
