@@ -4010,8 +4010,8 @@ td {
   .match-summary .match-runes {
     grid-template-columns: repeat(3, 17px);
     grid-template-rows: repeat(2, 17px);
-    width: 55px;
-    min-width: 55px;
+    width: 61px;
+    min-width: 61px;
   }
   .match-summary .match-runes img,
   .match-summary .match-runes .icon-empty,
