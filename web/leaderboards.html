@@ -37,8 +37,8 @@
         />
       </label>
     </header>
-    <main class="page-shell">
-      <section class="page-heading">
+    <main class="page-shell ranking-page-shell">
+      <section class="page-heading ranking-page-heading">
         <div>
           <p class="eyebrow" data-i18n="rankings.eyebrow">ACCA / CLASIFICACIONES</p>
           <h1 data-i18n="nav.rankings">Rankings</h1>
@@ -48,6 +48,8 @@
         </div>
         <strong id="ranking-total" class="heading-stat"> 0 </strong>
       </section>
+      <div class="dashboard-grid ranking-grid">
+        <section class="ranking-main-column">
       <div class="ranking-controls">
         <nav class="tabs ranking-tabs" role="tablist" aria-label="Categorías de ranking">
           <button class="tab" data-ranking="players" aria-selected="true" data-i18n="nav.players">
@@ -83,7 +85,6 @@
           </select>
         </label>
       </div>
-      <div class="dashboard-grid ranking-grid">
         <section class="panel">
           <div class="panel-head">
             <h2 id="ranking-title" data-i18n="nav.players">Jugadores</h2>
@@ -105,6 +106,7 @@
               <tbody id="ranking-body"></tbody>
             </table>
           </div>
+        </section>
         </section>
         <aside class="side-column">
           <section class="panel">
