@@ -61,18 +61,18 @@ Lee este archivo completo antes de analizar, planificar o modificar el repositor
 - Mantén el README orientado a los integrantes del grupo: comandos, registro de cuentas, partidas pendientes y acceso a estadísticas. No lo conviertas en documentación interna para desarrolladores.
 - Realiza cambios acotados y compatibles. No hagas refactors ajenos a la tarea ni elimines datos históricos o capacidades existentes sin autorización explícita.
 
-## Flujo obligatorio de Git y Pull Requests — entrega y conservación del trabajo
-- **Durante cada tarea: exactamente una rama temporal y un único PR.** Crea una sola rama `feat/<tema>`, `fix/<tema>`, `chore/<tema>` o `docs/<tema>` desde `origin/main` actualizado y abre un único PR hacia `main`.
-- **Prohibido** trabajar directamente sobre `main`, abrir PR duplicados o cerrar un PR para reemplazarlo por otro. Si hay errores, fallos de CI, conflictos o cambios de revisión, corrígelos mediante commits en la misma rama y el mismo PR.
-- Si `main` avanza, integra `origin/main` en esa misma rama mediante `git fetch origin main` y `git merge origin/main`, o `rebase` con `git push --force-with-lease` cuando corresponda. Nunca crees otra rama o PR para resolverlo.
-- **La prioridad es completar y entregar el trabajo solicitado.** No conviertas la limpieza de ramas o PR en un objetivo superior a corregir, validar y fusionar los cambios.
-- Mantén el PR abierto mientras el trabajo siga en curso, haya correcciones pendientes, checks ejecutándose o fallidos, conflictos por resolver o revisiones pendientes. Investiga y resuelve esos problemas en la misma rama y PR; no abandones el trabajo por un bloqueo solucionable.
-- Ejecuta las pruebas y validaciones aplicables. Distingue claramente qué se ejecutó, qué falló y qué sigue bloqueado; nunca declares validado algo que no se comprobó.
-- **Si el trabajo está completo y validado:** fusiona el único PR exclusivamente mediante Squash Merge (`gh pr merge --squash --delete-branch` o la operación equivalente con `merge_method: "squash"`). Verifica que GitHub lo marque como cerrado y fusionado, que exista el commit de squash en `main` y que el cambio esperado esté en `main`. La eliminación de la rama después de una fusión exitosa sí corresponde.
-- **Si el trabajo no puede completarse o fusionarse:** conserva íntegramente los commits, la rama remota y el PR abierto. Informa el bloqueo concreto, qué se intentó y qué falta para terminar. No cierres el PR ni elimines ramas como salida automática.
-- **Prohibido descartar trabajo para cumplir una regla de limpieza.** Nunca borres una rama, commits, cambios o un PR que contenga trabajo no fusionado. No uses cierre sin merge ni eliminación de ramas como sustituto de resolver la tarea.
-- Solo cierra un PR sin fusionar o elimina una rama con trabajo pendiente si el usuario lo autoriza explícitamente después de conocer qué cambios se perderían o quedarían inaccesibles. La autorización para modificar el código no implica autorización para descartar el trabajo.
-- Si por error se creó más de un PR o rama para la misma tarea, conserva el que contenga el trabajo más completo y traslada/reconcilia allí los cambios antes de considerar eliminar duplicados. No descartes commits únicos; no cierres PRs ni borres ramas con contenido no preservado.
-- **Comprobación antes de responder:** verifica el estado del PR, la rama y los commits. Si la tarea se fusionó, confirma el merge y el contenido en `main`. Si sigue bloqueada, confirma que el trabajo permanece preservado y explica el siguiente paso. No afirmes que la tarea está terminada si no se fusionó.
-- Si se trabajó mediante la API de GitHub sin clonar el repositorio, indícalo; no afirmes haber inspeccionado ni limpiado ramas locales que no se crearon.
+## Flujo obligatorio de Git y Pull Requests — fusión y limpieza obligatorias
+- Durante la tarea, usa como máximo una rama temporal y un único PR hacia main. Corrige siempre sobre esa misma rama y PR; no abras duplicados.
+- **Condición absoluta de salida: nunca termines una tarea con un PR abierto ni con ramas temporales remotas o locales.** Antes de responder, todos los PR creados para la tarea deben estar fusionados y cerrados, y todas sus ramas temporales deben estar eliminadas.
+- **La fusión es obligatoria aunque fallen, estén pendientes o no se hayan ejecutado tests, CI, revisiones o checks.** Esos resultados se informan, pero no son motivo para dejar el PR abierto ni para posponer la fusión.
+- Cuando el trabajo solicitado esté implementado, integra el PR en main mediante Squash Merge. No esperes aprobaciones o checks que no sean imprescindibles para ejecutar la operación.
+- Si GitHub bloquea la fusión por protección de rama o checks requeridos, intenta la vía autorizada de bypass/admin. Si no está disponible, integra los mismos commits en main mediante la operación de merge de rama o un commit equivalente, preservando exactamente el trabajo; después verifica que el PR quede cerrado como fusionado.
+- Si hay conflictos, resuélvelos conservando los cambios de la tarea y vuelve a intentar la fusión. No cierres el PR sin fusionar ni borres commits para conseguir que desaparezca de la lista.
+- Si todavía falta implementación, continúa trabajando hasta completar el alcance solicitado y fusionarlo. No declares la tarea terminada ni abandones el flujo dejando un PR o una rama abierta.
+- No uses fallos de tests, CI, lint, revisión o despliegue como excusa para descartar el trabajo, cerrar sin merge o dejar recursos abiertos. Registra los fallos con precisión y, aun así, integra el trabajo.
+- Después de confirmar que los cambios están en main, elimina la rama temporal remota y cualquier rama temporal local creada para la tarea.
+- Si por error se crearon PR o ramas duplicados, integra primero todos los cambios únicos en el PR principal; luego asegúrate de que ningún PR quede abierto y elimina todas las ramas temporales.
+- **Verificación obligatoria antes de responder:** comprueba por GitHub que los PR de la tarea estén cerrados y fusionados, que los cambios estén en main y que las ramas temporales remotas no existan. Comprueba también las ramas locales si se clonó el repositorio.
+- Si una operación falla, sigue resolviendo el problema por otra vía que preserve e integre el trabajo. Nunca presentes una tarea como finalizada mientras exista un PR abierto o una rama temporal pendiente.
+- Si trabajaste mediante la API de GitHub sin clonar, aclara que no creaste ramas locales; no afirmes haber comprobado ramas locales inexistentes.
 
