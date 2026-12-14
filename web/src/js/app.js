@@ -813,7 +813,7 @@ function appendMatchSummary(root, match, profileMode = false) {
   setText(row, "date", date(match.date_utc));
   setText(row, "matchId", match.match_id);
   setText(row, "combat", number(primary.kills) + " / " + number(primary.deaths) + " / " + number(primary.assists));
-  setText(row, "kda", number(primary.kda) + " KDA · " + number(primary.cs) + " CS");
+  setText(row, "kda", number(primary.kda) + " " + t("common.kdaSuffix") + " · " + number(primary.cs) + " " + t("common.cs"));
   setText(row, "kp", number(primary.kill_participation_pct) + "% " + t("stats.kp"));
   const champion = field(row, "champion");
   setImage(champion, Assets.champion(primary.champion_name || primary.champion, patch).src, primary.champion_name || primary.champion);
@@ -1031,11 +1031,11 @@ function renderChampionsTab(profile) {
       const roleIcon = Assets.role(champion.main_role);
       setImage(field(row, "roleIcon"), roleIcon.src, champion.main_role);
       setText(row, "role", champion.main_role || "—");
-      setText(row, "record", champion.wins + "W - " + champion.losses + "L");
+      setText(row, "record", recordText(champion.wins, champion.losses));
       setText(row, "games", champion.games + " " + t("common.games"));
       appendRate(field(row, "rate"), champion.winrate_pct);
       setText(row, "wilson", percent(champion.wilson_min_95_pct));
-      setText(row, "kda", number(champion.kda) + " KDA");
+      setText(row, "kda", number(champion.kda) + " " + t("common.kdaSuffix"));
       setText(row, "kdaDetails", number(champion.avg_kills) + " / " + number(champion.avg_deaths) + " / " + number(champion.avg_assists));
       setText(row, "farm", number(champion.cs_per_min) + " " + t("common.csPerMin"));
       setText(row, "gold", number(champion.gold_per_min) + " " + t("stats.goldPerMin"));
@@ -1150,7 +1150,7 @@ async function renderItemsTab(profile) {
       setText(row, "purchases", number(item.purchases) + " " + t("common.purchases"));
       setWidth(field(row, "rateBar"), item.winrate_pct);
       setText(row, "rate", percent(item.winrate_pct));
-      setText(row, "record", item.wins != null ? item.wins + "W - " + item.losses + "L" : "—");
+      setText(row, "record", item.wins != null ? recordText(item.wins, item.losses) : "—");
       setText(row, "wilson", t("common.wilsonShort") + " " + percent(item.wilson_min_95_pct));
       setText(row, "kda", number(item.kda));
       list.append(rowFragment);
