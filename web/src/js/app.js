@@ -205,8 +205,10 @@ const translations = {
 };
 
 function applyTranslations(root = document) {
-  $$("[data-i18n]", root).forEach((node) => {
-    node.textContent = t(node.dataset.i18n);
+  $("[data-i18n]", root).forEach((node) => {
+    const label = node.querySelector(":scope > span");
+    if (label) label.textContent = t(node.dataset.i18n);
+    else node.textContent = t(node.dataset.i18n);
   });
   $("[data-i18n-placeholder]", root).forEach((node) => {
     node.placeholder = t(node.dataset.i18nPlaceholder);
