@@ -679,3 +679,50 @@
     flex-basis: auto;
   }
 }
+
+
+@media (max-width: 768px) {
+  .page-shell {
+    width: min(100% - 20px, 1180px);
+    min-width: 0;
+  }
+
+  .dashboard-grid,
+  .overview-grid,
+  .player-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .main-column,
+  .side-column,
+  .profile-left,
+  .profile-right,
+  .profile-right > .panel {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .profile-left {
+    flex-basis: auto;
+  }
+
+  .profile-performance-stats .summary-line {
+    gap: 8px;
+  }
+
+  .profile-performance-stats .summary-line > span {
+    min-width: 0;
+  }
+
+  .profile-performance-stats .summary-line > strong {
+    flex: 0 0 auto;
+  }
+
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
