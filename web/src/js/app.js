@@ -1558,8 +1558,6 @@ function appendMatchSummary(match, profileMode = false) {
     scoreRing.style.stroke = score >= 80 ? "#F59E0B" : score >= 60 ? "#00D4FF" : "#6B7280";
   }
   row.classList.toggle("is-active-player", Boolean(activeProfileAlias && primary.alias === activeProfileAlias));
-  const summary = row.querySelector(".match-summary");
-  if (summary) summary.classList.add("match-summary-grid");
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
   return fragment;
