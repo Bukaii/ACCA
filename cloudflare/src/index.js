@@ -466,7 +466,8 @@ export default {
     if (interaction.type!==2||!ACCA_COMMANDS.some(command=>command.name===interaction.data?.name))
       return json({type:4,data:{content:"Comando no reconocido.",flags:64}});
     if (interaction.data.name==="acca") return json(createDashboardResponse());
-    if (interaction.data.name==="ayuda") return json(createHelpResponse());\n    if (interaction.data.name==="perfil") {
+    if (interaction.data.name==="ayuda") return json(createHelpResponse());
+    if (interaction.data.name==="perfil") {
       const alias=interaction.data.options?.find(x=>x.name==="alias")?.value;
       if (!interaction.guild_id || !String(alias||"").trim()) {
         return json({type:4,data:{content:"Indicá un alias válido dentro del servidor.",flags:64}});
