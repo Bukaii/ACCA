@@ -189,16 +189,7 @@
   white-space: nowrap;
 }
 
-.tab[aria-selected="true"]::after,
-.tab.is-active::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 0;
-  height: 2px;
-  background: #00D4FF;
-}
+
 
 .tab > span {
   display: inline-block;
