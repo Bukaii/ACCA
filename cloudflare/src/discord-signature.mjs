@@ -22,11 +22,19 @@ export async function verified(request, body, key) {
       false,
       ["verify"]
     );
+    const bodyBytes = body instanceof Uint8Array
+      ? body
+      : new TextEncoder().encode(body);
+    const timestampBytes = new TextEncoder().encode(timestamp);
+    const signedMessage = new Uint8Array(timestampBytes.length + bodyBytes.length);
+    signedMessage.set(timestampBytes);
+    signedMessage.set(bodyBytes, timestampBytes.length);
+
     return crypto.subtle.verify(
       "Ed25519",
       publicKey,
       hex(signature),
-      new TextEncoder().encode(timestamp + body)
+      signedMessage
     );
   } catch {
     return false;
