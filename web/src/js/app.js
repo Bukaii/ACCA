@@ -144,7 +144,9 @@ const translations = {
   "rankings.eyebrow": "ACCA / CLASIFICACIONES",
   "rankings.description": "Comparaciones basadas en resultados observados y tamaño de muestra.",
   "rankings.sampleSummary": "Resumen de muestra",
-  "rankings.wilsonHelp": "Límite inferior del intervalo de confianza bilateral de Wilson al 95 %. Reduce el peso aparente de porcentajes obtenidos con pocas partidas. Siempre debe leerse junto al tamaño de muestra.",
+  "rankings.wilsonHelp": "Límite inferior del intervalo de confianza bilateral de Wilson al 95 %. " +
+    "Reduce el peso aparente de porcentajes obtenidos con pocas partidas. " +
+    "Siempre debe leerse junto al tamaño de muestra.",
   "rankings.teamsOfFive": "Equipos de 5",
   "objectives.baron": "Barones",
   "objectives.dragon": "Dragones",
@@ -809,9 +811,19 @@ function appendComparison(root, profile) {
     vision: averages.vision_per_min,
     kp: averages.kill_participation_pct
   };
+  const groupKeys = {
+    kda: "kda",
+    cs: "cs_per_min",
+    gold: "gold_per_min",
+    damage: "damage_per_min",
+    vision: "vision_per_min",
+    kp: "kill_participation_pct"
+  };
   Object.entries(values).forEach(([key, value]) => {
     const node = field(root, key);
-    if (node) node.textContent = number(value) + " · " + number(groupAverages[key === "kp" ? "kill_participation_pct" : key === "cs" ? "cs_per_min" : key === "gold" ? "gold_per_min" : key === "damage" ? "damage_per_min" : key === "vision" ? "vision_per_min" : "kda"]);
+    if (node) {
+      node.textContent = number(value) + " · " + number(groupAverages[groupKeys[key]]);
+    }
   });
 }
 
@@ -1230,7 +1242,19 @@ function renderProfileTab(tab) {
     $("#profile-performance-empty").hidden = matches.length > 0;
     $("#profile-radar-empty").hidden = Boolean(activeProfile.radar?.length);
     renderTimeline($("#profile-performance-chart"), matches);
-    renderRadar($("#profile-radar"), activeProfile.radar || [], groupAverages, [t("stats.kda"), t("common.csPerMin"), t("stats.goldPerMin"), t("stats.damagePerMin"), t("stats.vision"), t("stats.kp")]);
+    renderRadar(
+      $("#profile-radar"),
+      activeProfile.radar || [],
+      groupAverages,
+      [
+        t("stats.kda"),
+        t("common.csPerMin"),
+        t("stats.goldPerMin"),
+        t("stats.damagePerMin"),
+        t("stats.vision"),
+        t("stats.kp")
+      ]
+    );
   } else if (tab === "champions") {
     renderChampionsTab(activeProfile);
   } else if (tab === "duos") {
