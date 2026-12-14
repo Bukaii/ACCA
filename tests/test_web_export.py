@@ -19,7 +19,7 @@ from acca_stats.web_export import build_match_document, build_web_data
 
 def participant(alias, **overrides):
     row = {
-        "alias": alias, "riot_id": None, "champion": "Champion",
+        "alias": alias, "riot_id": None, "profile_icon_id": 100, "summoner_level": 150, "champion": "Champion",
         "role": "MIDDLE", "kills": 4, "deaths": 2, "assists": 6,
         "damage": 12000, "gold": 11000, "cs": 180, "vision": 24,
         "kill_participation_pct": 65,
@@ -60,6 +60,12 @@ def test_exports_contract_and_types(tmp_path):
     assert len(boards["duos"]) == 10
     assert len(boards["teams_of_five"]) == 1
     assert player["performance"]["wins"] == 1
+    assert player["player"]["profile_icon_id"] == 100
+    assert player["player"]["summoner_level"] == 150
+    assert len(player["played_with"]) == 4
+    assert player["played_with"][0]["profile_icon_id"] in range(100, 105)
+    index = read_json(tmp_path / "players" / "index.json")
+    assert index["players"][0]["profile_icon_id"] == 100
     assert player["radar"] and player["time_series"][0]["match_id"] == "MATCH_1"
     assert player["items"][0]["games"] == 1
     assert player["items"][0]["name"] == "Espada de Doran"
@@ -87,7 +93,8 @@ def test_empty_export_has_valid_empty_documents(tmp_path):
     assert overview["recent_matches"] == []
     assert matches["count"] == 0 and matches["matches"] == []
     assert all(not rows for key, rows in boards.items() if isinstance(rows, list))
-    assert list((tmp_path / "players").glob("*.json")) == []
+    assert read_json(tmp_path / "players" / "index.json")["players"] == []
+    assert len(list((tmp_path / "players").glob("*.json"))) == 1
 
 
 def test_incomplete_or_duplicate_roster_is_not_exported(tmp_path):
@@ -121,6 +128,7 @@ def riot_archive():
         roles = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
         participants.append({
             "participantId": index + 1, "puuid": puuid, "teamId": team_id,
+            "profileIcon": 100 + index, "summonerLevel": 150 + index,
             "riotIdGameName": f"RiotName{index}", "riotIdTagline": "LAS",
             "championName": f"Champion{index}", "champLevel": 18, "teamPosition": roles[index % 5],
             "kills": 3 if index < 5 else 2, "deaths": 2, "assists": 5,
@@ -169,6 +177,7 @@ def test_builds_public_match_from_canonical_archives_without_private_ids():
     assert len({row["alias"] for row in document["participants"]}) == 5
     first = document["participants_all"][0]
     assert first["is_acca"] is True and first["team_id"] == 100
+    assert first["profile_icon_id"] == 100 and first["summoner_level"] == 150
     assert first["final_items"] == [6670, 1055, 3340, 0, 0, 0, 3340]
     assert first["summoner_spells"] == [4, 14]
     assert first["runes"] == {"primary_style": 8000, "keystone": 8005, "secondary_style": 8100}
@@ -272,6 +281,8 @@ def test_match_json_exports_ten_participants_and_public_fields(tmp_path):
     assert len(exported["participants"]) == 10
     assert len(exported["acca_players"]) == 5
     assert exported["participants"][0]["role"] == "TOP"
+    assert exported["participants"][0]["profile_icon_id"] == 100
+    assert exported["participants"][0]["summoner_level"] == 150
     assert exported["participants"][0]["final_items"][0] == 6670
     assert exported["participants"][0]["summoner_spells"] == [4, 14]
     assert exported["participants"][0]["runes"]["keystone"] == 8005
