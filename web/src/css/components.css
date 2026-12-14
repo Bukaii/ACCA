@@ -191,10 +191,7 @@
 
 
 
-.tab > span {
-  display: inline-block;
-  white-space: nowrap;
-}
+
 
 .field {
   min-width: 0;
