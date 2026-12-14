@@ -13,7 +13,7 @@ import {
 test("registra los comandos visuales sin eliminar los comandos operativos", () => {
   assert.deepEqual(
     ACCA_COMMANDS.map(command => command.name),
-    ["acca", "ayuda", "partida", "jugador", "lista"]
+    ["acca", "ayuda", "partida", "jugador", "lista", "perfil"]
   );
 });
 
