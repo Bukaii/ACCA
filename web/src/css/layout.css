@@ -802,3 +802,23 @@
     flex: 0 0 260px;
   }
 }
+
+
+@media (min-width: 769px) {
+  .match-detail {
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .match-team {
+    min-width: 980px;
+    width: 100%;
+  }
+
+  .match-team .team-participants {
+    min-width: 0;
+    width: 100%;
+  }
+}
