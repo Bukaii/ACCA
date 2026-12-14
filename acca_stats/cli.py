@@ -710,10 +710,19 @@ def main():
     add.add_argument("ids",nargs="+")
     refresh = sub.add_parser("refresh-match")
     refresh.add_argument("ids",nargs="+")
+    sub.add_parser("test-pending", help="Vista temporal de una partida pendiente sin la regla de cinco cuentas")
     export_web = sub.add_parser("export-web", help="Genera JSON públicos desde datos procesados")
     export_web.add_argument("--input", help="JSON local de partidas procesadas; si se omite, lee los archivos canónicos de Supabase")
     export_web.add_argument("--output", default="data/web", help="Directorio de salida")
     args = parser.parse_args()
+    if args.command == "test-pending":
+        try:
+            from .test_pending_bypass import export_pending_match
+            export_pending_match()
+            return
+        except Exception as exc:
+            print(f"ERROR: {type(exc).__name__}: {exc!r}", file=sys.stderr)
+            sys.exit(1)
     if args.command == "export-web":
         try:
             if args.input:
