@@ -8,7 +8,7 @@ function contextFor(canvas) {
     1,
     Math.round(bounds.width || canvas.clientWidth || canvas.parentElement?.clientWidth || 600),
   );
-  const height = Number(canvas.dataset.height) || 250;
+  const height = Number(canvas.dataset.height) || 280;
   canvas.width = width * ratio;
   canvas.height = height * ratio;
   canvas.style.display = "block";
