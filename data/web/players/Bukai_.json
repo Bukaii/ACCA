@@ -1,12 +1,14 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "generated_at": "2026-12-14T00:50:51.229562Z",
   "player": {
     "alias": "Bukai_",
     "riot_id": "ブカイだ#ちょっと",
     "riot_ids": [
       "ブカイだ#ちょっと"
-    ]
+    ],
+    "profile_icon_id": 0,
+    "summoner_level": 0
   },
   "performance": {
     "games": 0,
@@ -31,6 +33,7 @@
     }
   },
   "radar": [],
+  "played_with": [],
   "time_series": [],
   "champions": [],
   "roles": [],

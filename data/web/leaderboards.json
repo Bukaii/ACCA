@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "generated_at": "2026-12-14T00:50:51.229562Z",
   "players": [],
   "registered_players": [
@@ -9,7 +9,9 @@
       "riot_ids": [
         "ブカイだ#ちょっと"
       ],
-      "games": 0
+      "games": 0,
+      "profile_icon_id": 0,
+      "summoner_level": 0
     }
   ],
   "champions": [],
