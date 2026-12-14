@@ -504,6 +504,28 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
             existing.add(mid)
     matches,participants,details = [],[],[]
     web_documents = []
+    players_response = requests.get(
+        base+"acca_players", params={"select":"alias_key,alias"},
+        headers=auth, timeout=30
+    )
+    players_response.raise_for_status()
+    account_rows_response = requests.get(
+        base+"acca_player_accounts", params={"select":"alias_key,riot_id"},
+        headers=auth, timeout=30
+    )
+    account_rows_response.raise_for_status()
+    riot_ids_by_alias = {}
+    for account in account_rows_response.json():
+        alias_key = str(account.get("alias_key") or "")
+        riot_id = str(account.get("riot_id") or "").strip()
+        if alias_key and riot_id:
+            riot_ids_by_alias.setdefault(alias_key, set()).add(riot_id)
+    public_players = [
+        {"alias": str(player.get("alias") or "").strip(),
+         "riot_ids": sorted(riot_ids_by_alias.get(str(player.get("alias_key") or ""), set()))}
+        for player in players_response.json()
+        if str(player.get("alias") or "").strip()
+    ]
     eligible = set()
     for mid in archived_ids:
         data = supabase_archive.load(mid,"match")
@@ -559,7 +581,7 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
     save_submission_queue(book, queue)
     rebuild(book,matches,participants)
     present(book,players_book,matches,participants,details)
-    snapshots = write_web_snapshots(web_documents)
+    snapshots = write_web_snapshots(web_documents, players=public_players)
     pending_count = sum(
         str(row.get("ESTADO", "")).strip().upper() == "PENDIENTE"
         for row in queue
@@ -580,7 +602,7 @@ def sync(book, players_book, ids=(), force=False, refresh_ids=False):
 
 
 
-def write_web_snapshots(documents, output="data/web"):
+def write_web_snapshots(documents, output="data/web", players=None):
     """Write public snapshots while avoiding timestamp-only commits."""
     documents = sorted(documents, key=lambda row: (
         str(row.get("date_utc") or ""), str(row.get("match_id") or "")
@@ -593,10 +615,12 @@ def write_web_snapshots(documents, output="data/web"):
             previous = json.load(previous_file)
     except (OSError, ValueError, TypeError):
         pass
-    result = build_web_data({"generated_at": generated_at, "matches": documents}, output)
+    source = {"generated_at": generated_at, "matches": documents, "players": players or []}
+    result = build_web_data(source, output)
     if previous.get("matches") == result["matches"] and previous.get("generated_at"):
         result = build_web_data({
-            "generated_at": previous["generated_at"], "matches": documents
+            "generated_at": previous["generated_at"], "matches": documents,
+            "players": players or [],
         }, output)
     metrics = result["overview"]
     print(f"Dashboard JSON regenerados: {metrics['matches_count']} partidas, "
@@ -621,6 +645,28 @@ def export_web_from_supabase(output="data/web"):
         for row in response.json()
         if row.get("puuid") and row.get("alias_key")
     }
+    players_response = requests.get(
+        base + "acca_players", params={"select":"alias_key,alias"},
+        headers=headers, timeout=30
+    )
+    players_response.raise_for_status()
+    accounts_response = requests.get(
+        base + "acca_player_accounts", params={"select":"alias_key,riot_id"},
+        headers=headers, timeout=30
+    )
+    accounts_response.raise_for_status()
+    riot_ids_by_alias = {}
+    for account in accounts_response.json():
+        alias_key = str(account.get("alias_key") or "")
+        riot_id = str(account.get("riot_id") or "").strip()
+        if alias_key and riot_id:
+            riot_ids_by_alias.setdefault(alias_key, set()).add(riot_id)
+    public_players = [
+        {"alias": str(player.get("alias") or "").strip(),
+         "riot_ids": sorted(riot_ids_by_alias.get(str(player.get("alias_key") or ""), set()))}
+        for player in players_response.json()
+        if str(player.get("alias") or "").strip()
+    ]
     documents = []
     for match_id in supabase_archive.list_match_ids():
         match_data = supabase_archive.load(match_id, "match")
@@ -630,7 +676,7 @@ def export_web_from_supabase(output="data/web"):
         document = build_match_document(match_data, timeline_data, registered)
         if document is not None:
             documents.append(document)
-    return write_web_snapshots(documents, output)
+    return write_web_snapshots(documents, output, players=public_players)
 
 def upsert_participants(old, new):
     keyed = {(str(r[0]).upper(),str(r[1])):list(r) for r in old if len(r)>1}
