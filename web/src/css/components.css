@@ -4574,3 +4574,195 @@ tbody tr:last-child td {
 .profile-card [data-list="teammates"] .profile-data-row { height: 44px; min-height: 44px; }
 .profile-data-row .profile-teammate-icon { width: 28px; height: 28px; }
 .profile-utility-row { position: relative; }
+
+
+/* Profile analytics and compact match rows */
+.profile-chart-panel .panel-body { min-width: 0; }
+.profile-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
+.profile-chart-wrap .chart-area {
+  display: block;
+  width: 100%;
+  height: 220px;
+  min-height: 0;
+}
+.profile-chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chart-metric-pill {
+  padding: 5px 9px;
+  border: 1px solid #263042;
+  border-radius: 999px;
+  background: #121826;
+  color: #94A3B8;
+  font: 600 9px var(--font-mono);
+  cursor: pointer;
+}
+.chart-metric-pill.is-active,
+.chart-metric-pill[aria-pressed="true"] {
+  border-color: #00D4FF;
+  background: rgba(0, 212, 255, 0.1);
+  color: #E2E8F0;
+}
+.profile-recent-panel .match-summary {
+  grid-template-columns: 112px 54px 135px 46px 118px 66px 92px;
+  min-height: 82px;
+  padding: 10px 12px;
+  gap: 8px;
+}
+.profile-recent-panel .match-versus { width: 40px; min-width: 40px; }
+.match-versus {
+  display: flex;
+  width: 40px;
+  min-width: 40px;
+  align-items: center;
+  justify-content: center;
+}
+.match-versus-portrait {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.match-versus-portrait > img:first-child {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.match-versus-label {
+  position: absolute;
+  z-index: 2;
+  top: -4px;
+  left: -6px;
+  padding: 1px 4px;
+  border: 1px solid #263042;
+  border-radius: 4px;
+  background: #161C28;
+  color: #E2E8F0;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.match-score {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: auto;
+  min-width: 108px;
+}
+.match-score-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.match-score b {
+  color: #F8FAFC;
+  font: 700 15px/1 var(--font-mono);
+}
+.match-score small {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font: 700 10px var(--font-mono);
+}
+.match-score-ring {
+  display: block;
+  position: static;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+}
+.match-score > .match-chevron {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+.participant-detail {
+  grid-template-columns: 42px 30px minmax(115px, 1.2fr) 36px 168px 74px 76px 115px 32px;
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  padding: 3px 8px;
+}
+.participant-items {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 168px;
+  min-width: 168px;
+  max-width: 168px;
+  overflow: hidden;
+}
+.participant-items img,
+.participant-items .item-icon,
+.participant-items .icon-empty,
+.participant-items .item-empty {
+  box-sizing: border-box;
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  max-width: 21px;
+  flex: 0 0 21px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.champion-table-row,
+.item-analytics-row { padding: 12px 16px; }
+.champion-table-row:hover,
+.item-analytics-row:hover { background: rgba(255, 255, 255, 0.025); }
+.champion-table-head,
+.item-table-head {
+  color: #6B7280;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.rate-cell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.rate-track {
+  display: block;
+  width: 64px;
+  min-width: 64px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #1A2233;
+}
+.rate-track > i { display: block; height: 100%; border-radius: inherit; }
+.rate-value { font-weight: 700; }
+.rate-value.positive { color: #10B981; }
+.rate-value.neutral { color: #00D4FF; }
+.rate-value.negative { color: #F97316; }
+.wilson-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 3px 8px;
+  border: 1px solid #1E293B;
+  border-radius: 6px;
+  background: #121826;
+  color: #E2E8F0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.item-winrate .rate-cell { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.item-winrate .rate-track { width: 64px; }
+.item-wilson { justify-self: start; font: 600 12px var(--font-mono); }
+@media (max-width: 760px) {
+  .profile-recent-panel .match-summary {
+    grid-template-columns: 1fr 54px 48px 1fr 20px;
+  }
+}
