@@ -3949,10 +3949,13 @@ td {
 
 .participant-damage > b {
   display: block;
-  width: 100%;
+  width: 68%;
+  max-width: 160px;
+  margin-left: auto;
   overflow: hidden;
   color: var(--muted);
   font: 11px var(--font-mono);
+  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
