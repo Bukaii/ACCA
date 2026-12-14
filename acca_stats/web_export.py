@@ -59,11 +59,14 @@ def _item_metadata(item_id: int, catalog: dict[int, dict[str, Any]]) -> dict[str
     raw = catalog.get(item_id) or {}
     gold = raw.get("gold") or {}
     tags = raw.get("tags") or []
+    gold_total = _int(gold.get("total"))
+    boots = "Boots" in tags and gold_total >= 900
+    incomplete = any(tag in tags for tag in ("Consumable", "Trinket", "Vision"))
     return {
         "id": item_id,
         "name": str(raw.get("name") or f"Objeto desconocido ({item_id})"),
-        "gold_total": _int(gold.get("total")),
-        "is_completed": not bool(raw.get("into")) or _int(gold.get("total")) >= 2000 or "Boots" in tags,
+        "gold_total": gold_total,
+        "is_completed": not incomplete and (not bool(raw.get("into")) or gold_total >= 2000 or boots),
         "is_trinket": "Trinket" in tags or item_id in {3340, 3363, 3364, 2055},
     }
 
