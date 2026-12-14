@@ -1395,14 +1395,20 @@ function setProfileHeader(alias, profile) {
   tags.append(roleTag);
 }
 
-function selectPlayer(alias, push = true) {
+async function selectPlayer(alias, push = true) {
   const entry = directory.find((player) => player.alias === alias);
   if (!entry) {
     status("common.noPlayer");
     return;
   }
-  activeProfile = entry.profile;
   activeProfileAlias = alias;
+  await Promise.all(
+    asArray(entry.profile.matches)
+      .filter((match) => asArray(match.participants).length)
+      .map(prepareMatchCatalog),
+  );
+  if (activeProfileAlias !== alias) return;
+  activeProfile = entry.profile;
   $("#player-directory-view").hidden = true;
   $("#player-profile-view").hidden = false;
   setProfileHeader(alias, activeProfile);
