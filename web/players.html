@@ -157,6 +157,41 @@
   <template id="tpl-duos-tab"><div class="profile-panels"><section class="panel"><div class="panel-head"><h2 data-i18n="tabs.duos">Dúos</h2></div><table><thead><tr><th data-i18n="common.teammate">Compañero</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th data-i18n="stats.winrate">Winrate</th><th data-i18n="stats.wilson">Wilson 95%</th></tr></thead><tbody id="duos-table-body"></tbody></table></section><section class="panel"><div class="panel-head"><h2 data-i18n="profile.teamsOfFive">Equipos de cinco</h2></div><table><thead><tr><th data-i18n="common.members">Integrantes</th><th data-i18n="stats.games">Partidas</th><th>W-L</th><th data-i18n="stats.winrate">Winrate</th></tr></thead><tbody id="teams-table-body"></tbody></table></section></div></template>
   <template id="tpl-history-tab"><section class="panel"><div class="panel-head"><h2 data-i18n="tabs.history">Historial completo</h2></div><div id="full-player-history" class="match-list"></div></section></template>
 
+
+  <template id="tpl-champion-row">
+    <div class="champion-table-row">
+      <div class="champion-cell"><img class="champion-table-icon" data-field="src" alt=""><span><strong data-field="name"></strong><small><img class="role-svg" data-field="roleIcon" alt=""><span data-field="role"></span></small></span></div>
+      <div class="champion-record"><b data-field="record"></b><small data-field="games"></small></div>
+      <div class="champion-rate" data-field="rate"></div>
+      <div class="champion-wilson" data-field="wilson"></div>
+      <div class="champion-kda"><b data-field="kda"></b><small data-field="kdaDetails"></small></div>
+      <div class="champion-farm"><b data-field="farm"></b><small data-field="gold"></small></div>
+      <div class="champion-impact"><b data-field="damage"></b><small data-field="kp"></small></div>
+    </div>
+  </template>
+  <template id="tpl-duo-row"><tr><td data-field="alias"></td><td data-field="games"></td><td data-field="record"></td><td data-field="rate"></td><td data-field="wilson"></td></tr></template>
+  <template id="tpl-team-five-row"><tr><td data-field="members"></td><td data-field="games"></td><td data-field="record"></td><td data-field="rate"></td></tr></template>
+  <template id="tpl-item-row">
+    <article class="item-analytics-row item-row">
+      <div class="item-cell"><img class="item-large" data-field="src" alt=""><div class="item-name"><strong data-field="name"></strong><small data-field="meta"></small></div></div>
+      <div class="item-games"><b data-field="games"></b><small data-field="purchases"></small></div>
+      <div class="item-winrate"><span class="rate-cell"><span class="rate-track"><i data-field="rateBar"></i></span><b class="rate-value" data-field="rate"></b></span><small data-field="record"></small></div>
+      <span class="badge item-wilson" data-field="wilson"></span>
+      <div class="item-kda"><b data-field="kda"></b><small data-i18n="stats.kda">KDA</small></div>
+    </article>
+  </template>
+  <template id="tpl-profile-match">
+    <details class="match-accordion">
+      <summary class="match-summary">
+        <span class="match-context"><span class="badge" data-field="result"></span><b data-field="duration"></b><small data-field="date"></small><small data-field="matchId"></small></span>
+        <span class="match-runes" data-field="runes"></span>
+        <span class="match-combat"><b data-field="combat"></b><small data-field="kda"></small><small data-field="kp"></small></span>
+        <span class="match-champion"><img data-field="champion" alt=""><i data-field="level"></i><img class="role-svg" data-field="role" alt=""></span>
+        <span class="match-build" data-field="build"></span>
+      </summary>
+      <div class="match-detail-host"></div>
+    </details>
+  </template>
   <template id="tpl-match-detail">
     <div class="match-detail">
       <div class="participant-columns-header">
