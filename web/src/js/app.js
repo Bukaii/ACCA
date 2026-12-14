@@ -9,6 +9,7 @@ const t = (key) => translations[key] || key;
 const translations = {
   "common.empty": "Sin observaciones oficiales.",
   "common.official": "Oficiales",
+  "common.groupAverage": "Media del grupo",
   "common.results": "Resultados",
   "profile.player": "Jugador",
   "profile.group": "Media grupo",
@@ -24,6 +25,7 @@ const translations = {
   "common.ordinal": "º",
   "common.cs": "CS",
   "common.goldPerMin": "Oro/min",
+  "common.groupAverage": "Media del grupo",
   "common.visionPerMin": "Visión/min",
   "common.kpPercent": "KP%",
   "common.kdRatio": "K / D / A",
@@ -178,8 +180,11 @@ function applyTranslations(root = document) {
   $$("[data-i18n]", root).forEach((node) => {
     node.textContent = t(node.dataset.i18n);
   });
-  $$("[data-i18n-placeholder]", root).forEach((node) => {
+  $("[data-i18n-placeholder]", root).forEach((node) => {
     node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+  $("[data-i18n-title]", root).forEach((node) => {
+    node.title = t(node.dataset.i18nTitle);
   });
 }
 
@@ -1357,7 +1362,7 @@ function enableTestMode() {
   const title = document.createElement("strong");
   title.textContent = t("common.testMode");
   const description = document.createElement("span");
-  description.textContent = "LA2_1638964338 · " + t("common.testDetails");
+  description.textContent = t("common.testDetails");
   banner.append(title, description);
   $(".page-shell").prepend(banner);
   $$(".site-header nav a, .site-header .brand").forEach((anchor) => {
