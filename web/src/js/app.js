@@ -1147,26 +1147,11 @@ function appendMatchSummary(match, profileMode = false) {
   setText(row, "duration", duration(match.duration_seconds));
   setText(row, "date", date(match.date_utc));
   row.title = match.match_id || "";
-  setText(
-    row,
-    "combat",
-    number(primary.kills) + " / " + number(primary.deaths) + " / " + number(primary.assists),
-  );
-  setText(
-    row,
-    "kda",
-    number(primary.kda) +
-      " " +
-      t("common.kdaSuffix") +
-      " · " +
-      number(primary.cs_per_min) +
-      " CS/m",
-  );
-  setText(
-    row,
-    "kp",
-    number(primary.kill_participation_pct) + "% KP",
-  );
+  setText(row, "kills", primary.kills);
+  setText(row, "deaths", primary.deaths);
+  setText(row, "assists", primary.assists);
+  setText(row, "kda", number(primary.kda) + " " + t("common.kdaSuffix"));
+  setText(row, "kp", number(primary.cs_per_min) + " CS/m · " + number(primary.kill_participation_pct) + "% KP");
   const champion = field(row, "champion");
   setImage(
     champion,
@@ -1249,6 +1234,7 @@ function participantScore(participant) {
 function renderParticipant(participant, match, maxDamage, rank) {
   const fragment = cloneTemplate("tpl-participant-row");
   const row = fragment.firstElementChild;
+  row.classList.toggle("is-active-player", Boolean(activeProfile?.player?.alias && participant.alias === activeProfile.player.alias));
   const patch = match.patch || "16.1";
   setText(row, "rank", rank);
   const rankNode = field(row, "rank");
@@ -1914,7 +1900,11 @@ function enableTestMode() {
 }
 
 function bindPageInteractions() {
-  $$("[data-ranking]").forEach((button) => {
+  document.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-action]");
+    if (action?.dataset.action === "champions") renderProfileTab("champions");
+  });
+  $("[data-ranking]").forEach((button) => {
     button.addEventListener("click", () => {
       rankingTab = button.dataset.ranking;
       renderRanking();
