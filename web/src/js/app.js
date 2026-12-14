@@ -1651,7 +1651,7 @@ function renderParticipant(participant, match, maxDamage, rank) {
   if (damageCell) {
     const gold = document.createElement("small");
     gold.className = "participant-gold";
-    gold.textContent = compactNumber(Number(participant.gold_earned) || Number(participant.gold) || 0);
+    gold.textContent = t("stats.totalGold") + " " + compactNumber(Number(participant.gold_earned) || Number(participant.gold) || 0);
     damageCell.append(gold);
   }
   const championCell = row.querySelector(".participant-champion");
