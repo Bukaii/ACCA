@@ -51,7 +51,7 @@ def export_web_from_supabase(output="data/web"):
     accounts_response.raise_for_status()
     account_rows = accounts_response.json()
     players_response = requests.get(
-        base + "acca_players", params={"select": "alias_key,alias"},
+        base + "acca_players", params={"select": "alias_key,alias,discord_user_id"},
         headers=headers, timeout=30
     )
     players_response.raise_for_status()
