@@ -144,7 +144,7 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
     assert.equal(response.data.components[1].components[0].url, item.url);
   }
 });
-test("la sección de jugadores conserva separación entre bloques sin repetir títulos", () => {
+test("la sección de jugadores conserva el mismo formato de listas que las demás", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:players" },
@@ -155,12 +155,35 @@ test("la sección de jugadores conserva separación entre bloques sin repetir t�
 
   assert.equal(embed.title, "Jugadores");
   assert.match(embed.description, /^Un mismo perfil puede reunir varias cuentas/);
-  assert.match(embed.description, /\*\*Vincular una cuenta\*\*/);
-  assert.match(embed.description, /\*\*Elegir un alias\*\*/);
-  assert.match(embed.description, /\*\*Consultar jugadores\*\*/);
-  assert.doesNotMatch(embed.description, /GUÍA|##|###/);
+  assert.match(embed.description, /^### Vincular una cuenta$/m);
+  assert.match(embed.description, /^- Usá `\\/jugador`/m);
+  assert.match(embed.description, /^### Elegir un alias$/m);
+  assert.match(embed.description, /^- Es una etiqueta libre/m);
+  assert.match(embed.description, /^### Consultar jugadores$/m);
+  assert.match(embed.description, /^- Usá `\\/lista`/m);
   assert.equal(embed.footer, undefined);
-  assert.equal(embed.description.split("\n\n").length, 4);
+  assert.equal(embed.description.split("\\n\\n").length, 7);
+});
+
+test("Jugadores, Partidas y Estadísticas comparten títulos, viñetas y separación", () => {
+  for (const section of ["players", "matches", "statistics"]) {
+    const response = handleNavigationInteraction({
+      type: 3,
+      data: { custom_id: "acca:help:" + section },
+      user: { id: "user-1" },
+      message: { interaction_metadata: { user: { id: "user-1" } } }
+    });
+    const lines = response.data.embeds[0].description.split("\\n");
+
+    assert.ok(lines.some(line => line.startsWith("### ")), section + " debe tener subtítulos");
+    assert.ok(lines.some(line => line.startsWith("- ")), section + " debe tener listas con guiones");
+    assert.ok(lines.includes(""), section + " debe separar los bloques");
+    for (let index = 0; index < lines.length; index += 1) {
+      if (lines[index].startsWith("### ")) {
+        assert.ok(lines[index + 1]?.startsWith("- "), section + " debe colocar una viñeta debajo de cada subtítulo");
+      }
+    }
+  }
 });
 
 test("el directorio presenta jugadores en campos estructurados y pagina", () => {
