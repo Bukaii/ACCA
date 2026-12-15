@@ -139,6 +139,7 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
 
     assert.equal(response.type, 7);
     assert.equal(response.data.embeds[0].title, item.title);
+    assert.equal(response.data.embeds[0].author, undefined);
     assert.match(response.data.embeds[0].description, item.expected);
     assert.equal(response.data.embeds[0].footer, undefined);
     assert.equal(response.data.components[1].components[0].url, item.url);
