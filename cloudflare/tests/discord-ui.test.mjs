@@ -145,45 +145,80 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
     assert.equal(response.data.components[1].components[0].url, item.url);
   }
 });
-test("la sección de jugadores conserva el mismo formato de listas que las demás", () => {
+test("la ayuda inicial usa comandos numerados y una cita de orientación", () => {
+  const description = createHelpResponse().data.embeds[0].description;
+
+  assert.match(description, /^1\\. `\\/jugador`/m);
+  assert.match(description, /^4\\. `\\/perfil`/m);
+  assert.match(description, /^> Elegí una sección/m);
+  assert.ok(!description.split("\\n").includes(""));
+});
+
+test("Jugadores usa sublistas indentadas, citas y texto secundario", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:players" },
     user: { id: "user-1" },
     message: { interaction_metadata: { user: { id: "user-1" } } }
   });
-  const embed = response.data.embeds[0];
+  const description = response.data.embeds[0].description;
 
-  assert.equal(embed.title, "Jugadores");
-  assert.match(embed.description, /^Un mismo perfil puede reunir varias cuentas/);
-  assert.match(embed.description, /^### Vincular una cuenta$/m);
-  assert.ok(embed.description.includes("- Usá `/jugador`"));
-  assert.match(embed.description, /^### Elegir un alias$/m);
-  assert.match(embed.description, /^- Es una etiqueta libre/m);
-  assert.match(embed.description, /^### Consultar jugadores$/m);
-  assert.ok(embed.description.includes("- Usá `/lista`"));
-  assert.equal(embed.footer, undefined);
-  assert.ok(!embed.description.split("\n").includes(""));
+  assert.match(description, /^\\* Ejecutá `\\/jugador`/m);
+  assert.match(description, /^  \\* \\*\\*Alias:\\*\\*/m);
+  assert.match(description, /^  \\* \\*\\*Riot ID:\\*\\*/m);
+  assert.match(description, /^> Puede ser un apodo/m);
+  assert.match(description, /^-# Un mismo alias/m);
+  assert.ok(!description.split("\\n").includes(""));
 });
 
-test("Jugadores, Partidas y Estadísticas comparten títulos, viñetas y separación", () => {
-  for (const section of ["players", "matches", "statistics"]) {
-    const response = handleNavigationInteraction({
-      type: 3,
-      data: { custom_id: "acca:help:" + section },
-      user: { id: "user-1" },
-      message: { interaction_metadata: { user: { id: "user-1" } } }
-    });
-    const lines = response.data.embeds[0].description.split("\n");
+test("Partidas usa lista numerada, bloque de código, cita y subtexto", () => {
+  const response = handleNavigationInteraction({
+    type: 3,
+    data: { custom_id: "acca:help:matches" },
+    user: { id: "user-1" },
+    message: { interaction_metadata: { user: { id: "user-1" } } }
+  });
+  const description = response.data.embeds[0].description;
 
-    assert.ok(lines.some(line => line.startsWith("### ")), section + " debe tener subtítulos");
-    assert.ok(lines.some(line => line.startsWith("- ")), section + " debe tener listas con guiones");
-    assert.ok(!lines.includes(""), section + " no debe dejar líneas vacías entre bloques");
-    for (let index = 0; index < lines.length; index += 1) {
-      if (lines[index].startsWith("### ")) {
-        assert.ok(lines[index + 1]?.startsWith("- "), section + " debe colocar una viñeta debajo de cada subtítulo");
-      }
-    }
+  assert.match(description, /^1\\. Ejecutá `\\/partida`/m);
+  assert.match(description, /^\`\`\`text\\nLA2_1638964338\\n1638964338\\n\`\`\`/m);
+  assert.match(description, /^  \\* Cada jugador/m);
+  assert.match(description, /^> \\*\\*Pendiente:\\*\\*/m);
+  assert.match(description, /^-# Reenviar el mismo ID/m);
+  assert.ok(!description.split("\\n").includes(""));
+});
+
+test("Estadísticas combina viñetas, numeración, cita y enlace subrayado", () => {
+  const response = handleNavigationInteraction({
+    type: 3,
+    data: { custom_id: "acca:help:statistics" },
+    user: { id: "user-1" },
+    message: { interaction_metadata: { user: { id: "user-1" } } }
+  });
+  const description = response.data.embeds[0].description;
+
+  assert.match(description, /^\\* \\*\\*Rendimiento:\\*\\*/m);
+  assert.match(description, /^1\\. Economía/m);
+  assert.match(description, /^> Dúos, equipos de cinco/m);
+  assert.match(description, /^__\\[Ver estadísticas y rankings\\]\\(https:\\/\\/acca-8k9\\.pages\\.dev\\/leaderboards\\.html\\)__$/m);
+  assert.match(description, /^-# Los valores/m);
+  assert.ok(!description.split("\\n").includes(""));
+});
+
+test("todas las secciones de ayuda respetan el límite de embeds y evitan líneas vacías", () => {
+  for (const section of ["overview", "players", "matches", "statistics"]) {
+    const response = section === "overview"
+      ? createHelpResponse()
+      : handleNavigationInteraction({
+        type: 3,
+        data: { custom_id: "acca:help:" + section },
+        user: { id: "user-1" },
+        message: { interaction_metadata: { user: { id: "user-1" } } }
+      });
+    const description = response.data.embeds[0].description;
+
+    assert.ok(description.length <= 4096, section + " supera el límite de descripción del embed");
+    assert.ok(!description.split("\\n").includes(""), section + " contiene líneas vacías");
   }
 });
 
