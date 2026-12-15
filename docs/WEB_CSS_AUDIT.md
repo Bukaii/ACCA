@@ -86,17 +86,31 @@ Ejemplo válido:
 
 Lo que no debe volver a ocurrir es declarar `.player-card` dos veces en el contexto base, o dos veces dentro del mismo breakpoint. Si hay diferencias entre páginas, deben expresarse mediante modificadores explícitos y no mediante bloques base que se pisan por orden.
 
+## Centralización entre archivos
+
+Se encontraron cuatro selectores repartidos entre `layout.css` y `components.css`. Se dejó un único archivo responsable para cada uno:
+
+| Selector | Archivo responsable | Cambio |
+|---|---|---|
+| `.table-wrap` | `components.css` | El comportamiento de scroll móvil se movió junto al componente. |
+| `.profile-right .kpi-grid` | `layout.css` | El ajuste de columnas a 900 px quedó junto al layout del perfil. |
+| `.hero-stats` | `layout.css` | Los breakpoints de 900, 700 y 560 px quedaron en el archivo de layout. |
+| `.profile-performance-stats .summary-line` | `components.css` | Se eliminó un override móvil redundante: repetía el mismo `gap` que ya tenía la regla base. |
+
 ## Comprobación automática
 
 Se añadió `scripts/check_css_duplicates.py`, ejecutado por `.github/workflows/tests.yml`.
+
+Último inventario comprobado por CI: **850 reglas en 4 archivos CSS, 0 selectores repartidos entre archivos y 0 selectores repetidos dentro del mismo contexto**.
 
 El control:
 
 1. Recorre todos los archivos `.css` bajo `web/`.
 2. Lee reglas dentro de `@media` y otros contextos anidados.
 3. Compara el selector junto con su contexto completo de cascada y archivo.
-4. Falla si encuentra el mismo selector más de una vez en el mismo contexto.
-5. Permite el mismo selector en contextos responsive distintos.
+4. Falla si encuentra el mismo selector en más de un archivo, aunque esté en distintos breakpoints.
+5. Falla si encuentra el mismo selector más de una vez dentro del mismo contexto.
+6. Permite el mismo selector en distintos contextos responsive cuando todas sus reglas pertenecen al mismo archivo.
 
 Ejecutar localmente:
 
