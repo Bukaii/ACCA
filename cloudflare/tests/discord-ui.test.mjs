@@ -27,6 +27,16 @@ test("el comando partida solicita un ID de texto y documenta ambos formatos", ()
   assert.match(command.options[0].description, /LA2_1234567890 o 1234567890/);
 });
 
+test("el comando jugador explica que el alias es libre y que el Riot ID debe ser real y completo", () => {
+  const command = ACCA_COMMANDS.find(entry => entry.name === "jugador");
+  assert.ok(command);
+  assert.match(command.description, /etiqueta libre/);
+  assert.match(command.options.find(option => option.name === "alias").description, /cualquier texto/);
+  assert.match(command.options.find(option => option.name === "alias").description, /no tiene que coincidir con Riot/);
+  assert.match(command.options.find(option => option.name === "riot_id").description, /Riot ID real/);
+  assert.match(command.options.find(option => option.name === "riot_id").description, /Nombre#LAS/);
+});
+
 test("el comando perfil permite generar una captura con alias o con el perfil de prueba", () => {
   const command = ACCA_COMMANDS.find(entry => entry.name === "perfil");
   assert.ok(command);
