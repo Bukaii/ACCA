@@ -573,6 +573,7 @@ export default {
           scope:"global",
           changed:registration.changed,
           commands:registration.commands,
+          definitions:registration.definitions,
           publicKeyMatches:registration.publicKeyMatches,
           ...(registration.publicKeyMatches?{}:{expectedPublicKey:registration.expectedPublicKey})
         });
