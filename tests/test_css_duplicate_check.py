@@ -1,12 +1,9 @@
 from scripts.check_css_duplicates import find_duplicate_rules, scan_css
 
 
-def test_same_selector_in_same_context_is_reported():
+def test_same_selector_repeated_in_one_context_is_reported():
     duplicates = find_duplicate_rules(
-        {
-            "a.css": ".card { color: red; }",
-            "b.css": ".card { padding: 8px; }",
-        }
+        {"styles.css": ".card { color: red; } .card { padding: 8px; }"}
     )
 
     assert len(duplicates) == 1
@@ -14,7 +11,23 @@ def test_same_selector_in_same_context_is_reported():
     assert len(duplicates[0]["occurrences"]) == 2
 
 
-def test_responsive_override_is_a_different_context():
+def test_same_selector_in_multiple_files_is_reported_across_contexts():
+    duplicates = find_duplicate_rules(
+        {
+            "layout.css": ".card { display: grid; }",
+            "components.css": """
+                @media (max-width: 700px) {
+                    .card { display: block; }
+                }
+            """,
+        }
+    )
+
+    assert len(duplicates) == 1
+    assert duplicates[0]["context"] == "<defined in multiple files>"
+
+
+def test_responsive_override_in_one_file_is_allowed():
     duplicates = find_duplicate_rules(
         {
             "styles.css": """
