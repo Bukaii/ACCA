@@ -132,6 +132,23 @@ async function saveSummonerProfile(env, account, platform) {
       body: JSON.stringify(values)
     }
   );
+  const profileChanged=account.profile_icon_id!==values.profile_icon_id
+    ||account.summoner_level!==values.summoner_level
+    ||account.platform_region!==values.platform_region;
+  if(profileChanged) {
+    await recordAudit(env,supa,{
+      eventType:"ACCOUNT_PROFILE_UPDATED",
+      category:"jugadores",
+      entityType:"player_account",
+      entityId:account.alias_key,
+      summary:"Se sincronizó el perfil de Riot de "+account.alias_key,
+      details:{
+        platform_region:platform,
+        profile_icon_id:values.profile_icon_id,
+        summoner_level:values.summoner_level
+      }
+    });
+  }
   Object.assign(account, values);
   return profile;
 }
