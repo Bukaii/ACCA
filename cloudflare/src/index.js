@@ -617,7 +617,6 @@ export default {
     }
     if (interaction.type!==2||!ACCA_COMMANDS.some(command=>command.name===interaction.data?.name))
       return json({type:4,data:{content:"Comando no reconocido.",flags:64}});
-    if (interaction.data.name==="acca") return json(createDashboardResponse());
     if (interaction.data.name==="ayuda") return json(createHelpResponse());
     if (interaction.data.name==="perfil") {
       const options=interaction.data.options||[];
