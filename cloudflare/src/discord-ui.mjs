@@ -190,13 +190,13 @@ export function handleNavigationInteraction(interaction) {
   const ownerId = interaction.message?.interaction_metadata?.user?.id || interaction.message?.interaction?.user?.id;
   if (ownerId && userId !== ownerId) {
     return { type: 4, data: {
-      content: "Este panel pertenece a otra persona. Ejecutá /acca o /ayuda para abrir tu propio panel.",
+      content: "Este panel pertenece a otra persona. Ejecutá /ayuda para abrir tu propio panel.",
       flags: 64,
       allowed_mentions: { parse: [] }
     } };
   }
   if (customId === "acca:home") return { type: 7, data: dashboardData() };
-  const match = customId.match(/^acca:help:(overview|players|matches|statistics|administration)$/);
+  const match = customId.match(/^acca:help:(overview|players|matches|statistics)$/);
   if (!match) return null;
   return { type: 7, data: helpData(match[1]) };
 }
