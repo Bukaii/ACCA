@@ -514,6 +514,54 @@ export default {
   },
   async fetch(request,env,ctx) {
     const url=new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/api/players") {
+      try {
+        const [playersResponse, accountsResponse] = await Promise.all([
+          supa(env, "/rest/v1/acca_players?select=alias_key,alias&order=alias.asc"),
+          supa(env, "/rest/v1/acca_player_accounts?select=alias_key,riot_id,riot_ids,profile_icon_id,summoner_level")
+        ]);
+        const players = await playersResponse.json();
+        const accounts = await accountsResponse.json();
+        const byAlias = new Map(players.map(player => [player.alias_key, {
+          alias: player.alias,
+          riot_ids: new Set()
+        }]));
+        for (const account of accounts) {
+          const player = byAlias.get(account.alias_key);
+          if (!player) continue;
+          for (const riotId of [...(account.riot_ids || []), account.riot_id].filter(Boolean)) {
+            player.riot_ids.add(riotId);
+          }
+          player.profile_icon_id = Math.max(
+            Number(player.profile_icon_id) || 0,
+            Number(account.profile_icon_id) || 0
+          );
+          player.summoner_level = Math.max(
+            Number(player.summoner_level) || 0,
+            Number(account.summoner_level) || 0
+          );
+        }
+        const result = [...byAlias.values()].map(player => ({
+          alias: player.alias,
+          riot_ids: [...player.riot_ids],
+          profile_icon_id: player.profile_icon_id || 0,
+          summoner_level: player.summoner_level || 0
+        }));
+        return Response.json({ players: result }, {
+          headers: {
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "CDN-Cache-Control": "no-store"
+          }
+        });
+      } catch (error) {
+        console.error("Public player directory failed", String(error));
+        return Response.json({ error: "Player directory unavailable" }, {
+          status: 503,
+          headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }
+        });
+      }
+    }
     if (request.method==="POST" && url.pathname==="/__register-commands") {
       const token=request.headers.get("X-ACCA-Registration-Key")||"";
       if (!env.ACCA_REGISTRATION_KEY || token.length<32 || token!==env.ACCA_REGISTRATION_KEY)
