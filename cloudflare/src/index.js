@@ -262,7 +262,7 @@ async function registerPlayer(env,aliasInput,riotInput) {
   const count=(await accountsRes.json()).length;
   return (existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización.");
 }
-async function sendProfileImage(env, interaction, alias) {
+async function sendProfileImage(env, interaction, alias, testMode = false) {
   const appId = interaction.application_id;
   const token = interaction.token;
   const filename = "acca-perfil-" + alias.replace(/[^\p{L}\p{N}._-]/gu, "-").slice(0, 48) + ".png";
@@ -272,7 +272,7 @@ async function sendProfileImage(env, interaction, alias) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1600, height: 1100, deviceScaleFactor: 1 });
     const profileUrl = "https://acca-8k9.pages.dev/players.html?jugador="
-      + encodeURIComponent(alias) + "&captura=1";
+      + encodeURIComponent(alias) + "&captura=1" + (testMode ? "&test=1" : "");
     await page.goto(profileUrl, { waitUntil: "networkidle2", timeout: 60000 });
     await page.waitForSelector("#player-profile-view:not([hidden])", { timeout: 30000 });
     await page.waitForFunction(
@@ -312,7 +312,7 @@ async function sendProfileImage(env, interaction, alias) {
     const image = await page.screenshot({ type: "png", fullPage: true });
     const form = new FormData();
     form.append("payload_json", JSON.stringify({
-      content: "Perfil ACCA de **" + alias + "**.",
+      content: "Perfil ACCA de **" + alias + "**." + (testMode ? " · **VISTA DE PRUEBA (no oficial)**" : ""),
       attachments: [{ id: 0, filename }]
     }));
     form.append("files[0]", new Blob([image], { type: "image/png" }), filename);
@@ -476,14 +476,17 @@ export default {
     if (interaction.data.name==="acca") return json(createDashboardResponse());
     if (interaction.data.name==="ayuda") return json(createHelpResponse());
     if (interaction.data.name==="perfil") {
-      const alias=interaction.data.options?.find(x=>x.name==="alias")?.value;
-      if (!interaction.guild_id || !String(alias||"").trim()) {
-        return json({type:4,data:{content:"Indicá un alias válido dentro del servidor.",flags:64}});
+      const options=interaction.data.options||[];
+      const testMode=options.find(x=>x.name==="test")?.value===true;
+      const requestedAlias=options.find(x=>x.name==="alias")?.value;
+      const alias=String(requestedAlias|| (testMode ? "Bukai_" : "")).trim();
+      if (!interaction.guild_id || !alias || (testMode && alias!=="Bukai_")) {
+        return json({type:4,data:{content:testMode ? "El modo de prueba está preparado para el alias Bukai_. Usá /perfil test:true." : "Indicá un alias válido dentro del servidor.",flags:64}});
       }
       if (!env.BROWSER) {
         return json({type:4,data:{content:"La generación de imágenes todavía no está disponible.",flags:64}});
       }
-      ctx.waitUntil(sendProfileImage(env,interaction,String(alias).trim()));
+      ctx.waitUntil(sendProfileImage(env,interaction,alias,testMode));
       return json({type:5,data:{flags:64}});
     }
     const allowed=(env.DISCORD_ALLOWED_ROLE_IDS||"").split(",").map(x=>x.trim()).filter(Boolean);
