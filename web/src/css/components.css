@@ -1629,17 +1629,7 @@ tbody tr:last-child td {
   color: #f8fafc;
   font: 700 9px var(--font-mono);
   font-style: normal;
-}
-
-.profile-left {
-  gap: 10px;
-}
-
-.profile-left > .panel {
-  overflow: hidden;
-}
-
-.profile-performance-body {
+profile-performance-body {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
   gap: 10px;
@@ -1773,23 +1763,8 @@ tbody tr:last-child td {
   justify-self: stretch;
 }
 
-@media (max-width: 900px) {
-  .player-profile-grid {
-    grid-template-columns: 260px minmax(0, 1fr);
-  }
-  .profile-left {
-    display: flex;
-  }
-}
 
-@media (max-width: 700px) {
-  .player-profile-grid {
-    grid-template-columns: 1fr;
-  }
-  .profile-left {
-    display: flex;
-  }
-  .items-table-header {
+.items-table-header {
     display: none;
   }
   .item-row {
@@ -1923,25 +1898,6 @@ tbody tr:last-child td {
   border-radius: 9px;
   object-fit: cover;
   background: #172130;
-}
-
-.participant-profile {
-  position: relative;
-  display: block;
-  width: 24px;
-  height: 24px;
-  flex: none;
-}
-
-.participant-profile img {
-  display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  object-fit: cover;
-}
-
-
 
 
 
@@ -1976,22 +1932,9 @@ tbody tr:last-child td {
 .item-row .item-cell {
   justify-content: flex-start;
   text-align: left;
-}
 
 
 
-.item-row .item-wilson {
-  justify-self: stretch;
-}
-
-
-
-@media (max-width: 700px) {
-  .participant-profile,
-  .participant-profile img {
-    width: 21px;
-    height: 21px;
-  }
 }
 
 .overview-leader {
@@ -2110,9 +2053,6 @@ tbody tr:last-child td {
 
 
 
-.team-result { color: #10B981; font-size: 13px; font-weight: 700; }
-
-.profile-left { width: 260px; min-width: 260px; flex: 0 0 260px; gap: 8px; }
 .profile-left > .profile-card { background: #0D111A; border: 1px solid #1A2233; border-radius: 10px; overflow: hidden; }
 .profile-card .panel-head { min-height: 36px; padding: 0 14px; border-bottom: 1px solid #1A2233; }
 .profile-card .panel-head h2 { color: #9CA3AF; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -2142,16 +2082,8 @@ tbody tr:last-child td {
 }
 .profile-card-footer:hover { background: #172033; }
 
-@media (max-width: 900px) { .profile-left { width: 260px; min-width: 260px; flex-basis: 260px; } }
-@media (max-width: 700px) { .profile-left { width: 100%; min-width: 0; flex-basis: auto; } }
-
-.player-profile-grid { grid-template-columns: 260px minmax(0, 1fr); }
-@media (max-width: 900px) { .player-profile-grid { grid-template-columns: 260px minmax(0, 1fr); } }
-@media (max-width: 700px) { .player-profile-grid { grid-template-columns: 1fr; } }
-
-
-/* Profile analytics and compact match rows */
-.profile-chart-panel .panel-body { min-width: 0; padding: 18px 24px; }
+}
+-width: 0; padding: 18px 24px; }
 .profile-chart-wrap {
   position: relative;
   width: 100%;
@@ -2370,16 +2302,6 @@ tbody tr:last-child td {
 /* Final profile grid overrides: the compact rail must win over legacy rules above. */
 .player-profile-grid {
   grid-template-columns: minmax(250px, 280px) minmax(0, 1fr);
-}
-@media (max-width: 900px) {
-  .player-profile-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .profile-left {
-    width: 100%;
-    min-width: 0;
-    flex-basis: auto;
-  }
 }
 
 /* Shared performance rows */
@@ -3176,10 +3098,6 @@ tbody tr:last-child td {
 
 
 /* Keep the player sidebar inside its bounded desktop grid track. */
-@media (min-width: 769px) {
-  .player-profile-grid {
-    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  }
   .player-profile-grid > .profile-left {
     width: auto;
     min-width: 0;
@@ -3640,13 +3558,6 @@ tbody tr:last-child td {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-}
-
-.match-detail {
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-}
 
 .match-team {
   overflow: hidden;
