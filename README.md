@@ -2,7 +2,7 @@
 
 ACCA registra las partidas oficiales de **League of Legends** del grupo y reúne las estadísticas generales e individuales.
 
-El registro se realiza desde Discord. Las estadísticas se consultan únicamente en el dashboard web del grupo.
+El registro se realiza desde Discord. Cualquier miembro puede usar los comandos en cualquier servidor donde esté instalado el bot; no se requieren permisos de administrador ni roles especiales. Las estadísticas se consultan únicamente en el dashboard web del grupo.
 
 ## Estadísticas
 
