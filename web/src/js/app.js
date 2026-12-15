@@ -1371,9 +1371,20 @@ function filterDirectory() {
 }
 
 async function loadDirectory() {
-  const [overviewData, matchesData] = await Promise.all([
+  const [overviewData, matchesData, liveDirectory] = await Promise.all([
     load("overview.json"),
     load("matches.json"),
+    fetch("https://acca-discord-bot.lyanosongbo8.workers.dev/api/players", {
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Live player directory HTTP " + response.status);
+        return asArray((await response.json()).players);
+      })
+      .catch((error) => {
+        console.warn("Live player directory unavailable; using exported snapshot:", error);
+        return [];
+      }),
   ]);
   const leaderboards = await loadOptional(
     "leaderboards.json",
@@ -1382,9 +1393,23 @@ async function loadDirectory() {
   const playerIndex = await loadOptional("players/index.json", () => ({
     players: leaderboards.registered_players,
   }));
-  const registeredPlayers = asArray(leaderboards.registered_players).length
+  const snapshotPlayers = asArray(leaderboards.registered_players).length
     ? leaderboards.registered_players
     : asArray(playerIndex.players);
+  const playersByAlias = new Map(
+    snapshotPlayers.filter((entry) => entry?.alias).map((entry) => [entry.alias, entry]),
+  );
+  liveDirectory.forEach((entry) => {
+    if (!entry?.alias) return;
+    playersByAlias.set(entry.alias, {
+      ...(playersByAlias.get(entry.alias) || {}),
+      ...entry,
+      riot_ids: asArray(entry.riot_ids).length
+        ? entry.riot_ids
+        : asArray(playersByAlias.get(entry.alias)?.riot_ids),
+    });
+  });
+  const registeredPlayers = [...playersByAlias.values()];
   groupAverages = overviewData.metrics?.averages || {};
   await Promise.all([
     loadRunes(overviewData.recent_matches?.[0]?.patch || "16.1"),
@@ -1399,7 +1424,10 @@ async function loadDirectory() {
     asArray(registeredPlayers).map(async (entry) => {
       if (!entry?.alias) return null;
       try {
-        const profile = (await load("players/" + encodeURIComponent(entry.alias) + ".json")) || {};
+        const profile = await loadOptional(
+          "players/" + encodeURIComponent(entry.alias) + ".json",
+          {},
+        );
         profile.matches = asArray(profile.matches).map((playerMatch) => {
           const fullMatch = fullMatches.get(String(playerMatch.match_id));
           if (!fullMatch) return playerMatch;
@@ -1412,6 +1440,19 @@ async function loadDirectory() {
           };
         });
         const player = profile.player || (profile.player = {});
+        profile.performance = profile.performance || {
+          games: 0,
+          wins: 0,
+          losses: 0,
+          winrate_pct: 0,
+          wilson_min_95_pct: 0,
+          averages: {},
+        };
+        profile.matches = asArray(profile.matches);
+        profile.champions = asArray(profile.champions);
+        profile.roles = asArray(profile.roles);
+        profile.played_with = asArray(profile.played_with);
+        profile.duos = asArray(profile.duos);
         player.alias = player.alias || entry.alias;
         player.riot_ids = asArray(player.riot_ids).length
           ? player.riot_ids
