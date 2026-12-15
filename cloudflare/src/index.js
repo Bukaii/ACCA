@@ -780,12 +780,41 @@ export default {
     if (interaction.type===1) return json({type:1});
     if (interaction.type===3) {
       const navigation=handleNavigationInteraction(interaction);
+      if(navigation) {
+        await recordAudit(env,supa,{
+          eventType:"HELP_NAVIGATION_USED",
+          category:"sistema",
+          actor:{
+            id:interaction.member?.user?.id||interaction.user?.id,
+            username:interaction.member?.user?.username||interaction.user?.username
+          },
+          guildId:interaction.guild_id,
+          entityType:"discord_navigation",
+          entityId:String(interaction.data?.custom_id||"").slice(0,120),
+          summary:"Se utilizó una sección de navegación de la ayuda",
+          details:{custom_id:interaction.data?.custom_id||null}
+        });
+      }
       return navigation
         ? json(navigation)
         : json({type:4,data:{content:"Esta acción no está disponible.",flags:64}});
     }
     if (interaction.type!==2||!ACCA_COMMANDS.some(command=>command.name===interaction.data?.name))
       return json({type:4,data:{content:"Comando no reconocido.",flags:64}});
+    const commandName=interaction.data.name;
+    await recordAudit(env,supa,{
+      eventType:"DISCORD_COMMAND_USED",
+      category:commandName==="partida"?"partidas":commandName==="ayuda"?"sistema":"jugadores",
+      actor:{
+        id:interaction.member?.user?.id||interaction.user?.id,
+        username:interaction.member?.user?.username||interaction.user?.username
+      },
+      guildId:interaction.guild_id,
+      entityType:"discord_command",
+      entityId:commandName,
+      summary:"Se ejecutó /"+commandName,
+      details:{command:commandName}
+    });
     if (interaction.data.name==="ayuda") return json(createHelpResponse());
     if (interaction.data.name==="perfil") {
       const options=interaction.data.options||[];
