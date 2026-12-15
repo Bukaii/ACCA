@@ -27,13 +27,13 @@ test("el comando partida solicita un ID de texto y documenta ambos formatos", ()
   assert.match(command.options[0].description, /LA2_1234567890 o 1234567890/);
 });
 
-test("el comando jugador explica que el alias es libre y que el Riot ID debe ser real y completo", () => {
+test("el comando jugador explica cómo vincular una cuenta a un alias", () => {
   const command = ACCA_COMMANDS.find(entry => entry.name === "jugador");
   assert.ok(command);
-  assert.match(command.description, /etiqueta libre/);
-  assert.match(command.options.find(option => option.name === "alias").description, /cualquier texto/);
-  assert.match(command.options.find(option => option.name === "alias").description, /no tiene que coincidir con Riot/);
-  assert.match(command.options.find(option => option.name === "riot_id").description, /Riot ID real/);
+  assert.match(command.description, /Vincular una cuenta de Riot a un alias/);
+  assert.match(command.options.find(option => option.name === "alias").description, /agrupar las cuentas/);
+  assert.doesNotMatch(command.options.find(option => option.name === "alias").description, /no tiene que coincidir/);
+  assert.match(command.options.find(option => option.name === "riot_id").description, /Riot ID de la cuenta/);
   assert.match(command.options.find(option => option.name === "riot_id").description, /Nombre#LAS/);
 });
 
@@ -157,8 +157,10 @@ test("el directorio presenta jugadores en campos estructurados y pagina", () => 
   assert.equal(response.data.flags, 64);
   assert.equal(response.data.embeds[0].fields.length, 2);
   assert.match(response.data.embeds[0].fields[0].value, /Bukai#JP1/);
+  assert.match(response.data.embeds[0].fields[0].value, /\[Ver perfil\]\(https:\/\/acca-8k9\.pages\.dev\/players\.html\?jugador=Bukai_\)/);
   assert.match(response.data.embeds[0].fields[1].value, /Sin Riot ID/);
-  assert.equal(response.data.embeds[0].fields[0].name, "01  /  [Bukai_](https://acca-8k9.pages.dev/players.html?jugador=Bukai_)");
+  assert.equal(response.data.embeds[0].fields[0].name, "01  /  Bukai_");
+
 });
 
 test("el directorio vacío tiene un estado vacío explícito", () => {
@@ -262,6 +264,6 @@ test("todas las descripciones de comandos y opciones respetan el límite de Disc
   }
   const jugador = ACCA_COMMANDS.find(command => command.name === "jugador");
   const alias = jugador.options.find(option => option.name === "alias");
-  assert.match(alias.description, /cualquier texto/);
-  assert.match(alias.description, /no tiene que coincidir con Riot ID/);
+  assert.match(alias.description, /agrupar las cuentas/);
+  assert.doesNotMatch(alias.description, /no tiene que coincidir con Riot ID/);
 });
