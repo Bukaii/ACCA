@@ -213,6 +213,33 @@ const translations = {
   "overview.history": "MATCH HISTORY",
   "overview.recent": "Últimas partidas",
   "overview.registry": "Registro ACCA",
+  "audit.open": "Ver registros →",
+  "audit.eyebrow": "ACCA / REGISTRO DE ACTIVIDAD",
+  "audit.title": "Registros ACCA",
+  "audit.description": "Historial de altas, actualizaciones, solicitudes y cambios de estado.",
+  "audit.searchLabel": "Buscar en esta página",
+  "audit.search": "Jugador, partida o acción",
+  "audit.categoryLabel": "Categoría",
+  "audit.allCategories": "Todas",
+  "audit.players": "Jugadores",
+  "audit.matches": "Partidas",
+  "audit.system": "Sistema",
+  "audit.refresh": "Actualizar",
+  "audit.activity": "Actividad registrada",
+  "audit.previous": "Anterior",
+  "audit.next": "Siguiente",
+  "audit.back": "← Volver al resumen",
+  "audit.actor": "Actor:",
+  "audit.entity": "Entidad:",
+  "audit.details": "Ver detalles",
+  "audit.empty": "No hay eventos registrados para este filtro.",
+  "audit.noSearch": "No hay eventos que coincidan con la búsqueda.",
+  "audit.loading": "Cargando registros...",
+  "audit.loadError": "No se pudieron cargar los registros.",
+  "audit.page": "Página",
+  "audit.of": "de",
+  "audit.historical": "Histórico",
+  "audit.live": "En vivo",
   "overview.registryPlayers": "JUGADORES",
   "overview.registryMatches": "PARTIDAS",
   "overview.registryRecords": "REGISTROS",
@@ -1055,6 +1082,7 @@ function fillKpis(root, values) {
 }
 
 async function renderOverview() {
+  if (TEST_MODE) $("#overview-audit-link")?.setAttribute("hidden", "");
   const [overview, matchesData] = await Promise.all([
     load("overview.json"),
     load("matches.json"),
@@ -2669,6 +2697,113 @@ async function leaderboards() {
   renderRanking();
 }
 
+async function auditLogs() {
+  if (TEST_MODE || sessionStorage.getItem("acca-audit-entry") !== "1") {
+    location.replace("./index.html");
+    return;
+  }
+
+  const list = $("#audit-list");
+  const category = $("#audit-category");
+  const search = $("#audit-search");
+  const previous = $("#audit-previous");
+  const next = $("#audit-next");
+  const pageLabel = $("#audit-page");
+  const count = $("#audit-count");
+  const pageSize = 50;
+  let offset = 0;
+  let total = 0;
+  let events = [];
+
+  const render = () => {
+    const query = search.value.trim().toLocaleLowerCase("es");
+    const visible = events.filter((event) => [
+      event.summary,
+      event.event_type,
+      event.entity_id,
+      event.actor_username,
+      event.details ? JSON.stringify(event.details) : "",
+    ].join(" ").toLocaleLowerCase("es").includes(query));
+
+    list.replaceChildren();
+    if (!visible.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-inline";
+      empty.textContent = t(query ? "audit.noSearch" : "audit.empty");
+      list.append(empty);
+    } else {
+      visible.forEach((event) => {
+        const fragment = cloneTemplate("tpl-audit-row");
+        const row = fragment.firstElementChild;
+        const timestamp = field(row, "timestamp");
+        const occurredAt = new Date(event.occurred_at);
+        timestamp.textContent = Number.isNaN(occurredAt.getTime())
+          ? "—"
+          : occurredAt.toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short" });
+        if (!Number.isNaN(occurredAt.getTime())) timestamp.dateTime = occurredAt.toISOString();
+        setText(row, "category", t(event.category === "jugadores" ? "audit.players" : event.category === "partidas" ? "audit.matches" : "audit.system"));
+        setText(row, "event", event.event_type);
+        setText(row, "summary", event.summary);
+        setText(row, "actor", event.actor_username || event.actor_discord_id || "—");
+        setText(row, "entity", [event.entity_type, event.entity_id].filter(Boolean).join(" · ") || "—");
+        setText(row, "source", event.source === "historical_backfill" ? t("audit.historical") : t("audit.live"));
+        setText(row, "details", JSON.stringify(event.details || {}, null, 2));
+        applyTranslations(row);
+        list.append(fragment);
+      });
+    }
+
+    count.textContent = number(total);
+    const page = Math.floor(offset / pageSize) + 1;
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    pageLabel.textContent = t("audit.page") + " " + page + " " + t("audit.of") + " " + pages;
+    previous.disabled = offset === 0;
+    next.disabled = offset + pageSize >= total;
+  };
+
+  const loadEvents = async () => {
+    status("audit.loading");
+    const params = new URLSearchParams({
+      limit: String(pageSize),
+      offset: String(offset),
+    });
+    if (category.value) params.set("category", category.value);
+    const response = await fetch(
+      "https://acca-discord-bot.lyanosongbo8.workers.dev/api/logs?" + params,
+      { cache: "no-store" },
+    );
+    if (!response.ok) throw new Error("Audit logs HTTP " + response.status);
+    const data = await response.json();
+    events = asArray(data.events);
+    total = Number(data.total) || 0;
+    render();
+    status("");
+  };
+
+  const reload = () => loadEvents().catch((error) => {
+    console.error("ACCA audit logs:", error);
+    status("audit.loadError");
+  });
+
+  category.addEventListener("change", () => {
+    offset = 0;
+    reload();
+  });
+  search.addEventListener("input", render);
+  previous.addEventListener("click", () => {
+    offset = Math.max(0, offset - pageSize);
+    reload();
+  });
+  next.addEventListener("click", () => {
+    if (offset + pageSize < total) {
+      offset += pageSize;
+      reload();
+    }
+  });
+  $("#audit-refresh").addEventListener("click", reload);
+  reload();
+}
+
 function enableTestMode() {
   if (!TEST_MODE) return;
   if (!$(".test-mode-banner")) {
@@ -2681,6 +2816,16 @@ function enableTestMode() {
 }
 
 function bindPageInteractions() {
+  $("#overview-audit-link")?.addEventListener("click", () => {
+    sessionStorage.setItem("acca-audit-entry", "1");
+  });
+  if (document.body.dataset.page === "logs") {
+    $("a[href]").forEach((link) => {
+      link.addEventListener("click", () => {
+        sessionStorage.removeItem("acca-audit-entry");
+      });
+    });
+  }
   document.addEventListener("click", (event) => {
     const action = event.target.closest("[data-action]");
     if (action?.dataset.action === "champions") renderProfileTab("champions");
@@ -2742,6 +2887,9 @@ function bindPageInteractions() {
       filterMatches();
     } else if (page === "leaderboards") {
       renderRanking();
+    } else if (page === "logs") {
+      $("#audit-search").value = $("#dashboard-search").value;
+      $("#audit-search").dispatchEvent(new Event("input"));
     }
   });
   if (document.body.dataset.page === "leaderboards") renderRanking();
@@ -2754,8 +2902,12 @@ async function init() {
   decorateInternalLinks();
   enableTestMode();
   bindPageInteractions();
-  await loadDdragonVersions();
   const page = document.body.dataset.page;
+  if (page === "logs") {
+    await auditLogs();
+    return;
+  }
+  await loadDdragonVersions();
   if (page === "overview") await renderOverview();
   if (page === "players") await players();
   if (page === "matches") await matches();

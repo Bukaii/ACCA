@@ -138,7 +138,17 @@ Objeto raíz con `schema_version`, `generated_at` y:
 
 Los rankings se ordenan de forma determinista. Para rankings de resultados, priorizar `wilson_min_95_pct`, luego tamaño de muestra y finalmente nombre. La UI debe mostrar el tamaño de muestra junto al porcentaje.
 
-## 6. Estado vacío (cero partidas)
+## 6. Auditoría operativa
+
+- acca_audit_logs es el registro canónico e inmutable de actividad operativa del proyecto. Almacena altas y actualizaciones de jugadores/cuentas, vinculaciones de Discord, solicitudes de partidas, cambios de estado del procesamiento y errores relevantes.
+- Cada evento conserva fecha UTC, tipo, categoría (jugadores, partidas o sistema), actor de Discord cuando está disponible, servidor, entidad afectada, resumen, detalles estructurados y origen (worker o historical_backfill).
+- Se auditan los comandos de Discord y las interacciones de navegación de ayuda. Los cambios de estado de partidas se registran desde el Worker al actualizar acca_match_jobs, incluyendo estado anterior/nuevo y motivo cuando exista; también se registran solicitudes, rechazos y reintentos. Los cambios de jugadores se registran al completar o rechazar /jugador, junto con las modificaciones efectivas de icono/nivel detectadas por la sincronización automática de perfiles Riot.
+- No almacenar PUUID, payloads originales de Riot, tokens, claves, contenido de interacciones completo ni secretos en los detalles de auditoría.
+- RLS permanece habilitado sin políticas de lectura para anon/authenticated; solo el Worker con SUPABASE_SECRET_KEY accede a la tabla. El dashboard consume los eventos mediante GET /api/logs, que valida el origen del dashboard y pagina resultados.
+- web/logs.html conserva el header y footer del dashboard, pero no aparece en la navegación principal. Su entrada visible está únicamente en el panel Registro ACCA del resumen. La página requiere haber llegado desde ese enlace en la sesión actual.
+- La migración inicial reconstruye eventos de referencia desde las filas actuales de acca_players, acca_player_accounts, acca_match_jobs y acca_match_archives. Estos registros se marcan como historical_backfill: recuperan las fechas y estados que todavía existen, pero no inventan un historial de modificaciones que la base anterior no almacenaba.
+
+## 7. Estado vacío (cero partidas)
 
 Los cuatro documentos globales deben existir y ser JSON válido aunque no haya partidas:
 - `overview.json`: `status: "EMPTY"`, contadores en 0, `metrics.games/wins/losses` y porcentajes en 0, promedios en 0 y `recent_matches: []`.
@@ -147,7 +157,7 @@ Los cuatro documentos globales deben existir y ser JSON válido aunque no haya p
 - Se crea `players/index.json` y `players/<ALIAS>.json` para cada jugador registrado, incluso con cero partidas oficiales. No se crean perfiles ficticios; la fuente es el registro canónico `acca_players`.
 - La web debe comunicar “Todavía no hay partidas oficiales registradas” o un estado vacío equivalente. No debe mostrar datos de ejemplo ni confundir cero observaciones con 0 % de rendimiento medido.
 
-## 7. Seguridad y publicación
+## 8. Seguridad y publicación
 
 - `SUPABASE_SECRET_KEY`, `RIOT_API_KEY`, tokens de Discord/Cloudflare y cualquier otro secreto están prohibidos en frontend, JSON públicos, HTML, JavaScript, artefactos de Pages, logs, fixtures y commits.
 - El frontend estático no lee variables de entorno privadas, no llama a Supabase privado y no solicita credenciales. Solo descarga `data/web/*.json` publicados expresamente.

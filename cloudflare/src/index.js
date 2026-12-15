@@ -2,6 +2,7 @@ import puppeteer from "@cloudflare/puppeteer";
 import { discordPublicKeyMatches, verified } from "./discord-signature.mjs";
 import { normalizeMatchId } from "./match-id.mjs";
 import { resolveDiscordUserId } from "./discord-user.mjs";
+import { recordAudit } from "./audit-log.mjs";
 import {
   clearGuildCommands,
   clearGuildCommandsForInteraction,
@@ -51,11 +52,33 @@ async function getJob(env,id) {
   const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id,status,error_message,archived_at&match_id=eq."+encodeURIComponent(id));
   return (await response.json())[0]||null;
 }
-async function setJob(env,id,values) {
+async function setJob(env,id,values,actor={}) {
+  const previous=await getJob(env,id);
   await supa(env,"/rest/v1/acca_match_jobs?on_conflict=match_id",{
     method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
     body:JSON.stringify({match_id:id,updated_at:new Date().toISOString(),...values})
   });
+  const statusChanged=values.status && values.status!==previous?.status;
+  const errorChanged=Object.hasOwn(values,"error_message") && values.error_message!==previous?.error_message;
+  if(statusChanged||errorChanged||values.archived_at&&values.archived_at!==previous?.archived_at) {
+    await recordAudit(env,supa,{
+      eventType:statusChanged?"MATCH_STATUS_CHANGED":"MATCH_UPDATED",
+      category:"partidas",
+      actor,
+      guildId:actor.guildId,
+      entityType:"match",
+      entityId:id,
+      summary:statusChanged
+        ?"Partida "+id+": "+(previous?.status||"SIN REGISTRO")+" → "+values.status
+        :"Se actualizó el registro de la partida "+id,
+      details:{
+        previous_status:previous?.status||null,
+        status:values.status||previous?.status||null,
+        error_message:values.error_message??previous?.error_message??null,
+        archived_at:values.archived_at??previous?.archived_at??null
+      }
+    });
+  }
 }
 async function riot(env,route,id,kind) {
   const endpoint="https://"+route+".api.riotgames.com/lol/match/v5/matches/"+encodeURIComponent(id)+(kind==="timeline"?"/timeline":"");
@@ -110,6 +133,23 @@ async function saveSummonerProfile(env, account, platform) {
       body: JSON.stringify(values)
     }
   );
+  const profileChanged=account.profile_icon_id!==values.profile_icon_id
+    ||account.summoner_level!==values.summoner_level
+    ||account.platform_region!==values.platform_region;
+  if(profileChanged) {
+    await recordAudit(env,supa,{
+      eventType:"ACCOUNT_PROFILE_UPDATED",
+      category:"jugadores",
+      entityType:"player_account",
+      entityId:account.alias_key,
+      summary:"Se sincronizó el perfil de Riot de "+account.alias_key,
+      details:{
+        platform_region:platform,
+        profile_icon_id:values.profile_icon_id,
+        summoner_level:values.summoner_level
+      }
+    });
+  }
   Object.assign(account, values);
   return profile;
 }
@@ -201,7 +241,7 @@ async function retryPending(env) {
   const jobs=await response.json();
   for(const job of jobs) await env.ACCA_QUEUE.send({id:job.match_id,type:"recheck"});
 }
-async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId) {
+async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,actor={}) {
   const alias=String(aliasInput||"").trim(), riotId=String(riotInput||"").trim();
   const discordId = discordInput
     ? await resolveDiscordUserId(discordInput,guildId,env.DISCORD_BOT_TOKEN)
@@ -225,7 +265,7 @@ async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId) {
   const existingRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid,alias_key,riot_id,riot_ids,platform_region,profile_icon_id,summoner_level,profile_updated_at&puuid=eq."+encodeURIComponent(account.puuid));
   const existing=(await existingRes.json())[0];
   if (existing && existing.alias_key!==aliasKey) throw new Error("Esta cuenta ya pertenece al alias "+existing.alias_key+".");
-  const playerRes=await supa(env,"/rest/v1/acca_players?select=alias&alias_key=eq."+encodeURIComponent(aliasKey));
+  const playerRes=await supa(env,"/rest/v1/acca_players?select=alias,discord_user_id&alias_key=eq."+encodeURIComponent(aliasKey));
   const player=(await playerRes.json())[0];
   if (!player) {
     await supa(env,"/rest/v1/acca_players?on_conflict=alias_key",{
@@ -274,6 +314,29 @@ async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId) {
   });
   const accountsRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid&alias_key=eq."+encodeURIComponent(aliasKey));
   const count=(await accountsRes.json()).length;
+  const registeredAlias=player?.alias||alias;
+  if(!player) {
+    await recordAudit(env,supa,{
+      eventType:"PLAYER_REGISTERED",category:"jugadores",actor,guildId,
+      entityType:"player",entityId:aliasKey,
+      summary:"Jugador registrado: "+registeredAlias,
+      details:{alias:registeredAlias}
+    });
+  }
+  await recordAudit(env,supa,{
+    eventType:existing?"ACCOUNT_UPDATED":"ACCOUNT_LINKED",category:"jugadores",actor,guildId,
+    entityType:"player_account",entityId:aliasKey,
+    summary:(existing?"Cuenta Riot actualizada para ":"Cuenta Riot vinculada a ")+registeredAlias,
+    details:{alias:registeredAlias,riot_id:canonical,riot_ids:ids,change:existing?"actualizacion":"alta"}
+  });
+  if(discordId && discordId!==player?.discord_user_id) {
+    await recordAudit(env,supa,{
+      eventType:"DISCORD_LINKED",category:"jugadores",actor,guildId,
+      entityType:"player",entityId:aliasKey,
+      summary:"Discord vinculado o actualizado para "+registeredAlias,
+      details:{alias:registeredAlias,discord_user_id:discordId}
+    });
+  }
   return {
     message:(existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(discordId?" Discord vinculado: <@"+discordId+">.":"")+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización."),
     alias:player?.alias||alias,
@@ -540,6 +603,43 @@ export default {
   },
   async fetch(request,env,ctx) {
     const url=new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/api/logs") {
+      const origin=request.headers.get("Origin")||"";
+      if(origin!=="https://acca-8k9.pages.dev") {
+        return new Response("Forbidden",{status:403});
+      }
+      try {
+        const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"50",10)||50));
+        const offset=Math.min(1000000,Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
+        const category=url.searchParams.get("category")||"";
+        const allowedCategories=new Set(["jugadores","partidas","sistema"]);
+        if(category && !allowedCategories.has(category)) return json({error:"Invalid category"},400);
+        const params=new URLSearchParams({
+          select:"id,occurred_at,event_type,category,actor_discord_id,actor_username,guild_id,entity_type,entity_id,summary,details,source",
+          order:"occurred_at.desc,id.desc",
+          limit:String(limit),
+          offset:String(offset)
+        });
+        if(category) params.set("category","eq."+category);
+        const response=await supa(env,"/rest/v1/acca_audit_logs?"+params.toString(),{
+          headers:{Prefer:"count=exact"}
+        });
+        const events=await response.json();
+        const total=Number((response.headers.get("Content-Range")||"").split("/")[1])||0;
+        return Response.json({events,total,limit,offset},{
+          headers:{
+            "Access-Control-Allow-Origin":origin,
+            "Access-Control-Allow-Methods":"GET",
+            "Vary":"Origin",
+            "Cache-Control":"no-store, no-cache, must-revalidate",
+            "CDN-Cache-Control":"no-store"
+          }
+        });
+      } catch(error) {
+        console.error("Audit log query failed",String(error));
+        return json({error:"Audit log unavailable"},503);
+      }
+    }
     if (request.method === "GET" && url.pathname === "/api/players") {
       try {
         const [playersResponse, accountsResponse] = await Promise.all([
@@ -681,12 +781,41 @@ export default {
     if (interaction.type===1) return json({type:1});
     if (interaction.type===3) {
       const navigation=handleNavigationInteraction(interaction);
+      if(navigation) {
+        await recordAudit(env,supa,{
+          eventType:"HELP_NAVIGATION_USED",
+          category:"sistema",
+          actor:{
+            id:interaction.member?.user?.id||interaction.user?.id,
+            username:interaction.member?.user?.username||interaction.user?.username
+          },
+          guildId:interaction.guild_id,
+          entityType:"discord_navigation",
+          entityId:String(interaction.data?.custom_id||"").slice(0,120),
+          summary:"Se utilizó una sección de navegación de la ayuda",
+          details:{custom_id:interaction.data?.custom_id||null}
+        });
+      }
       return navigation
         ? json(navigation)
         : json({type:4,data:{content:"Esta acción no está disponible.",flags:64}});
     }
     if (interaction.type!==2||!ACCA_COMMANDS.some(command=>command.name===interaction.data?.name))
       return json({type:4,data:{content:"Comando no reconocido.",flags:64}});
+    const commandName=interaction.data.name;
+    await recordAudit(env,supa,{
+      eventType:"DISCORD_COMMAND_USED",
+      category:commandName==="partida"?"partidas":commandName==="ayuda"?"sistema":"jugadores",
+      actor:{
+        id:interaction.member?.user?.id||interaction.user?.id,
+        username:interaction.member?.user?.username||interaction.user?.username
+      },
+      guildId:interaction.guild_id,
+      entityType:"discord_command",
+      entityId:commandName,
+      summary:"Se ejecutó /"+commandName,
+      details:{command:commandName}
+    });
     if (interaction.data.name==="ayuda") return json(createHelpResponse());
     if (interaction.data.name==="perfil") {
       const options=interaction.data.options||[];
@@ -721,7 +850,10 @@ export default {
       const riotId=interaction.data.options?.find(x=>x.name==="riot_id")?.value;
       const discord=interaction.data.options?.find(x=>x.name==="discord")?.value;
       try {
-        const result=await registerPlayer(env,alias,riotId,discord,interaction.guild_id);
+        const result=await registerPlayer(env,alias,riotId,discord,interaction.guild_id,{
+          id:interaction.member?.user?.id||interaction.user?.id,
+          username:interaction.member?.user?.username||interaction.user?.username
+        });
         return json(createOperationResponse({
           title:"Cuenta vinculada",
           status:"OPERACIÓN COMPLETADA",
@@ -731,12 +863,43 @@ export default {
           color:0x22c55e
         }));
       } catch(error) {
+        await recordAudit(env,supa,{
+          eventType:"PLAYER_REGISTRATION_FAILED",category:"jugadores",
+          actor:{
+            id:interaction.member?.user?.id||interaction.user?.id,
+            username:interaction.member?.user?.username||interaction.user?.username
+          },
+          guildId:interaction.guild_id,
+          entityType:"player",
+          entityId:String(alias||riotId||"").slice(0,120),
+          summary:"Falló el registro o actualización de "+String(alias||riotId||"jugador"),
+          details:{alias:alias||null,riot_id:riotId||null,error:String(error.message||error).slice(0,300)}
+        });
         console.error("Error registrando jugador",String(error));
         return json(createErrorResponse(String(error.message||error).slice(0,500)));
       }
     }
-    const id=normalizeMatchId(interaction.data.options?.find(x=>x.name==="id")?.value, ROUTES);
-    if (!id) return json(createErrorResponse("El ID de partida no es válido. Ejemplo: LA2_1638914973."));
+    const rawMatchId=interaction.data.options?.find(x=>x.name==="id")?.value;
+    const id=normalizeMatchId(rawMatchId, ROUTES);
+    const matchActor={
+      id:interaction.member?.user?.id||interaction.user?.id,
+      username:interaction.member?.user?.username||interaction.user?.username,
+      guildId:interaction.guild_id
+    };
+    if (!id) {
+      await recordAudit(env,supa,{
+        eventType:"MATCH_REQUEST_REJECTED",category:"partidas",actor:matchActor,guildId:interaction.guild_id,
+        entityType:"match",entityId:String(rawMatchId||"").slice(0,120),
+        summary:"Se rechazó una solicitud de registro de partida",
+        details:{input:String(rawMatchId||"").slice(0,120),reason:"ID inválido"}
+      });
+      return json(createErrorResponse("El ID de partida no es válido. Ejemplo: LA2_1638914973."));
+    }
+    await recordAudit(env,supa,{
+      eventType:"MATCH_REQUESTED",category:"partidas",actor:matchActor,guildId:interaction.guild_id,
+      entityType:"match",entityId:id,summary:"Solicitud de registro o revisión de partida: "+id,
+      details:{match_id:id}
+    });
     try {
       const current=await getJob(env,id);
       if (current?.status==="ARCHIVADA") {
@@ -746,7 +909,7 @@ export default {
           await syncMatchProfiles(env,stored,id,accounts);
           const check=validateAccaRoster(stored,accounts);
           if(!check.valid) {
-            await setJob(env,id,{status:"PENDIENTE",error_message:check.reason});
+            await setJob(env,id,{status:"PENDIENTE",error_message:check.reason},matchActor);
             await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token,type:"recheck"});
             return json(createOperationResponse({
               title:"Partida pendiente",
@@ -781,11 +944,11 @@ export default {
           color:0xf59e0b
         }));
       }
-      await setJob(env,id,{status:"PENDIENTE",requested_by:interaction.member?.user?.id||null,discord_application_id:interaction.application_id,error_message:null});
+      await setJob(env,id,{status:"PENDIENTE",requested_by:interaction.member?.user?.id||null,discord_application_id:interaction.application_id,error_message:null},matchActor);
       try {
         await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token});
       } catch (error) {
-        await setJob(env,id,{status:"ERROR",error_message:"No se pudo encolar el trabajo"});
+        await setJob(env,id,{status:"ERROR",error_message:"No se pudo encolar el trabajo"},matchActor);
         throw error;
       }
       return json(createOperationResponse({
@@ -864,7 +1027,16 @@ export default {
           });
           msg.ack();
         } else {
-          msg.retry({delaySeconds:Math.min(120,Math.max(10,e.retryAfter||10*msg.attempts))});
+          const delaySeconds=Math.min(120,Math.max(10,e.retryAfter||10*msg.attempts));
+          await recordAudit(env,supa,{
+            eventType:"MATCH_RETRY_SCHEDULED",
+            category:"partidas",
+            entityType:"match",
+            entityId:id,
+            summary:"Se programó un nuevo intento para la partida "+id,
+            details:{attempt:msg.attempts,delay_seconds:delaySeconds,error:String(e).slice(0,240)}
+          });
+          msg.retry({delaySeconds});
         }
       }
     }
