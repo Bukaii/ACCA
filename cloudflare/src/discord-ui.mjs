@@ -157,7 +157,7 @@ export function createPlayerListResponse(players) {
           "Todavía no hay jugadores vinculados.",
           "",
           "-# Usá /jugador para registrar el primero."
-        ].join("\\n")
+        ].join("\n")
       }],
       flags: 64,
       allowed_mentions: { parse: [] }
@@ -169,11 +169,11 @@ export function createPlayerListResponse(players) {
     value: [
       "**Cuentas de Riot**",
       player.ids.length
-        ? player.ids.map(id => "* \\u0060" + id + "\\u0060").join("\\n")
+        ? player.ids.map(id => "* \u0060" + id + "\u0060").join("\n")
         : "-# Sin cuentas vinculadas.",
       "",
       "[Ver perfil](https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")"
-    ].join("\\n"),
+    ].join("\n"),
     inline: false
   }));
   const embeds = [];
@@ -189,7 +189,7 @@ export function createPlayerListResponse(players) {
         "",
         "Cada perfil muestra sus cuentas vinculadas y permite abrir su resumen.",
         ...(pageCount > 1 ? ["", "-# Página " + page + " de " + pageCount + "."] : [])
-      ].join("\\n"),
+      ].join("\n"),
       fields: fields.slice(offset, offset + 20)
     });
   }
@@ -204,7 +204,7 @@ export function createOperationEmbed({ title, status, description, detail = "", 
       "**" + status + "**",
       description,
       ...(detail ? ["", "**Detalles**", detail] : [])
-    ].join("\\n")
+    ].join("\n")
   };
 }
 export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan, linkUrl = "", linkLabel = "Abrir perfil" }) {
