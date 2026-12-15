@@ -1082,6 +1082,7 @@ function fillKpis(root, values) {
 }
 
 async function renderOverview() {
+  if (TEST_MODE) $("#overview-audit-link")?.setAttribute("hidden", "");
   const [overview, matchesData] = await Promise.all([
     load("overview.json"),
     load("matches.json"),
@@ -2697,7 +2698,7 @@ async function leaderboards() {
 }
 
 async function auditLogs() {
-  if (sessionStorage.getItem("acca-audit-entry") !== "1") {
+  if (TEST_MODE || sessionStorage.getItem("acca-audit-entry") !== "1") {
     location.replace("./index.html");
     return;
   }
