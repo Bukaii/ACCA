@@ -65,6 +65,7 @@ async function setJob(env,id,values,actor={}) {
       eventType:statusChanged?"MATCH_STATUS_CHANGED":"MATCH_UPDATED",
       category:"partidas",
       actor,
+      guildId:actor.guildId,
       entityType:"match",
       entityId:id,
       summary:statusChanged
@@ -882,7 +883,8 @@ export default {
     const id=normalizeMatchId(rawMatchId, ROUTES);
     const matchActor={
       id:interaction.member?.user?.id||interaction.user?.id,
-      username:interaction.member?.user?.username||interaction.user?.username
+      username:interaction.member?.user?.username||interaction.user?.username,
+      guildId:interaction.guild_id
     };
     if (!id) {
       await recordAudit(env,supa,{
