@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Fail when a CSS selector is declared more than once in the same context.
+"""Enforce one stylesheet owner and one rule per selector/context.
 
-Responsive overrides in different @media contexts are allowed. A selector may
-have one base declaration and one declaration per breakpoint, but two rules
-for the same selector in the same context must be merged into one block.
+Responsive overrides in different @media contexts are allowed, but all rules
+for a selector must remain in the same stylesheet. Repeated rules in one
+context must be merged into a single block.
 """
 
 from __future__ import annotations
