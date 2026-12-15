@@ -12,7 +12,7 @@ const BRAND_LOGO_URL = "";
 const DASHBOARD_URL = "https://acca-8k9.pages.dev/";
 const SECTIONS = {
   overview: {
-    title: "Ayuda de ACCA",
+    title: "Ayuda",
     color: COLORS.cyan,
     description: [
       "Registrá jugadores, guardá partidas y consultá las estadísticas del grupo.",
@@ -32,13 +32,10 @@ const SECTIONS = {
     title: "Jugadores",
     description: [
       "Un mismo perfil puede reunir varias cuentas de Riot.",
-      "",
       "### Vincular una cuenta",
       "- Usá `/jugador` con un alias y el Riot ID (`Nombre#LAS`). Si el alias ya existe, la cuenta se agrega a ese perfil.",
-      "",
       "### Elegir un alias",
       "- Es una etiqueta libre: puede ser un apodo y no tiene que coincidir con el Riot ID.",
-      "",
       "### Consultar jugadores",
       "- Usá `/lista` para ver los perfiles registrados. Cada alias permite abrir su perfil."
     ].join("\n"),
@@ -50,22 +47,17 @@ const SECTIONS = {
     title: "Partidas",
     description: [
       "Registrá una partida con su ID de Riot. Los datos se guardan, pero solo cuentan para ACCA cuando se cumplen los requisitos.",
-      "",
       "### Enviar el ID",
       "- Podés usar cualquiera de estos formatos:",
       "- Completo: `LA2_1638964338`",
       "- Solo número: `1638964338` (se interpreta como LA2)",
-      "",
       "### Cuándo cuenta para ACCA",
       "- Deben identificarse **cinco jugadores ACCA distintos** en el mismo equipo de Riot.",
-      "",
       "### Estados",
       "- **Pendiente:** todavía falta resolver algún jugador o cuenta.",
       "- **Archivada:** cumple los requisitos y queda incluida en los datos oficiales.",
-      "",
       "### Volver a comprobar",
       "- Las partidas pendientes se revisan automáticamente. También podés ejecutar `/partida` otra vez para solicitar una revisión.",
-      "",
       "-# No se duplican partidas al volver a enviar el mismo ID."
     ].join("\n"),
     color: COLORS.green,
@@ -76,19 +68,15 @@ const SECTIONS = {
     title: "Estadísticas",
     description: [
       "Las estadísticas se calculan con las partidas archivadas que cumplen los requisitos de ACCA.",
-      "",
       "### Por jugador",
       "- Partidas, victorias, derrotas, winrate y KDA.",
       "- Evolución y desglose por campeón y rol.",
-      "",
       "### En cada partida",
       "- Economía, daño, visión y participación en asesinatos.",
       "- Objetos, compras, eventos y builds.",
-      "",
       "### En equipo",
       "- Dúos y equipos de cinco.",
       "- Rendimiento compartido y comparativas.",
-      "",
       "**[Ver estadísticas](https://acca-8k9.pages.dev/leaderboards.html)**",
       "-# Los valores dependen de la muestra de partidas disponible."
     ].join("\n"),
@@ -127,7 +115,7 @@ function embed(section) {
   const selected = SECTIONS[section] || SECTIONS.overview;
   return [{
     color: selected.color,
-    author: brandAuthor(),
+    ...(section === "overview" ? {} : { author: brandAuthor() }),
     title: selected.title,
     description: selected.description
   }];
