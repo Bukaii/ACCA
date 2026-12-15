@@ -176,7 +176,7 @@ def main() -> int:
 
     print(
         f"CSS duplicate check passed: {rule_count} rules across "
-        f"{len(css_files)} files; no selector is repeated in the same context."
+        f"{len(css_files)} files; no selector is split across files or repeated in the same context."
     )
     return 0
 
