@@ -32,6 +32,9 @@ jobs:
       - name: Validar sintaxis de Python
         run: python -m compileall -q acca_stats tests
 
+      - name: Comprobar duplicaciones CSS
+        run: python scripts/check_css_duplicates.py
+
       - name: Ejecutar pruebas
         run: python -m pytest -q
 
