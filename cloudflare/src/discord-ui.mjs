@@ -6,9 +6,6 @@ const COLORS = {
   red: 0xef4444,
   muted: 0x64748b
 };
-const FOOTER = "ACCA";
-const BRAND = "ACCA";
-const BRAND_LOGO_URL = "";
 const DASHBOARD_URL = "https://acca-8k9.pages.dev/";
 const SECTIONS = {
   overview: {
@@ -121,12 +118,6 @@ function navRows(active = "overview") {
     ] },
     { type: 1, components: [linkButton("Abrir dashboard", (SECTIONS[active] || SECTIONS.overview).dashboardUrl)] }
   ];
-}
-function brandAuthor() {
-  return {
-    name: BRAND,
-    ...(BRAND_LOGO_URL ? { icon_url: BRAND_LOGO_URL } : {})
-  };
 }
 function embed(section) {
   const selected = SECTIONS[section] || SECTIONS.overview;
