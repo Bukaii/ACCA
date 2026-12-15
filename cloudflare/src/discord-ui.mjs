@@ -80,7 +80,7 @@ const SECTIONS = {
       "1. Economía, daño, visión y participación en asesinatos.",
       "2. Objetos, compras, eventos y builds.",
       "**En equipo**",
-      "> Dúos, equipos de cinco, rendimiento compartido y comparativas.",
+      "> **Dúos y equipos de cinco:** rendimiento compartido y comparativas.",
       "__[Ver estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)__",
       "-# Los valores dependen de la cantidad de partidas disponibles."
     ].join("\n"),
