@@ -2539,9 +2539,8 @@ tbody tr:last-child td {
   }
 
   .chart-tooltip {
-    margin: 8px 0 0;
     white-space: normal;
-  }
+}
 }
 
 .item-slot.empty {
@@ -2604,18 +2603,7 @@ tbody tr:last-child td {
     height: auto;
     min-height: 0;
     overflow: visible;
-  }
-
-  .chart-tooltip {
-    position: static;
-    width: 100%;
-    margin: 12px 0 4px;
-    padding: 9px 10px;
-    border: 0;
-    background: rgba(255, 255, 255, 0.035);
-    box-shadow: none;
-  }
-}
+  }}
 
 
 
