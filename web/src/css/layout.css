@@ -578,10 +578,7 @@
 
   
 
-  .profile-performance-stats .summary-line {
-    gap: 8px;
-  }
-
+  
   .profile-performance-stats .summary-line > span {
     min-width: 0;
   }
@@ -590,13 +587,7 @@
     flex: 0 0 auto;
   }
 
-  .table-wrap {
-    max-width: 100%;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
   }
-}
 
 
 
@@ -803,5 +794,18 @@
     max-width: 100%;
     padding: 14px 8px 24px;
     gap: 14px;
+  }
+}
+
+
+@media (max-width: 900px) {
+  .profile-right .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
