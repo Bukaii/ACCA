@@ -222,7 +222,7 @@ test("volver a Inicio conserva todos los botones y deja Inicio seleccionado", ()
   });
 
   assert.equal(response.type, 7);
-  assert.equal(response.data.embeds[0].title, "Ayuda de ACCA");
+  assert.equal(response.data.embeds[0].title, "ACCA  /  GUÍA RÁPIDA");
   assert.deepEqual(
     response.data.components.map(row => row.components.map(component => component.custom_id || component.url)),
     initial.data.components.map(row => row.components.map(component => component.custom_id || component.url))
@@ -245,11 +245,11 @@ test("la navegación antigua de administración ya no se acepta", () => {
 test("el comando /acca ya no está registrado y la ayuda no menciona infraestructura", () => {
   assert.ok(!ACCA_COMMANDS.some(command => command.name === "acca"));
   const response = createHelpResponse();
-  const content = [
-    response.data.embeds[0].title,
-    response.data.embeds[0].description,
-    ...response.data.embeds[0].fields.flatMap(field => [field.name, field.value])
-  ].join(" ");
+  const content = response.data.embeds.map(embed => [
+    embed.title,
+    embed.description,
+    ...(embed.fields || []).flatMap(field => [field.name, field.value])
+  ].join(" ")).join(" ");
   assert.doesNotMatch(content, /Cloudflare|Supabase|Sistema|infraestructura/i);
 });
 
