@@ -1629,7 +1629,13 @@ tbody tr:last-child td {
   color: #f8fafc;
   font: 700 9px var(--font-mono);
   font-style: normal;
-profile-performance-body {
+}
+
+
+
+
+
+.profile-performance-body {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
   gap: 10px;
@@ -1763,8 +1769,15 @@ profile-performance-body {
   justify-self: stretch;
 }
 
+@media (max-width: 900px) {
+  
+  
+}
 
-.items-table-header {
+@media (max-width: 700px) {
+  
+  
+  .items-table-header {
     display: none;
   }
   .item-row {
@@ -1874,10 +1887,7 @@ profile-performance-body {
 
 @media (max-width: 700px) {
   .participant-profile,
-  .participant-profile img {
-    width: 21px;
-    height: 21px;
-  }
+  
 }
 
 
@@ -1898,6 +1908,19 @@ profile-performance-body {
   border-radius: 9px;
   object-fit: cover;
   background: #172130;
+}
+
+
+
+.participant-profile img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+
 
 
 
@@ -1932,9 +1955,20 @@ profile-performance-body {
 .item-row .item-cell {
   justify-content: flex-start;
   text-align: left;
+}
 
 
 
+
+
+
+
+@media (max-width: 700px) {
+  .participant-profile,
+  .participant-profile img {
+    width: 21px;
+    height: 21px;
+  }
 }
 
 .overview-leader {
@@ -2053,6 +2087,9 @@ profile-performance-body {
 
 
 
+.team-result { color: #10B981; font-size: 13px; font-weight: 700; }
+
+
 .profile-left > .profile-card { background: #0D111A; border: 1px solid #1A2233; border-radius: 10px; overflow: hidden; }
 .profile-card .panel-head { min-height: 36px; padding: 0 14px; border-bottom: 1px solid #1A2233; }
 .profile-card .panel-head h2 { color: #9CA3AF; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -2082,8 +2119,16 @@ profile-performance-body {
 }
 .profile-card-footer:hover { background: #172033; }
 
-}
--width: 0; padding: 18px 24px; }
+@media (max-width: 900px) {  }
+@media (max-width: 700px) {  }
+
+
+@media (max-width: 900px) {  }
+@media (max-width: 700px) {  }
+
+
+/* Profile analytics and compact match rows */
+.profile-chart-panel .panel-body { min-width: 0; padding: 18px 24px; }
 .profile-chart-wrap {
   position: relative;
   width: 100%;
@@ -2300,8 +2345,10 @@ profile-performance-body {
 
 
 /* Final profile grid overrides: the compact rail must win over legacy rules above. */
-.player-profile-grid {
-  grid-template-columns: minmax(250px, 280px) minmax(0, 1fr);
+
+@media (max-width: 900px) {
+  
+  
 }
 
 /* Shared performance rows */
@@ -2418,13 +2465,34 @@ profile-performance-body {
 
 
 /* Mobile header, spacing, participant rows and item analytics. */
-nner {
+@media (max-width: 768px) {
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  .test-mode-banner {
     position: static;
     inset: auto;
     width: auto;
     max-width: 100%;
     margin: 0 0 4px;
     box-sizing: border-box;
+  }
+
   .panel,
 .kpi {
     min-width: 0;
@@ -3020,12 +3088,9 @@ nner {
 
 
 /* Keep the player sidebar inside its bounded desktop grid track. */
-  .player-profile-grid > .profile-left {
-    width: auto;
-    min-width: 0;
-    flex: 0 1 auto;
-    overflow: hidden;
-  }
+@media (min-width: 769px) {
+  
+  .player-profile-grid > 
   .profile-left > .profile-card,
   .profile-left > .panel,
   .profile-left .profile-card,
@@ -3480,6 +3545,9 @@ nner {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+
 
 .match-team {
   overflow: hidden;
