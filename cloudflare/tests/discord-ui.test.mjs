@@ -55,8 +55,8 @@ test("el inicio de ayuda muestra un resumen único y deja las secciones en la na
 
   assert.equal(response.type, 4);
   assert.equal(embeds.length, 1);
-  assert.equal(embeds[0].author.name, "ACCA");
-  assert.equal(embeds[0].title, "Ayuda de ACCA");
+  assert.equal(embeds[0].author, undefined);
+  assert.equal(embeds[0].title, "Ayuda");
   assert.match(embeds[0].description, /^Registrá jugadores, guardá partidas/);
   assert.ok(embeds[0].description.includes("`/jugador`"));
   assert.ok(embeds[0].description.includes("`/partida`"));
@@ -87,7 +87,7 @@ test("la ayuda cambia el contenido y mantiene toda la navegación", () => {
 
   assert.equal(response.type, 4);
   assert.equal(response.data.embeds.length, 1);
-  assert.equal(embed.title, "Ayuda de ACCA");
+  assert.equal(embed.title, "Ayuda");
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[0].components[0].style, 1);
@@ -162,7 +162,7 @@ test("la sección de jugadores conserva el mismo formato de listas que las demá
   assert.match(embed.description, /^### Consultar jugadores$/m);
   assert.ok(embed.description.includes("- Usá `/lista`"));
   assert.equal(embed.footer, undefined);
-  assert.equal(embed.description.split("\n\n").length, 4);
+  assert.ok(!embed.description.split("\n").includes(""));
 });
 
 test("Jugadores, Partidas y Estadísticas comparten títulos, viñetas y separación", () => {
@@ -177,7 +177,7 @@ test("Jugadores, Partidas y Estadísticas comparten títulos, viñetas y separac
 
     assert.ok(lines.some(line => line.startsWith("### ")), section + " debe tener subtítulos");
     assert.ok(lines.some(line => line.startsWith("- ")), section + " debe tener listas con guiones");
-    assert.ok(lines.includes(""), section + " debe separar los bloques");
+    assert.ok(!lines.includes(""), section + " no debe dejar líneas vacías entre bloques");
     for (let index = 0; index < lines.length; index += 1) {
       if (lines[index].startsWith("### ")) {
         assert.ok(lines[index + 1]?.startsWith("- "), section + " debe colocar una viñeta debajo de cada subtítulo");
@@ -263,7 +263,7 @@ test("volver a Inicio conserva todos los botones y deja Inicio seleccionado", ()
   });
 
   assert.equal(response.type, 7);
-  assert.equal(response.data.embeds[0].title, "Ayuda de ACCA");
+  assert.equal(response.data.embeds[0].title, "Ayuda");
   assert.deepEqual(
     response.data.components.map(row => row.components.map(component => component.custom_id || component.url)),
     initial.data.components.map(row => row.components.map(component => component.custom_id || component.url))
