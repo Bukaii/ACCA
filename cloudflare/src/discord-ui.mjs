@@ -22,7 +22,7 @@ const SECTIONS = {
       "3. `/lista` — Consultar los jugadores registrados.",
       "4. `/perfil` — Ver el resumen de un jugador.",
       "> Elegí una sección con los botones para conocer los detalles."
-    ].join("\\n"),
+    ].join("\n"),
     dashboardUrl: DASHBOARD_URL,
     dashboardLabel: "Abrir dashboard"
   },
@@ -39,7 +39,7 @@ const SECTIONS = {
       "**Consultar jugadores**",
       "Usá `/lista` para ver los perfiles registrados y abrir cada uno.",
       "-# Un mismo alias puede tener varias cuentas vinculadas."
-    ].join("\\n"),
+    ].join("\n"),
     color: COLORS.blue,
     dashboardUrl: DASHBOARD_URL + "players.html",
     dashboardLabel: "Ver jugadores y perfiles"
@@ -64,7 +64,7 @@ const SECTIONS = {
       "**Volver a comprobar**",
       "Podés ejecutar `/partida` otra vez para solicitar una revisión.",
       "-# Reenviar el mismo ID no duplica la partida."
-    ].join("\\n"),
+    ].join("\n"),
     color: COLORS.green,
     dashboardUrl: DASHBOARD_URL + "matches.html",
     dashboardLabel: "Explorar partidas"
@@ -83,7 +83,7 @@ const SECTIONS = {
       "> Dúos, equipos de cinco, rendimiento compartido y comparativas.",
       "__[Ver estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)__",
       "-# Los valores dependen de la cantidad de partidas disponibles."
-    ].join("\\n"),
+    ].join("\n"),
     color: COLORS.cyan,
     dashboardUrl: DASHBOARD_URL + "leaderboards.html",
     dashboardLabel: "Ver estadísticas y rankings"
