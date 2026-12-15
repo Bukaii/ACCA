@@ -1580,7 +1580,7 @@ function setProfileHeader(alias, profile) {
 
     const discordIcon = document.createElement("img");
     discordIcon.className = "profile-discord-icon";
-    discordIcon.src = "https://svgl.app/discord.svg";
+    discordIcon.src = "https://svgl.app/library/discord.svg";
     discordIcon.alt = "";
     discordIcon.setAttribute("aria-hidden", "true");
 
