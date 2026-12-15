@@ -3801,12 +3801,14 @@ td {
 .participant-detail {
   display: grid;
   grid-template-columns:
+    32px
     minmax(0, 1.6fr)
     42px
     minmax(97px, 1fr)
     minmax(78px, 0.8fr)
     minmax(78px, 0.8fr)
-    minmax(100px, 1fr);
+    minmax(100px, 1fr)
+    34px;
   align-items: center;
   column-gap: 8px;
   row-gap: 0;
@@ -3827,12 +3829,14 @@ td {
   box-sizing: border-box;
 }
 
-.participant-detail > .participant-identity { grid-column: 1; }
-.participant-detail > .match-runes { grid-column: 2; }
-.participant-detail > .match-build { grid-column: 3; }
-.participant-detail > .participant-kda { grid-column: 4; }
-.participant-detail > .participant-cs { grid-column: 5; }
-.participant-detail > .participant-damage { grid-column: 6; }
+.participant-detail > .participant-rank { grid-column: 1; }
+.participant-detail > .participant-identity { grid-column: 2; }
+.participant-detail > .match-runes { grid-column: 3; }
+.participant-detail > .match-build { grid-column: 4; }
+.participant-detail > .participant-kda { grid-column: 5; }
+.participant-detail > .participant-cs { grid-column: 6; }
+.participant-detail > .participant-damage { grid-column: 7; }
+.participant-detail > .participant-score { grid-column: 8; justify-self: end; }
 
 .participant-identity {
   display: flex;
@@ -4007,12 +4011,14 @@ td {
 
   .participant-detail {
     grid-template-columns:
+    32px
     minmax(0, 1.6fr)
     42px
     minmax(97px, 1fr)
     minmax(78px, 0.8fr)
     minmax(78px, 0.8fr)
-    minmax(100px, 1fr);
+    minmax(100px, 1fr)
+    34px;
     column-gap: 8px;
     row-gap: 0;
     padding: 6px 9px;
