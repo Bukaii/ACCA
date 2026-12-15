@@ -1668,7 +1668,7 @@ tbody tr:last-child td {
 
 @media (max-width: 900px) {
   .player-profile-grid {
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
   }
   .profile-left {
     display: flex;
@@ -2008,7 +2008,7 @@ tbody tr:last-child td {
 .versus-icon { width: 38px; height: 38px; border-radius: 6px; }
 .team-result { color: #10B981; font-size: 13px; font-weight: 700; }
 .team-loss .team-result { color: #EF4444; }
-.profile-left { width: 340px; min-width: 340px; flex: 0 0 340px; gap: 10px; }
+.profile-left { width: 280px; min-width: 280px; flex: 0 0 280px; gap: 10px; }
 .profile-left > .profile-card { background: #0D111A; border: 1px solid #1A2233; border-radius: 10px; overflow: hidden; }
 .profile-card .panel-head { min-height: 36px; padding: 0 14px; border-bottom: 1px solid #1A2233; }
 .profile-card .panel-head h2 { color: #9CA3AF; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -2027,11 +2027,11 @@ tbody tr:last-child td {
 .profile-card-footer { width: 100%; height: 34px; border: 0; background: #121826; color: #D1D5DB; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; }
 .profile-card-footer:hover { background: #172033; }
 
-@media (max-width: 900px) { .profile-left { width: 300px; min-width: 300px; flex-basis: 300px; } }
+@media (max-width: 900px) { .profile-left { width: 280px; min-width: 280px; flex-basis: 280px; } }
 @media (max-width: 700px) { .profile-left { width: 100%; min-width: 0; flex-basis: auto; } }
 
-.player-profile-grid { grid-template-columns: 340px minmax(0, 1fr); }
-@media (max-width: 900px) { .player-profile-grid { grid-template-columns: 300px minmax(0, 1fr); } }
+.player-profile-grid { grid-template-columns: 280px minmax(0, 1fr); }
+@media (max-width: 900px) { .player-profile-grid { grid-template-columns: 280px minmax(0, 1fr); } }
 @media (max-width: 700px) { .player-profile-grid { grid-template-columns: 1fr; } }
 
 
@@ -2411,7 +2411,7 @@ td {
 
 /* Final profile grid overrides: the compact rail must win over legacy rules above. */
 .player-profile-grid {
-  grid-template-columns: minmax(270px, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(250px, 280px) minmax(0, 1fr);
 }
 @media (max-width: 900px) {
   .player-profile-grid {
@@ -3493,6 +3493,8 @@ td {
   grid-row: 1;
 }
 
+.match-kda-line [data-field="kills"],
+.match-kda-line [data-field="assists"] { color: var(--win-bright); }
 .match-kda-line [data-field="deaths"] { color: var(--loss); }
 .match-kda-line .match-kda-slash { color: var(--subtle); font-style: normal; }
 
