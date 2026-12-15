@@ -101,7 +101,7 @@ Se encontraron cuatro selectores repartidos entre `layout.css` y `components.css
 
 Se añadió `scripts/check_css_duplicates.py`, ejecutado por `.github/workflows/tests.yml`.
 
-Último inventario comprobado por CI: **850 reglas en 4 archivos CSS, 0 selectores repartidos entre archivos y 0 selectores repetidos dentro del mismo contexto**.
+Último inventario comprobado por CI: **849 reglas en 4 archivos CSS, 0 selectores repartidos entre archivos y 0 selectores repetidos dentro del mismo contexto**.
 
 El control:
 
