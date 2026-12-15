@@ -1454,14 +1454,14 @@ async function loadDirectory() {
         profile.played_with = asArray(profile.played_with);
         profile.duos = asArray(profile.duos);
         player.alias = player.alias || entry.alias;
-        player.riot_ids = asArray(player.riot_ids).length
-          ? player.riot_ids
-          : asArray(entry.riot_ids).length
-            ? entry.riot_ids
-            : entry.riot_id
-              ? [entry.riot_id]
-              : [];
+        player.riot_ids = [...new Set([
+          ...asArray(player.riot_ids),
+          ...asArray(entry.riot_ids),
+          ...(entry.riot_id ? [entry.riot_id] : []),
+        ])];
         player.profile_icon_id = firstPositiveNumber(
+          entry.profile_icon_id,
+          entry.profileIconId,
           player.profile_icon_id,
           player.profileIconId,
           player.profile_icon,
@@ -1469,10 +1469,13 @@ async function loadDirectory() {
           profile.profile_icon_id,
           profile.profileIconId,
           profile.profileIcon,
-          entry.profile_icon_id,
-          entry.profileIconId,
         );
         player.summoner_level = firstPositiveNumber(
+          entry.summoner_level,
+          entry.summonerLevel,
+          entry.level,
+          entry.account_level,
+          entry.accountLevel,
           player.summoner_level,
           player.summonerLevel,
           player.level,
@@ -1482,11 +1485,6 @@ async function loadDirectory() {
           profile.summonerLevel,
           profile.level,
           profile.accountLevel,
-          entry.summoner_level,
-          entry.summonerLevel,
-          entry.level,
-          entry.account_level,
-          entry.accountLevel,
         );
         const latestMatch = latestProfileMatch(profile);
         const latestParticipant = latestProfileParticipant(profile, latestMatch);
