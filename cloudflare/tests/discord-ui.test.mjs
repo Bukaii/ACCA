@@ -147,7 +147,7 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
 });
 test("la ayuda inicial usa comandos numerados y una cita de orientación", () => {
   const description = createHelpResponse().data.embeds[0].description;
-  const lines = description.split("\\n");
+  const lines = description.split("\n");
 
   assert.ok(lines.includes("1. `/jugador` — Vincular cuentas de Riot a un alias."));
   assert.ok(lines.includes("4. `/perfil` — Ver el resumen de un jugador."));
@@ -163,7 +163,7 @@ test("Jugadores usa sublistas indentadas, citas y texto secundario", () => {
     message: { interaction_metadata: { user: { id: "user-1" } } }
   });
   const description = response.data.embeds[0].description;
-  const lines = description.split("\\n");
+  const lines = description.split("\n");
 
   assert.ok(lines.includes("* Ejecutá `/jugador` e indicá:"));
   assert.ok(lines.includes("  * **Alias:** nombre libre para identificar el perfil."));
@@ -181,10 +181,10 @@ test("Partidas usa lista numerada, bloque de código, cita y subtexto", () => {
     message: { interaction_metadata: { user: { id: "user-1" } } }
   });
   const description = response.data.embeds[0].description;
-  const lines = description.split("\\n");
+  const lines = description.split("\n");
 
   assert.ok(lines.includes("1. Ejecutá `/partida`."));
-  assert.ok(description.includes("**Enviar el ID**\\n1. Ejecutá `/partida`.\\n2. Pegá el ID en cualquiera de estos formatos:\\n```text\\nLA2_1638964338\\n1638964338\\n```"));
+  assert.ok(description.includes("**Enviar el ID**\n1. Ejecutá `/partida`.\n2. Pegá el ID en cualquiera de estos formatos:\n```text\nLA2_1638964338\n1638964338\n```"));
   assert.ok(lines.includes("  * Cada jugador debe estar vinculado a una cuenta sin ambigüedades."));
   assert.ok(lines.some(line => line.startsWith("> **Pendiente:**")));
   assert.ok(lines.some(line => line.startsWith("-# Reenviar el mismo ID")));
@@ -199,7 +199,7 @@ test("Estadísticas combina viñetas, numeración, cita y enlace subrayado", () 
     message: { interaction_metadata: { user: { id: "user-1" } } }
   });
   const description = response.data.embeds[0].description;
-  const lines = description.split("\\n");
+  const lines = description.split("\n");
 
   assert.ok(lines.includes("* **Rendimiento:** partidas, victorias, derrotas, winrate y KDA."));
   assert.ok(lines.includes("1. Economía, daño, visión y participación en asesinatos."));
@@ -220,7 +220,7 @@ test("todas las secciones de ayuda respetan el límite de embeds y evitan línea
         message: { interaction_metadata: { user: { id: "user-1" } } }
       });
     const description = response.data.embeds[0].description;
-    const lines = description.split("\\n");
+    const lines = description.split("\n");
 
     assert.ok(description.length <= 4096, section + " supera el límite de descripción del embed");
     assert.ok(!lines.includes(""), section + " contiene líneas vacías");
