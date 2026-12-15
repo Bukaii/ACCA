@@ -197,17 +197,17 @@ export function createOperationResponse({ title, status, description, detail = "
   } };
 }
 export const ACCA_COMMANDS = [
-  { name: "acca", description: "Abrir el centro de control de ACCA" },
-  { name: "ayuda", description: "Consultar la guía interactiva de ACCA" },
-  { name: "partida", description: "Archivar una partida oficial de ACCA", options: [
+  { name: "acca", description: "Abrir el centro de control de ACCA", integration_types: [0], contexts: [0] },
+  { name: "ayuda", description: "Consultar la guía interactiva de ACCA", integration_types: [0], contexts: [0] },
+  { name: "partida", description: "Archivar una partida oficial de ACCA", integration_types: [0], contexts: [0], options: [
     { name: "id", description: "ID de Riot (ej. LA2_1638964338)", type: 3, required: true }
   ] },
-  { name: "jugador", description: "Vincular una cuenta de Riot a un alias ACCA", options: [
+  { name: "jugador", description: "Vincular una cuenta de Riot a un alias ACCA", integration_types: [0], contexts: [0], options: [
     { name: "alias", description: "Alias estable del jugador", type: 3, required: true },
     { name: "riot_id", description: "Nombre#TAG de Riot", type: 3, required: true }
   ] },
-  { name: "lista", description: "Ver el directorio de jugadores ACCA" },
-  { name: "perfil", description: "Generar una imagen resumen del perfil ACCA", options: [
+  { name: "lista", description: "Ver el directorio de jugadores ACCA", integration_types: [0], contexts: [0] },
+  { name: "perfil", description: "Generar una imagen resumen del perfil ACCA", integration_types: [0], contexts: [0], options: [
     { name: "alias", description: "Alias del jugador (en modo prueba se usa Bukai_)", type: 3, required: false },
     { name: "test", description: "Usar datos aislados de prueba (Bukai_)", type: 5, required: false }
   ] }
