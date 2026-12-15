@@ -413,6 +413,7 @@ async function registerCommands(env) {
     return actual;
   };
   let actual=await getCommands();
+  const globalCommandsBeforeCleanup=actual.map(command=>command.name);
   const matches=()=>{
     if(actual.length!==commands.length) return false;
     return commands.every(expected=>{
@@ -490,6 +491,8 @@ async function registerCommands(env) {
       contexts:command.contexts||[]
     })),
     definitions:actual.map(commandDefinition),
+    globalCommandsBeforeCleanup,
+    guildCommandsBeforeCleanup:guildCommands.map(command=>command.name),
     guildCommands:verifiedGuildCommands.map(command=>command.name),
     legacyAccaRemoved:!actual.some(command=>command.name==="acca")
       && !verifiedGuildCommands.some(command=>command.name==="acca"),
