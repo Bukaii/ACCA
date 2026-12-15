@@ -76,25 +76,15 @@ const SECTIONS = {
     dashboardLabel: "Abrir dashboard"
   },
   players: {
-    eyebrow: "GUÍA  /  JUGADORES",
     title: "Jugadores",
     description: [
-      "## Un alias, varias cuentas",
-      "> Podés vincular varias cuentas de Riot al mismo alias.",
+      "Podés vincular varias cuentas de Riot al mismo alias.",
       "",
-      "### Vincular una cuenta",
-      "Usá `/jugador` e ingresá el alias y el Riot ID. Si el alias ya existe, la cuenta se agrega al mismo perfil.",
+      "**Vincular:** usá `/jugador` con el alias y el Riot ID (`Nombre#LAS`). Si el alias ya existe, la cuenta se suma al mismo perfil.",
       "",
-      "### Elegir el alias",
-      "__Es una etiqueta libre.__ Puede ser cualquier apodo, palabra o texto. No tiene que ser tu nombre real ni coincidir con tu Riot ID.",
+      "**Alias:** es una etiqueta libre; no tiene que ser tu nombre real ni coincidir con el Riot ID.",
       "",
-      "### Ingresar el Riot ID",
-      "Usá el identificador real de la cuenta con nombre y etiqueta: `Nombre#LAS`. Riot valida la cuenta.",
-      "",
-      "### Ver los jugadores",
-      "Con `/lista` ves los jugadores registrados. Cada alias abre su perfil.",
-      "",
-      "-# Para sumar otra cuenta, volvé a usar el mismo alias."
+      "**Consultar:** usá `/lista` para ver los jugadores. Cada alias abre su perfil."
     ].join("\n"),
     color: COLORS.blue,
     dashboardUrl: DASHBOARD_URL + "players.html",
