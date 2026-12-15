@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "generated_at": "2026-12-14T23:43:29.360062Z",
+  "generated_at": "2026-12-15T02:07:15.920530Z",
   "player": {
     "alias": "Bukai_",
     "riot_id": "ブカイだ#ちょっと",
@@ -11,51 +11,51 @@
     "summoner_level": 143
   },
   "performance": {
-    "games": 3,
+    "games": 4,
     "wins": 2,
-    "losses": 1,
-    "winrate_pct": 66.67,
-    "wilson_min_95_pct": 20.77,
+    "losses": 2,
+    "winrate_pct": 50.0,
+    "wilson_min_95_pct": 15.0,
     "averages": {
-      "kills": 7.67,
-      "deaths": 4.0,
-      "assists": 7.67,
-      "damage": 16609.33,
-      "gold": 15166.33,
-      "cs": 102.0,
-      "vision": 12.0,
-      "kda": 5.13,
-      "damage_per_min": 859.78,
-      "gold_per_min": 773.44,
-      "cs_per_min": 5.19,
-      "vision_per_min": 0.59,
-      "kill_participation_pct": 38.01
+      "kills": 7.0,
+      "deaths": 4.75,
+      "assists": 6.5,
+      "damage": 16795.0,
+      "gold": 14900.0,
+      "cs": 104.5,
+      "vision": 13.25,
+      "kda": 4.13,
+      "damage_per_min": 862.82,
+      "gold_per_min": 757.23,
+      "cs_per_min": 5.3,
+      "vision_per_min": 0.65,
+      "kill_participation_pct": 41.01
     }
   },
   "radar": [
     {
       "metric": "kda",
-      "value": 5.13
+      "value": 4.13
     },
     {
       "metric": "kill_participation_pct",
-      "value": 38.01
+      "value": 41.01
     },
     {
       "metric": "damage_per_min",
-      "value": 859.78
+      "value": 862.82
     },
     {
       "metric": "gold_per_min",
-      "value": 773.44
+      "value": 757.23
     },
     {
       "metric": "cs_per_min",
-      "value": 5.19
+      "value": 5.3
     },
     {
       "metric": "vision_per_min",
-      "value": 0.59
+      "value": 0.65
     }
   ],
   "played_with": [
@@ -141,8 +141,48 @@
     },
     {
       "alias": null,
+      "riot_id": "Don Pipo#TOP",
+      "profile_icon_id": 7247,
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0
+    },
+    {
+      "alias": null,
       "riot_id": "EXPERTO EN KS#LASSS",
       "profile_icon_id": 7334,
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0
+    },
+    {
+      "alias": null,
+      "riot_id": "Gabe#KDA",
+      "profile_icon_id": 3381,
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0
+    },
+    {
+      "alias": null,
+      "riot_id": "Oppenheimer#5221",
+      "profile_icon_id": 6879,
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0
+    },
+    {
+      "alias": null,
+      "riot_id": "Puedopocardoo#8253",
+      "profile_icon_id": 7247,
       "games": 1,
       "wins": 0,
       "losses": 1,
@@ -210,6 +250,16 @@
       "gold": 14339,
       "cs": 105,
       "vision": 7
+    },
+    {
+      "match_id": "LA2_1644487817",
+      "date_utc": "2026-12-14T23:37:44.929000Z",
+      "result": "DERROTA",
+      "kda": 1.14,
+      "damage": 17352,
+      "gold": 14101,
+      "cs": 112,
+      "vision": 17
     }
   ],
   "champions": [
@@ -250,6 +300,25 @@
       "damage_per_min": 1002.86,
       "kill_participation_pct": 51.16,
       "main_role": "BOTTOM"
+    },
+    {
+      "champion": "Qiyana",
+      "champion_name": "Qiyana",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14,
+      "avg_kills": 5.0,
+      "avg_deaths": 7.0,
+      "avg_assists": 3.0,
+      "cs_per_min": 5.63,
+      "gold_per_min": 708.59,
+      "damage_per_min": 871.96,
+      "kill_participation_pct": 50.0,
+      "main_role": "JUNGLE"
     }
   ],
   "roles": [
@@ -264,12 +333,12 @@
     },
     {
       "role": "JUNGLE",
-      "games": 2,
+      "games": 3,
       "wins": 1,
-      "losses": 1,
-      "winrate_pct": 50.0,
-      "wilson_min_95_pct": 9.45,
-      "kda": 4.04
+      "losses": 2,
+      "winrate_pct": 33.33,
+      "wilson_min_95_pct": 6.15,
+      "kda": 3.07
     }
   ],
   "items": [
@@ -279,14 +348,44 @@
       "gold_total": 0,
       "is_completed": false,
       "is_trinket": true,
+      "games": 4,
+      "purchases": 4,
+      "wins": 2,
+      "losses": 2,
+      "winrate_pct": 50.0,
+      "wilson_min_95_pct": 15.0,
+      "wilson_lower_pct": 15.0,
+      "kda": 4.13
+    },
+    {
+      "id": 1101,
+      "name": "Cachorro de Rasgafuegos",
+      "gold_total": 450,
+      "is_completed": true,
+      "is_trinket": false,
       "games": 3,
       "purchases": 3,
-      "wins": 2,
-      "losses": 1,
-      "winrate_pct": 66.67,
-      "wilson_min_95_pct": 20.77,
-      "wilson_lower_pct": 20.77,
-      "kda": 5.13
+      "wins": 1,
+      "losses": 2,
+      "winrate_pct": 33.33,
+      "wilson_min_95_pct": 6.15,
+      "wilson_lower_pct": 6.15,
+      "kda": 3.07
+    },
+    {
+      "id": 2055,
+      "name": "Centinela de Control",
+      "gold_total": 75,
+      "is_completed": false,
+      "is_trinket": true,
+      "games": 3,
+      "purchases": 7,
+      "wins": 1,
+      "losses": 2,
+      "winrate_pct": 33.33,
+      "wilson_min_95_pct": 6.15,
+      "wilson_lower_pct": 6.15,
+      "kda": 3.35
     },
     {
       "id": 3157,
@@ -317,6 +416,21 @@
       "wilson_min_95_pct": 9.45,
       "wilson_lower_pct": 9.45,
       "kda": 4.04
+    },
+    {
+      "id": 3035,
+      "name": "Último Suspiro",
+      "gold_total": 1450,
+      "is_completed": false,
+      "is_trinket": false,
+      "games": 2,
+      "purchases": 2,
+      "wins": 1,
+      "losses": 1,
+      "winrate_pct": 50.0,
+      "wilson_min_95_pct": 9.45,
+      "wilson_lower_pct": 9.45,
+      "kda": 4.24
     },
     {
       "id": 1058,
@@ -364,10 +478,10 @@
       "kda": 4.04
     },
     {
-      "id": 1101,
-      "name": "Cachorro de Rasgafuegos",
-      "gold_total": 450,
-      "is_completed": true,
+      "id": 3134,
+      "name": "Puñal Serrado",
+      "gold_total": 1000,
+      "is_completed": false,
       "is_trinket": false,
       "games": 2,
       "purchases": 2,
@@ -376,7 +490,22 @@
       "winrate_pct": 50.0,
       "wilson_min_95_pct": 9.45,
       "wilson_lower_pct": 9.45,
-      "kda": 4.04
+      "kda": 4.24
+    },
+    {
+      "id": 1037,
+      "name": "Picacha",
+      "gold_total": 875,
+      "is_completed": false,
+      "is_trinket": false,
+      "games": 2,
+      "purchases": 4,
+      "wins": 1,
+      "losses": 1,
+      "winrate_pct": 50.0,
+      "wilson_min_95_pct": 9.45,
+      "wilson_lower_pct": 9.45,
+      "kda": 4.24
     },
     {
       "id": 1028,
@@ -439,21 +568,6 @@
       "kda": 4.04
     },
     {
-      "id": 2055,
-      "name": "Centinela de Control",
-      "gold_total": 75,
-      "is_completed": false,
-      "is_trinket": true,
-      "games": 2,
-      "purchases": 4,
-      "wins": 1,
-      "losses": 1,
-      "winrate_pct": 50.0,
-      "wilson_min_95_pct": 9.45,
-      "wilson_lower_pct": 9.45,
-      "kda": 4.45
-    },
-    {
       "id": 3031,
       "name": "Filo del Infinito",
       "gold_total": 3500,
@@ -488,21 +602,6 @@
       "name": "Matakrakens",
       "gold_total": 3000,
       "is_completed": true,
-      "is_trinket": false,
-      "games": 1,
-      "purchases": 1,
-      "wins": 1,
-      "losses": 0,
-      "winrate_pct": 100.0,
-      "wilson_min_95_pct": 20.65,
-      "wilson_lower_pct": 20.65,
-      "kda": 7.33
-    },
-    {
-      "id": 3035,
-      "name": "Último Suspiro",
-      "gold_total": 1450,
-      "is_completed": false,
       "is_trinket": false,
       "games": 1,
       "purchases": 1,
@@ -551,36 +650,6 @@
       "is_trinket": false,
       "games": 1,
       "purchases": 1,
-      "wins": 1,
-      "losses": 0,
-      "winrate_pct": 100.0,
-      "wilson_min_95_pct": 20.65,
-      "wilson_lower_pct": 20.65,
-      "kda": 7.33
-    },
-    {
-      "id": 3134,
-      "name": "Puñal Serrado",
-      "gold_total": 1000,
-      "is_completed": false,
-      "is_trinket": false,
-      "games": 1,
-      "purchases": 1,
-      "wins": 1,
-      "losses": 0,
-      "winrate_pct": 100.0,
-      "wilson_min_95_pct": 20.65,
-      "wilson_lower_pct": 20.65,
-      "kda": 7.33
-    },
-    {
-      "id": 1037,
-      "name": "Picacha",
-      "gold_total": 875,
-      "is_completed": false,
-      "is_trinket": false,
-      "games": 1,
-      "purchases": 2,
       "wins": 1,
       "losses": 0,
       "winrate_pct": 100.0,
@@ -664,6 +733,66 @@
       "kda": 1.57
     },
     {
+      "id": 6699,
+      "name": "Cicloespada Voltaica",
+      "gold_total": 3000,
+      "is_completed": true,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
+    },
+    {
+      "id": 6694,
+      "name": "Rencor de Serylda",
+      "gold_total": 3000,
+      "is_completed": true,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
+    },
+    {
+      "id": 2520,
+      "name": "Rompebastiones",
+      "gold_total": 3000,
+      "is_completed": true,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
+    },
+    {
+      "id": 6609,
+      "name": "Sierraespada Quimpunk",
+      "gold_total": 3000,
+      "is_completed": true,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
+    },
+    {
       "id": 2420,
       "name": "Guardabrazo del Buscador",
       "gold_total": 1600,
@@ -677,6 +806,66 @@
       "wilson_min_95_pct": 0.0,
       "wilson_lower_pct": 0.0,
       "kda": 1.57
+    },
+    {
+      "id": 2020,
+      "name": "El Brutalizador",
+      "gold_total": 1337,
+      "is_completed": false,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 2,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
+    },
+    {
+      "id": 3133,
+      "name": "Martillo de Guerra de Caulfield",
+      "gold_total": 1050,
+      "is_completed": false,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 2,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
+    },
+    {
+      "id": 3158,
+      "name": "Botas Jonias de la Lucidez",
+      "gold_total": 900,
+      "is_completed": true,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
+    },
+    {
+      "id": 1011,
+      "name": "Cinturón de Gigante",
+      "gold_total": 900,
+      "is_completed": false,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
     },
     {
       "id": 3108,
@@ -694,6 +883,21 @@
       "kda": 1.57
     },
     {
+      "id": 3123,
+      "name": "El Llamado del Verdugo",
+      "gold_total": 800,
+      "is_completed": false,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
+    },
+    {
       "id": 3067,
       "name": "Gemaluz",
       "gold_total": 800,
@@ -707,6 +911,21 @@
       "wilson_min_95_pct": 0.0,
       "wilson_lower_pct": 0.0,
       "kda": 1.57
+    },
+    {
+      "id": 1036,
+      "name": "Espada Larga",
+      "gold_total": 350,
+      "is_completed": false,
+      "is_trinket": false,
+      "games": 1,
+      "purchases": 6,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "wilson_lower_pct": 0.0,
+      "kda": 1.14
     },
     {
       "id": 3340,
@@ -3462,6 +3681,974 @@
       "wards_killed": 2,
       "control_wards": 0,
       "turret_takedowns": 1
+    },
+    {
+      "match_id": "LA2_1644487817",
+      "date_utc": "2026-12-14T23:37:44.929000Z",
+      "result": "DERROTA",
+      "duration_seconds": 1194,
+      "patch": "16.24",
+      "item_catalog": {
+        "3072": {
+          "id": 3072,
+          "name": "La Sanguinaria",
+          "gold_total": 3400,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3073": {
+          "id": 3073,
+          "name": "Placa Hexperimental",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3074": {
+          "id": 3074,
+          "name": "Hidra Voraz",
+          "gold_total": 3300,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "323075": {
+          "id": 323075,
+          "name": "Cota de Espinas",
+          "gold_total": 2650,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "1026": {
+          "id": 1026,
+          "name": "Varita Explosiva",
+          "gold_total": 850,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "3083": {
+          "id": 3083,
+          "name": "Armadura de Warmog",
+          "gold_total": 3100,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3340": {
+          "id": 3340,
+          "name": "Centinela Invisible",
+          "gold_total": 0,
+          "is_completed": false,
+          "is_trinket": true
+        },
+        "1037": {
+          "id": 1037,
+          "name": "Picacha",
+          "gold_total": 875,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "1036": {
+          "id": 1036,
+          "name": "Espada Larga",
+          "gold_total": 350,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "3087": {
+          "id": 3087,
+          "name": "Navaja de Statikk",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "6672": {
+          "id": 6672,
+          "name": "Matakrakens",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3089": {
+          "id": 3089,
+          "name": "Sombrero Mortífero de Rabadon",
+          "gold_total": 3500,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "1038": {
+          "id": 1038,
+          "name": "Espadón",
+          "gold_total": 1300,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "1043": {
+          "id": 1043,
+          "name": "Arco Recurvado",
+          "gold_total": 700,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "6676": {
+          "id": 6676,
+          "name": "El Coleccionista",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3084": {
+          "id": 3084,
+          "name": "Corazón de Acero",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3094": {
+          "id": 3094,
+          "name": "Cañón de Fuego Rápido",
+          "gold_total": 2650,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3867": {
+          "id": 3867,
+          "name": "Recompensa Mundial",
+          "gold_total": 400,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "3364": {
+          "id": 3364,
+          "name": "Lente del Oráculo",
+          "gold_total": 0,
+          "is_completed": false,
+          "is_trinket": true
+        },
+        "4645": {
+          "id": 4645,
+          "name": "Lumbría",
+          "gold_total": 3200,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "6694": {
+          "id": 6694,
+          "name": "Rencor de Serylda",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3111": {
+          "id": 3111,
+          "name": "Botas de Mercurio",
+          "gold_total": 1250,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "4646": {
+          "id": 4646,
+          "name": "Descarga Tormentosa",
+          "gold_total": 2800,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "6697": {
+          "id": 6697,
+          "name": "Arrogancia",
+          "gold_total": 2800,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3876": {
+          "id": 3876,
+          "name": "Trineo del Solsticio",
+          "gold_total": 400,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "3115": {
+          "id": 3115,
+          "name": "Diente de Nashor",
+          "gold_total": 2900,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "6699": {
+          "id": 6699,
+          "name": "Cicloespada Voltaica",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3133": {
+          "id": 3133,
+          "name": "Martillo de Guerra de Caulfield",
+          "gold_total": 1050,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "6333": {
+          "id": 6333,
+          "name": "Danza de la Muerte",
+          "gold_total": 3300,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3006": {
+          "id": 3006,
+          "name": "Grebas del Berserker",
+          "gold_total": 1100,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3009": {
+          "id": 3009,
+          "name": "Botas de Rapidez",
+          "gold_total": 1000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3020": {
+          "id": 3020,
+          "name": "Botas del Hechicero",
+          "gold_total": 1100,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "2510": {
+          "id": 2510,
+          "name": "Ocaso y Alba",
+          "gold_total": 3100,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "6609": {
+          "id": 6609,
+          "name": "Sierraespada Quimpunk",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3153": {
+          "id": 3153,
+          "name": "Espada del Rey Arruinado",
+          "gold_total": 3200,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3156": {
+          "id": 3156,
+          "name": "Fauces de Malmortius",
+          "gold_total": 3100,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3157": {
+          "id": 3157,
+          "name": "Reloj de Arena de Zhonya",
+          "gold_total": 3250,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3158": {
+          "id": 3158,
+          "name": "Botas Jonias de la Lucidez",
+          "gold_total": 900,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3031": {
+          "id": 3031,
+          "name": "Filo del Infinito",
+          "gold_total": 3500,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "2520": {
+          "id": 2520,
+          "name": "Rompebastiones",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3033": {
+          "id": 3033,
+          "name": "Recordatorio Mortal",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "2010": {
+          "id": 2010,
+          "name": "Galleta Definitiva de la Voluntad Eterna",
+          "gold_total": 50,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "3036": {
+          "id": 3036,
+          "name": "Recuerdos de Lord Dominik",
+          "gold_total": 3300,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "2019": {
+          "id": 2019,
+          "name": "Sello de Acero",
+          "gold_total": 1100,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "3047": {
+          "id": 3047,
+          "name": "Punteras de Acero Revestidas",
+          "gold_total": 1200,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "6631": {
+          "id": 6631,
+          "name": "Rompeavances",
+          "gold_total": 3300,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "323050": {
+          "id": 323050,
+          "name": "Convergencia de Zeke",
+          "gold_total": 2300,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "2031": {
+          "id": 2031,
+          "name": "Poción Reutilizable",
+          "gold_total": 150,
+          "is_completed": false,
+          "is_trinket": false
+        },
+        "323190": {
+          "id": 323190,
+          "name": "Relicario de los Solari de Hierro",
+          "gold_total": 2600,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "6653": {
+          "id": 6653,
+          "name": "El Tormento de Liandry",
+          "gold_total": 3000,
+          "is_completed": true,
+          "is_trinket": false
+        },
+        "323070": {
+          "id": 323070,
+          "name": "Lágrima de la Diosa",
+          "gold_total": 400,
+          "is_completed": false,
+          "is_trinket": false
+        }
+      },
+      "participants": [
+        {
+          "alias": null,
+          "riot_id": "Don Pipo#TOP",
+          "is_acca": false,
+          "team_id": 100,
+          "win": false,
+          "champion_name": "Teemo",
+          "profile_icon_id": 7247,
+          "summoner_level": 28,
+          "champion_level": 15,
+          "role": "TOP",
+          "kills": 1,
+          "deaths": 10,
+          "assists": 1,
+          "kda": 0.2,
+          "kill_participation_pct": 12.5,
+          "cs": 107,
+          "cs_per_min": 5.38,
+          "gold_earned": 12830,
+          "damage_to_champions": 18607,
+          "damage_per_min": 935.03,
+          "damage_taken": 23334,
+          "vision_score": 6,
+          "vision_per_min": 0.3,
+          "wards_placed": 2,
+          "wards_killed": 1,
+          "control_wards": 0,
+          "turret_takedowns": 1,
+          "final_items": [
+            3087,
+            1037,
+            3115,
+            6653,
+            3047,
+            1043,
+            3340
+          ],
+          "summoner_spells": [
+            4,
+            14
+          ],
+          "runes": {
+            "primary_style": 8100,
+            "keystone": 8128,
+            "secondary_style": 8000,
+            "secondary_selections": [
+              9111,
+              9104
+            ]
+          }
+        },
+        {
+          "alias": "Bukai_",
+          "riot_id": "ブカイだ#ちょっと",
+          "is_acca": true,
+          "team_id": 100,
+          "win": false,
+          "champion_name": "Qiyana",
+          "profile_icon_id": 5911,
+          "summoner_level": 143,
+          "champion_level": 15,
+          "role": "JUNGLE",
+          "kills": 5,
+          "deaths": 7,
+          "assists": 3,
+          "kda": 1.14,
+          "kill_participation_pct": 50.0,
+          "cs": 112,
+          "cs_per_min": 5.63,
+          "gold_earned": 14101,
+          "damage_to_champions": 17352,
+          "damage_per_min": 871.96,
+          "damage_taken": 28177,
+          "vision_score": 17,
+          "vision_per_min": 0.85,
+          "wards_placed": 3,
+          "wards_killed": 0,
+          "control_wards": 3,
+          "turret_takedowns": 0,
+          "final_items": [
+            3158,
+            2520,
+            6694,
+            6609,
+            0,
+            6699,
+            3364
+          ],
+          "summoner_spells": [
+            11,
+            4
+          ],
+          "runes": {
+            "primary_style": 8300,
+            "keystone": 8369,
+            "secondary_style": 8100,
+            "secondary_selections": [
+              8143,
+              8106
+            ]
+          }
+        },
+        {
+          "alias": null,
+          "riot_id": "Gabe#KDA",
+          "is_acca": false,
+          "team_id": 100,
+          "win": false,
+          "champion_name": "Irelia",
+          "profile_icon_id": 3381,
+          "summoner_level": 88,
+          "champion_level": 16,
+          "role": "MIDDLE",
+          "kills": 8,
+          "deaths": 6,
+          "assists": 2,
+          "kda": 1.67,
+          "kill_participation_pct": 62.5,
+          "cs": 157,
+          "cs_per_min": 7.89,
+          "gold_earned": 15483,
+          "damage_to_champions": 22301,
+          "damage_per_min": 1120.65,
+          "damage_taken": 28134,
+          "vision_score": 12,
+          "vision_per_min": 0.6,
+          "wards_placed": 7,
+          "wards_killed": 0,
+          "control_wards": 0,
+          "turret_takedowns": 1,
+          "final_items": [
+            3156,
+            3074,
+            6333,
+            323070,
+            3073,
+            3133,
+            3340
+          ],
+          "summoner_spells": [
+            4,
+            14
+          ],
+          "runes": {
+            "primary_style": 8000,
+            "keystone": 8005,
+            "secondary_style": 8400,
+            "secondary_selections": [
+              8451,
+              8473
+            ]
+          }
+        },
+        {
+          "alias": null,
+          "riot_id": "Puedopocardoo#8253",
+          "is_acca": false,
+          "team_id": 100,
+          "win": false,
+          "champion_name": "MissFortune",
+          "profile_icon_id": 7247,
+          "summoner_level": 14,
+          "champion_level": 15,
+          "role": "BOTTOM",
+          "kills": 1,
+          "deaths": 12,
+          "assists": 4,
+          "kda": 0.42,
+          "kill_participation_pct": 31.25,
+          "cs": 68,
+          "cs_per_min": 3.42,
+          "gold_earned": 14491,
+          "damage_to_champions": 12618,
+          "damage_per_min": 634.07,
+          "damage_taken": 22051,
+          "vision_score": 0,
+          "vision_per_min": 0.0,
+          "wards_placed": 0,
+          "wards_killed": 0,
+          "control_wards": 0,
+          "turret_takedowns": 0,
+          "final_items": [
+            6676,
+            3006,
+            3031,
+            6697,
+            3033,
+            0,
+            3340
+          ],
+          "summoner_spells": [
+            4,
+            7
+          ],
+          "runes": {
+            "primary_style": 8000,
+            "keystone": 8005,
+            "secondary_style": 8300,
+            "secondary_selections": [
+              8321,
+              8313
+            ]
+          }
+        },
+        {
+          "alias": null,
+          "riot_id": "Oppenheimer#5221",
+          "is_acca": false,
+          "team_id": 100,
+          "win": false,
+          "champion_name": "Alistar",
+          "profile_icon_id": 6879,
+          "summoner_level": 25,
+          "champion_level": 15,
+          "role": "UTILITY",
+          "kills": 1,
+          "deaths": 9,
+          "assists": 10,
+          "kda": 1.22,
+          "kill_participation_pct": 68.75,
+          "cs": 13,
+          "cs_per_min": 0.65,
+          "gold_earned": 13177,
+          "damage_to_champions": 8226,
+          "damage_per_min": 413.37,
+          "damage_taken": 28701,
+          "vision_score": 12,
+          "vision_per_min": 0.6,
+          "wards_placed": 5,
+          "wards_killed": 0,
+          "control_wards": 0,
+          "turret_takedowns": 0,
+          "final_items": [
+            3867,
+            323190,
+            3009,
+            2010,
+            323050,
+            323075,
+            3340
+          ],
+          "summoner_spells": [
+            14,
+            4
+          ],
+          "runes": {
+            "primary_style": 8300,
+            "keystone": 8360,
+            "secondary_style": 8200,
+            "secondary_selections": [
+              8275,
+              8234
+            ]
+          }
+        },
+        {
+          "alias": null,
+          "riot_id": "danielstyle#LAS",
+          "is_acca": false,
+          "team_id": 200,
+          "win": true,
+          "champion_name": "Quinn",
+          "profile_icon_id": 7094,
+          "summoner_level": 455,
+          "champion_level": 17,
+          "role": "TOP",
+          "kills": 8,
+          "deaths": 1,
+          "assists": 4,
+          "kda": 12.0,
+          "kill_participation_pct": 27.27,
+          "cs": 124,
+          "cs_per_min": 6.23,
+          "gold_earned": 16705,
+          "damage_to_champions": 17536,
+          "damage_per_min": 881.21,
+          "damage_taken": 16179,
+          "vision_score": 8,
+          "vision_per_min": 0.4,
+          "wards_placed": 2,
+          "wards_killed": 0,
+          "control_wards": 0,
+          "turret_takedowns": 3,
+          "final_items": [
+            6672,
+            2031,
+            3111,
+            3153,
+            3036,
+            3031,
+            3364
+          ],
+          "summoner_spells": [
+            14,
+            4
+          ],
+          "runes": {
+            "primary_style": 8000,
+            "keystone": 8021,
+            "secondary_style": 8200,
+            "secondary_selections": [
+              8233,
+              8237
+            ]
+          }
+        },
+        {
+          "alias": null,
+          "riot_id": "oceaniCclaudiaCc#LAS",
+          "is_acca": false,
+          "team_id": 200,
+          "win": true,
+          "champion_name": "Warwick",
+          "profile_icon_id": 5408,
+          "summoner_level": 53,
+          "champion_level": 17,
+          "role": "JUNGLE",
+          "kills": 4,
+          "deaths": 2,
+          "assists": 10,
+          "kda": 7.0,
+          "kill_participation_pct": 31.82,
+          "cs": 73,
+          "cs_per_min": 3.67,
+          "gold_earned": 14379,
+          "damage_to_champions": 12626,
+          "damage_per_min": 634.47,
+          "damage_taken": 21681,
+          "vision_score": 11,
+          "vision_per_min": 0.55,
+          "wards_placed": 1,
+          "wards_killed": 1,
+          "control_wards": 1,
+          "turret_takedowns": 0,
+          "final_items": [
+            6631,
+            2019,
+            3153,
+            323075,
+            3047,
+            1036,
+            3364
+          ],
+          "summoner_spells": [
+            4,
+            11
+          ],
+          "runes": {
+            "primary_style": 8000,
+            "keystone": 8008,
+            "secondary_style": 8200,
+            "secondary_selections": [
+              8234,
+              8232
+            ]
+          }
+        },
+        {
+          "alias": null,
+          "riot_id": "Duko Swiftie#0800",
+          "is_acca": false,
+          "team_id": 200,
+          "win": true,
+          "champion_name": "Akali",
+          "profile_icon_id": 7345,
+          "summoner_level": 122,
+          "champion_level": 17,
+          "role": "MIDDLE",
+          "kills": 5,
+          "deaths": 7,
+          "assists": 6,
+          "kda": 1.57,
+          "kill_participation_pct": 25.0,
+          "cs": 92,
+          "cs_per_min": 4.62,
+          "gold_earned": 15377,
+          "damage_to_champions": 18311,
+          "damage_per_min": 920.15,
+          "damage_taken": 18841,
+          "vision_score": 19,
+          "vision_per_min": 0.95,
+          "wards_placed": 8,
+          "wards_killed": 1,
+          "control_wards": 0,
+          "turret_takedowns": 2,
+          "final_items": [
+            4646,
+            3157,
+            4645,
+            3020,
+            3089,
+            1026,
+            3340
+          ],
+          "summoner_spells": [
+            4,
+            14
+          ],
+          "runes": {
+            "primary_style": 8100,
+            "keystone": 8112,
+            "secondary_style": 8400,
+            "secondary_selections": [
+              8451,
+              8444
+            ]
+          }
+        },
+        {
+          "alias": null,
+          "riot_id": "LittlePrincess#Usagi",
+          "is_acca": false,
+          "team_id": 200,
+          "win": true,
+          "champion_name": "MissFortune",
+          "profile_icon_id": 7,
+          "summoner_level": 34,
+          "champion_level": 17,
+          "role": "BOTTOM",
+          "kills": 18,
+          "deaths": 4,
+          "assists": 7,
+          "kda": 6.25,
+          "kill_participation_pct": 56.82,
+          "cs": 108,
+          "cs_per_min": 5.43,
+          "gold_earned": 17434,
+          "damage_to_champions": 31385,
+          "damage_per_min": 1577.14,
+          "damage_taken": 16058,
+          "vision_score": 14,
+          "vision_per_min": 0.7,
+          "wards_placed": 7,
+          "wards_killed": 0,
+          "control_wards": 0,
+          "turret_takedowns": 5,
+          "final_items": [
+            6676,
+            3072,
+            3031,
+            3094,
+            3006,
+            1038,
+            3340
+          ],
+          "summoner_spells": [
+            4,
+            21
+          ],
+          "runes": {
+            "primary_style": 8300,
+            "keystone": 8369,
+            "secondary_style": 8000,
+            "secondary_selections": [
+              8014,
+              8009
+            ]
+          }
+        },
+        {
+          "alias": null,
+          "riot_id": "KingGeorge#00003",
+          "is_acca": false,
+          "team_id": 200,
+          "win": true,
+          "champion_name": "TahmKench",
+          "profile_icon_id": 29,
+          "summoner_level": 19,
+          "champion_level": 17,
+          "role": "UTILITY",
+          "kills": 9,
+          "deaths": 2,
+          "assists": 18,
+          "kda": 13.5,
+          "kill_participation_pct": 61.36,
+          "cs": 26,
+          "cs_per_min": 1.31,
+          "gold_earned": 15545,
+          "damage_to_champions": 31247,
+          "damage_per_min": 1570.2,
+          "damage_taken": 41263,
+          "vision_score": 44,
+          "vision_per_min": 2.21,
+          "wards_placed": 25,
+          "wards_killed": 0,
+          "control_wards": 0,
+          "turret_takedowns": 3,
+          "final_items": [
+            3876,
+            3084,
+            3047,
+            2510,
+            3083,
+            3087,
+            3340
+          ],
+          "summoner_spells": [
+            4,
+            14
+          ],
+          "runes": {
+            "primary_style": 8400,
+            "keystone": 8437,
+            "secondary_style": 8000,
+            "secondary_selections": [
+              9104,
+              9111
+            ]
+          }
+        }
+      ],
+      "objectives": {
+        "team_100": {
+          "baron": 0,
+          "dragon": 0,
+          "herald": 0,
+          "voidgrubs": 0,
+          "tower": 2,
+          "inhibitor": 0
+        },
+        "team_200": {
+          "baron": 0,
+          "dragon": 2,
+          "herald": 0,
+          "voidgrubs": 0,
+          "tower": 11,
+          "inhibitor": 3
+        },
+        "acca": {
+          "baron": 0,
+          "dragon": 0,
+          "herald": 0,
+          "voidgrubs": 0,
+          "tower": 2,
+          "inhibitor": 0
+        },
+        "rival": {
+          "baron": 0,
+          "dragon": 0,
+          "herald": 0,
+          "voidgrubs": 0,
+          "tower": 2,
+          "inhibitor": 0
+        }
+      },
+      "bans": {
+        "team_100": [],
+        "team_200": []
+      },
+      "mode": "SWIFTPLAY",
+      "side": "ROJO",
+      "champion": "Qiyana",
+      "champion_name": "Qiyana",
+      "role": "JUNGLE",
+      "profile_icon_id": 5911,
+      "summoner_level": 143,
+      "kills": 5,
+      "deaths": 7,
+      "assists": 3,
+      "kda": 1.14,
+      "damage": 17352,
+      "gold": 14101,
+      "cs": 112,
+      "vision": 17,
+      "damage_per_min": 871.96,
+      "gold_per_min": 708.59,
+      "cs_per_min": 5.63,
+      "vision_per_min": 0.85,
+      "kill_participation_pct": 50.0,
+      "champion_level": 15,
+      "team_id": 100,
+      "final_items": [
+        3158,
+        2520,
+        6694,
+        6609,
+        0,
+        6699,
+        3364
+      ],
+      "summoner_spells": [
+        11,
+        4
+      ],
+      "runes": {
+        "primary_style": 8300,
+        "keystone": 8369,
+        "secondary_style": 8100,
+        "secondary_selections": [
+          8143,
+          8106
+        ]
+      },
+      "gold_earned": 14101,
+      "damage_to_champions": 17352,
+      "damage_taken": 28177,
+      "vision_score": 17,
+      "wards_placed": 3,
+      "wards_killed": 0,
+      "control_wards": 3,
+      "turret_takedowns": 0
     }
   ]
 }

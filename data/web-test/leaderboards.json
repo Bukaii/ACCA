@@ -1,28 +1,28 @@
 {
   "schema_version": 4,
-  "generated_at": "2026-12-14T23:43:29.360062Z",
+  "generated_at": "2026-12-15T02:07:15.920530Z",
   "players": [
     {
       "alias": "Bukai_",
-      "games": 3,
+      "games": 4,
       "wins": 2,
-      "losses": 1,
-      "winrate_pct": 66.67,
-      "wilson_min_95_pct": 20.77,
+      "losses": 2,
+      "winrate_pct": 50.0,
+      "wilson_min_95_pct": 15.0,
       "averages": {
-        "kills": 7.67,
-        "deaths": 4.0,
-        "assists": 7.67,
-        "damage": 16609.33,
-        "gold": 15166.33,
-        "cs": 102.0,
-        "vision": 12.0,
-        "kda": 5.13,
-        "damage_per_min": 859.78,
-        "gold_per_min": 773.44,
-        "cs_per_min": 5.19,
-        "vision_per_min": 0.59,
-        "kill_participation_pct": 38.01
+        "kills": 7.0,
+        "deaths": 4.75,
+        "assists": 6.5,
+        "damage": 16795.0,
+        "gold": 14900.0,
+        "cs": 104.5,
+        "vision": 13.25,
+        "kda": 4.13,
+        "damage_per_min": 862.82,
+        "gold_per_min": 757.23,
+        "cs_per_min": 5.3,
+        "vision_per_min": 0.65,
+        "kill_participation_pct": 41.01
       }
     }
   ],
@@ -33,7 +33,7 @@
       "riot_ids": [
         "ブカイだ#ちょっと"
       ],
-      "games": 3,
+      "games": 4,
       "profile_icon_id": 5911,
       "summoner_level": 143
     }
@@ -60,6 +60,17 @@
       "averages": {
         "kda": 4.04
       }
+    },
+    {
+      "champion": "Qiyana",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "winrate_pct": 0.0,
+      "wilson_min_95_pct": 0.0,
+      "averages": {
+        "kda": 1.14
+      }
     }
   ],
   "roles": [
@@ -76,19 +87,25 @@
     },
     {
       "role": "JUNGLE",
-      "games": 2,
+      "games": 3,
       "wins": 1,
-      "losses": 1,
-      "winrate_pct": 50.0,
-      "wilson_min_95_pct": 9.45,
+      "losses": 2,
+      "winrate_pct": 33.33,
+      "wilson_min_95_pct": 6.15,
       "averages": {
-        "kda": 4.04
+        "kda": 3.07
       }
     }
   ],
   "duos": [],
   "teams_of_five": [],
   "items": [
+    {
+      "id": 1011,
+      "name": "Cinturón de Gigante",
+      "games": 1,
+      "purchases": 1
+    },
     {
       "id": 1018,
       "name": "Capa de Agilidad",
@@ -102,10 +119,16 @@
       "purchases": 3
     },
     {
+      "id": 1036,
+      "name": "Espada Larga",
+      "games": 1,
+      "purchases": 6
+    },
+    {
       "id": 1037,
       "name": "Picacha",
-      "games": 1,
-      "purchases": 2
+      "games": 2,
+      "purchases": 4
     },
     {
       "id": 1038,
@@ -140,7 +163,13 @@
     {
       "id": 1101,
       "name": "Cachorro de Rasgafuegos",
-      "games": 2,
+      "games": 3,
+      "purchases": 3
+    },
+    {
+      "id": 2020,
+      "name": "El Brutalizador",
+      "games": 1,
       "purchases": 2
     },
     {
@@ -158,12 +187,18 @@
     {
       "id": 2055,
       "name": "Centinela de Control",
-      "games": 2,
-      "purchases": 4
+      "games": 3,
+      "purchases": 7
     },
     {
       "id": 2420,
       "name": "Guardabrazo del Buscador",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "id": 2520,
+      "name": "Rompebastiones",
       "games": 1,
       "purchases": 1
     },
@@ -188,8 +223,8 @@
     {
       "id": 3035,
       "name": "Último Suspiro",
-      "games": 1,
-      "purchases": 1
+      "games": 2,
+      "purchases": 2
     },
     {
       "id": 3051,
@@ -210,10 +245,22 @@
       "purchases": 1
     },
     {
-      "id": 3134,
-      "name": "Puñal Serrado",
+      "id": 3123,
+      "name": "El Llamado del Verdugo",
       "games": 1,
       "purchases": 1
+    },
+    {
+      "id": 3133,
+      "name": "Martillo de Guerra de Caulfield",
+      "games": 1,
+      "purchases": 2
+    },
+    {
+      "id": 3134,
+      "name": "Puñal Serrado",
+      "games": 2,
+      "purchases": 2
     },
     {
       "id": 3145,
@@ -234,6 +281,12 @@
       "purchases": 2
     },
     {
+      "id": 3158,
+      "name": "Botas Jonias de la Lucidez",
+      "games": 1,
+      "purchases": 1
+    },
+    {
       "id": 3340,
       "name": "Centinela Invisible",
       "games": 1,
@@ -242,8 +295,8 @@
     {
       "id": 3364,
       "name": "Lente del Oráculo",
-      "games": 3,
-      "purchases": 3
+      "games": 4,
+      "purchases": 4
     },
     {
       "id": 4633,
@@ -258,6 +311,12 @@
       "purchases": 1
     },
     {
+      "id": 6609,
+      "name": "Sierraespada Quimpunk",
+      "games": 1,
+      "purchases": 1
+    },
+    {
       "id": 6672,
       "name": "Matakrakens",
       "games": 1,
@@ -268,19 +327,33 @@
       "name": "El Coleccionista",
       "games": 1,
       "purchases": 1
+    },
+    {
+      "id": 6694,
+      "name": "Rencor de Serylda",
+      "games": 1,
+      "purchases": 1
+    },
+    {
+      "id": 6699,
+      "name": "Cicloespada Voltaica",
+      "games": 1,
+      "purchases": 1
     }
   ],
   "test_mode": {
     "match_ids": [
       "LA2_1644071948",
       "LA2_1644299382",
-      "LA2_1644311559"
+      "LA2_1644311559",
+      "LA2_1644487817"
     ],
-    "matches": 3,
+    "matches": 4,
     "registered_members_by_match": {
       "LA2_1644071948": 1,
       "LA2_1644299382": 1,
-      "LA2_1644311559": 1
+      "LA2_1644311559": 1,
+      "LA2_1644487817": 1
     },
     "required_members": 5,
     "note": "Vistas temporales de prueba. No son partidas oficiales ACCA."

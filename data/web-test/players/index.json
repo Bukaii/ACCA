@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "generated_at": "2026-12-14T23:43:29.360062Z",
+  "generated_at": "2026-12-15T02:07:15.920530Z",
   "count": 1,
   "players": [
     {
@@ -9,7 +9,7 @@
       "riot_ids": [
         "ブカイだ#ちょっと"
       ],
-      "games": 3,
+      "games": 4,
       "profile_icon_id": 5911,
       "summoner_level": 143
     }
