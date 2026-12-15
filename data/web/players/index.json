@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "generated_at": "2026-12-14T00:50:51.229562Z",
-  "count": 1,
+  "count": 5,
   "players": [
     {
       "alias": "Bukai_",
@@ -12,6 +12,46 @@
       "games": 0,
       "profile_icon_id": 0,
       "summoner_level": 0
+    },
+    {
+      "alias": "L3ban",
+      "riot_id": "Z3T418#LAS",
+      "riot_ids": [
+        "Z3T418#LAS"
+      ],
+      "games": 0,
+      "profile_icon_id": 0,
+      "summoner_level": 0
+    },
+    {
+      "alias": "Lupachø",
+      "riot_id": "ACCA Lupachø#1334",
+      "riot_ids": [
+        "ACCA Lupachø#1334"
+      ],
+      "games": 0,
+      "profile_icon_id": 0,
+      "summoner_level": 0
+    },
+    {
+      "alias": "molybednum",
+      "riot_id": "molybednum#LAS",
+      "riot_ids": [
+        "molybednum#LAS"
+      ],
+      "games": 0,
+      "profile_icon_id": 5043,
+      "summoner_level": 622
+    },
+    {
+      "alias": "nigchapa",
+      "riot_id": "ACCA KidChapa#1125",
+      "riot_ids": [
+        "ACCA KidChapa#1125"
+      ],
+      "games": 0,
+      "profile_icon_id": 7,
+      "summoner_level": 331
     }
   ]
 }
