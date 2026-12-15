@@ -2819,6 +2819,13 @@ function bindPageInteractions() {
   $("#overview-audit-link")?.addEventListener("click", () => {
     sessionStorage.setItem("acca-audit-entry", "1");
   });
+  if (document.body.dataset.page === "logs") {
+    $("a[href]").forEach((link) => {
+      link.addEventListener("click", () => {
+        sessionStorage.removeItem("acca-audit-entry");
+      });
+    });
+  }
   document.addEventListener("click", (event) => {
     const action = event.target.closest("[data-action]");
     if (action?.dataset.action === "champions") renderProfileTab("champions");
