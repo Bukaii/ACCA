@@ -17,11 +17,14 @@ test("registra los comandos visuales sin eliminar los comandos operativos", () =
   );
 });
 
-test("el comando perfil solicita un alias y está disponible para generar la captura", () => {
+test("el comando perfil permite generar una captura con alias o con el perfil de prueba", () => {
   const command = ACCA_COMMANDS.find(entry => entry.name === "perfil");
   assert.ok(command);
   assert.equal(command.options[0].name, "alias");
-  assert.equal(command.options[0].required, true);
+  assert.equal(command.options[0].required, false);
+  assert.equal(command.options[1].name, "test");
+  assert.equal(command.options[1].type, 5);
+  assert.equal(command.options[1].required, false);
 });
 
 test("el dashboard tiene identidad, jerarquía y navegación en dos niveles", () => {

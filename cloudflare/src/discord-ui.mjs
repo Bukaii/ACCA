@@ -200,8 +200,9 @@ export const ACCA_COMMANDS = [
     { name: "riot_id", description: "Nombre#TAG de Riot", type: 3, required: true }
   ] },
   { name: "lista", description: "Ver el directorio de jugadores ACCA" },
-  { name: "perfil", description: "Generar una imagen completa del perfil ACCA", options: [
-    { name: "alias", description: "Alias del jugador", type: 3, required: true }
+  { name: "perfil", description: "Generar una imagen resumen del perfil ACCA", options: [
+    { name: "alias", description: "Alias del jugador (en modo prueba se usa Bukai_)", type: 3, required: false },
+    { name: "test", description: "Usar datos aislados de prueba (Bukai_)", type: 5, required: false }
   ] }
 ];
 export function createDashboardResponse() {
