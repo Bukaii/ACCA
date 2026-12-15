@@ -10,8 +10,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
   border-bottom: 1px solid var(--line);
   gap: 14px;
   padding: 14px 18px;
@@ -19,7 +17,6 @@
 
 .panel-head h2 {
   margin: 0;
-  font-size: 13px;
   font-size: 13px;
   font-weight: 700;
 }
@@ -29,7 +26,6 @@
 }
 
 .panel-body.compact {
-  padding: 14px 18px;
   padding: 16px 18px;
 }
 
@@ -116,8 +112,6 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 7px;
   border: 1px solid var(--line);
   border-radius: 5px;
   background: var(--surface-2);
@@ -149,7 +143,6 @@
 .tag-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
   margin-top: 9px;
   gap: 6px;
 }
@@ -164,11 +157,9 @@
 
 .tab {
   position: relative;
-  padding: 11px 14px;
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -259,8 +250,6 @@
 .player-card {
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -268,8 +257,6 @@
   transition:
     border-color 0.15s,
     background 0.15s;
-  gap: 14px;
-  padding: 16px;
   gap: 10px;
   padding: 14px;
 }
@@ -303,7 +290,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
   font-size: 13px;
 }
 
@@ -311,7 +297,6 @@
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9px;
   font-size: 11.5px;
 }
 
@@ -323,7 +308,6 @@
 
 .player-card-stats span {
   display: block;
-  color: var(--subtle);
   font: 8px var(--font-mono);
   text-transform: uppercase;
   color: #9CA3AF;
@@ -343,22 +327,17 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 10px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 9px;
   padding-top: 12px;
   font-size: 11.5px;
 }
 
 .back-button {
   align-self: flex-start;
-  padding: 8px 11px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: var(--surface-2);
-  color: var(--text);
-  font-size: 10px;
   font-weight: 600;
   cursor: pointer;
   padding: 7px 12px;
@@ -394,11 +373,7 @@
 
 .role-row {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr) 38px;
   align-items: center;
-  gap: 9px;
-  margin: 11px 0;
-  font-size: 9px;
   grid-template-columns: 78px minmax(0, 1fr) 42px;
   gap: 11px;
   margin: 12px 0;
@@ -406,16 +381,13 @@
 }
 
 .role-row-label {
-  color: var(--muted);
   color: #9CA3AF;
   font-size: 12px;
 }
 
 .bar-track {
-  height: 5px;
   overflow: hidden;
   border-radius: 5px;
-  background: var(--surface-3);
   height: 6px;
   background: rgba(255, 255, 255, 0.06);
 }
@@ -479,7 +451,6 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 10px;
   font-size: 12px;
 }
 
@@ -487,9 +458,7 @@ th {
   position: sticky;
   top: 0;
   background: var(--surface-2);
-  color: var(--subtle);
   font: 600 8px var(--font-mono);
-  letter-spacing: 0.08em;
   text-transform: uppercase;
   z-index: 1;
   font-size: 11px;
@@ -500,14 +469,12 @@ th {
 
 th,
 td {
-  padding: 11px 12px;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
   padding: 13px 14px;
 }
 
 td {
-  color: #d5dae2;
   color: #E5E7EB;
   font-size: 12.5px;
 }
@@ -522,29 +489,22 @@ tbody tr:last-child td {
 
 .rank-number {
   font: 600 11px var(--font-mono);
-  color: var(--muted);
   display:inline-flex;align-items:center;justify-content:center;min-width:25px;padding:3px 7px;border-radius:6px;background:#161D2C;color:#9CA3AF;font-size:11px;font-weight:700;
 }
 
 .rank-number.first {
-  color: #fbbf24;
   background:#F59E0B22;color:#FBBF24;
 }
 
 .rank-number.second {
-  color: #cbd5e1;
   background:#CBD5E122;color:#CBD5E1;
 }
 
 .rank-number.third {
-  color: #d97706;
   background:#B8733322;color:#CD9A6A;
 }
 
 .rate-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   min-width: 110px;
   display: flex;
   flex-direction: row;
@@ -553,11 +513,6 @@ tbody tr:last-child td {
 }
 
 .rate-track {
-  width: 55px;
-  height: 5px;
-  overflow: hidden;
-  border-radius: 5px;
-  background: var(--surface-3);
   display: block;
   width: 64px;
   min-width: 64px;
@@ -577,7 +532,6 @@ tbody tr:last-child td {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow-x: auto;
   overflow-x: hidden;
 }
 
@@ -600,14 +554,12 @@ tbody tr:last-child td {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   gap: 14px;
 }
 
 .match-row-title {
   display: flex;
   align-items: center;
-  gap: 9px;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -620,9 +572,6 @@ tbody tr:last-child td {
 }
 
 .match-row-meta {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 9px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
@@ -917,9 +866,6 @@ tbody tr:last-child td {
 }
 
 .role-svg {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 auto;
   color: #94a3b8;
   width: 13px;
   height: 13px;
@@ -952,16 +898,11 @@ tbody tr:last-child td {
   font-style: normal;
   color: #f1f5f9;
 }.participant-vision small {
-  color: #94a3b8;
-  font-size: 9px;
   color: #9CA3AF;
   font-size: 11.5px;
 }
 
 .build-trinket {
-  margin-left: 5px;
-  padding-left: 5px;
-  border-left: 1px solid var(--line);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -972,10 +913,7 @@ tbody tr:last-child td {
 }
 
 .versus-icon {
-  width: 32px;
-  height: 32px;
   object-fit: cover;
-  border-radius: 5px;
   width: 38px; height: 38px; border-radius: 6px;
 }.objective-economy h3 {
   margin: 0;
@@ -1148,9 +1086,6 @@ tbody tr:last-child td {
 }
 
 .item-winrate .rate-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
   display: flex; flex-direction: row; align-items: center; gap: 8px;
 }
 
@@ -1473,8 +1408,6 @@ tbody tr:last-child td {
 
 .rune-fallback {
   display: block;
-  width: 22px;
-  height: 22px;
   flex: none;
   display: grid;
   place-items: center;
@@ -1521,7 +1454,6 @@ tbody tr:last-child td {
 }
 
 .team-loss .team-result {
-  color: #f87171;
   color: #EF4444;
 }
 .team-win .objective-svg {
@@ -1557,8 +1489,6 @@ tbody tr:last-child td {
 
 .damage-track {
   display: block;
-  width: 100%;
-  height: 6px;
   overflow: hidden;
   border-radius: 8px;
   background: #263242;
@@ -1615,11 +1545,8 @@ tbody tr:last-child td {
 
 .profile-performance-body {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 10px;
   align-items: center;
-  padding: 12px;
-  grid-template-columns: 120px minmax(0, 1fr); gap: 8px; padding: 10px 12px;
+  grid-template-columns: 120px minmax(0, 1fr);
   gap: 12px;
   padding: 6px 12px;
 }
@@ -1629,34 +1556,26 @@ tbody tr:last-child td {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
   width: 120px; min-height: 112px; justify-content: flex-start; gap: 0;
 }
 
 .profile-winring svg {
-  width: 82px;
-  height: 82px;
   transform: rotate(-90deg);
   width: 92px; height: 92px;
 }
 
 .profile-winring circle {
   fill: none;
-  stroke: #263242;
-  stroke-width: 6;
   stroke: #1F2937; stroke-width: 8;
 }
 
 .profile-winring .ring-value {
-  stroke: #38bdf8;
   stroke-linecap: round;
   stroke: #00D4FF;
 }
 
 .profile-winring > strong {
   position: absolute;
-  top: 27px;
-  font: 800 15px var(--font-mono);
   color: #f1f5f9;
   top: 31px; font: 700 18px var(--font-mono);
 }
@@ -1668,29 +1587,23 @@ tbody tr:last-child td {
 }
 
 .profile-winring > b {
-  margin-top: 5px;
-  font: 700 9px var(--font-mono);
   margin-top: 0; color: #9CA3AF; font: 600 11px var(--font-mono);
 }
 
 .profile-performance-stats {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  gap: 0;
   min-width: 0;
   gap: 6px;
 }
 
 .profile-performance-stats .summary-line {
-  font-size: 9px;
-  height: 26px; padding: 0; border-bottom: 1px solid #161D2B; font-size: 12px;
+  height: 26px; border-bottom: 1px solid #161D2B; font-size: 12px;
   gap: 8px;
   padding: 6px 12px;
 }
 
 .profile-performance-stats .summary-line strong {
-  font: 600 10px var(--font-mono);
   color: #F3F4F6; font: 700 11px var(--font-mono);
 }
 
@@ -1745,8 +1658,6 @@ tbody tr:last-child td {
 .item-row .item-winrate,
 .item-row .item-wilson,
 .item-row .item-kda {
-  align-items: center;
-  text-align: center;
   align-items: center;
   justify-content: center;
   text-align: center;
@@ -1823,9 +1734,6 @@ tbody tr:last-child td {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
 
 
@@ -1857,23 +1765,9 @@ tbody tr:last-child td {
   color: #f8fafc;
   font: 700 7px var(--font-mono);
   font-style: normal;
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  padding: 1px 3px;
-  border-radius: 3px;
-  background: #080c12;
-  color: #f8fafc;
-  font: 700 7px var(--font-mono);
-  font-style: normal;
 }
 
 .participant-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  overflow: hidden;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -1954,10 +1848,7 @@ tbody tr:last-child td {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 9px;
-  padding: 8px 0;
   border-bottom: 1px solid var(--line);
-  text-decoration: none;
   gap: 12px;
   padding: 10px 0;
   color:inherit;text-decoration:none;
@@ -1968,9 +1859,7 @@ tbody tr:last-child td {
 }
 
 .overview-leader-rank {
-  color: var(--subtle);
   font: 600 10px var(--font-mono);
-  font-size: 11.5px;
   position:relative;z-index:1;min-width:25px;padding:3px 6px;border-radius:6px;background:#161D2C;color:#9CA3AF;text-align:center;font-size:11px;
 }
 
@@ -1985,15 +1874,12 @@ tbody tr:last-child td {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
   color: #E5E7EB;
   font-size: 12.5px;
   font-weight: 700;
 }
 
 .overview-leader small {
-  color: var(--muted);
-  font-size: 8px;
   color: #9CA3AF;
   font-size: 11.5px;
 }
@@ -2050,7 +1936,7 @@ tbody tr:last-child td {
 .profile-performance-stats .summary-line span { color: #9CA3AF; }
 
 .profile-card-footer {
-  width: 100%; height: 34px; border: 0; background: #121826; color: #D1D5DB; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer;
+  width: 100%; border: 0; background: #121826; color: #D1D5DB; font-weight: 700; letter-spacing: 0.05em; cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2135,8 +2021,6 @@ tbody tr:last-child td {
 .profile-chart-wrap,
 .profile-chart-wrap canvas {
   box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -2252,7 +2136,7 @@ tbody tr:last-child td {
 }
 .performance-row:last-child{border-bottom:0}
 .performance-row-fill{
-  position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,255,255,.035);pointer-events:none;
+  position:absolute;inset:0 auto 0 0;width:0;pointer-events:none;
   background: transparent;
 }
 .performance-row-copy,.performance-row-value{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;gap:2px}
@@ -2263,7 +2147,7 @@ tbody tr:last-child td {
 .performance-row-value .neutral,.directory-rate .neutral{color:#00D4FF}
 .performance-row-value .negative,.directory-rate .negative{color:#F97316}
 .role-performance-icon{
-  position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:6px;background:#161D2C;
+  position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:6px;
   background: transparent;
 }
 .role-performance-icon img{width:16px;height:16px;object-fit:contain}
@@ -2299,8 +2183,7 @@ tbody tr:last-child td {
 .kda-strong{color:#38BDF8!important}
 .kda-normal{color:#F3F4F6!important}
 .kda-low{color:#9CA3AF!important}
-.directory-role-line{
-  display:flex;align-items:center;gap:7px;margin:12px 0;color:#F3F4F6;font-size:12px;
+.directory-role-line{margin:12px 0;color:#F3F4F6;font-size:12px;
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
@@ -2312,7 +2195,7 @@ tbody tr:last-child td {
 .directory-role-icon{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#161D2C}
 .directory-role-icon img{width:15px;height:15px;object-fit:contain}
 .directory-role-line small{
-  margin-left:auto;color:#6B7280;
+  margin-left:auto;
   color: #9CA3AF;
   font-size: 10px;
 }
@@ -2547,7 +2430,6 @@ tbody tr:last-child td {
 }
 .chart-tooltip[hidden] {
   display: none;
-  display: none;
 }
 
 
@@ -2615,7 +2497,6 @@ tbody tr:last-child td {
   box-shadow: none;
 }
 .panel .performance-row-fill {
-  background: transparent;
   background: rgba(0, 212, 255, 0.16);
 }
 
