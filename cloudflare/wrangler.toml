@@ -6,8 +6,6 @@ browser = { binding = "BROWSER" }
 
 [vars]
 SUPABASE_URL = "https://nbariaodntfhgnldusmq.supabase.co"
-# Replace with the Discord role IDs allowed to use /partida.
-DISCORD_ALLOWED_ROLE_IDS = ""
 
 [[queues.producers]]
 queue = "acca-partidas"
