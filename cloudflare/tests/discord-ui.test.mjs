@@ -225,7 +225,7 @@ test("todas las secciones de ayuda respetan el límite de embeds y evitan línea
     assert.ok(description.length <= 4096, section + " supera el límite de descripción del embed");
     assert.ok(lines.includes(""), section + " debe separar los bloques con líneas vacías");
     assert.ok(!lines.some(line => line.startsWith(">")), section + " no debe usar citas como aclaraciones");
-    assert.ok(!description.includes("\\n\\n\\n"), section + " no debe acumular separaciones vacías");
+    assert.ok(!lines.some((line, index) => line === "" && lines[index + 1] === ""), section + " no debe acumular separaciones vacías");
   }
 });
 
