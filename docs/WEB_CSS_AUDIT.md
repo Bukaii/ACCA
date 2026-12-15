@@ -54,7 +54,7 @@ Se consolidaron las definiciones base repetidas de:
 - `.participant-rank`
 - `.directory-performance`
 
-En cada caso se conservaron las declaraciones efectivas de la cascada y se eliminaron los bloques base redundantes.
+En cada caso se conservaron las declaraciones efectivas de la cascada y se eliminaron los bloques base redundantes. Además, se eliminaron **129 declaraciones redundantes dentro de 125 reglas**. Se conservó el fallback progresivo `display: block` seguido de `display: grid` en `.rune-fallback`.
 
 ### Casos que requerían especial cuidado
 
@@ -101,7 +101,7 @@ Se encontraron cuatro selectores repartidos entre `layout.css` y `components.css
 
 Se añadió `scripts/check_css_duplicates.py`, ejecutado por `.github/workflows/tests.yml`.
 
-Último inventario comprobado por CI: **849 reglas en 4 archivos CSS, 0 selectores repartidos entre archivos y 0 selectores repetidos dentro del mismo contexto**.
+Último inventario comprobado por CI: **849 reglas en 4 archivos CSS, 0 selectores repartidos entre archivos y 0 selectores repetidos dentro del mismo contexto y 0 propiedades repetidas dentro de una regla (excepto el fallback de `display`)**.
 
 El control:
 
@@ -110,7 +110,7 @@ El control:
 3. Compara el selector junto con su contexto completo de cascada y archivo.
 4. Falla si encuentra el mismo selector en más de un archivo, aunque esté en distintos breakpoints.
 5. Falla si encuentra el mismo selector más de una vez dentro del mismo contexto.
-6. Permite el mismo selector en distintos contextos responsive cuando todas sus reglas pertenecen al mismo archivo.
+6. Falla si una propiedad se declara varias veces dentro de una misma regla.\n7. Permite el mismo selector en distintos contextos responsive cuando todas sus reglas pertenecen al mismo archivo.\n8. Conserva únicamente el fallback progresivo `display: block` seguido de `display: grid`/`flex`.
 
 Ejecutar localmente:
 
