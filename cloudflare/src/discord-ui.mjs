@@ -79,11 +79,8 @@ const SECTIONS = {
     title: "Jugadores",
     description: [
       "Podés vincular varias cuentas de Riot al mismo alias.",
-      "",
       "**Vincular:** usá `/jugador` con el alias y el Riot ID (`Nombre#LAS`). Si el alias ya existe, la cuenta se suma al mismo perfil.",
-      "",
       "**Alias:** es una etiqueta libre; no tiene que ser tu nombre real ni coincidir con el Riot ID.",
-      "",
       "**Consultar:** usá `/lista` para ver los jugadores. Cada alias abre su perfil."
     ].join("\n"),
     color: COLORS.blue,
