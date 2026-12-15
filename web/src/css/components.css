@@ -4289,7 +4289,7 @@ td {
 
 .game-tooltip-section-title {
   display: block;
-  margin: 8px 0 5px;
+  margin: 4px 0 3px;
   color: var(--muted);
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -4298,8 +4298,8 @@ td {
 
 .game-tooltip-stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
 }
 
 .game-tooltip-stat {
@@ -4321,8 +4321,8 @@ td {
 }
 
 .game-tooltip-description {
-  margin: 9px 0 0;
-  padding-top: 8px;
+  margin: 5px 0 0;
+  padding-top: 6px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 11px;
