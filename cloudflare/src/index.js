@@ -10,6 +10,7 @@ import {
   ACCA_COMMANDS,
   createDashboardResponse,
   createHelpResponse,
+  createErrorResponse,
   createOperationEmbed,
   createOperationResponse,
   createPlayerListResponse,
@@ -695,16 +696,11 @@ export default {
         }));
       } catch(error) {
         console.error("Error registrando jugador",String(error));
-        return json(createOperationResponse({
-          title:"No se pudo vincular la cuenta",
-          status:"OPERACIÓN RECHAZADA",
-          description:String(error.message||error).slice(0,500),
-          color:0xef4444
-        }));
+        return json(createErrorResponse(String(error.message||error).slice(0,500)));
       }
     }
     const id=normalizeMatchId(interaction.data.options?.find(x=>x.name==="id")?.value, ROUTES);
-    if (!id) return json({type:4,data:{content:"ID inválido. Ejemplo: LA2_1638914973",flags:64}});
+    if (!id) return json(createErrorResponse("El ID de partida no es válido. Ejemplo: LA2_1638914973."));
     try {
       const current=await getJob(env,id);
       if (current?.status==="ARCHIVADA") {
@@ -765,12 +761,10 @@ export default {
       }));
     } catch(e) {
       console.error("Error encolando",String(e));
-      return json(createOperationResponse({
-        title:"No se pudo registrar la partida",
-        status:"ERROR DE PROCESAMIENTO",
-        description:"No fue posible enviar la partida a la cola. Intentá nuevamente.",
-        color:0xef4444
-      }));
+      return json(createErrorResponse(
+        "No fue posible registrar la partida. Intentá nuevamente.",
+        "El sistema no pudo enviar el trabajo a la cola de procesamiento."
+      ));
     }
   },
   async queue(batch,env) {
@@ -816,8 +810,8 @@ export default {
         if([400,403,404].includes(e.status)) {
           await setJob(env,id,{status:"ERROR",error_message:String(e).slice(0,160)});
           await followup(env,appId,token,{
-            title:"Procesamiento interrumpido",
-            status:"ERROR DE DESCARGA",
+            title:"No se pudo completar la operación",
+            status:"ERROR",
             description:"No se pudo descargar la partida "+id+".",
             detail:String(e),
             color:0xef4444
@@ -826,11 +820,11 @@ export default {
         } else if(msg.attempts>=5) {
           await setJob(env,id,{status:"PENDIENTE",error_message:"Procesamiento pendiente: "+String(e).slice(0,120)});
           await followup(env,appId,token,{
-            title:"Procesamiento pendiente",
-            status:"REINTENTOS AGOTADOS",
+            title:"No se pudo completar la operación",
+            status:"ERROR",
             description:"No se pudo completar el procesamiento de la partida "+id+".",
             detail:"La cola volverá a intentarlo automáticamente.",
-            color:0xf59e0b
+            color:0xef4444
           });
           msg.ack();
         } else {
