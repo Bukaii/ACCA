@@ -4409,7 +4409,7 @@ td {
 .game-tooltip-stat--FlatHasteMod { color: #B7A0F5; }
 
 
-/* Restore the five original icons in the vision and utility breakdown. */
+/* Use original League of Legends assets for vision and utility metrics. */
 .profile-utility-row {
   position: relative;
   display: flex;
@@ -4427,17 +4427,8 @@ td {
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  object-fit: contain;
 }
-.profile-utility-icon[data-icon="ward"] { color: #38BDF8; }
-.profile-utility-icon[data-icon="control"] { color: #F472B6; }
-.profile-utility-icon[data-icon="destroyed"] { color: #FB7185; }
-.profile-utility-icon[data-icon="score"] { color: #FBBF24; }
-.profile-utility-icon[data-icon="turret"] { color: #34D399; }
 .profile-utility-row[data-icon="ward"] [data-icon="ward"],
 .profile-utility-row[data-icon="control"] [data-icon="control"],
 .profile-utility-row[data-icon="destroyed"] [data-icon="destroyed"],
