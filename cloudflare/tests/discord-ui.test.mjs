@@ -33,6 +33,7 @@ test("el dashboard tiene identidad, jerarquía y navegación en dos niveles", ()
 
   assert.equal(response.type, 4);
   assert.equal(embed.author.name, "ACCA  •  COMPETITIVE HUB");
+  assert.equal(embed.author.icon_url, undefined);
   assert.match(embed.description, /CENTRO DE CONTROL/);
   assert.equal(embed.fields.length, 3);
   assert.ok(embed.fields.every(field => field.inline));

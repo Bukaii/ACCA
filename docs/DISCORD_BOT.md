@@ -6,6 +6,7 @@ ACCA Bot utiliza la misma identidad del dashboard: fondo grafito, texto claro, a
 
 Cada pantalla debe tener:
 - Marca y contexto de sección en el encabezado.
+- Espacio de identidad para el logo junto a la marca: configurar `BRAND_LOGO_URL` en `cloudflare/src/discord-ui.mjs` con una URL pública directa de la imagen. Mientras esté vacío, Discord muestra solo el nombre de marca; al configurarlo, el logo aparece como icono del encabezado en todos los embeds.
 - Título jerárquico y descripción breve.
 - Campos agrupados por función, con columnas cuando la información lo permite.
 - Color de acento semántico según sección o resultado.
