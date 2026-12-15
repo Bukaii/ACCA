@@ -69,11 +69,11 @@ const SECTIONS = {
   administration: {
     eyebrow: "SISTEMA  /  04",
     title: "Administración",
-    description: "Operaciones protegidas y arquitectura del servicio.",
+    description: "Uso público del bot y arquitectura del servicio.",
     color: COLORS.muted,
     fields: [
-      { name: "ACCESO", value: "Los comandos operativos requieren administrador o uno de los roles autorizados en Cloudflare.", inline: true },
-      { name: "COMANDOS", value: "`/partida`, `/jugador` y `/lista` mantienen sus permisos actuales.", inline: true },
+      { name: "ACCESO", value: "Todos los miembros pueden utilizar los comandos en los servidores donde esté instalado ACCA.", inline: true },
+      { name: "COMANDOS", value: "`/partida`, `/jugador`, `/lista`, `/perfil`, `/acca` y `/ayuda` están disponibles para todos.", inline: true },
       { name: "INFRAESTRUCTURA", value: "Cloudflare Worker procesa las interacciones. Supabase conserva los datos canónicos. Las credenciales nunca se publican en Discord.", inline: false }
     ],
     dashboardUrl: DASHBOARD_URL,

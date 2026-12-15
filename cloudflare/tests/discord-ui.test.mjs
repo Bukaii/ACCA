@@ -15,6 +15,7 @@ test("registra los comandos visuales sin eliminar los comandos operativos", () =
     ACCA_COMMANDS.map(command => command.name),
     ["acca", "ayuda", "partida", "jugador", "lista", "perfil"]
   );
+  assert.ok(ACCA_COMMANDS.every(command => command.default_member_permissions === undefined));
 });
 
 test("el comando perfil permite generar una captura con alias o con el perfil de prueba", () => {
