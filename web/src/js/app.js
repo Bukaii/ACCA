@@ -1577,7 +1577,14 @@ function setProfileHeader(alias, profile) {
     discordLink.href = "https://discord.com/users/" + discordId;
     discordLink.target = "_blank";
     discordLink.rel = "noopener noreferrer";
-    discordLink.textContent = discordName;
+
+    const discordIcon = document.createElement("img");
+    discordIcon.className = "profile-discord-icon";
+    discordIcon.src = "https://svgl.app/discord.svg";
+    discordIcon.alt = "";
+    discordIcon.setAttribute("aria-hidden", "true");
+
+    discordLink.append(discordIcon, document.createTextNode(discordName));
     $("#player-name").append(" ", discordLink);
   }
 }
