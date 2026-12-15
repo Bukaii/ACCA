@@ -367,16 +367,16 @@ async function sendProfileImage(env, interaction, alias, testMode = false) {
 }
 async function listPlayers(env) {
   const [playersRes,accountsRes]=await Promise.all([
-    supa(env,"/rest/v1/acca_players?select=alias_key,alias&order=alias.asc"),
+    supa(env,"/rest/v1/acca_players?select=alias_key,alias,discord_user_id&order=alias.asc"),
     supa(env,"/rest/v1/acca_player_accounts?select=alias_key,riot_id")
   ]);
   const players=await playersRes.json(),accounts=await accountsRes.json();
-  const byAlias=new Map(players.map(p=>[p.alias_key,{alias:p.alias,ids:new Set()}]));
+  const byAlias=new Map(players.map(p=>[p.alias_key,{alias:p.alias,discordUserId:p.discord_user_id||"",ids:new Set()}]));
   for(const account of accounts) {
     const entry=byAlias.get(account.alias_key);
     if(entry && account.riot_id) entry.ids.add(account.riot_id);
   }
-  return Array.from(byAlias.values()).map(({alias,ids})=>({alias,ids:[...ids]}));
+  return Array.from(byAlias.values()).map(({alias,discordUserId,ids})=>({alias,discordUserId,ids:[...ids]}));
 }
 async function followup(env,appId,token,{title,status,description,detail="",color=0x00d4ff}) {
   if (!appId||!token) return;

@@ -156,38 +156,36 @@ export function createPlayerListResponse(players) {
     } };
   }
 
-  const fields = players.map(player => ({
-    name: player.alias,
-    value: [
-      "**Cuentas de Riot**",
-      player.ids.length
-        ? player.ids.map(id => "* \u0060" + id + "\u0060").join("\n")
-        : "-# Sin cuentas vinculadas."
-    ].join("\n"),
-    inline: false
-  }));
   const embeds = [];
-  const pageCount = Math.ceil(fields.length / 20);
+  const pageSize = 20;
+  const pageCount = Math.ceil(players.length / pageSize);
 
-  for (let offset = 0; offset < fields.length; offset += 20) {
-    const page = Math.floor(offset / 20) + 1;
-    const pagePlayers = players.slice(offset, offset + 20);
-    const profileLinks = pagePlayers.map(player =>
-      "[" + player.alias + "](https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")"
-    );
+  for (let offset = 0; offset < players.length; offset += pageSize) {
+    const page = Math.floor(offset / pageSize) + 1;
+    const pagePlayers = players.slice(offset, offset + pageSize);
+    const fields = pagePlayers.map(player => ({
+      name: "Cuentas de " + player.alias,
+      value: player.ids.length
+        ? player.ids.map(id => "* `" + id + "`").join("\n")
+        : "-# Sin cuentas vinculadas.",
+      inline: false
+    }));
+    const profileLines = pagePlayers.map(player => {
+      const profileUrl = "https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias);
+      const discord = player.discordUserId ? " · <@" + player.discordUserId + ">" : "";
+      return "[" + player.alias + "](" + profileUrl + ")" + discord;
+    });
+
     embeds.push({
       color: COLORS.blue,
       title: "Directorio de jugadores",
       description: [
         "**" + players.length + " jugadores registrados**",
         "",
-        "**Perfiles**",
-        profileLinks.join(" · "),
-        "",
-        "Las cuentas de cada jugador aparecen agrupadas debajo de su alias.",
+        profileLines.join("\n"),
         ...(pageCount > 1 ? ["", "-# Página " + page + " de " + pageCount + "."] : [])
       ].join("\n"),
-      fields: fields.slice(offset, offset + 20)
+      fields
     });
   }
 
