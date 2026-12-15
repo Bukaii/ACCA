@@ -161,9 +161,9 @@ export function createPlayerListResponse(players) {
     value: [
       "**Cuentas de Riot**",
       player.ids.length
-        ? player.ids.map(id => "* \\u0060" + id + "\\u0060").join("\\n")
+        ? player.ids.map(id => "* \u0060" + id + "\u0060").join("\n")
         : "-# Sin cuentas vinculadas."
-    ].join("\\n"),
+    ].join("\n"),
     inline: false
   }));
   const embeds = [];
@@ -186,7 +186,7 @@ export function createPlayerListResponse(players) {
         "",
         "Las cuentas de cada jugador aparecen agrupadas debajo de su alias.",
         ...(pageCount > 1 ? ["", "-# Página " + page + " de " + pageCount + "."] : [])
-      ].join("\\n"),
+      ].join("\n"),
       fields: fields.slice(offset, offset + 20)
     });
   }
