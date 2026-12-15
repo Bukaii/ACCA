@@ -260,7 +260,7 @@ async function registerPlayer(env,aliasInput,riotInput) {
   });
   const accountsRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid&alias_key=eq."+encodeURIComponent(aliasKey));
   const count=(await accountsRes.json()).length;
-  return (existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización.");
+  return {\n    message:(existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización."),\n    alias:player?.alias||alias,\n    profileUrl:"https://acca-8k9.pages.dev/players.html?jugador="+encodeURIComponent(player?.alias||alias)\n  };
 }
 async function sendProfileImage(env, interaction, alias, testMode = false) {
   const appId = interaction.application_id;
