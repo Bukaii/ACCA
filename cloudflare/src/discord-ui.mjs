@@ -157,14 +157,12 @@ export function createPlayerListResponse(players) {
   }
 
   const fields = players.map(player => ({
-    name: player.alias,
+    name: "[" + player.alias + "](https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")",
     value: [
       "**Cuentas de Riot**",
       player.ids.length
         ? player.ids.map(id => "* \u0060" + id + "\u0060").join("\n")
-        : "-# Sin cuentas vinculadas.",
-      "",
-      "[Ver perfil](https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")"
+        : "-# Sin cuentas vinculadas."
     ].join("\n"),
     inline: false
   }));
