@@ -2,24 +2,20 @@
 
 Lee este archivo completo antes de analizar, planificar o modificar el repositorio. Estas reglas aplican a código, datos, documentación, automatizaciones y presentación visual.
 
-## REGLA PRIORITARIA E INNEGOCIABLE: COMMITS, UN SOLO PR Y CERO RAMAS ABIERTAS
+## REGLA PRIORITARIA E INNEGOCIABLE: SIN PR NI RAMAS TEMPORALES
 
-Estas reglas tienen prioridad sobre cualquier otra instrucción de este archivo. No improvises otro flujo.
+Estas reglas tienen prioridad sobre cualquier instrucción contradictoria del archivo.
 
-1. **PRIMERO LOS COMMITS; EL PR SE CREA DESPUÉS.** Antes de abrir un PR, termina la implementación solicitada, revisa el diff y registra el trabajo mediante commits en una única rama temporal creada desde `main` actualizado. No abras PR como primer paso ni uses PR para cada intento.
-2. **PROHIBIDO hacer commits directamente en `main`.** Todos los commits de implementación y corrección van a la misma rama temporal. Nunca uses `main` como rama de trabajo.
-3. **EXACTAMENTE UN PR POR TAREA Y REPOSITORIO.** Cuando el trabajo esté preparado, crea un único PR hacia `main`. Está terminantemente prohibido abrir un PR por commit, por archivo, por corrección, por intento, por error de CI o por cambio de enfoque.
-4. **LOS COMMITS NO CREAN PR NUEVOS.** Después del primer PR, cada ajuste se registra con uno o más commits adicionales en la misma rama y actualiza ese mismo PR. No cierres, reemplaces, dupliques ni recrees el PR.
-5. **NUNCA MULTIPLIQUES RAMAS NI PR.** Antes de crear un PR, comprueba que no exista ya uno para la tarea. Si ya existe, reutilízalo. No crees ramas alternativas para evitar errores, conflictos, checks o revisiones.
-6. **LA ENTREGA SIEMPRE TERMINA EN `main`.** Fusiona el único PR mediante Squash Merge cuando el trabajo esté listo. Los tests, CI, lint, revisiones y checks se ejecutan e informan, pero sus fallos o estados pendientes no autorizan a dejar un PR abierto ni a abandonar la fusión.
-7. Si la fusión normal está bloqueada, resuelve conflictos o utiliza la vía autorizada de bypass/admin. Si no es posible fusionar el PR, integra en `main` el contenido completo y exacto de la rama mediante una operación equivalente que preserve todos los cambios; luego cierra el PR como fusionado cuando GitHub lo permita. Nunca descartes commits para forzar la limpieza.
-8. **PROHIBIDO TERMINAR CON PR ABIERTOS.** Antes de responder, todos los PR creados para la tarea deben estar cerrados como fusionados. Cero excepciones por checks pendientes, fallidos, revisiones, conflictos o falta de tiempo.
-9. **PROHIBIDO TERMINAR CON RAMAS TEMPORALES.** Después de verificar que el trabajo está integrado en `main`, elimina la rama temporal remota y la local. No elimines ramas antes de preservar e integrar todos sus commits.
-10. Si por error se abrieron varios PR o ramas, detén la creación de nuevos. Reúne todos los cambios únicos en una sola rama/PR, intégralos en `main`, fusiona/cierra todos los PR restantes sin perder trabajo y elimina todas las ramas temporales. No abandones commits exclusivos de una rama.
-11. **NO SE PERMITE DECLARAR FINALIZADA LA TAREA** hasta verificar por GitHub que los cambios están en `main`, que no queda ningún PR abierto de la tarea y que no existen sus ramas temporales remotas. Si se clonó el repositorio, verifica también las ramas locales.
-12. Si se trabajó mediante API sin clonar, indica que no se crearon ramas locales; no inventes una verificación local.
+1. **TRABAJAR DIRECTAMENTE EN `main`.** Antes de modificar, lee este archivo completo y revisa el estado actual de `main`. Los cambios de esta tarea se aplican directamente a `main`.
+2. **PROHIBIDO CREAR RAMAS TEMPORALES.** No crees ramas locales ni remotas para implementar, corregir, probar o entregar cambios.
+3. **PROHIBIDO CREAR PULL REQUESTS.** No abras PR por ningún motivo: ni uno, ni varios, ni como paso intermedio. No uses PR como mecanismo de entrega.
+4. **NO DEJAR TRABAJO A MEDIO HACER.** Completa la implementación solicitada, revisa los cambios y registra el resultado mediante commits directos en `main`.
+5. **LOS ERRORES NO AUTORIZAN A ABANDONAR.** Si fallan tests, CI, lint, despliegues o herramientas, investiga la causa, corrige lo que corresponda y vuelve a validar. No reviertas ni descartes trabajo útil para ocultar un fallo.
+6. **NO INVENTAR VALIDACIONES.** Ejecuta las pruebas aplicables y distingue claramente lo que pasó, falló o no pudo ejecutarse.
+7. **VERIFICACIÓN OBLIGATORIA ANTES DE RESPONDER.** Comprueba por GitHub que los cambios estén en `main`, que no existan PR abiertos creados para la tarea y que no se hayan creado ramas temporales. Si ya existían PR o ramas antes de comenzar, no los cierres ni elimines sin comprobar primero que no contienen trabajo ajeno a la tarea.
+8. **NO TERMINAR CON CAMBIOS SIN INTEGRAR.** No respondas como si la tarea estuviera terminada mientras los cambios solicitados no estén confirmados en `main`.
 
-**Secuencia obligatoria:** actualizar `main` → crear una única rama → implementar todo el alcance → revisar diff → hacer commits en esa rama → crear un único PR → corregir mediante commits en esa misma rama/PR → fusionar → borrar la rama → verificar cero PR y ramas temporales → responder.
+**Secuencia obligatoria:** leer este archivo → revisar `main` → implementar directamente en `main` → ejecutar y corregir validaciones → verificar commit en `main` y ausencia de PR/ramas temporales creados por la tarea → responder.
 
 ## Propósito y alcance
 - ACCA es el proyecto privado de registro y análisis de partidas oficiales de League of Legends del grupo; no tiene fines comerciales ni contempla monetización o anuncios.
