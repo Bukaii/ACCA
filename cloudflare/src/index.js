@@ -270,7 +270,7 @@ async function sendProfileImage(env, interaction, alias, testMode = false) {
   try {
     browser = await puppeteer.launch(env.BROWSER);
     const page = await browser.newPage();
-    await page.setViewport({ width: 1600, height: 1100, deviceScaleFactor: 1 });
+    await page.setViewport({ width: 1240, height: 800, deviceScaleFactor: 1 });
     const profileUrl = "https://acca-8k9.pages.dev/players.html?jugador="
       + encodeURIComponent(alias) + "&captura=1" + (testMode ? "&test=1" : "");
     await page.goto(profileUrl, { waitUntil: "networkidle2", timeout: 60000 });
@@ -280,9 +280,9 @@ async function sendProfileImage(env, interaction, alias, testMode = false) {
       { timeout: 30000 }
     );
     await page.addStyleTag({ content: [
-      "html,body{width:1600px!important;min-width:1600px!important;background:#07090D!important;}",
+      "html,body{width:1240px!important;min-width:1240px!important;min-height:0!important;height:auto!important;background:#07090D!important;}",
       ".site-header,.page-footer,.player-tabs,#player-directory-back,#page-status{display:none!important;}",
-      ".page-shell{width:100%!important;max-width:none!important;margin:0!important;padding:24px 32px!important;gap:14px!important;}",
+      ".page-shell{width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0!important;padding:16px 20px!important;gap:14px!important;}",
       "#player-profile-view{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:22px!important;}",
       "#player-profile-view>.player-hero{margin:0 auto!important;}",
       "#player-profile-content{margin:0 auto!important;}",
