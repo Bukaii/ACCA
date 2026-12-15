@@ -1792,28 +1792,6 @@ function appendMatchSummary(match) {
     const rivalRoleAsset = Assets.role(rival?.role);
     setImage(rivalRole, rivalRoleAsset.src, rival?.role || "");
   }
-  const ranked = participants.slice().sort((a, b) => participantScore(b) - participantScore(a));
-  const primaryRank = Math.max(1, ranked.findIndex((participant) => participant === primary) + 1);
-  const winnerTeam = participants.find((participant) => participant.win === true)?.team_id;
-  const firstWinner = ranked.find((participant) => participant.team_id === winnerTeam);
-  const firstLoser = ranked.find((participant) => participant.team_id !== winnerTeam);
-  const score = participantScore(primary);
-  setText(row, "score", score);
-  const rankLabel = !ranked.length ? "—" : primary === firstWinner ? "MVP" : primary === firstLoser ? "ACE" : primaryRank + "th";
-  setText(row, "scoreRank", rankLabel);
-  const scoreRank = field(row, "scoreRank");
-  if (scoreRank) {
-    scoreRank.className = "match-performance-tag";
-    scoreRank.classList.toggle("is-mvp", rankLabel === "MVP");
-    scoreRank.classList.toggle("is-ace", rankLabel === "ACE");
-  }
-  const scoreRing = field(row, "scoreRing");
-  if (scoreRing) {
-    const circumference = 2 * Math.PI * 12;
-    scoreRing.style.strokeDasharray = String(circumference);
-    scoreRing.style.strokeDashoffset = String(circumference * (1 - score / 100));
-    scoreRing.style.stroke = score >= 80 ? "#F59E0B" : score >= 60 ? "#00D4FF" : "#6B7280";
-  }
   row.classList.toggle("is-active-player", Boolean(activeProfileAlias && primary.alias === activeProfileAlias));
   const detailHost = $(".match-detail-host", row);
   if (detailHost) detailHost.append(renderMatchDetail(match));
