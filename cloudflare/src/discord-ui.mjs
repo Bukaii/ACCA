@@ -166,7 +166,7 @@ export function createPlayerListResponse(players) {
     const fields = pagePlayers.map(player => ({
       name: "Cuentas de " + player.alias,
       value: player.ids.length
-        ? player.ids.map(id => "* \`" + id + "\`").join("\\n")
+        ? player.ids.map(id => "* `" + id + "`").join("\n")
         : "-# Sin cuentas vinculadas.",
       inline: false
     }));
@@ -182,9 +182,9 @@ export function createPlayerListResponse(players) {
       description: [
         "**" + players.length + " jugadores registrados**",
         "",
-        profileLines.join("\\n"),
+        profileLines.join("\n"),
         ...(pageCount > 1 ? ["", "-# Página " + page + " de " + pageCount + "."] : [])
-      ].join("\\n"),
+      ].join("\n"),
       fields
     });
   }
