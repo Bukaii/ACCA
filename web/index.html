@@ -319,16 +319,17 @@
     <template id="tpl-participant-row">
       <div class="participant-detail">
         <span class="participant-rank" data-field="rank"> </span>
-        <span class="participant-champion">
-          <img class="champion-icon" data-field="champion" alt="" />
-          <i data-field="level"> </i>
-        </span>
-        <span class="participant-name">
-          <strong data-field="name"> </strong>
-          <small>
-            <img class="role-svg" data-field="roleIcon" alt="" />
-            <span data-field="riotId"> </span>
-          </small>
+        <span class="participant-identity">
+          <span class="participant-champion">
+            <img class="champion-icon" data-field="champion" alt="" />
+          </span>
+          <span class="participant-name">
+            <strong data-field="name"> </strong>
+            <small>
+              <img class="role-svg" data-field="roleIcon" alt="" />
+              <span data-field="riotId"> </span>
+            </small>
+          </span>
         </span>
         <span class="match-runes" data-field="runes">
           <img class="spell-icon" data-field="spellOne" alt="" />
@@ -350,7 +351,7 @@
             <span class="kda-k" data-field="kills"> </span>
             <i class="match-kda-slash">/</i>
             <span class="kda-d" data-field="deaths"> </span>
-            <span class="kda-sep">/</span>
+            <i class="match-kda-slash">/</i>
             <span class="kda-a" data-field="assists"> </span>
           </b>
           <small class="match-kda-ratio" data-field="kda"> </small>
