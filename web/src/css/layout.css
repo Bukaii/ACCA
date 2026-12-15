@@ -275,13 +275,6 @@
 }
 .player-tabs {
   margin-top: -4px;
-}
-.player-profile-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
 .profile-left,
 .profile-left .panel,
 .profile-left .panel-body {
@@ -332,14 +325,6 @@
   .dashboard-grid,
   .ranking-grid {
     grid-template-columns: 1fr;
-  }
-  .player-profile-grid {
-    grid-template-columns: 1fr;
-  }
-  .profile-left {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .profile-left > .panel:first-child {
     grid-column: 1/-1;
   }
@@ -392,11 +377,7 @@
   }
   .hero-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .profile-left {
-    grid-template-columns: 1fr;
-  }
-  .profile-left > .panel:first-child {
+    .profile-left > .panel:first-child {
     grid-column: auto;
   }
   .radar-layout {
@@ -488,45 +469,6 @@
 .player-profile-grid {
   grid-template-columns: minmax(230px, 260px) minmax(0, 1fr);
   gap: 18px;
-}
-
-.profile-left {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-
-.profile-left > .panel {
-  width: 100%;
-  min-width: 0;
-}
-
-@media (max-width: 900px) {
-  .player-profile-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .profile-left {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .profile-left > .panel {
-    min-width: 0;
-  }
-}
-
-@media (max-width: 620px) {
-  .profile-left {
-    display: flex;
-    flex-direction: column;
-  }
-  .player-profile-grid {
-    gap: 12px;
-  }
-}
-
-
 /* Rankings uses the same page rhythm and panel alignment as the other sections. */
 
 .ranking-grid > .side-column {
@@ -601,17 +543,7 @@
   max-width: 100%;
   min-width: 0;
 }
-@media (min-width: 901px) {
-  .player-profile-grid {
-    grid-template-columns: minmax(230px, 260px) minmax(0, 1fr);
-  }
 }
-@media (max-width: 900px) {
-  .profile-left {
-    width: 100%;
-    min-width: 0;
-    flex-basis: auto;
-  }
 }
 
 
@@ -636,14 +568,7 @@
     min-width: 0;
     width: 100%;
     max-width: 100%;
-  }
-
-  .profile-left {
-    display: flex;
-    flex-direction: column;
-    flex-basis: auto;
-  }
-
+  
   .profile-performance-stats .summary-line {
     gap: 8px;
   }
@@ -755,4 +680,72 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
   }
+}
+
+
+/* Player profile layout: the only source of truth for the profile grid and rail. */
+.player-profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.profile-left {
+  display: flex;
+  width: 260px;
+  min-width: 260px;
+  flex: 0 0 260px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-left > .panel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .player-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-left {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    flex-basis: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .profile-left > .panel {
+    min-width: 0;
+  }
+
+  .profile-left > .panel:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .profile-left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-left > .panel:first-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .player-profile-grid {
+    gap: 12px;
+  }
+}
+
+/* Mobile navigation and page-shell layout live with the rest of the page layout. */
+@media (max-width: 768px) {
 }
