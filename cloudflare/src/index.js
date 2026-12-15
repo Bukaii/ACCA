@@ -283,8 +283,10 @@ async function sendProfileImage(env, interaction, alias, testMode = false) {
       "html,body{width:1600px!important;min-width:1600px!important;background:#07090D!important;}",
       ".site-header,.page-footer,.player-tabs,#player-directory-back,#page-status{display:none!important;}",
       ".page-shell{width:100%!important;max-width:none!important;margin:0!important;padding:24px 32px!important;gap:14px!important;}",
-      "#player-profile-view{display:block!important;}",
-      "#player-profile-view{gap:18px!important;}",
+      "#player-profile-view{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:22px!important;}",
+      "#player-profile-view>.player-hero{margin:0 auto!important;}",
+      "#player-profile-content{margin:0 auto!important;}",
+      ".test-mode-banner{display:none!important;}"
       ".player-hero{width:100%!important;max-width:1200px!important;box-sizing:border-box!important;margin:0 auto!important;padding:10px 14px!important;min-height:0!important;}",
       ".player-identity{gap:12px!important;align-items:center!important;}",
       ".player-identity .identity-mark{width:44px!important;height:44px!important;border-radius:9px!important;font-size:18px!important;}",
@@ -318,7 +320,7 @@ async function sendProfileImage(env, interaction, alias, testMode = false) {
     const image = await page.screenshot({ type: "png", fullPage: true });
     const form = new FormData();
     form.append("payload_json", JSON.stringify({
-      content: "Perfil ACCA de **" + alias + "**." + (testMode ? " · **VISTA DE PRUEBA (no oficial)**" : ""),
+      content: "Perfil ACCA de **" + alias + "**.",
       attachments: [{ id: 0, filename }]
     }));
     form.append("files[0]", new Blob([image], { type: "image/png" }), filename);
