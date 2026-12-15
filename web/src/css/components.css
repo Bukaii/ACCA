@@ -3801,14 +3801,14 @@ td {
 .participant-detail {
   display: grid;
   grid-template-columns:
-    minmax(220px, 1.6fr)
+    minmax(0, 1.6fr)
     42px
     minmax(97px, 1fr)
     minmax(78px, 0.8fr)
     minmax(78px, 0.8fr)
     minmax(100px, 1fr);
   align-items: center;
-  column-gap: 12px;
+  column-gap: 8px;
   row-gap: 0;
   width: 100%;
   min-width: 0;
@@ -4007,13 +4007,13 @@ td {
 
   .participant-detail {
     grid-template-columns:
-    minmax(220px, 1.6fr)
+    minmax(0, 1.6fr)
     42px
     minmax(97px, 1fr)
     minmax(78px, 0.8fr)
     minmax(78px, 0.8fr)
     minmax(100px, 1fr);
-    column-gap: 12px;
+    column-gap: 8px;
     row-gap: 0;
     padding: 6px 9px;
   }
