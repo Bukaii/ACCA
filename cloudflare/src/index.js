@@ -501,6 +501,7 @@ async function registerCommands(env) {
       integration_types:command.integration_types||[],
       contexts:command.contexts||[]
     })),
+    definitions:actual.map(commandDefinition),
     publicKeyMatches:discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key),
     ...(discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key)?{}:{expectedPublicKey:application.verify_key||null})
   };
