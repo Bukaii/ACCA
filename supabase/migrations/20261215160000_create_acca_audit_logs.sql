@@ -77,7 +77,7 @@ insert into public.acca_audit_logs (
   occurred_at, event_type, category, entity_type, entity_id, summary, details, source
 )
 select
-  p.created_at,
+  now(),
   'DISCORD_LINKED',
   'jugadores',
   'player',
