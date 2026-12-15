@@ -107,14 +107,32 @@ def scan_css(source_name: str, source: str) -> list[Rule]:
 
 
 def find_duplicate_rules(css_sources: dict[str, str]) -> list[dict[str, object]]:
-    grouped: dict[tuple[str, str], list[Rule]] = defaultdict(list)
-    for source_name, source in sorted(css_sources.items()):
-        for rule in scan_css(source_name, source):
-            grouped[(rule.context, rule.selector)].append(rule)
+    rules = [
+        rule
+        for source_name, source in sorted(css_sources.items())
+        for rule in scan_css(source_name, source)
+    ]
 
-    duplicates = []
-    for (context, selector), occurrences in sorted(grouped.items()):
-        if len(occurrences) > 1:
+    by_selector: dict[str, list[Rule]] = defaultdict(list)
+    by_context: dict[tuple[str, str], list[Rule]] = defaultdict(list)
+    for rule in rules:
+        by_selector[rule.selector].append(rule)
+        by_context[(rule.context, rule.selector)].append(rule)
+
+    duplicates: list[dict[str, object]] = []
+    for selector, occurrences in sorted(by_selector.items()):
+        files = {rule.source for rule in occurrences}
+        if len(files) > 1:
+            duplicates.append(
+                {
+                    "selector": selector,
+                    "context": "<defined in multiple files>",
+                    "occurrences": occurrences,
+                }
+            )
+
+    for (context, selector), occurrences in sorted(by_context.items()):
+        if len(occurrences) > 1 and len({rule.source for rule in occurrences}) == 1:
             duplicates.append(
                 {
                     "selector": selector,
@@ -122,6 +140,7 @@ def find_duplicate_rules(css_sources: dict[str, str]) -> list[dict[str, object]]
                     "occurrences": occurrences,
                 }
             )
+
     return duplicates
 
 
@@ -145,7 +164,7 @@ def main() -> int:
         return 1
 
     if duplicates:
-        print("Repeated CSS selectors in the same context:", file=sys.stderr)
+        print("Repeated CSS selectors across files or within the same context:", file=sys.stderr)
         for duplicate in duplicates:
             print(
                 f"  {duplicate['selector']} [{duplicate['context']}]",
