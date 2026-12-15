@@ -95,6 +95,28 @@ where p.discord_user_id is not null
   );
 
 insert into public.acca_audit_logs (
+  occurred_at, event_type, category, actor_discord_id, entity_type, entity_id, summary, details, source
+)
+select
+  j.created_at,
+  'MATCH_REQUESTED',
+  'partidas',
+  j.requested_by,
+  'match',
+  j.match_id,
+  'Solicitud histórica de registro de partida: ' || j.match_id,
+  jsonb_build_object('backfill', true, 'historical_detail', 'Solicitud reconstruida desde requested_by y created_at del trabajo vigente.'),
+  'historical_backfill'
+from public.acca_match_jobs j
+where j.requested_by is not null
+  and not exists (
+    select 1 from public.acca_audit_logs l
+    where l.source = 'historical_backfill'
+      and l.event_type = 'MATCH_REQUESTED'
+      and l.entity_id = j.match_id
+  );
+
+insert into public.acca_audit_logs (
   occurred_at, event_type, category, entity_type, entity_id, summary, details, source
 )
 select
