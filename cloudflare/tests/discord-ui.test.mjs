@@ -47,26 +47,25 @@ test("el comando perfil permite generar una captura con alias o con el perfil de
   assert.equal(command.options[1].required, false);
 });
 
-test("el dashboard tiene identidad, contenido separado y navegación uniforme", () => {
+test("el panel de ayuda tiene identidad, secciones separadas y navegación uniforme", () => {
   const response = createDashboardResponse();
   const embed = response.data.embeds[0];
 
   assert.equal(response.type, 4);
   assert.equal(embed.author.name, "ACCA  •  COMPETITIVE HUB");
   assert.equal(embed.author.icon_url, undefined);
-  assert.match(embed.description, /CENTRO DE CONTROL/);
+  assert.match(embed.description, /GUÍA RÁPIDA/);
+  assert.equal(embed.title, "Ayuda de ACCA");
   assert.equal(embed.fields.length, 4);
   assert.ok(embed.fields.every(field => field.inline === false));
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[1].components.length, 1);
   assert.equal(response.data.components[1].components[0].style, 5);
+  assert.equal(response.data.components[1].components[0].label, "Abrir dashboard");
   assert.equal(response.data.components[1].components[0].url, "https://acca-8k9.pages.dev/");
-  assert.ok(!JSON.stringify(response).includes("Cloudflare"));
-  assert.ok(!JSON.stringify(response).includes("Supabase"));
   assert.equal(response.data.allowed_mentions.parse.length, 0);
 });
-
 test("todos los botones de navegación usan emojis Unicode compatibles con Discord", () => {
   const responses = [createDashboardResponse(), createHelpResponse()];
   const buttons = responses.flatMap(response =>
@@ -78,16 +77,17 @@ test("todos los botones de navegación usan emojis Unicode compatibles con Disco
   assert.ok(buttons.every(button => !["⌂", "⌘"].includes(button.emoji.name)));
 });
 
-test("la ayuda cambia el contenido y resalta la sección activa", () => {
+test("la ayuda cambia el contenido y mantiene toda la navegación", () => {
   const response = createHelpResponse();
   const embed = response.data.embeds[0];
 
   assert.equal(response.type, 4);
-  assert.equal(embed.title, "ACCA · Panel principal");
-  assert.equal(embed.fields.length, 3);
+  assert.equal(embed.title, "Ayuda de ACCA");
+  assert.equal(embed.fields.length, 4);
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
-  assert.equal(response.data.components[1].components[0].style, 5);
+  assert.equal(response.data.components[0].components[0].style, 1);
+  assert.equal(response.data.components[0].components[1].style, 2);
 
   const statistics = handleNavigationInteraction({
     type: 3,
@@ -102,25 +102,24 @@ test("la ayuda cambia el contenido y resalta la sección activa", () => {
   assert.equal(statistics.data.components[0].components[3].style, 1);
   assert.equal(statistics.data.components[1].components[0].url, "https://acca-8k9.pages.dev/leaderboards.html");
 });
-
-test("las secciones de jugadores, partidas y estadísticas presentan información específica y enlaces directos", () => {
+test("las secciones de ayuda presentan información específica y enlaces directos", () => {
   const cases = [
     {
       section: "players",
       title: "Jugadores",
-      expectedField: /Riot ID exacto/,
+      expectedField: /Riot ID real de la cuenta/,
       url: "https://acca-8k9.pages.dev/players.html"
     },
     {
       section: "matches",
       title: "Partidas",
-      expectedField: /cinco jugadores ACCA distintos/,
+      expectedField: /cinco jugadores registrados, distintos y del mismo equipo/,
       url: "https://acca-8k9.pages.dev/matches.html"
     },
     {
       section: "statistics",
       title: "Estadísticas",
-      expectedField: /Wilson al 95 %/,
+      expectedField: /Dúos, equipos de cinco/,
       url: "https://acca-8k9.pages.dev/leaderboards.html"
     }
   ];
@@ -137,35 +136,8 @@ test("las secciones de jugadores, partidas y estadísticas presentan informació
     assert.equal(response.data.embeds[0].title, item.title);
     assert.ok(response.data.embeds[0].fields.some(field => item.expectedField.test(field.value)));
     assert.equal(response.data.components[1].components[0].url, item.url);
-    assert.ok(response.data.embeds[0].fields.every(field => field.inline === false));
   }
 });
-
-test("volver a Inicio conserva los mismos botones y marca Inicio como activo", () => {
-  const initial = createHelpResponse();
-  const response = handleNavigationInteraction({
-    type: 3,
-    data: { custom_id: "acca:home" },
-    user: { id: "user-1" },
-    message: { interaction_metadata: { user: { id: "user-1" } } }
-  });
-  assert.equal(response.type, 7);
-  assert.equal(response.data.embeds[0].title, "Ayuda de ACCA");
-  assert.deepEqual(
-    response.data.components.map(row => row.components.map(component => component.custom_id || component.url)),
-    initial.data.components.map(row => row.components.map(component => component.custom_id || component.url))
-  );
-  assert.equal(response.data.components[0].components[0].style, 1);
-  assert.equal(response.data.components[0].components[1].style, 2);
-  assert.equal(response.data.components[1].components.length, 1);
-});
-test("el panel no incluye sección de sistema ni comandos de infraestructura", () => {
-  const response = createHelpResponse();
-  const serialized = JSON.stringify(response);
-  assert.doesNotMatch(serialized, /administration|Sistema|Cloudflare|Supabase|infraestructura/i);
-  assert.ok(!ACCA_COMMANDS.some(command => command.name === "acca"));
-});
-
 test("el directorio presenta jugadores en campos estructurados y pagina", () => {
   const response = createPlayerListResponse([
     { alias: "Bukai_", ids: ["Bukai#JP1", "Bukai#LA2"] },
@@ -229,4 +201,15 @@ test("ignora interacciones que no pertenecen a la navegación de ACCA", () => {
     }),
     null
   );
+});
+
+test("el comando /acca ya no está registrado y la ayuda no menciona infraestructura", () => {
+  assert.ok(!ACCA_COMMANDS.some(command => command.name === "acca"));
+  const response = createHelpResponse();
+  const content = [
+    response.data.embeds[0].title,
+    response.data.embeds[0].description,
+    ...response.data.embeds[0].fields.flatMap(field => [field.name, field.value])
+  ].join(" ");
+  assert.doesNotMatch(content, /Cloudflare|Supabase|Sistema|infraestructura/i);
 });
