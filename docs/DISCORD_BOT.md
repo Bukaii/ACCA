@@ -36,7 +36,7 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 
 - `cloudflare/src/discord-ui.mjs`: tokens de color, composición de pantallas, navegación, enlaces externos y constructores de respuestas.
 - `cloudflare/src/index.js`: captura asíncrona del perfil con el binding `BROWSER` y entrega del PNG mediante el webhook de la interacción.
-- `cloudflare/src/index.js`: verificación de firmas, permisos, operaciones y enrutamiento.
+- `cloudflare/src/index.js`: verificación de firmas, comandos globales, operaciones y enrutamiento.
 - `cloudflare/tests/discord-ui.test.mjs`: pruebas de estructura visual, navegación, enlaces, estados y directorio.
 
 ## Reglas de datos y seguridad
@@ -44,7 +44,9 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 - Supabase sigue siendo la única fuente canónica.
 - El bot no calcula estadísticas paralelas ni introduce valores ficticios.
 - `allowed_mentions` permanece vacío en los mensajes generados.
-- Los comandos operativos mantienen sus permisos actuales.
+- Todos los miembros pueden usar `/partida`, `/jugador`, `/lista`, `/perfil`, `/acca` y `/ayuda` en cualquier servidor donde esté instalado el bot.
+- Los comandos se registran globalmente en Discord; no dependen de una lista de servidores ni de roles autorizados.
+- La validación de los cinco jugadores ACCA sigue aplicándose al incorporar partidas oficiales.
 - Los paneles personales no pueden ser controlados por otro usuario.
 - Los enlaces al dashboard usan las páginas públicas existentes; el bot no consulta directamente las tablas privadas.
-- El registro de comandos continúa siendo por servidor (guild).
+- El registro de comandos es global (application commands), por lo que se propaga a todos los servidores donde se instale ACCA.
