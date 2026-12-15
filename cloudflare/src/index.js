@@ -286,7 +286,7 @@ async function sendProfileImage(env, interaction, alias, testMode = false) {
       "#player-profile-view{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:22px!important;}",
       "#player-profile-view>.player-hero{margin:0 auto!important;}",
       "#player-profile-content{margin:0 auto!important;}",
-      ".test-mode-banner{display:none!important;}"
+      ".test-mode-banner{display:none!important;}",
       ".player-hero{width:100%!important;max-width:1200px!important;box-sizing:border-box!important;margin:0 auto!important;padding:10px 14px!important;min-height:0!important;}",
       ".player-identity{gap:12px!important;align-items:center!important;}",
       ".player-identity .identity-mark{width:44px!important;height:44px!important;border-radius:9px!important;font-size:18px!important;}",
