@@ -604,16 +604,17 @@ const Assets = (() => {
 })();
 
 const GAME_STAT_ICON_ROOT =
-  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/statmods/";
+  "https://raw.communitydragon.org/latest/game/assets/perks/statmods/";
 
 const ITEM_STAT_DEFINITIONS = [
-  ["FlatPhysicalDamageMod", "itemStats.attackDamage", "statmodsadaptiveforceicon.png"],
-  ["FlatMagicDamageMod", "itemStats.abilityPower", "statmodsadaptiveforceicon.png"],
+  ["FlatPhysicalDamageMod", "itemStats.attackDamage", "statmodsattackdamageicon.png"],
+  ["FlatMagicDamageMod", "itemStats.abilityPower", "statmodsabilitypowericon.png"],
   ["FlatHPPoolMod", "itemStats.health", "statmodshealthplusicon.png"],
   ["PercentHPPoolMod", "itemStats.health", "statmodshealthscalingicon.png", true],
   ["FlatArmorMod", "itemStats.armor", "statmodsarmoricon.png"],
   ["FlatSpellBlockMod", "itemStats.magicResist", "statmodsmagicresicon.png"],
   ["PercentAttackSpeedMod", "itemStats.attackSpeed", "statmodsattackspeedicon.png", true],
+  ["FlatMovementSpeed", "itemStats.movementSpeed", "statmodsmovementspeedicon.png"],
   ["PercentMovementSpeedMod", "itemStats.movementSpeed", "statmodsmovementspeedicon.png", true],
   ["FlatHasteMod", "itemStats.abilityHaste", "statmodscdrscalingicon.png"],
 ];
