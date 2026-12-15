@@ -179,15 +179,13 @@ function embed(section) {
       ...(index === 0 ? { author: brandAuthor() } : {}),
       title: card.title,
       description: card.description,
-      ...(index === selected.cards.length - 1 ? { footer: { text: FOOTER } } : {})
     }));
   }
   return [{
     color: selected.color,
     author: brandAuthor(),
     title: selected.title,
-    description: "**" + selected.eyebrow + "**\n" + selected.description,
-    footer: { text: FOOTER }
+    description: selected.description
   }];
 }
 function dashboardData() {
