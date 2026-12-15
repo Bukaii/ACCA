@@ -25,7 +25,7 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 - **Estadísticas:** agrupa rendimiento, análisis individual, composición y criterio de elegibilidad; dirige a rankings y métricas. Enlace: `/leaderboards.html`.
 - **Administración:** resume permisos, comandos operativos e infraestructura.
 - `/lista`: directorio en campos estructurados, con alias y Riot IDs; estado vacío explícito y paginación visual.
-- `/perfil alias`: genera una captura PNG del perfil web real y la adjunta en Discord; utiliza Cloudflare Browser Rendering para ejecutar la misma página, estilos y datos públicos del dashboard.
+- `/perfil alias`: genera una única imagen PNG de resumen del perfil y la adjunta en Discord; reutiliza la identidad visual, componentes, estilos y datos públicos del dashboard, mostrando rendimiento general, campeones y roles destacados, compañeros, utilidad, gráfico de rendimiento y solo las tres partidas recientes. No captura todas las pestañas ni el historial completo.
 - `/jugador`: confirmación o rechazo con estado semántico y detalle de la operación.
 - `/partida`: estados de descarga, archivo, pendiente, procesamiento y error con presentación uniforme.
 - Las notificaciones asíncronas de la cola mantienen el mismo sistema visual.
