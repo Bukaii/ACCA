@@ -6,9 +6,6 @@ const COLORS = {
   red: 0xef4444,
   muted: 0x64748b
 };
-const FOOTER = "ACCA";
-const BRAND = "ACCA";
-const BRAND_LOGO_URL = "";
 const DASHBOARD_URL = "https://acca-8k9.pages.dev/";
 const SECTIONS = {
   overview: {
@@ -122,12 +119,6 @@ function navRows(active = "overview") {
     { type: 1, components: [linkButton("Abrir dashboard", (SECTIONS[active] || SECTIONS.overview).dashboardUrl)] }
   ];
 }
-function brandAuthor() {
-  return {
-    name: BRAND,
-    ...(BRAND_LOGO_URL ? { icon_url: BRAND_LOGO_URL } : {})
-  };
-}
 function embed(section) {
   const selected = SECTIONS[section] || SECTIONS.overview;
   return [{
@@ -152,45 +143,64 @@ export function createPlayerListResponse(players) {
     return { type: 4, data: {
       embeds: [{
         color: COLORS.muted,
-        author: brandAuthor(),
         title: "Directorio de jugadores",
-        description: "**SIN REGISTROS**\nTodavía no hay jugadores vinculados a ACCA.",
-        footer: { text: FOOTER }
+        description: [
+          "Todavía no hay jugadores vinculados.",
+          "",
+          "-# Usá /jugador para registrar el primero."
+        ].join("\n")
       }],
       flags: 64,
       allowed_mentions: { parse: [] }
     } };
   }
-  const fields = players.map((player, index) => ({
-    name: String(index + 1).padStart(2, "0") + "  /  " + player.alias,
+
+  const fields = players.map(player => ({
+    name: player.alias,
     value: [
-      player.ids.length ? player.ids.map(id => "`" + id + "`").join("\n") : "_Sin Riot ID vinculado_",
+      "**Cuentas de Riot**",
+      player.ids.length
+        ? player.ids.map(id => "* \u0060" + id + "\u0060").join("\n")
+        : "-# Sin cuentas vinculadas.",
+      "",
       "[Ver perfil](https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")"
     ].join("\n"),
-    inline: true
+    inline: false
   }));
   const embeds = [];
+  const pageCount = Math.ceil(fields.length / 20);
+
   for (let offset = 0; offset < fields.length; offset += 20) {
+    const page = Math.floor(offset / 20) + 1;
     embeds.push({
       color: COLORS.blue,
-      author: brandAuthor(),
       title: "Directorio de jugadores",
-      description: "**" + players.length + " JUGADORES REGISTRADOS**  ·  CUENTAS VINCULADAS",
-      fields: fields.slice(offset, offset + 20),
-      footer: { text: FOOTER + "  •  " + (Math.floor(offset / 20) + 1) + "/" + Math.ceil(fields.length / 20) }
+      description: [
+        "**" + players.length + " jugadores registrados**",
+        "",
+        "Cada perfil muestra sus cuentas vinculadas y permite abrir su resumen.",
+        ...(pageCount > 1 ? ["", "-# Página " + page + " de " + pageCount + "."] : [])
+      ].join("\n"),
+      fields: fields.slice(offset, offset + 20)
     });
   }
+
   return { type: 4, data: { embeds, flags: 64, allowed_mentions: { parse: [] } } };
+}
+export function createOperationEmbed({ title, status, description, detail = "", color = COLORS.cyan }) {
+  return {
+    color,
+    title,
+    description: [
+      "**" + status + "**",
+      description,
+      ...(detail ? ["", "**Detalles**", detail] : [])
+    ].join("\n")
+  };
 }
 export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan, linkUrl = "", linkLabel = "Abrir perfil" }) {
   return { type: 4, data: {
-    embeds: [{
-      color,
-      author: brandAuthor(),
-      title,
-      description: "**" + status + "**\n" + description + (detail ? "\n\n" + detail : ""),
-      footer: { text: FOOTER }
-    }],
+    embeds: [createOperationEmbed({ title, status, description, detail, color })],
     ...(linkUrl ? { components: [{ type: 1, components: [linkButton(linkLabel, linkUrl, "👤")] }] } : {}),
     flags: 64,
     allowed_mentions: { parse: [] }
