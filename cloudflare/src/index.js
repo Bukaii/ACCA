@@ -225,12 +225,12 @@ async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId) {
   const existingRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid,alias_key,riot_id,riot_ids,platform_region,profile_icon_id,summoner_level,profile_updated_at&puuid=eq."+encodeURIComponent(account.puuid));
   const existing=(await existingRes.json())[0];
   if (existing && existing.alias_key!==aliasKey) throw new Error("Esta cuenta ya pertenece al alias "+existing.alias_key+".");
-  const playerRes=await supa(env,"/rest/v1/acca_players?select=alias,discord_user_id&alias_key=eq."+encodeURIComponent(aliasKey));
+  const playerRes=await supa(env,"/rest/v1/acca_players?select=alias&alias_key=eq."+encodeURIComponent(aliasKey));
   const player=(await playerRes.json())[0];
   if (!player) {
     await supa(env,"/rest/v1/acca_players?on_conflict=alias_key",{
       method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates"},
-      body:JSON.stringify({alias_key:aliasKey,alias,discord_user_id:discordId})
+      body:JSON.stringify({alias_key:aliasKey,alias,...(discordId?{discord_user_id:discordId}:{})})
     });
   } else if (discordId) {
     await supa(env,"/rest/v1/acca_players?alias_key=eq."+encodeURIComponent(aliasKey),{

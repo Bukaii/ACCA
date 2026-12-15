@@ -9,7 +9,7 @@ export async function resolveDiscordUserId(input, guildId, botToken, fetchImpl =
   if (/^[0-9]{17,20}$/.test(value)) return value;
 
   const username = value.startsWith("@") ? value.slice(1) : value;
-  if (!username || /\\s/.test(username)) {
+  if (!username || /\s/.test(username)) {
     throw new Error("Discord inválido. Indicá un ID, una mención o un nombre de usuario exacto.");
   }
   if (!guildId) {
