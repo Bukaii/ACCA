@@ -4465,6 +4465,45 @@ td {
   width: var(--bar-pct, 0%);
 }
 
+/* Match the overview role/champion rows to the compact profile rail. */
+#role-distribution .profile-data-row,
+#champion-distribution .profile-data-row {
+  min-height: 44px;
+  gap: 8px;
+  padding: 4px 9px;
+}
+#role-distribution .profile-data-icon,
+#champion-distribution .profile-data-icon {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+#role-distribution .profile-row-main,
+#champion-distribution .profile-row-main {
+  gap: 2px;
+}
+#role-distribution .profile-row-main strong,
+#champion-distribution .profile-row-main strong {
+  font-size: 12px;
+}
+#role-distribution .profile-row-main small,
+#champion-distribution .profile-row-main small {
+  font-size: 10px;
+}
+#role-distribution .profile-row-stats,
+#champion-distribution .profile-row-stats {
+  gap: 2px;
+  font-size: 12px;
+}
+#role-distribution .profile-row-stats > span small,
+#champion-distribution .profile-row-stats > span small {
+  font-size: 10px;
+}
+#role-distribution .profile-row-stats > small,
+#champion-distribution .profile-row-stats > small {
+  font-size: 9px;
+}
+
 /* Compact profile rail: scale its typography and icons with the narrower column. */
 .profile-left .profile-card .panel-head {
   min-height: 32px;
