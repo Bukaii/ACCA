@@ -250,8 +250,8 @@ test("el directorio agrupa alias, Discord y cuentas dentro del mismo bloque de p
   assert.equal(embed.author, undefined);
   assert.equal(embed.footer, undefined);
   assert.equal(embed.fields, undefined);
-  assert.ok(embed.description.includes("[Bukai_](https://acca-8k9.pages.dev/players.html?jugador=Bukai_) · <@12345678901234567>\\n* \`Bukai#JP1\`\\n* \`Bukai#LA2\`"));
-  assert.ok(embed.description.includes("[Player2](https://acca-8k9.pages.dev/players.html?jugador=Player2)\\n-# Sin cuentas vinculadas."));
+  assert.ok(embed.description.includes("[Bukai_](https://acca-8k9.pages.dev/players.html?jugador=Bukai_) · <@12345678901234567>\n* \`Bukai#JP1\`\n* \`Bukai#LA2\`"));
+  assert.ok(embed.description.includes("[Player2](https://acca-8k9.pages.dev/players.html?jugador=Player2)\n-# Sin cuentas vinculadas."));
   assert.ok(!embed.description.includes("<@>"));
 });
 test("el directorio vacío usa el mismo título y una nota secundaria", () => {
