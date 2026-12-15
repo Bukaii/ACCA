@@ -10,7 +10,7 @@ import {
 } from "./discord-ui.mjs";
 // ACCA Discord ingress + asynchronous Riot archiver.
 // Secrets: DISCORD_PUBLIC_KEY, RIOT_API_KEY, SUPABASE_SECRET_KEY.
-// Variables: SUPABASE_URL, DISCORD_ALLOWED_ROLE_IDS (comma-separated).
+// Variables: SUPABASE_URL.
 const BUCKET = "acca-riot-json";
 const ROUTES = { LA2: "americas", NA1: "americas", BR1: "americas", EUW1: "europe", EUN1: "europe", TR1: "europe", RU: "europe", KR: "asia", JP1: "asia", OC1: "sea", SG2: "sea", TW2: "sea", VN2: "sea", PH2: "sea", TH2: "sea" };
 const PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -385,37 +385,22 @@ async function registerCommands(env) {
   const commands=ACCA_COMMANDS;
   const auth={"Authorization":"Bot "+env.DISCORD_BOT_TOKEN,"Content-Type":"application/json"};
   const root="https://discord.com/api/v10/applications/"+env.DISCORD_APPLICATION_ID;
-  const request=async (url,method,body) => {
-    const res=await fetch(url,{method,headers:auth,...(body?{body:JSON.stringify(body)}:{})});
-    const result=await res.json().catch(()=>null);
-    if(!res.ok) throw new Error("Discord HTTP "+res.status+": "+JSON.stringify(result).slice(0,220));
-    return result;
-  };
-  const application=await request("https://discord.com/api/v10/applications/@me","GET");
-  const publicKeyMatches=discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key);
-  // Guild commands only. Remove our former global copies to avoid duplicates.
-  const globalCommands=await request(root+"/commands","GET");
-  for (const command of globalCommands) {
-    if (commands.some(c=>c.name===command.name)||command.name==="jugadores") {
-      await request(root+"/commands/"+command.id,"DELETE");
-    }
-  }
-  const guilds=await request("https://discord.com/api/v10/users/@me/guilds","GET");
-  if (!Array.isArray(guilds)) throw new Error("Discord did not return guilds");
-  const results=[];
-  for(const guild of guilds) {
-    const endpoint=root+"/guilds/"+guild.id+"/commands";
-    await request(endpoint,"PUT",commands);
-    const actual=await request(endpoint,"GET");
-    if(!commands.every(c=>actual.some(x=>x.name===c.name)))
-      throw new Error("Discord guild "+guild.id+" is missing slash commands");
-    results.push({guild_id:guild.id,commands:commands.map(c=>c.name)});
-  }
-  if(!results.length) throw new Error("Bot is not present in any Discord guild");
+  const response=await fetch(root+"/commands",{
+    method:"PUT",
+    headers:auth,
+    body:JSON.stringify(commands)
+  });
+  const actual=await response.json().catch(()=>null);
+  if(!response.ok) throw new Error("Discord HTTP "+response.status+": "+JSON.stringify(actual).slice(0,220));
+  if(!Array.isArray(actual)||!commands.every(command=>actual.some(item=>item.name===command.name)))
+    throw new Error("Discord did not register every global ACCA command");
+  const applicationResponse=await fetch("https://discord.com/api/v10/applications/@me",{headers:auth});
+  const application=await applicationResponse.json().catch(()=>null);
+  if(!applicationResponse.ok) throw new Error("Discord application verification HTTP "+applicationResponse.status);
   return {
-    guilds:results,
-    publicKeyMatches,
-    ...(publicKeyMatches?{}:{expectedPublicKey:application.verify_key||null})
+    commands:commands.map(command=>command.name),
+    publicKeyMatches:discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key),
+    ...(discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key)?{}:{expectedPublicKey:application.verify_key||null})
   };
 }
 export default {
@@ -436,7 +421,7 @@ export default {
         return json({
           ok:true,
           registered:ACCA_COMMANDS.map(command=>command.name),
-          guilds:registration.guilds,
+          scope:"global",
           publicKeyMatches:registration.publicKeyMatches,
           ...(registration.publicKeyMatches?{}:{expectedPublicKey:registration.expectedPublicKey})
         });
@@ -488,8 +473,8 @@ export default {
       const testMode=options.find(x=>x.name==="test")?.value===true;
       const requestedAlias=options.find(x=>x.name==="alias")?.value;
       const alias=String(requestedAlias|| (testMode ? "Bukai_" : "")).trim();
-      if (!interaction.guild_id || !alias || (testMode && alias!=="Bukai_")) {
-        return json({type:4,data:{content:testMode ? "El modo de prueba está preparado para el alias Bukai_. Usá /perfil test:true." : "Indicá un alias válido dentro del servidor.",flags:64}});
+      if (!alias || (testMode && alias!=="Bukai_")) {
+        return json({type:4,data:{content:testMode ? "El modo de prueba está preparado para el alias Bukai_. Usá /perfil test:true." : "Indicá un alias válido.",flags:64}});
       }
       if (!env.BROWSER) {
         return json({type:4,data:{content:"La generación de imágenes todavía no está disponible.",flags:64}});
@@ -497,17 +482,6 @@ export default {
       ctx.waitUntil(sendProfileImage(env,interaction,alias,testMode));
       return json({type:5,data:{flags:64}});
     }
-    const allowed=(env.DISCORD_ALLOWED_ROLE_IDS||"").split(",").map(x=>x.trim()).filter(Boolean);
-    const roles=interaction.member?.roles||[];
-    const administrator=(BigInt(interaction.member?.permissions||"0")&8n)!==0n;
-    if (!interaction.guild_id||!(administrator||allowed.some(role=>roles.includes(role))))
-      return json(createOperationResponse({
-        title:"Acceso restringido",
-        status:"PERMISOS INSUFICIENTES",
-        description:"Tu cuenta no tiene autorización para ejecutar esta operación.",
-        detail:"Solicitá acceso a un administrador del servidor.",
-        color:0xef4444
-      }));
     if (interaction.data.name==="lista") {
       try {
         const players=await listPlayers(env);
