@@ -237,11 +237,16 @@ test("el directorio presenta jugadores en campos estructurados y pagina", () => 
 
   assert.equal(response.type, 4);
   assert.equal(response.data.flags, 64);
+  assert.equal(response.data.embeds[0].title, "Directorio de jugadores");
+  assert.equal(response.data.embeds[0].author, undefined);
+  assert.equal(response.data.embeds[0].footer, undefined);
   assert.equal(response.data.embeds[0].fields.length, 2);
+  assert.equal(response.data.embeds[0].fields[0].name, "Bukai_");
+  assert.equal(response.data.embeds[0].fields[0].inline, false);
   assert.match(response.data.embeds[0].fields[0].value, /Bukai#JP1/);
-  assert.match(response.data.embeds[0].fields[0].value, /\[Ver perfil\]\(https:\/\/acca-8k9\.pages\.dev\/players\.html\?jugador=Bukai_\)/);
-  assert.match(response.data.embeds[0].fields[1].value, /Sin Riot ID/);
-  assert.equal(response.data.embeds[0].fields[0].name, "01  /  Bukai_");
+  assert.match(response.data.embeds[0].fields[0].value, /\\[Ver perfil\\]\\(https:\\/\\/acca-8k9\\.pages\\.dev\\/players\\.html\\?jugador=Bukai_\\)/);
+  assert.equal(response.data.embeds[0].fields[1].name, "Player2");
+  assert.match(response.data.embeds[0].fields[1].value, /Sin cuentas vinculadas/);
 
 });
 
