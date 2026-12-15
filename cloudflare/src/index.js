@@ -654,7 +654,9 @@ export default {
         return json(createOperationResponse({
           title:"Cuenta vinculada",
           status:"OPERACIÓN COMPLETADA",
-          description:result,
+          description:result.message,
+          linkUrl:result.profileUrl,
+          linkLabel:"Abrir perfil de "+result.alias,
           color:0x22c55e
         }));
       } catch(error) {
