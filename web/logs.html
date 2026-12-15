@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07090D" />
+    <link rel="icon" type="image/jpeg" href="./src/assets/acca-logo.jpg" />
+    <link rel="apple-touch-icon" href="./src/assets/acca-logo.jpg" />
+    <meta name="description" content="Registro de actividad y auditoría de ACCA." />
+    <title>ACCA — Registros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/css/main.css" />
+    <script type="module" src="./src/js/app.js"></script>
+  </head>
+  <body data-page="logs">
+    <header class="site-header topbar">
+      <div class="nav-inner topbar-inner">
+        <a class="brand" href="./index.html" aria-label="ACCA inicio">
+          <img class="brand-logo" src="./src/assets/acca-logo.jpg" alt="" />
+          <span>ACCA</span>
+        </a>
+        <nav aria-label="Navegación principal">
+          <a class="" href="./index.html" data-i18n="nav.overview"><span>Resumen</span></a>
+          <a class="" href="./players.html" data-i18n="nav.players"><span>Jugadores</span></a>
+          <a class="" href="./matches.html" data-i18n="nav.matches"><span>Partidas</span></a>
+          <a class="" href="./leaderboards.html" data-i18n="nav.rankings"><span>Rankings</span></a>
+        </nav>
+        <label class="searchbox header-search">
+          <input
+            id="dashboard-search"
+            type="search"
+            placeholder="Buscar jugador / partida..."
+            aria-label="Buscar jugador o partida"
+            data-i18n-placeholder="search.global"
+          />
+        </label>
+      </div>
+    </header>
+    <main class="page-shell">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow" data-i18n="audit.eyebrow">ACCA / REGISTRO DE ACTIVIDAD</p>
+          <h1 data-i18n="audit.title">Registros ACCA</h1>
+          <p class="muted" data-i18n="audit.description">
+            Historial de altas, actualizaciones, solicitudes y cambios de estado.
+          </p>
+        </div>
+        <strong id="audit-count" class="heading-stat">—</strong>
+      </section>
+      <div class="toolbar audit-toolbar">
+        <label class="audit-search-label">
+          <span data-i18n="audit.searchLabel">Buscar en esta página</span>
+          <input id="audit-search" class="field" type="search" placeholder="Jugador, partida o acción" data-i18n-placeholder="audit.search" />
+        </label>
+        <label class="audit-category-label">
+          <span data-i18n="audit.categoryLabel">Categoría</span>
+          <select id="audit-category" class="field">
+            <option value="" data-i18n="audit.allCategories">Todas</option>
+            <option value="jugadores" data-i18n="audit.players">Jugadores</option>
+            <option value="partidas" data-i18n="audit.matches">Partidas</option>
+            <option value="sistema" data-i18n="audit.system">Sistema</option>
+          </select>
+        </label>
+        <button id="audit-refresh" class="back-button" type="button" data-i18n="audit.refresh">Actualizar</button>
+      </div>
+      <section class="panel audit-panel">
+        <div class="panel-head">
+          <h2 data-i18n="audit.activity">Actividad registrada</h2>
+          <span id="audit-page" class="meta">—</span>
+        </div>
+        <div id="audit-list" class="audit-list" aria-live="polite"></div>
+        <div class="audit-pagination">
+          <button id="audit-previous" class="back-button" type="button" disabled data-i18n="audit.previous">Anterior</button>
+          <button id="audit-next" class="back-button" type="button" disabled data-i18n="audit.next">Siguiente</button>
+        </div>
+      </section>
+      <p id="page-status" class="page-status" role="status" aria-live="polite"></p>
+      <a class="back-button audit-back" href="./index.html" data-i18n="audit.back">← Volver al resumen</a>
+    </main>
+    <footer class="page-footer">
+      <span data-i18n="footer.group"> ACCA · Estadísticas del grupo </span>
+      <span id="footer-status" data-i18n="footer.official"> Dashboard · Datos oficiales </span>
+    </footer>
+    <template id="tpl-audit-row">
+      <article class="audit-entry">
+        <div class="audit-entry-head">
+          <time data-field="timestamp"></time>
+          <span class="audit-category" data-field="category"></span>
+          <strong data-field="event"></strong>
+        </div>
+        <p class="audit-summary" data-field="summary"></p>
+        <div class="audit-meta">
+          <span><span data-i18n="audit.actor">Actor:</span> <b data-field="actor"></b></span>
+          <span><span data-i18n="audit.entity">Entidad:</span> <b data-field="entity"></b></span>
+          <span data-field="source"></span>
+        </div>
+        <details class="audit-details">
+          <summary data-i18n="audit.details">Ver detalles</summary>
+          <pre data-field="details"></pre>
+        </details>
+      </article>
+    </template>
+  </body>
+</html>
