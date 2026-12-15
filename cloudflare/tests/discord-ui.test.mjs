@@ -274,7 +274,7 @@ test("los errores de /jugador y /partida usan exactamente el mismo formato", () 
     assert.equal(embed.color, 0xef4444);
     assert.equal(embed.author, undefined);
     assert.equal(embed.footer, undefined);
-    assert.ok(embed.description.startsWith("**ERROR**\\n"));
+    assert.ok(embed.description.startsWith("**ERROR**\n"));
   }
   assert.ok(playerError.data.embeds[0].description.endsWith("No se encontró ese Riot ID."));
   assert.ok(matchError.data.embeds[0].description.endsWith("El ID de partida no es válido."));

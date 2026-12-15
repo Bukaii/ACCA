@@ -824,7 +824,7 @@ export default {
             status:"ERROR",
             description:"No se pudo completar el procesamiento de la partida "+id+".",
             detail:"La cola volverá a intentarlo automáticamente.",
-            color:0xf59e0b
+            color:0xef4444
           });
           msg.ack();
         } else {
