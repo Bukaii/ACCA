@@ -203,7 +203,7 @@ test("Estadísticas combina viñetas, numeración, cita y enlace subrayado", () 
 
   assert.ok(lines.includes("* **Rendimiento:** partidas, victorias, derrotas, winrate y KDA."));
   assert.ok(lines.includes("1. Economía, daño, visión y participación en asesinatos."));
-  assert.ok(lines.some(line => line.startsWith("> Dúos, equipos de cinco")));
+  assert.ok(lines.some(line => line.startsWith("> **Dúos y equipos de cinco:**")));
   assert.ok(lines.includes("__[Ver estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)__"));
   assert.ok(lines.some(line => line.startsWith("-# Los valores")));
   assert.ok(!lines.includes(""));
