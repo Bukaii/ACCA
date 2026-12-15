@@ -243,3 +243,16 @@ test("el comando /acca ya no está registrado y la ayuda no menciona infraestruc
   ].join(" ");
   assert.doesNotMatch(content, /Cloudflare|Supabase|Sistema|infraestructura/i);
 });
+
+test("todas las descripciones de comandos y opciones respetan el límite de Discord", () => {
+  for (const command of ACCA_COMMANDS) {
+    assert.ok(command.description.length <= 100, command.name + " supera 100 caracteres");
+    for (const option of command.options || []) {
+      assert.ok(option.description.length <= 100, command.name + "." + option.name + " supera 100 caracteres");
+    }
+  }
+  const jugador = ACCA_COMMANDS.find(command => command.name === "jugador");
+  const alias = jugador.options.find(option => option.name === "alias");
+  assert.match(alias.description, /cualquier texto/);
+  assert.match(alias.description, /no tiene que coincidir con Riot ID/);
+});
