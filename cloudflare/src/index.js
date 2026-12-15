@@ -1,6 +1,7 @@
 import puppeteer from "@cloudflare/puppeteer";
 import { discordPublicKeyMatches, verified } from "./discord-signature.mjs";
 import { normalizeMatchId } from "./match-id.mjs";
+import { resolveDiscordUserId } from "./discord-user.mjs";
 import {
   clearGuildCommands,
   clearGuildCommandsForInteraction,
@@ -200,8 +201,11 @@ async function retryPending(env) {
   const jobs=await response.json();
   for(const job of jobs) await env.ACCA_QUEUE.send({id:job.match_id,type:"recheck"});
 }
-async function registerPlayer(env,aliasInput,riotInput) {
+async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId) {
   const alias=String(aliasInput||"").trim(), riotId=String(riotInput||"").trim();
+  const discordId = discordInput
+    ? await resolveDiscordUserId(discordInput,guildId,env.DISCORD_BOT_TOKEN)
+    : null;
   if (!alias || alias.length>48 || !/^[\p{L}\p{N} _.-]+$/u.test(alias)) throw new Error("Alias inválido (máximo 48 caracteres).");
   const separator=riotId.lastIndexOf("#");
   if (separator<1 || separator===riotId.length-1 || riotId.length>100) throw new Error("Riot ID inválido. Usá Nombre#TAG.");
@@ -223,10 +227,17 @@ async function registerPlayer(env,aliasInput,riotInput) {
   if (existing && existing.alias_key!==aliasKey) throw new Error("Esta cuenta ya pertenece al alias "+existing.alias_key+".");
   const playerRes=await supa(env,"/rest/v1/acca_players?select=alias&alias_key=eq."+encodeURIComponent(aliasKey));
   const player=(await playerRes.json())[0];
-  if (!player) await supa(env,"/rest/v1/acca_players?on_conflict=alias_key",{
-    method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates"},
-    body:JSON.stringify({alias_key:aliasKey,alias})
-  });
+  if (!player) {
+    await supa(env,"/rest/v1/acca_players?on_conflict=alias_key",{
+      method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates"},
+      body:JSON.stringify({alias_key:aliasKey,alias,...(discordId?{discord_user_id:discordId}:{})})
+    });
+  } else if (discordId) {
+    await supa(env,"/rest/v1/acca_players?alias_key=eq."+encodeURIComponent(aliasKey),{
+      method:"PATCH",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({discord_user_id:discordId})
+    });
+  }
   const canonical=account.gameName&&account.tagLine?account.gameName+"#"+account.tagLine:riotId;
   const ids=[...new Set([...(existing?.riot_ids||[]),...(existing?.riot_id?[existing.riot_id]:[]),canonical])];
   const platform = existing?.platform_region || "LA2";
@@ -264,7 +275,7 @@ async function registerPlayer(env,aliasInput,riotInput) {
   const accountsRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid&alias_key=eq."+encodeURIComponent(aliasKey));
   const count=(await accountsRes.json()).length;
   return {
-    message:(existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización."),
+    message:(existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(discordId?" Discord vinculado: <@"+discordId+">.":"")+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización."),
     alias:player?.alias||alias,
     profileUrl:"https://acca-8k9.pages.dev/players.html?jugador="+encodeURIComponent(player?.alias||alias)
   };
@@ -684,8 +695,9 @@ export default {
     if (interaction.data.name==="jugador") {
       const alias=interaction.data.options?.find(x=>x.name==="alias")?.value;
       const riotId=interaction.data.options?.find(x=>x.name==="riot_id")?.value;
+      const discord=interaction.data.options?.find(x=>x.name==="discord")?.value;
       try {
-        const result=await registerPlayer(env,alias,riotId);
+        const result=await registerPlayer(env,alias,riotId,discord,interaction.guild_id);
         return json(createOperationResponse({
           title:"Cuenta vinculada",
           status:"OPERACIÓN COMPLETADA",

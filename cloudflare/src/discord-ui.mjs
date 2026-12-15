@@ -34,6 +34,7 @@ const SECTIONS = {
       "* Ejecutá `/jugador` e indicá:",
       "  * **Alias:** nombre libre para identificar el perfil.",
       "  * **Riot ID:** cuenta de Riot, por ejemplo `Nombre#LAS`.",
+      "  * **Discord (opcional):** ID, mención o nombre de usuario exacto del servidor.",
       "",
       "**Elegir un alias**",
       "-# Puede ser un apodo; no tiene que coincidir con el Riot ID.",
@@ -222,7 +223,8 @@ export const ACCA_COMMANDS = [
   ] },
   { name: "jugador", description: "Vincular una cuenta de Riot a un alias", integration_types: [0], contexts: [0], options: [
     { name: "alias", description: "Alias libre (cualquier texto); no tiene que coincidir con Riot ID", type: 3, required: true },
-    { name: "riot_id", description: "Riot ID de la cuenta, por ejemplo Nombre#LAS", type: 3, required: true }
+    { name: "riot_id", description: "Riot ID de la cuenta, por ejemplo Nombre#LAS", type: 3, required: true },
+    { name: "discord", description: "ID, mención o nombre de usuario de Discord (opcional)", type: 3, required: false }
   ] },
   { name: "lista", description: "Ver los jugadores y sus cuentas registradas", integration_types: [0], contexts: [0] },
   { name: "perfil", description: "Ver el resumen de un jugador", integration_types: [0], contexts: [0], options: [
