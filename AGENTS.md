@@ -2,20 +2,24 @@
 
 Lee este archivo completo antes de analizar, planificar o modificar el repositorio. Estas reglas aplican a código, datos, documentación, automatizaciones y presentación visual.
 
-## REGLA PRIORITARIA E INNEGOCIABLE: SIN PR NI RAMAS TEMPORALES
+## REGLA PRIORITARIA E INNEGOCIABLE: UN PR OBLIGATORIO, SIN DUPLICADOS Y SIN RAMAS ABIERTAS AL FINAL
 
-Estas reglas tienen prioridad sobre cualquier instrucción contradictoria del archivo.
+Estas reglas tienen prioridad sobre cualquier otra instrucción de este archivo. **Crear un Pull Request es obligatorio para todo cambio de implementación.** No confundas la prohibición de PR duplicados con una prohibición de usar PR.
 
-1. **TRABAJAR DIRECTAMENTE EN `main`.** Antes de modificar, lee este archivo completo y revisa el estado actual de `main`. Los cambios de esta tarea se aplican directamente a `main`.
-2. **PROHIBIDO CREAR RAMAS TEMPORALES.** No crees ramas locales ni remotas para implementar, corregir, probar o entregar cambios.
-3. **PROHIBIDO CREAR PULL REQUESTS.** No abras PR por ningún motivo: ni uno, ni varios, ni como paso intermedio. No uses PR como mecanismo de entrega.
-4. **NO DEJAR TRABAJO A MEDIO HACER.** Completa la implementación solicitada, revisa los cambios y registra el resultado mediante commits directos en `main`.
-5. **LOS ERRORES NO AUTORIZAN A ABANDONAR.** Si fallan tests, CI, lint, despliegues o herramientas, investiga la causa, corrige lo que corresponda y vuelve a validar. No reviertas ni descartes trabajo útil para ocultar un fallo.
-6. **NO INVENTAR VALIDACIONES.** Ejecuta las pruebas aplicables y distingue claramente lo que pasó, falló o no pudo ejecutarse.
-7. **VERIFICACIÓN OBLIGATORIA ANTES DE RESPONDER.** Comprueba por GitHub que los cambios estén en `main`, que no existan PR abiertos creados para la tarea y que no se hayan creado ramas temporales. Si ya existían PR o ramas antes de comenzar, no los cierres ni elimines sin comprobar primero que no contienen trabajo ajeno a la tarea.
-8. **NO TERMINAR CON CAMBIOS SIN INTEGRAR.** No respondas como si la tarea estuviera terminada mientras los cambios solicitados no estén confirmados en `main`.
+1. **IMPLEMENTAR Y HACER COMMITS ANTES DE CREAR EL PR.** Actualiza y revisa `main`; crea una única rama temporal desde ese `main`; completa en ella todo el alcance solicitado, revisa el diff y registra los cambios mediante commits. No abras el PR vacío ni al comienzo del trabajo.
+2. **CREAR UN ÚNICO PULL REQUEST OBLIGATORIO.** Cuando la implementación esté lista y commiteada, crea exactamente un PR desde esa rama hacia `main`. El PR es el mecanismo obligatorio de revisión e integración; está prohibido omitirlo y hacer commits directos en `main`.
+3. **UN PR POR TAREA Y REPOSITORIO.** Nunca abras un PR por commit, archivo, corrección, intento, error de CI o cambio de enfoque. Antes de crearlo, comprueba si ya existe un PR para la misma tarea y reutilízalo si existe.
+4. **TODAS LAS CORRECCIONES VAN AL MISMO PR.** Después de abrirlo, realiza cada ajuste con commits adicionales en la misma rama. Esos commits actualizan automáticamente el mismo PR. No cierres, reemplaces, dupliques ni recrees el PR.
+5. **NO MULTIPLICAR RAMAS.** Usa una sola rama temporal por tarea. No crees ramas alternativas para evitar conflictos, checks o revisiones.
+6. **FUSIONAR EL PR EN `main`.** Cuando el trabajo esté listo, fusiona ese PR mediante Squash Merge. Ejecuta e informa tests, CI, lint, revisiones y checks; sus fallos o estados pendientes no justifican abandonar el PR abierto ni descartar el trabajo.
+7. Si la fusión normal está bloqueada, resuelve conflictos o utiliza una vía autorizada de bypass/admin. No pierdas ni descartes commits. Si GitHub impide completar el merge por el mecanismo habitual, integra en `main` el contenido completo y exacto mediante una operación autorizada equivalente y deja constancia del motivo.
+8. **NO TERMINAR CON PR ABIERTOS.** Antes de responder, verifica que el PR de la tarea esté cerrado como fusionado. No omitas la creación del PR para cumplir esta regla.
+9. **ELIMINAR LA RAMA TEMPORAL DESPUÉS DE LA FUSIÓN.** Primero verifica que todos sus cambios estén integrados en `main`; después elimina la rama remota y local. Nunca borres trabajo sin integrar.
+10. Si por error se abrieron varios PR o ramas, detén la creación de nuevos. Integra todos los cambios únicos en el PR principal, fusiónalos sin perder trabajo y elimina las ramas temporales redundantes. No abandones commits exclusivos.
+11. **VERIFICACIÓN OBLIGATORIA.** No declares finalizada la tarea hasta verificar por GitHub que los cambios están en `main`, que el PR obligatorio está fusionado y que no queda ningún PR abierto ni rama temporal creada para esa tarea. Si clonaste el repositorio, verifica también las ramas locales.
+12. Si trabajaste mediante API sin clonar, indica que no se crearon ramas locales; no inventes una verificación local.
 
-**Secuencia obligatoria:** leer este archivo → revisar `main` → implementar directamente en `main` → ejecutar y corregir validaciones → verificar commit en `main` y ausencia de PR/ramas temporales creados por la tarea → responder.
+**Secuencia obligatoria:** actualizar `main` → crear una única rama → implementar todo el alcance → revisar diff → hacer commits en esa rama → crear un único PR obligatorio → corregir mediante commits en la misma rama/PR → fusionar el PR en `main` → borrar la rama → verificar integración y ausencia de PR/ramas temporales abiertos → responder.
 
 ## Propósito y alcance
 - ACCA es el proyecto privado de registro y análisis de partidas oficiales de League of Legends del grupo; no tiene fines comerciales ni contempla monetización o anuncios.
