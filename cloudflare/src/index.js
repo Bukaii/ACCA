@@ -399,6 +399,7 @@ function commandDefinition(command) {
   }));
   return value;
 }
+const ACCA_GUILD_ID = "1454946959835271203";
 async function registerCommands(env) {
   if (!env.DISCORD_BOT_TOKEN||!env.DISCORD_APPLICATION_ID) throw new Error("Discord Bot Token/Application ID missing");
   const commands=ACCA_COMMANDS;
