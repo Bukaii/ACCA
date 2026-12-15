@@ -754,7 +754,6 @@
 
 /* Responsive navigation and page-shell rules stay beside the base layout. */
 @media (max-width: 768px) {
-
   .site-header,
   .site-header.topbar {
     position: static;
@@ -768,8 +767,8 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
-    "brand search"
-    "nav nav";
+      "brand search"
+      "nav nav";
     align-items: center;
     gap: 8px 12px;
     min-height: 0;
