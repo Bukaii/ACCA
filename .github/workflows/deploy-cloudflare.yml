@@ -104,8 +104,8 @@ jobs:
             sleep 5
           done
           cat /tmp/acca-discord-register.json
-          if [[ "$STATUS" != "200" ]] || ! jq -e '.ok == true and (.registered | index("acca")) and (.registered | index("ayuda")) and (.registered | index("jugador")) and (.registered | index("lista")) and (.registered | index("perfil")) and (.accaGuildCommands | length == 6) and (.accaGuildCommands | map(.name) | index("acca")) and (.accaGuildCommands | map(.name) | index("ayuda")) and (.accaGuildCommands | map(.name) | index("partida")) and (.accaGuildCommands | map(.name) | index("jugador")) and (.accaGuildCommands | map(.name) | index("lista")) and (.accaGuildCommands | map(.name) | index("perfil"))' /tmp/acca-discord-register.json >/dev/null; then
-            echo "::error::Falló el registro de los comandos globales o específicos del servidor ACCA (HTTP $STATUS)."
+          if [[ "$STATUS" != "200" ]] || ! jq -e '.ok == true and .scope == "global" and (.registered | index("acca")) and (.registered | index("ayuda")) and (.registered | index("partida")) and (.registered | index("jugador")) and (.registered | index("lista")) and (.registered | index("perfil")) and (.commands | length == 6)' /tmp/acca-discord-register.json >/dev/null; then
+            echo "::error::Falló el registro y la verificación de los seis comandos globales de Discord (HTTP $STATUS)."
             exit 1
           fi
           echo "Comandos de Discord registrados y verificados."
