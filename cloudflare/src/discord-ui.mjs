@@ -12,15 +12,65 @@ const BRAND_LOGO_URL = "";
 const DASHBOARD_URL = "https://acca-8k9.pages.dev/";
 const SECTIONS = {
   overview: {
-    eyebrow: "GUÍA RÁPIDA",
     title: "Ayuda de ACCA",
-    description: "Todo lo que necesitás para registrar jugadores, guardar partidas y consultar las estadísticas del grupo.",
     color: COLORS.cyan,
-    fields: [
-      { name: "01  /  JUGADORES", value: "Registrá una cuenta con `/jugador` y consultá todas las cuentas vinculadas con `/lista`. Cada alias abre directamente el perfil del jugador.", inline: false },
-      { name: "02  /  PARTIDAS", value: "Usá `/partida` con el ID de Riot. Podés pegarlo completo (`LA2_1234567890`) o ingresar solo el número (`1234567890`).", inline: false },
-      { name: "03  /  ESTADÍSTICAS", value: "Consultá el rendimiento individual y grupal, campeones, roles, compañeros, objetos y builds en el dashboard.", inline: false },
-      { name: "ACCESO AL DASHBOARD", value: "Los perfiles y las estadísticas se pueden abrir desde los enlaces de cada sección o desde el botón de abajo.", inline: false }
+    cards: [
+      { title: "ACCA  /  GUÍA RÁPIDA", description: [
+        "# Registrá. Jugá. Compará.",
+        "> Todo lo necesario para participar en ACCA y consultar el rendimiento del grupo.",
+        "",
+        "**RECORRIDO**",
+        "-# Tres pasos para empezar",
+        "**01**  Registrá tus cuentas con `/jugador`.",
+        "**02**  Guardá las partidas con `/partida`.",
+        "**03**  Explorá los resultados en el dashboard.",
+        "",
+        "-# Elegí una sección abajo para ver los detalles."
+      ].join("\n") },
+      { title: "01  /  JUGADORES", description: [
+        "### Un perfil puede reunir varias cuentas",
+        "**REGISTRAR**",
+        "- Ejecutá `/jugador` e ingresá un alias y el Riot ID.",
+        "- Si el alias ya existe, la cuenta se suma a ese perfil.",
+        "",
+        "__ALIAS__",
+        "> Es una etiqueta libre: puede ser un apodo o cualquier texto. No tiene que ser tu nombre real ni coincidir con el Riot ID.",
+        "",
+        "__RIOT ID__",
+        "Ingresá el identificador real con su etiqueta: `Nombre#LAS`.",
+        "",
+        "-# Consultá todos los perfiles con `/lista`."
+      ].join("\n") },
+      { title: "02  /  PARTIDAS", description: [
+        "### Un registro, dos formatos válidos",
+        "**COMANDO**",
+        "`/partida id: LA2_1234567890`",
+        "También podés ingresar solo `1234567890`; se interpreta como LA2.",
+        "",
+        "__REQUISITO PARA CONTAR EN ACCA__",
+        "> Deben identificarse cinco jugadores registrados, distintos y del mismo equipo.",
+        "",
+        "**ESTADOS**",
+        "- **Pendiente:** falta resolver algún jugador.",
+        "- **Archivada:** cumple los requisitos y entra en las estadísticas.",
+        "",
+        "-# Podés volver a ejecutar `/partida` para solicitar otra comprobación."
+      ].join("\n") },
+      { title: "03  /  ESTADÍSTICAS", description: [
+        "### Del rendimiento individual al grupal",
+        "**JUGADORES**",
+        "- KDA, victorias, derrotas, winrate y evolución.",
+        "- Campeones, roles, economía, daño, visión y participación.",
+        "",
+        "**EQUIPOS**",
+        "- Dúos, equipos de cinco y rendimiento compartido.",
+        "",
+        "**CAMPEONES Y BUILDS**",
+        "- Objetos, compras, eventos y builds de las partidas.",
+        "",
+        "**[Abrir dashboard](https://acca-8k9.pages.dev/)**",
+        "-# Las estadísticas oficiales usan partidas archivadas que cumplen los requisitos de ACCA."
+      ].join("\n") }
     ],
     dashboardUrl: DASHBOARD_URL,
     dashboardLabel: "Abrir dashboard"
@@ -28,42 +78,79 @@ const SECTIONS = {
   players: {
     eyebrow: "GUÍA  /  JUGADORES",
     title: "Jugadores",
-    description: "Cada jugador se identifica con un alias y puede tener varias cuentas de Riot vinculadas.",
+    description: [
+      "## Un perfil. Todas tus cuentas.",
+      "> ACCA agrupa las cuentas de una misma persona bajo un alias compartido.",
+      "",
+      "### 01 · Registrar o vincular",
+      "Usá `/jugador` e ingresá el alias y el Riot ID. Si el alias ya existe, la cuenta se agrega al mismo perfil.",
+      "",
+      "### 02 · Elegir un alias",
+      "__Es una etiqueta libre.__ Puede ser cualquier apodo, palabra o texto. No tiene que ser tu nombre real ni coincidir con tu Riot ID.",
+      "",
+      "### 03 · Ingresar el Riot ID",
+      "Usá el identificador real de la cuenta con nombre y etiqueta: `Nombre#LAS`. Riot valida la cuenta.",
+      "",
+      "### 04 · Consultar perfiles",
+      "Con `/lista` ves los jugadores registrados. Cada alias abre su perfil.",
+      "",
+      "-# Consejo: usá siempre el mismo alias para agrupar las cuentas de una persona."
+    ].join("\n"),
     color: COLORS.blue,
-    fields: [
-      { name: "REGISTRAR O VINCULAR UNA CUENTA", value: "Usá `/jugador` e ingresá el alias y el Riot ID. Si el alias ya existe, la cuenta se agrega al mismo perfil.", inline: false },
-      { name: "ALIAS", value: "Es solo una etiqueta para diferenciar jugadores dentro de ACCA. No tiene ningún significado especial: puede ser cualquier texto, apodo o palabra. No tiene que ser tu nombre real ni coincidir con tu Riot ID. Usá el mismo alias para agrupar las cuentas de una misma persona.", inline: false },
-      { name: "RIOT ID", value: "Ingresá el Riot ID real de la cuenta, con el nombre y la etiqueta separados por `#`. Ejemplo: `Nombre#LAS`. Se valida con Riot.", inline: false },
-      { name: "CONSULTAR PERFILES", value: "Con `/lista` ves todos los jugadores registrados. Tocá un alias para abrir su perfil directamente.", inline: false }
-    ],
     dashboardUrl: DASHBOARD_URL + "players.html",
     dashboardLabel: "Ver jugadores y perfiles"
   },
   matches: {
     eyebrow: "GUÍA  /  PARTIDAS",
     title: "Partidas",
-    description: "Registrá partidas oficiales para archivarlas y, cuando cumplan los requisitos, incluirlas en las estadísticas.",
+    description: [
+      "## Registrá una partida oficial",
+      "> El registro archiva los datos de Riot. Solo las partidas que cumplen los requisitos entran en las estadísticas oficiales.",
+      "",
+      "### 01 · Enviar el ID",
+      "Podés usar cualquiera de estos formatos:",
+      "- Completo: `LA2_1638964338`",
+      "- Solo número: `1638964338` (se interpreta como LA2)",
+      "",
+      "### 02 · Validación ACCA",
+      "Deben identificarse **cinco jugadores ACCA distintos** en el mismo equipo de Riot.",
+      "",
+      "### 03 · Estados",
+      "- **Pendiente:** todavía falta resolver algún jugador o cuenta.",
+      "- **Archivada:** cumple los requisitos y queda incluida en los datos oficiales.",
+      "",
+      "### 04 · Volver a comprobar",
+      "Las partidas pendientes se revisan automáticamente. También podés ejecutar `/partida` otra vez para solicitar una revisión.",
+      "",
+      "-# No se duplican partidas al volver a enviar el mismo ID."
+    ].join("\n"),
     color: COLORS.green,
-    fields: [
-      { name: "REGISTRAR", value: "Usá `/partida` con el ID completo (`LA2_1638964338`) o solo el número (`1638964338`). Si ingresás solo el número, se toma la región LA2.", inline: false },
-      { name: "VALIDACIÓN", value: "Para que una partida cuente en ACCA deben identificarse cinco jugadores registrados, distintos y del mismo equipo.", inline: false },
-      { name: "ESTADOS", value: "**Pendiente:** todavía falta resolver algún jugador del equipo.\n**Archivada:** cumple los requisitos y queda incluida en los datos oficiales.", inline: false },
-      { name: "VOLVER A COMPROBAR", value: "Las partidas pendientes se revisan automáticamente. También podés ejecutar `/partida` otra vez para solicitar una revisión.", inline: false }
-    ],
     dashboardUrl: DASHBOARD_URL + "matches.html",
     dashboardLabel: "Explorar partidas"
   },
   statistics: {
     eyebrow: "GUÍA  /  ESTADÍSTICAS",
     title: "Estadísticas",
-    description: "Las estadísticas se calculan a partir de las partidas oficiales registradas en ACCA.",
+    description: [
+      "## Datos de las partidas oficiales",
+      "> Las métricas se calculan a partir de partidas archivadas que cumplen los requisitos de ACCA.",
+      "",
+      "### RENDIMIENTO INDIVIDUAL",
+      "- Partidas, victorias, derrotas, winrate y KDA.",
+      "- Evolución y desglose por campeón y rol.",
+      "",
+      "### DETALLE DE PARTIDA",
+      "- Economía, daño, visión y participación en asesinatos.",
+      "- Objetos, compras, eventos y builds.",
+      "",
+      "### SINERGIA DE EQUIPO",
+      "- Dúos y equipos de cinco.",
+      "- Rendimiento compartido y comparativas.",
+      "",
+      "**[Explorar estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)**",
+      "-# Los valores dependen de la muestra de partidas disponible."
+    ].join("\n"),
     color: COLORS.cyan,
-    fields: [
-      { name: "RENDIMIENTO", value: "Partidas jugadas, victorias, derrotas, winrate, KDA y evolución.", inline: false },
-      { name: "JUGADORES", value: "Desglose por campeón y rol, economía, daño, visión y participación en asesinatos.", inline: false },
-      { name: "EQUIPOS Y COMPAÑEROS", value: "Dúos, equipos de cinco, enfrentamientos y rendimiento compartido.", inline: false },
-      { name: "CAMPEONES Y BUILDS", value: "Objetos, compras, eventos y builds utilizadas durante las partidas.", inline: false }
-    ],
     dashboardUrl: DASHBOARD_URL + "leaderboards.html",
     dashboardLabel: "Ver estadísticas y rankings"
   }
@@ -96,14 +183,22 @@ function brandAuthor() {
 }
 function embed(section) {
   const selected = SECTIONS[section] || SECTIONS.overview;
-  return {
+  if (selected.cards) {
+    return selected.cards.map((card, index) => ({
+      color: selected.color,
+      ...(index === 0 ? { author: brandAuthor() } : {}),
+      title: card.title,
+      description: card.description,
+      ...(index === selected.cards.length - 1 ? { footer: { text: FOOTER } } : {})
+    }));
+  }
+  return [{
     color: selected.color,
     author: brandAuthor(),
     title: selected.title,
     description: "**" + selected.eyebrow + "**\n" + selected.description,
-    fields: selected.fields,
     footer: { text: FOOTER }
-  };
+  }];
 }
 function dashboardData() {
   return helpData("overview");
@@ -111,7 +206,7 @@ function dashboardData() {
 function helpData(section = "overview") {
   const selected = SECTIONS[section] || SECTIONS.overview;
   return {
-    embeds: [embed(section)],
+    embeds: embed(section),
     components: navRows(section),
     allowed_mentions: { parse: [] }
   };
