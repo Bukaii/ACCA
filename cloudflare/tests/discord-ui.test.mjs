@@ -49,25 +49,19 @@ test("el comando perfil permite generar una captura con alias o con el perfil de
   assert.equal(command.options[1].required, false);
 });
 
-test("el panel de ayuda usa embeds separados y jerarquía Markdown de Discord", () => {
+test("el inicio de ayuda muestra un resumen único y deja las secciones en la navegación", () => {
   const response = createDashboardResponse();
   const embeds = response.data.embeds;
 
   assert.equal(response.type, 4);
-  assert.equal(embeds.length, 4);
+  assert.equal(embeds.length, 1);
   assert.equal(embeds[0].author.name, "ACCA");
-  assert.equal(embeds[0].title, "Cómo usar ACCA");
-  assert.ok(embeds[0].description.startsWith("## Ayuda de ACCA"));
-  assert.ok(embeds[0].description.includes("> Comandos para registrar jugadores"));
-  assert.ok(embeds[0].description.includes("`/jugador`: vincular una cuenta"));
-  assert.equal(embeds[1].title, "Jugadores");
-  assert.ok(embeds[1].description.includes("__ALIAS__"));
-  assert.ok(embeds[1].description.includes("`/jugador`"));
-  assert.equal(embeds[2].title, "Partidas");
-  assert.ok(embeds[2].description.includes("Pendiente"));
-  assert.equal(embeds[3].title, "Estadísticas");
-  assert.ok(embeds[3].description.includes("[Abrir dashboard]"));
-  assert.equal(embeds[3].footer, undefined);
+  assert.equal(embeds[0].title, "Ayuda de ACCA");
+  assert.match(embeds[0].description, /^Registrá jugadores, guardá partidas/);
+  assert.ok(embeds[0].description.includes("`/jugador`"));
+  assert.ok(embeds[0].description.includes("`/partida`"));
+  assert.ok(embeds[0].description.includes("`/lista`"));
+  assert.ok(embeds[0].description.includes("Elegí una sección"));
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[1].components.length, 1);
@@ -92,8 +86,8 @@ test("la ayuda cambia el contenido y mantiene toda la navegación", () => {
   const embed = response.data.embeds[0];
 
   assert.equal(response.type, 4);
-  assert.equal(response.data.embeds.length, 4);
-  assert.equal(embed.title, "Cómo usar ACCA");
+  assert.equal(response.data.embeds.length, 1);
+  assert.equal(embed.title, "Ayuda de ACCA");
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[0].components[0].style, 1);
@@ -109,7 +103,7 @@ test("la ayuda cambia el contenido y mantiene toda la navegación", () => {
   assert.equal(statistics.type, 7);
   assert.equal(statistics.data.embeds[0].title, "Estadísticas");
   assert.equal(statistics.data.embeds[0].color, 0x00d4ff);
-  assert.match(statistics.data.embeds[0].description, /### Por jugador/);
+  assert.match(statistics.data.embeds[0].description, /Por jugador/);
   assert.equal(statistics.data.components[0].components[3].style, 1);
   assert.equal(statistics.data.components[1].components[0].url, "https://acca-8k9.pages.dev/leaderboards.html");
 });
@@ -150,7 +144,7 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
     assert.equal(response.data.components[1].components[0].url, item.url);
   }
 });
-test("la sección de jugadores evita títulos redundantes y mantiene el texto compacto", () => {
+test("la sección de jugadores conserva separación entre bloques sin repetir títulos", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:players" },
@@ -160,13 +154,13 @@ test("la sección de jugadores evita títulos redundantes y mantiene el texto co
   const embed = response.data.embeds[0];
 
   assert.equal(embed.title, "Jugadores");
-  assert.match(embed.description, /^Podés vincular varias cuentas/);
-  assert.match(embed.description, /\*\*Vincular:\*\*/);
-  assert.match(embed.description, /\*\*Alias:\*\*/);
-  assert.match(embed.description, /\*\*Consultar:\*\*/);
+  assert.match(embed.description, /^Un mismo perfil puede reunir varias cuentas/);
+  assert.match(embed.description, /\*\*Vincular una cuenta\*\*/);
+  assert.match(embed.description, /\*\*Elegir un alias\*\*/);
+  assert.match(embed.description, /\*\*Consultar jugadores\*\*/);
   assert.doesNotMatch(embed.description, /GUÍA|##|###/);
   assert.equal(embed.footer, undefined);
-  assert.ok(embed.description.split("\n").filter(Boolean).length <= 4);
+  assert.equal(embed.description.split("\n\n").length, 4);
 });
 
 test("el directorio presenta jugadores en campos estructurados y pagina", () => {
@@ -246,7 +240,7 @@ test("volver a Inicio conserva todos los botones y deja Inicio seleccionado", ()
   });
 
   assert.equal(response.type, 7);
-  assert.equal(response.data.embeds[0].title, "Cómo usar ACCA");
+  assert.equal(response.data.embeds[0].title, "Ayuda de ACCA");
   assert.deepEqual(
     response.data.components.map(row => row.components.map(component => component.custom_id || component.url)),
     initial.data.components.map(row => row.components.map(component => component.custom_id || component.url))
