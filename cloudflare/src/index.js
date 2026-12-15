@@ -282,11 +282,19 @@ async function sendProfileImage(env, interaction, alias) {
     await page.addStyleTag({ content: [
       "html,body{width:1600px!important;min-width:1600px!important;background:#07090D!important;}",
       ".site-header,.page-footer,.player-tabs,#player-directory-back,#page-status{display:none!important;}",
-      ".page-shell{width:100%!important;max-width:none!important;margin:0!important;padding:28px 36px!important;}",
+      ".page-shell{width:100%!important;max-width:none!important;margin:0!important;padding:24px 32px!important;gap:14px!important;}",
       "#player-profile-view{display:block!important;}",
+      ".player-hero{margin:0!important;padding:18px 22px!important;}",
       "#player-profile-content{display:block!important;}",
-      ".profile-capture-stack{display:grid;gap:40px;}",
-      ".profile-capture-section{break-inside:avoid;}",
+      "#player-profile-content .player-profile-grid{max-width:none!important;width:100%!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;gap:12px!important;}",
+      "#player-profile-content .profile-left{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;}",
+      "#player-profile-content .profile-left>.profile-performance{grid-column:1/-1!important;}",
+      "#player-profile-content .profile-right{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-content:start!important;gap:12px!important;}",
+      "#player-profile-content .profile-chart-wrap,#player-profile-content .profile-chart-wrap canvas{height:190px!important;max-height:190px!important;}",
+      "#player-profile-content .profile-chart-panel .panel-body{padding:10px 16px!important;}",
+      "#player-profile-content .profile-card-footer,#player-profile-content .section-link{display:none!important;}",
+      "#player-profile-content .match-row{min-height:0!important;}",
+      "#player-profile-content [data-capture-mode=summary]{width:100%!important;}",
       "*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}"
     ].join("\n") });
     await page.evaluate(async () => {
