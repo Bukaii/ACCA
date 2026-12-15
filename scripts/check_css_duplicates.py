@@ -48,7 +48,7 @@ def _skip_string(source: str, index: int) -> int:
     quote = source[index]
     index += 1
     while index < len(source):
-        if source[index] == "\\\\":
+        if source[index] == chr(92):
             index += 2
         elif source[index] == quote:
             return index + 1
