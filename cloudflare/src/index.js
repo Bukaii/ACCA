@@ -601,6 +601,9 @@ export default {
           globalCommandIdsRefreshed:registration.globalCommandIdsRefreshed,
           guildCommandsBeforeCleanup:registration.guildCommandsBeforeCleanup,
           guildCommands:registration.guildCommands,
+          guildsScanned:registration.guildsScanned,
+          guildDiscoveryAvailable:registration.guildDiscoveryAvailable,
+          guildDiscoveryStatus:registration.guildDiscoveryStatus,
           legacyAccaRemoved:registration.legacyAccaRemoved,
           publicKeyMatches:registration.publicKeyMatches,
           ...(registration.publicKeyMatches?{}:{expectedPublicKey:registration.expectedPublicKey})
