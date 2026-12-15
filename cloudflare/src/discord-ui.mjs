@@ -168,7 +168,7 @@ export const ACCA_COMMANDS = [
     { name: "id", description: "ID de Riot (LA2_1234567890 o 1234567890)", type: 3, required: true }
   ] },
   { name: "jugador", description: "Vincular una cuenta Riot usando una etiqueta libre para identificar al jugador", integration_types: [0], contexts: [0], options: [
-    { name: "alias", description: "Etiqueta libre para diferenciarlo en ACCA; puede ser cualquier texto y no tiene que coincidir con Riot.", type: 3, required: true },
+    { name: "alias", description: "Alias libre (cualquier texto); no tiene que coincidir con Riot ID.", type: 3, required: true },
     { name: "riot_id", description: "Riot ID real de la cuenta, con nombre y etiqueta separados por #: Nombre#LAS.", type: 3, required: true }
   ] },
   { name: "lista", description: "Ver el directorio de jugadores ACCA", integration_types: [0], contexts: [0] },
