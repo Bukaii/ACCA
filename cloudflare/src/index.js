@@ -568,6 +568,10 @@ export default {
           changed:registration.changed,
           commands:registration.commands,
           definitions:registration.definitions,
+          globalCommandsBeforeCleanup:registration.globalCommandsBeforeCleanup,
+          guildCommandsBeforeCleanup:registration.guildCommandsBeforeCleanup,
+          guildCommands:registration.guildCommands,
+          legacyAccaRemoved:registration.legacyAccaRemoved,
           publicKeyMatches:registration.publicKeyMatches,
           ...(registration.publicKeyMatches?{}:{expectedPublicKey:registration.expectedPublicKey})
         });
