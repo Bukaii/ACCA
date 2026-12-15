@@ -518,7 +518,7 @@ export default {
       try {
         const [playersResponse, accountsResponse] = await Promise.all([
           supa(env, "/rest/v1/acca_players?select=alias_key,alias&order=alias.asc"),
-          supa(env, "/rest/v1/acca_player_accounts?select=alias_key,riot_id,riot_ids,profile_icon_id,summoner_level")
+          supa(env, "/rest/v1/acca_player_accounts?select=alias_key,riot_id,riot_ids,profile_icon_id,summoner_level,updated_at&order=updated_at.desc")
         ]);
         const players = await playersResponse.json();
         const accounts = await accountsResponse.json();
@@ -532,14 +532,12 @@ export default {
           for (const riotId of [...(account.riot_ids || []), account.riot_id].filter(Boolean)) {
             player.riot_ids.add(riotId);
           }
-          player.profile_icon_id = Math.max(
-            Number(player.profile_icon_id) || 0,
-            Number(account.profile_icon_id) || 0
-          );
-          player.summoner_level = Math.max(
-            Number(player.summoner_level) || 0,
-            Number(account.summoner_level) || 0
-          );
+          if (!(Number(player.profile_icon_id) > 0) && Number(account.profile_icon_id) > 0) {
+            player.profile_icon_id = Number(account.profile_icon_id);
+          }
+          if (!(Number(player.summoner_level) > 0) && Number(account.summoner_level) > 0) {
+            player.summoner_level = Number(account.summoner_level);
+          }
         }
         const result = [...byAlias.values()].map(player => ({
           alias: player.alias,
