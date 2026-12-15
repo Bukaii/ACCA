@@ -27,12 +27,12 @@ const SECTIONS = {
   players: {
     eyebrow: "DIRECTORIO  /  01",
     title: "Jugadores",
-    description: "Directorio de identidades ACCA y cuentas Riot. Un alias puede agrupar varias cuentas y conserva un único perfil estadístico.",
+    description: "El alias es solo un identificador interno para distinguir jugadores en ACCA: puede ser cualquier nombre y no tiene que coincidir con tu nombre de Riot. Un mismo alias puede reunir varias cuentas Riot.",
     color: COLORS.blue,
     fields: [
       { name: "CONSULTAR DIRECTORIO", value: "`/lista`\nLista los alias registrados y todos sus Riot ID vinculados.", inline: true },
-      { name: "REGISTRAR O VINCULAR", value: "`/jugador alias riot_id`\nUsá el mismo alias para agregar otra cuenta al perfil existente.", inline: true },
-      { name: "IDENTIDAD RIOT", value: "Ingresá el Riot ID completo con su etiqueta: `Nombre#TAG`. La cuenta se valida con la API oficial de Riot.", inline: false },
+      { name: "REGISTRAR O VINCULAR", value: "`/jugador`\nEl alias es una etiqueta libre para identificar al jugador dentro de ACCA. No tiene que ser tu nombre real ni coincidir con Riot; reutilizalo para vincular varias cuentas al mismo perfil.", inline: true },
+      { name: "RIOT ID", value: "Ingresá el Riot ID exacto de la cuenta, incluyendo el nombre y la etiqueta separados por `#`. Ejemplo: `Nombre#LAS`. ACCA lo valida directamente con Riot.", inline: false },
       { name: "PERFILES Y RENDIMIENTO", value: "El dashboard reúne historial, campeones, roles, objetos, compañeros y evolución individual. Los perfiles sin partidas oficiales también aparecen en el directorio.", inline: false }
     ],
     dashboardUrl: DASHBOARD_URL + "players.html",
@@ -44,7 +44,7 @@ const SECTIONS = {
     description: "Registro y archivo de partidas oficiales. El Worker conserva los datos originales de Riot en Supabase y valida el roster antes de habilitar las estadísticas.",
     color: COLORS.green,
     fields: [
-      { name: "REGISTRAR PARTIDA", value: "`/partida id: 1638964338`\nPara partidas de LAS podés ingresar el ID numérico. También se acepta el identificador completo de Riot.", inline: true },
+      { name: "REGISTRAR PARTIDA", value: "`/partida id: LA2_1638964338` o `/partida id: 1638964338`\nSe acepta el ID completo de Riot o solo el número; si no indicás región, se interpreta como LA2.", inline: true },
       { name: "ARCHIVO ORIGINAL", value: "Se conservan los datos de partida y timeline comprimidos, junto con sus hashes de integridad.", inline: true },
       { name: "VALIDACIÓN OFICIAL", value: "Se requieren cinco jugadores ACCA distintos identificados sin ambigüedad en el mismo equipo. Solo las partidas elegibles entran en las estadísticas.", inline: false },
       { name: "ESTADOS Y REINTENTOS", value: "**Pendiente:** falta resolver el roster.\n**Archivada:** validación completada.\nLas pendientes se vuelven a comprobar automáticamente cada cinco minutos; repetir `/partida` solicita una revisión inmediata.", inline: false }
@@ -166,7 +166,7 @@ export function createPlayerListResponse(players) {
     } };
   }
   const fields = players.map((player, index) => ({
-    name: String(index + 1).padStart(2, "0") + "  /  " + player.alias,
+    name: String(index + 1).padStart(2, "0") + "  /  [" + player.alias + "](" + "https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")",
     value: player.ids.length ? player.ids.map(id => "`" + id + "`").join("\n") : "_Sin Riot ID vinculado_",
     inline: true
   }));
@@ -183,7 +183,7 @@ export function createPlayerListResponse(players) {
   }
   return { type: 4, data: { embeds, flags: 64, allowed_mentions: { parse: [] } } };
 }
-export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan }) {
+export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan, linkUrl = "", linkLabel = "Abrir perfil" }) {
   return { type: 4, data: {
     embeds: [{
       color,
@@ -192,6 +192,7 @@ export function createOperationResponse({ title, status, description, detail = "
       description: "**" + status + "**\n" + description + (detail ? "\n\n" + detail : ""),
       footer: { text: FOOTER }
     }],
+    ...(linkUrl ? { components: [{ type: 1, components: [linkButton(linkLabel, linkUrl, "👤")] }] } : {}),
     flags: 64,
     allowed_mentions: { parse: [] }
   } };
@@ -200,11 +201,11 @@ export const ACCA_COMMANDS = [
   { name: "acca", description: "Abrir el centro de control de ACCA", integration_types: [0], contexts: [0] },
   { name: "ayuda", description: "Consultar la guía interactiva de ACCA", integration_types: [0], contexts: [0] },
   { name: "partida", description: "Archivar una partida oficial de ACCA", integration_types: [0], contexts: [0], options: [
-    { name: "id", description: "ID de Riot (ej. LA2_1638964338)", type: 3, required: true }
+    { name: "id", description: "ID de Riot (LA2_1234567890 o 1234567890)", type: 3, required: true }
   ] },
-  { name: "jugador", description: "Vincular una cuenta de Riot a un alias ACCA", integration_types: [0], contexts: [0], options: [
-    { name: "alias", description: "Nombre corto para identificar al jugador en ACCA; se comparte entre sus cuentas.", type: 3, required: true },
-    { name: "riot_id", description: "Riot ID completo: nombre del juego + # + etiqueta (ej. Nombre#LAS).", type: 3, required: true }
+  { name: "jugador", description: "Vincular una cuenta Riot a un identificador de jugador ACCA", integration_types: [0], contexts: [0], options: [
+    { name: "alias", description: "Identificador libre para distinguir al jugador en ACCA; no tiene que coincidir con Riot.", type: 3, required: true },
+    { name: "riot_id", description: "Riot ID exacto con nombre y etiqueta: Nombre#LAS.", type: 3, required: true }
   ] },
   { name: "lista", description: "Ver el directorio de jugadores ACCA", integration_types: [0], contexts: [0] },
   { name: "perfil", description: "Generar una imagen resumen del perfil ACCA", integration_types: [0], contexts: [0], options: [

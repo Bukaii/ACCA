@@ -18,6 +18,15 @@ test("registra los comandos visuales sin eliminar los comandos operativos", () =
   assert.ok(ACCA_COMMANDS.every(command => command.default_member_permissions === undefined));
 });
 
+test("el comando partida solicita un ID de texto y documenta ambos formatos", () => {
+  const command = ACCA_COMMANDS.find(entry => entry.name === "partida");
+  assert.ok(command);
+  assert.equal(command.options[0].name, "id");
+  assert.equal(command.options[0].type, 3);
+  assert.equal(command.options[0].required, true);
+  assert.match(command.options[0].description, /LA2_1234567890 o 1234567890/);
+});
+
 test("el comando perfil permite generar una captura con alias o con el perfil de prueba", () => {
   const command = ACCA_COMMANDS.find(entry => entry.name === "perfil");
   assert.ok(command);
@@ -86,7 +95,7 @@ test("las secciones de jugadores, partidas y estadísticas presentan informació
     {
       section: "players",
       title: "Jugadores",
-      expectedField: /Riot ID completo/,
+      expectedField: /Riot ID exacto/,
       url: "https://acca-8k9.pages.dev/players.html"
     },
     {
@@ -129,6 +138,7 @@ test("el directorio presenta jugadores en campos estructurados y pagina", () => 
   assert.equal(response.data.embeds[0].fields.length, 2);
   assert.match(response.data.embeds[0].fields[0].value, /Bukai#JP1/);
   assert.match(response.data.embeds[0].fields[1].value, /Sin Riot ID/);
+  assert.equal(response.data.embeds[0].fields[0].name, "01  /  [Bukai_](https://acca-8k9.pages.dev/players.html?jugador=Bukai_)");
 });
 
 test("el directorio vacío tiene un estado vacío explícito", () => {
@@ -147,6 +157,15 @@ test("las respuestas operativas usan estado y color semántico", () => {
   assert.equal(response.data.embeds[0].color, 0x00d4ff);
   assert.match(response.data.embeds[0].description, /DESCARGA INICIADA/);
   assert.equal(response.data.flags, 64);
+  const linked = createOperationResponse({
+    title: "Cuenta vinculada",
+    status: "OPERACIÓN COMPLETADA",
+    description: "Jugador creado",
+    linkUrl: "https://acca-8k9.pages.dev/players.html?jugador=Nuevo",
+    linkLabel: "Abrir perfil de Nuevo"
+  });
+  assert.equal(linked.data.components[0].components[0].url, "https://acca-8k9.pages.dev/players.html?jugador=Nuevo");
+  assert.equal(linked.data.components[0].components[0].label, "Abrir perfil de Nuevo");
 });
 
 test("los botones no permiten que otro usuario controle el panel", () => {
