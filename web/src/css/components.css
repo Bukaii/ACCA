@@ -3541,9 +3541,9 @@ td {
   grid-row: 2;
   align-items: baseline;
   justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 2px 8px;
+  gap: 8px;
   min-width: 0;
+  white-space: nowrap;
 }
 
 .match-stat-secondary > span {
@@ -3956,7 +3956,7 @@ td {
 .participant-damage .damage-track {
   display: block;
   width: 100%;
-  max-width: none;
+  max-width: 100px;
   height: 5px;
   overflow: hidden;
   border-radius: 4px;
