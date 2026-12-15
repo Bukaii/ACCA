@@ -115,7 +115,6 @@ function embed(section) {
   const selected = SECTIONS[section] || SECTIONS.overview;
   return [{
     color: selected.color,
-    ...(section === "overview" ? {} : { author: brandAuthor() }),
     title: selected.title,
     description: selected.description
   }];
