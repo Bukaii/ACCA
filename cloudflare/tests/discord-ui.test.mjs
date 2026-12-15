@@ -253,7 +253,7 @@ test("el directorio presenta alias, cuentas y enlaces con jerarquía uniforme", 
   assert.equal(embed.fields[0].name, "Bukai_");
   assert.equal(embed.fields[0].inline, false);
   assert.ok(embed.description.includes("[Bukai_](https://acca-8k9.pages.dev/players.html?jugador=Bukai_)"));
-  assert.ok(embed.fields[0].value.includes("* \\u0060Bukai#JP1\\u0060"));
+  assert.ok(embed.fields[0].value.includes("* `Bukai#JP1`"));
   assert.ok(!embed.fields[0].value.includes("Ver perfil"));
   assert.equal(embed.fields[1].name, "Player2");
   assert.ok(embed.description.includes("[Player2](https://acca-8k9.pages.dev/players.html?jugador=Player2)"));
