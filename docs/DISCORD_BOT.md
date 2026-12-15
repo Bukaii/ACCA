@@ -50,3 +50,8 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 - Los paneles personales no pueden ser controlados por otro usuario.
 - Los enlaces al dashboard usan las páginas públicas existentes; el bot no consulta directamente las tablas privadas.
 - El registro de comandos es global (application commands), por lo que se propaga a todos los servidores donde se instale ACCA.
+
+
+## Vincular una cuenta de Discord con `/jugador`
+
+El comando acepta el parámetro opcional `discord`. Se puede indicar un ID numérico, una mención (`@usuario`) o el nombre de usuario exacto de Discord. Los IDs y menciones se guardan directamente. Los nombres se resuelven buscando una coincidencia exacta entre los miembros del servidor donde se ejecutó el comando; no se buscan nombres globales ni apodos visibles. Para resolver un nombre, la persona debe pertenecer a ese servidor y el bot debe tener habilitado el intent privilegiado **Server Members Intent**. Si se omite el parámetro, cualquier vinculación de Riot se realiza como antes y se conserva el Discord previamente asociado al alias.

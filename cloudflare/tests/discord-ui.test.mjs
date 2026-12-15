@@ -11,6 +11,13 @@ import {
   handleNavigationInteraction
 } from "../src/discord-ui.mjs";
 
+test("jugador admite un Discord opcional sin hacerlo obligatorio", () => {
+  const command = ACCA_COMMANDS.find(item => item.name === "jugador");
+  const discord = command.options.find(option => option.name === "discord");
+  assert.equal(discord.type, 3);
+  assert.equal(discord.required, false);
+});
+
 test("registra los comandos visuales sin eliminar los comandos operativos", () => {
   assert.deepEqual(
     ACCA_COMMANDS.map(command => command.name),
