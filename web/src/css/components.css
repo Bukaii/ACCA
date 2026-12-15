@@ -3822,7 +3822,7 @@ td {
 }
 
 .participant-detail > .participant-identity { grid-column: 1; }
-.participant-detail > .match-runes { grid-column: 2; }
+.participant-detail > .match-runes { grid-column: 2; transform: translateX(-8px); }
 .participant-detail > .match-build { grid-column: 3; }
 .participant-detail > .participant-kda { grid-column: 4; }
 .participant-detail > .participant-cs { grid-column: 5; }
