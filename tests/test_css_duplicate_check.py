@@ -1,4 +1,8 @@
-from scripts.check_css_duplicates import (\n    find_duplicate_declarations,\n    find_duplicate_rules,\n    scan_css,\n)
+from scripts.check_css_duplicates import (
+    find_duplicate_declarations,
+    find_duplicate_rules,
+    scan_css,
+)
 
 
 def test_same_selector_repeated_in_one_context_is_reported():
