@@ -685,6 +685,7 @@
   gap: 18px;
   align-items: start;
 }
+
 .profile-left {
   display: flex;
   width: 260px;
@@ -693,13 +694,18 @@
   flex-direction: column;
   gap: 8px;
 }
+
 .profile-left > .panel {
   width: 100%;
   min-width: 0;
   overflow: hidden;
 }
+
 @media (max-width: 900px) {
-  .player-profile-grid { grid-template-columns: minmax(0, 1fr); }
+  .player-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .profile-left {
     display: grid;
     width: 100%;
@@ -708,13 +714,31 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  .profile-left > .panel { min-width: 0; }}
-@media (max-width: 768px) {
-  .profile-left { display: flex; flex-direction: column; }
-  .profile-left > .panel:first-child { grid-column: auto; }
+
+  .profile-left > .panel {
+    min-width: 0;
+  }
+
+  .profile-left > .panel:first-child {
+    grid-column: 1 / -1;
+  }
 }
+
+@media (max-width: 768px) {
+  .profile-left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-left > .panel:first-child {
+    grid-column: auto;
+  }
+}
+
 @media (max-width: 620px) {
-  .player-profile-grid { gap: 12px; }
+  .player-profile-grid {
+    gap: 12px;
+  }
 }
 
 /* Responsive navigation and page-shell rules stay beside the base layout. */
@@ -796,7 +820,6 @@
     gap: 14px;
   }
 }
-
 
 @media (max-width: 900px) {
   .profile-right .kpi-grid {
