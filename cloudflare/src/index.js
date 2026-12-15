@@ -1,5 +1,6 @@
 import puppeteer from "@cloudflare/puppeteer";
 import { discordPublicKeyMatches, verified } from "./discord-signature.mjs";
+import { normalizeMatchId } from "./match-id.mjs";
 import {
   ACCA_COMMANDS,
   createDashboardResponse,
@@ -29,11 +30,6 @@ export function validateAccaRoster(match,accounts) {
   if(complete.length>1) return {valid:false,count:5,reason:"Ambos equipos tienen 5 jugadores ACCA; no se puede determinar el equipo oficial."};
   const max=Math.max(...counts.map(x=>x.count));
   return {valid:false,count:max,reason:"Faltan "+(5-max)+" jugadores ACCA registrados en el mismo equipo ("+max+"/5). Registralos con /jugador."};
-}
-function normalize(raw) {
-  let id=String(raw||"").trim().toUpperCase();
-  if (/^\d{7,15}$/.test(id)) id="LA2_"+id;
-  return /^[A-Z0-9]{2,5}_\d{7,15}$/.test(id) && ROUTES[id.split("_")[0]] ? id : null;
 }
 function headers(env,extra={}) {
   return {apikey:env.SUPABASE_SECRET_KEY,Authorization:"Bearer "+env.SUPABASE_SECRET_KEY,...extra};
@@ -673,7 +669,7 @@ export default {
         }));
       }
     }
-    const id=normalize(interaction.data.options?.find(x=>x.name==="id")?.value);
+    const id=normalizeMatchId(interaction.data.options?.find(x=>x.name==="id")?.value, ROUTES);
     if (!id) return json({type:4,data:{content:"ID inválido. Ejemplo: LA2_1638914973",flags:64}});
     try {
       const current=await getJob(env,id);
