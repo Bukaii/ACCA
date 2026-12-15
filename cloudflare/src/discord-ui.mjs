@@ -12,79 +12,66 @@ const BRAND_LOGO_URL = "";
 const DASHBOARD_URL = "https://acca-8k9.pages.dev/";
 const SECTIONS = {
   overview: {
-    eyebrow: "CENTRO DE CONTROL",
-    title: "ACCA · Panel principal",
-    description: "Tu centro de operaciones para el registro y seguimiento competitivo del grupo.",
+    eyebrow: "GUÍA RÁPIDA",
+    title: "Ayuda de ACCA",
+    description: "Todo lo que necesitás para registrar jugadores, guardar partidas y consultar las estadísticas del grupo.",
     color: COLORS.cyan,
     fields: [
-      { name: "01  /  JUGADORES", value: "Consultá los alias y las cuentas Riot vinculadas.\n`/lista` · Directorio del grupo", inline: true },
-      { name: "02  /  PARTIDAS", value: "Archivá partidas y consultá su estado de procesamiento.\n`/partida` · Registro oficial", inline: true },
-      { name: "03  /  ESTADÍSTICAS", value: "Explorá rendimiento, campeones, roles y builds en el dashboard ACCA.", inline: true }
+      { name: "01  /  JUGADORES", value: "Registrá una cuenta con `/jugador` y consultá todas las cuentas vinculadas con `/lista`. Cada alias abre directamente el perfil del jugador.", inline: false },
+      { name: "02  /  PARTIDAS", value: "Usá `/partida` con el ID de Riot. Podés pegarlo completo (`LA2_1234567890`) o ingresar solo el número (`1234567890`).", inline: false },
+      { name: "03  /  ESTADÍSTICAS", value: "Consultá el rendimiento individual y grupal, campeones, roles, compañeros, objetos y builds en el dashboard.", inline: false },
+      { name: "ACCESO AL DASHBOARD", value: "Los perfiles y las estadísticas se pueden abrir desde los enlaces de cada sección o desde el botón de abajo.", inline: false }
     ],
     dashboardUrl: DASHBOARD_URL,
     dashboardLabel: "Abrir dashboard"
   },
   players: {
-    eyebrow: "DIRECTORIO  /  01",
+    eyebrow: "GUÍA  /  JUGADORES",
     title: "Jugadores",
-    description: "El alias es una etiqueta libre para distinguir a cada jugador dentro de ACCA. No tiene importancia especial: puede ser cualquier texto, no tiene que ser tu nombre real ni parecerse a tu Riot ID. Usá el mismo alias para agrupar todas tus cuentas.",
+    description: "Cada jugador se identifica con un alias y puede tener varias cuentas de Riot vinculadas.",
     color: COLORS.blue,
     fields: [
-      { name: "CONSULTAR DIRECTORIO", value: "`/lista`\nLista los alias registrados y todos sus Riot ID vinculados.", inline: true },
-      { name: "REGISTRAR O VINCULAR", value: "`/jugador`\nEl alias es una etiqueta libre para identificar al jugador dentro de ACCA. No tiene que ser tu nombre real ni coincidir con Riot; reutilizalo para vincular varias cuentas al mismo perfil.", inline: true },
-      { name: "RIOT ID", value: "Ingresá el Riot ID exacto de la cuenta, incluyendo el nombre y la etiqueta separados por `#`. Ejemplo: `Nombre#LAS`. ACCA lo valida directamente con Riot.", inline: false },
-      { name: "PERFILES Y RENDIMIENTO", value: "El dashboard reúne historial, campeones, roles, objetos, compañeros y evolución individual. Los perfiles sin partidas oficiales también aparecen en el directorio.", inline: false }
+      { name: "REGISTRAR O VINCULAR UNA CUENTA", value: "Usá `/jugador` e ingresá el alias y el Riot ID. Si el alias ya existe, la cuenta se agrega al mismo perfil.", inline: false },
+      { name: "ALIAS", value: "Es solo una etiqueta para diferenciar jugadores dentro de ACCA. No tiene ningún significado especial: puede ser cualquier texto, apodo o palabra. No tiene que ser tu nombre real ni coincidir con tu Riot ID. Usá el mismo alias para agrupar las cuentas de una misma persona.", inline: false },
+      { name: "RIOT ID", value: "Ingresá el Riot ID real de la cuenta, con el nombre y la etiqueta separados por `#`. Ejemplo: `Nombre#LAS`. Se valida con Riot.", inline: false },
+      { name: "CONSULTAR PERFILES", value: "Con `/lista` ves todos los jugadores registrados. Tocá un alias para abrir su perfil directamente.", inline: false }
     ],
     dashboardUrl: DASHBOARD_URL + "players.html",
     dashboardLabel: "Ver jugadores y perfiles"
   },
   matches: {
-    eyebrow: "REGISTRO  /  02",
+    eyebrow: "GUÍA  /  PARTIDAS",
     title: "Partidas",
-    description: "Registro y archivo de partidas oficiales. El Worker conserva los datos originales de Riot en Supabase y valida el roster antes de habilitar las estadísticas.",
+    description: "Registrá partidas oficiales para archivarlas y, cuando cumplan los requisitos, incluirlas en las estadísticas.",
     color: COLORS.green,
     fields: [
-      { name: "REGISTRAR PARTIDA", value: "`/partida id: LA2_1638964338` o `/partida id: 1638964338`\nSe acepta el ID completo de Riot o solo el número; si no indicás región, se interpreta como LA2.", inline: true },
-      { name: "ARCHIVO ORIGINAL", value: "Se conservan los datos de partida y timeline comprimidos, junto con sus hashes de integridad.", inline: true },
-      { name: "VALIDACIÓN OFICIAL", value: "Se requieren cinco jugadores ACCA distintos identificados sin ambigüedad en el mismo equipo. Solo las partidas elegibles entran en las estadísticas.", inline: false },
-      { name: "ESTADOS Y REINTENTOS", value: "**Pendiente:** falta resolver el roster.\n**Archivada:** validación completada.\nLas pendientes se vuelven a comprobar automáticamente cada cinco minutos; repetir `/partida` solicita una revisión inmediata.", inline: false }
+      { name: "REGISTRAR", value: "Usá `/partida` con el ID completo (`LA2_1638964338`) o solo el número (`1638964338`). Si ingresás solo el número, se toma la región LA2.", inline: false },
+      { name: "VALIDACIÓN", value: "Para que una partida cuente en ACCA deben identificarse cinco jugadores registrados, distintos y del mismo equipo.", inline: false },
+      { name: "ESTADOS", value: "**Pendiente:** todavía falta resolver algún jugador del equipo.\n**Archivada:** cumple los requisitos y queda incluida en los datos oficiales.", inline: false },
+      { name: "VOLVER A COMPROBAR", value: "Las partidas pendientes se revisan automáticamente. También podés ejecutar `/partida` otra vez para solicitar una revisión.", inline: false }
     ],
     dashboardUrl: DASHBOARD_URL + "matches.html",
     dashboardLabel: "Explorar partidas"
   },
   statistics: {
-    eyebrow: "ANÁLISIS  /  03",
+    eyebrow: "GUÍA  /  ESTADÍSTICAS",
     title: "Estadísticas",
-    description: "Rendimiento individual y grupal calculado exclusivamente a partir de partidas oficiales elegibles. Supabase es la fuente canónica; el dashboard es la superficie de consulta.",
+    description: "Las estadísticas se calculan a partir de las partidas oficiales registradas en ACCA.",
     color: COLORS.cyan,
     fields: [
-      { name: "RENDIMIENTO", value: "Partidas, victorias, derrotas, winrate, KDA y límite inferior de Wilson al 95 %.", inline: true },
-      { name: "JUGADORES", value: "Evolución, rendimiento por campeón y rol, economía, daño, visión y participación en asesinatos.", inline: true },
-      { name: "COMPOSICIÓN", value: "Dúos, equipos de cinco, campeones, roles, objetos, eventos, compras y builds.", inline: true },
-      { name: "CRITERIO DE DATOS", value: "Las partidas pendientes y los remakes no se mezclan con los resultados oficiales. Los porcentajes se muestran junto al tamaño de muestra.", inline: false }
+      { name: "RENDIMIENTO", value: "Partidas jugadas, victorias, derrotas, winrate, KDA y evolución.", inline: false },
+      { name: "JUGADORES", value: "Desglose por campeón y rol, economía, daño, visión y participación en asesinatos.", inline: false },
+      { name: "EQUIPOS Y COMPAÑEROS", value: "Dúos, equipos de cinco, enfrentamientos y rendimiento compartido.", inline: false },
+      { name: "CAMPEONES Y BUILDS", value: "Objetos, compras, eventos y builds utilizadas durante las partidas.", inline: false }
     ],
     dashboardUrl: DASHBOARD_URL + "leaderboards.html",
     dashboardLabel: "Ver estadísticas y rankings"
-  },
-  administration: {
-    eyebrow: "SISTEMA  /  04",
-    title: "Administración",
-    description: "Uso público del bot y arquitectura del servicio.",
-    color: COLORS.muted,
-    fields: [
-      { name: "ACCESO", value: "Todos los miembros pueden utilizar los comandos en los servidores donde esté instalado ACCA.", inline: true },
-      { name: "COMANDOS", value: "`/partida`, `/jugador`, `/lista`, `/perfil`, `/acca` y `/ayuda` están disponibles para todos.", inline: true },
-      { name: "INFRAESTRUCTURA", value: "Cloudflare Worker procesa las interacciones. Supabase conserva los datos canónicos. Las credenciales nunca se publican en Discord.", inline: false }
-    ],
-    dashboardUrl: DASHBOARD_URL,
-    dashboardLabel: "Abrir dashboard"
   }
 };
 const SECTION_LABELS = [
   ["players", "Jugadores", "👥"],
   ["matches", "Partidas", "⚔️"],
-  ["statistics", "Estadísticas", "📊"],
-  ["administration", "Sistema", "⚙️"]
+  ["statistics", "Estadísticas", "📊"]
 ];
 function button(label, customId, style = 2, emoji = null) {
   return { type: 2, style, label, custom_id: customId, ...(emoji ? { emoji: { name: emoji } } : {}) };
@@ -96,13 +83,9 @@ function navRows(active = "overview") {
   return [
     { type: 1, components: [
       button("Inicio", "acca:home", active === "overview" ? 1 : 2, "🏠"),
-      ...SECTION_LABELS.slice(0, 2).map(([key, label, emoji]) => button(label, "acca:help:" + key, active === key ? 1 : 2, emoji)),
-      button("Estadísticas", "acca:help:statistics", active === "statistics" ? 1 : 2, "📊")
+      ...SECTION_LABELS.map(([key, label, emoji]) => button(label, "acca:help:" + key, active === key ? 1 : 2, emoji))
     ] },
-    { type: 1, components: [
-      button("Sistema", "acca:help:administration", active === "administration" ? 1 : 2, "⚙️"),
-      button("Ayuda", "acca:help:overview", 2, "❔")
-    ] }
+    { type: 1, components: [linkButton("Abrir dashboard", (SECTIONS[active] || SECTIONS.overview).dashboardUrl)] }
   ];
 }
 function brandAuthor() {
@@ -123,31 +106,13 @@ function embed(section) {
   };
 }
 function dashboardData() {
-  return {
-    embeds: [embed("overview")],
-    components: [
-      { type: 1, components: [
-        button("Jugadores", "acca:help:players", 1, "👥"),
-        button("Partidas", "acca:help:matches", 2, "⚔️"),
-        button("Estadísticas", "acca:help:statistics", 2, "📊")
-      ] },
-      { type: 1, components: [
-        button("Guía y comandos", "acca:help:overview", 2, "📖"),
-        button("Administración", "acca:help:administration", 2, "⚙️"),
-        linkButton("Dashboard web", DASHBOARD_URL)
-      ] }
-    ],
-    allowed_mentions: { parse: [] }
-  };
+  return helpData("overview");
 }
 function helpData(section = "overview") {
   const selected = SECTIONS[section] || SECTIONS.overview;
   return {
     embeds: [embed(section)],
-    components: [
-      ...navRows(section),
-      { type: 1, components: [linkButton(selected.dashboardLabel, selected.dashboardUrl)] }
-    ],
+    components: navRows(section),
     allowed_mentions: { parse: [] }
   };
 }
@@ -198,7 +163,6 @@ export function createOperationResponse({ title, status, description, detail = "
   } };
 }
 export const ACCA_COMMANDS = [
-  { name: "acca", description: "Abrir el centro de control de ACCA", integration_types: [0], contexts: [0] },
   { name: "ayuda", description: "Consultar la guía interactiva de ACCA", integration_types: [0], contexts: [0] },
   { name: "partida", description: "Archivar una partida oficial de ACCA", integration_types: [0], contexts: [0], options: [
     { name: "id", description: "ID de Riot (LA2_1234567890 o 1234567890)", type: 3, required: true }
