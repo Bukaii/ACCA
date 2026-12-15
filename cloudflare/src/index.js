@@ -297,7 +297,8 @@ async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,acto
     Object.assign(accountValues, {
       platform_region:platform,
       profile_updated_at:new Date().toISOString()
-    });    if (profile) {
+    });
+    if (profile) {
       Object.assign(accountValues, {
         profile_icon_id:profile.profile_icon_id,
         summoner_level:profile.summoner_level
@@ -596,7 +597,8 @@ async function registerCommands(env) {
 export default {
   async scheduled(event,env,ctx) {
     ctx.waitUntil(Promise.allSettled([
-      retryPending(env),      syncRegisteredProfiles(env)
+      retryPending(env),
+      syncRegisteredProfiles(env)
     ]));
   },
   async fetch(request,env,ctx) {
@@ -959,3 +961,97 @@ export default {
       try {
         await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token});
       } catch (error) {
+        await setJob(env,id,{status:"ERROR",error_message:"No se pudo encolar el trabajo"},matchActor);
+        throw error;
+      }
+      return json(createOperationResponse({
+        title:"Partida recibida",
+        status:"DESCARGA INICIADA",
+        description:id+" ingresó a la cola de procesamiento.",
+        detail:"Se descargarán y archivarán los datos originales de partida y timeline.",
+        color:0x00d4ff
+      }));
+    } catch(e) {
+      console.error("Error encolando",String(e));
+      return json(createErrorResponse(
+        "No fue posible registrar la partida. Intentá nuevamente.",
+        "El sistema no pudo enviar el trabajo a la cola de procesamiento."
+      ));
+    }
+  },
+  async queue(batch,env) {
+    for(const msg of batch.messages) {
+      const {id,appId,token}=msg.body;
+      try {
+        const previous=await getJob(env,id);
+        let match=await archivedMatch(env,id);
+        if(!match) {
+          await setJob(env,id,{status:"PROCESANDO",error_message:null});
+          const route=ROUTES[id.split("_")[0]];
+          const [downloaded,timeline]=await Promise.all([riot(env,route,id,"match"),riot(env,route,id,"timeline")]);
+          await archive(env,id,downloaded,timeline);
+          match=downloaded;
+          await setJob(env,id,{status:"PENDIENTE",archived_at:new Date().toISOString(),error_message:null});
+        }
+        const accounts=await rosterAccounts(env);
+        await syncMatchProfiles(env,match,id,accounts);
+        const validation=validateAccaRoster(match,accounts);
+        if(!validation.valid) {
+          await setJob(env,id,{status:"PENDIENTE",error_message:validation.reason});
+          await followup(env,appId,token,{
+            title:"Partida pendiente",
+            status:"VALIDACIÓN INCOMPLETA",
+            description:"La partida "+id+" todavía no cumple los requisitos para integrar las estadísticas oficiales.",
+            detail:validation.reason+" Se verificará automáticamente cada 5 minutos. También podés usar /partida nuevamente.",
+            color:0xf59e0b
+          });
+          msg.ack();
+          continue;
+        }
+        await setJob(env,id,{status:"ARCHIVADA",archived_at:previous?.archived_at||new Date().toISOString(),error_message:null});
+        await followup(env,appId,token,{
+          title:"Partida archivada",
+          status:"ARCHIVO COMPLETADO",
+          description:"La partida "+id+" cumple los requisitos y fue archivada correctamente.",
+          detail:"Estará disponible en el dashboard tras la próxima sincronización.",
+          color:0x22c55e
+        });
+        msg.ack();
+      } catch(e) {
+        console.error("Error procesando partida",id,String(e));
+        if([400,403,404].includes(e.status)) {
+          await setJob(env,id,{status:"ERROR",error_message:String(e).slice(0,160)});
+          await followup(env,appId,token,{
+            title:"No se pudo completar la operación",
+            status:"ERROR",
+            description:"No se pudo descargar la partida "+id+".",
+            detail:String(e),
+            color:0xef4444
+          });
+          msg.ack();
+        } else if(msg.attempts>=5) {
+          await setJob(env,id,{status:"PENDIENTE",error_message:"Procesamiento pendiente: "+String(e).slice(0,120)});
+          await followup(env,appId,token,{
+            title:"No se pudo completar la operación",
+            status:"ERROR",
+            description:"No se pudo completar el procesamiento de la partida "+id+".",
+            detail:"La cola volverá a intentarlo automáticamente.",
+            color:0xef4444
+          });
+          msg.ack();
+        } else {
+          const delaySeconds=Math.min(120,Math.max(10,e.retryAfter||10*msg.attempts));
+          await recordAudit(env,supa,{
+            eventType:"MATCH_RETRY_SCHEDULED",
+            category:"partidas",
+            entityType:"match",
+            entityId:id,
+            summary:"Se programó un nuevo intento para la partida "+id,
+            details:{attempt:msg.attempts,delay_seconds:delaySeconds,error:String(e).slice(0,240)}
+          });
+          msg.retry({delaySeconds});
+        }
+      }
+    }
+  }
+};
