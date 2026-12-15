@@ -4610,6 +4610,14 @@ td {
   color: var(--text);
   text-decoration: none;
   font-size: 11px;
+  gap: 5px;
+}
+
+#player-name .profile-discord-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
 }
 
 #player-name .profile-discord-tag:hover {
