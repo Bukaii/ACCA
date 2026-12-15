@@ -118,7 +118,7 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
     {
       section: "players",
       title: "Jugadores",
-      expected: /identificador real de la cuenta/,
+      expected: /Riot ID \(`Nombre#LAS`\)/,
       url: "https://acca-8k9.pages.dev/players.html"
     },
     {
