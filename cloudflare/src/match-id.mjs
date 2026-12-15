@@ -1,5 +1,5 @@
-const MATCH_ID_PATTERN = /^([A-Z0-9]{2,5})_(\\d{7,15})$/;
-const NUMERIC_MATCH_ID_PATTERN = /^\\d{7,15}$/;
+const MATCH_ID_PATTERN = /^([A-Z0-9]{2,5})_(\d{7,15})$/;
+const NUMERIC_MATCH_ID_PATTERN = /^\d{7,15}$/;
 
 export function normalizeMatchId(raw, routes) {
   const input = String(raw ?? "").trim().toUpperCase();
