@@ -67,7 +67,7 @@ test("el panel de ayuda usa embeds separados y jerarquía Markdown de Discord", 
   assert.ok(embeds[2].description.includes("Pendiente"));
   assert.equal(embeds[3].title, "Estadísticas");
   assert.ok(embeds[3].description.includes("[Abrir dashboard]"));
-  assert.equal(embeds[3].footer.text, "ACCA");
+  assert.equal(embeds[3].footer, undefined);
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[1].components.length, 1);
@@ -146,9 +146,29 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
     assert.equal(response.type, 7);
     assert.equal(response.data.embeds[0].title, item.title);
     assert.match(response.data.embeds[0].description, item.expected);
+    assert.equal(response.data.embeds[0].footer, undefined);
     assert.equal(response.data.components[1].components[0].url, item.url);
   }
 });
+test("la sección de jugadores evita títulos redundantes y mantiene el texto compacto", () => {
+  const response = handleNavigationInteraction({
+    type: 3,
+    data: { custom_id: "acca:help:players" },
+    user: { id: "user-1" },
+    message: { interaction_metadata: { user: { id: "user-1" } } }
+  });
+  const embed = response.data.embeds[0];
+
+  assert.equal(embed.title, "Jugadores");
+  assert.match(embed.description, /^Podés vincular varias cuentas/);
+  assert.match(embed.description, /\\*\\*Vincular:\\*\\*/);
+  assert.match(embed.description, /\\*\\*Alias:\\*\\*/);
+  assert.match(embed.description, /\\*\\*Consultar:\\*\\*/);
+  assert.doesNotMatch(embed.description, /GUÍA|##|###/);
+  assert.equal(embed.footer, undefined);
+  assert.ok(embed.description.split("\\n").filter(Boolean).length <= 4);
+});
+
 test("el directorio presenta jugadores en campos estructurados y pagina", () => {
   const response = createPlayerListResponse([
     { alias: "Bukai_", ids: ["Bukai#JP1", "Bukai#LA2"] },
