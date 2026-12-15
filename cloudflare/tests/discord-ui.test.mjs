@@ -156,13 +156,13 @@ test("la sección de jugadores conserva el mismo formato de listas que las demá
   assert.equal(embed.title, "Jugadores");
   assert.match(embed.description, /^Un mismo perfil puede reunir varias cuentas/);
   assert.match(embed.description, /^### Vincular una cuenta$/m);
-  assert.match(embed.description, /^- Usá `\\/jugador`/m);
+  assert.ok(embed.description.includes("- Usá `/jugador`"));
   assert.match(embed.description, /^### Elegir un alias$/m);
   assert.match(embed.description, /^- Es una etiqueta libre/m);
   assert.match(embed.description, /^### Consultar jugadores$/m);
-  assert.match(embed.description, /^- Usá `\\/lista`/m);
+  assert.ok(embed.description.includes("- Usá `/lista`"));
   assert.equal(embed.footer, undefined);
-  assert.equal(embed.description.split("\\n\\n").length, 4);
+  assert.equal(embed.description.split("\n\n").length, 4);
 });
 
 test("Jugadores, Partidas y Estadísticas comparten títulos, viñetas y separación", () => {
@@ -173,7 +173,7 @@ test("Jugadores, Partidas y Estadísticas comparten títulos, viñetas y separac
       user: { id: "user-1" },
       message: { interaction_metadata: { user: { id: "user-1" } } }
     });
-    const lines = response.data.embeds[0].description.split("\\n");
+    const lines = response.data.embeds[0].description.split("\n");
 
     assert.ok(lines.some(line => line.startsWith("### ")), section + " debe tener subtítulos");
     assert.ok(lines.some(line => line.startsWith("- ")), section + " debe tener listas con guiones");
