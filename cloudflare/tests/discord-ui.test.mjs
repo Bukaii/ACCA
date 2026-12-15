@@ -47,17 +47,25 @@ test("el comando perfil permite generar una captura con alias o con el perfil de
   assert.equal(command.options[1].required, false);
 });
 
-test("el panel de ayuda tiene identidad, secciones separadas y navegación uniforme", () => {
+test("el panel de ayuda usa embeds separados y jerarquía Markdown de Discord", () => {
   const response = createDashboardResponse();
-  const embed = response.data.embeds[0];
+  const embeds = response.data.embeds;
 
   assert.equal(response.type, 4);
-  assert.equal(embed.author.name, "ACCA  •  COMPETITIVE HUB");
-  assert.equal(embed.author.icon_url, undefined);
-  assert.match(embed.description, /GUÍA RÁPIDA/);
-  assert.equal(embed.title, "Ayuda de ACCA");
-  assert.equal(embed.fields.length, 4);
-  assert.ok(embed.fields.every(field => field.inline === false));
+  assert.equal(embeds.length, 4);
+  assert.equal(embeds[0].author.name, "ACCA  •  COMPETITIVE HUB");
+  assert.equal(embeds[0].title, "ACCA  /  GUÍA RÁPIDA");
+  assert.match(embeds[0].description, /^# Registrá\\. Jugá\\. Compará\\./);
+  assert.match(embeds[0].description, /> Todo lo necesario/);
+  assert.match(embeds[0].description, /-# Tres pasos para empezar/);
+  assert.equal(embeds[1].title, "01  /  JUGADORES");
+  assert.match(embeds[1].description, /__ALIAS__/);
+  assert.match(embeds[1].description, /\\`\\/jugador\\`/);
+  assert.equal(embeds[2].title, "02  /  PARTIDAS");
+  assert.match(embeds[2].description, /Pendiente/);
+  assert.equal(embeds[3].title, "03  /  ESTADÍSTICAS");
+  assert.match(embeds[3].description, /\\[Abrir dashboard\\]/);
+  assert.equal(embeds[3].footer.text, "ACCA  /  LEAGUE OF LEGENDS ANALYTICS");
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[1].components.length, 1);
@@ -82,8 +90,8 @@ test("la ayuda cambia el contenido y mantiene toda la navegación", () => {
   const embed = response.data.embeds[0];
 
   assert.equal(response.type, 4);
-  assert.equal(embed.title, "Ayuda de ACCA");
-  assert.equal(embed.fields.length, 4);
+  assert.equal(response.data.embeds.length, 4);
+  assert.equal(embed.title, "ACCA  /  GUÍA RÁPIDA");
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[0].components[0].style, 1);
@@ -99,27 +107,28 @@ test("la ayuda cambia el contenido y mantiene toda la navegación", () => {
   assert.equal(statistics.type, 7);
   assert.equal(statistics.data.embeds[0].title, "Estadísticas");
   assert.equal(statistics.data.embeds[0].color, 0x00d4ff);
+  assert.match(statistics.data.embeds[0].description, /### RENDIMIENTO INDIVIDUAL/);
   assert.equal(statistics.data.components[0].components[3].style, 1);
   assert.equal(statistics.data.components[1].components[0].url, "https://acca-8k9.pages.dev/leaderboards.html");
 });
-test("las secciones de ayuda presentan información específica y enlaces directos", () => {
+test("las secciones de ayuda presentan contenido jerárquico y enlaces directos", () => {
   const cases = [
     {
       section: "players",
       title: "Jugadores",
-      expectedField: /Riot ID real de la cuenta/,
+      expected: /Riot ID real de la cuenta/,
       url: "https://acca-8k9.pages.dev/players.html"
     },
     {
       section: "matches",
       title: "Partidas",
-      expectedField: /cinco jugadores registrados, distintos y del mismo equipo/,
+      expected: /cinco jugadores ACCA distintos/,
       url: "https://acca-8k9.pages.dev/matches.html"
     },
     {
       section: "statistics",
       title: "Estadísticas",
-      expectedField: /Dúos, equipos de cinco/,
+      expected: /Dúos y equipos de cinco/,
       url: "https://acca-8k9.pages.dev/leaderboards.html"
     }
   ];
@@ -134,7 +143,7 @@ test("las secciones de ayuda presentan información específica y enlaces direct
 
     assert.equal(response.type, 7);
     assert.equal(response.data.embeds[0].title, item.title);
-    assert.ok(response.data.embeds[0].fields.some(field => item.expectedField.test(field.value)));
+    assert.match(response.data.embeds[0].description, item.expected);
     assert.equal(response.data.components[1].components[0].url, item.url);
   }
 });
