@@ -63,11 +63,6 @@ const translations = {
   "itemStats.attackSpeed": "Velocidad de ataque",
   "itemStats.movementSpeed": "Velocidad de movimiento",
   "itemStats.abilityHaste": "Aceleración de habilidad",
-  "itemStats.criticalStrike": "Probabilidad de crítico",
-  "itemStats.mana": "Maná",
-  "itemStats.manaRegen": "Regeneración de maná",
-  "itemStats.healthRegen": "Regeneración de vida",
-  "itemStats.lifeSteal": "Robo de vida",
   "common.noData": "No hay datos para esta clasificación.",
   "common.noMatchesFilter": "No hay partidas que coincidan con los filtros.",
   "empty.matches": "No hay partidas que coincidan con los filtros.",
@@ -622,12 +617,6 @@ const ITEM_STAT_DEFINITIONS = [
   ["FlatMovementSpeed", "itemStats.movementSpeed", "statmodsmovementspeedicon.png"],
   ["PercentMovementSpeedMod", "itemStats.movementSpeed", "statmodsmovementspeedicon.png", true],
   ["FlatHasteMod", "itemStats.abilityHaste", "statmodscdrscalingicon.png"],
-  ["FlatCritChanceMod", "itemStats.criticalStrike", "statmodsattackspeedicon.png", true],
-  ["FlatMPPoolMod", "itemStats.mana", "statmodshealthplusicon.png"],
-  ["FlatMPRegenMod", "itemStats.manaRegen", "statmodshealthplusicon.png"],
-  ["FlatHPRegenMod", "itemStats.healthRegen", "statmodshealthplusicon.png"],
-  ["PercentLifeStealMod", "itemStats.lifeSteal", "statmodshealthplusicon.png", true],
-  ["FlatLifeStealMod", "itemStats.lifeSteal", "statmodshealthplusicon.png", true],
 ];
 
 function initializeGameTooltips() {
