@@ -386,7 +386,9 @@ function commandDefinition(command) {
     description:command.description,
     type:command.type||1,
     default_member_permissions:command.default_member_permissions??null,
-    default_permission:command.default_permission??true
+    default_permission:command.default_permission??true,
+    integration_types:command.integration_types??null,
+    contexts:command.contexts??null
   };
   if(command.options?.length) value.options=command.options.map(option=>({
     type:option.type,
