@@ -330,7 +330,7 @@
   }
   
   
-}
+  
   .profile-panels {
     grid-template-columns: 1fr;
   }
@@ -370,7 +370,7 @@
     margin-left: auto;
     width: min(230px, 55vw);
   }
-
+  
   .page-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -379,7 +379,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   
-}
+  
   .radar-layout {
     grid-template-columns: 1fr;
   }
@@ -465,16 +465,22 @@
   min-width: 0;
 }
 
-/* Player detail keeps a narrow, information-dense left rail on desktop. */
 
 
 
 
 
 
+@media (max-width: 900px) {
+  
+  
+  
+}
 
-
-
+@media (max-width: 620px) {
+  
+  
+}
 
 
 /* Rankings uses the same page rhythm and panel alignment as the other sections. */
@@ -551,16 +557,23 @@
   max-width: 100%;
   min-width: 0;
 }
-
-
+@media (min-width: 901px) {
+  
+}
+@media (max-width: 900px) {
+  
+}
 
 
 @media (max-width: 768px) {
-
+  
 
   .dashboard-grid,
   .overview-grid,
-  
+  .player-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
 
   .main-column,
   .side-column,
@@ -575,6 +588,7 @@
   
 
   
+
   .profile-performance-stats .summary-line > span {
     min-width: 0;
   }
@@ -583,12 +597,13 @@
     flex: 0 0 auto;
   }
 
-  }
+  
+}
 
 
 
 @media (max-width: 768px) {
-
+  
 
   .dashboard-grid,
   .overview-grid,
@@ -739,6 +754,7 @@
 
 /* Responsive navigation and page-shell rules stay beside the base layout. */
 @media (max-width: 768px) {
+
   .site-header,
   .site-header.topbar {
     position: static;
@@ -752,8 +768,8 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
-      "brand search"
-      "nav nav";
+    "brand search"
+    "nav nav";
     align-items: center;
     gap: 8px 12px;
     min-height: 0;
@@ -816,6 +832,7 @@
     gap: 14px;
   }
 }
+
 
 @media (max-width: 900px) {
   .profile-right .kpi-grid {
