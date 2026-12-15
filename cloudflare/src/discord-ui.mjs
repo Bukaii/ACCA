@@ -94,7 +94,7 @@ const SECTIONS = {
       "**En equipo**",
       "* **Dúos y equipos de cinco:** rendimiento compartido y comparativas.",
       "",
-      "__[Ver estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)__
+      "__[Ver estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)__",
       "-# Los valores dependen de la cantidad de partidas disponibles."
     ].join("\n"),
     color: COLORS.cyan,
