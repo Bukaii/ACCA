@@ -2740,7 +2740,7 @@ async function auditLogs() {
           ? "—"
           : occurredAt.toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short" });
         if (!Number.isNaN(occurredAt.getTime())) timestamp.dateTime = occurredAt.toISOString();
-        setText(row, "category", t("audit." + event.category));
+        setText(row, "category", t(event.category === "jugadores" ? "audit.players" : event.category === "partidas" ? "audit.matches" : "audit.system"));
         setText(row, "event", event.event_type);
         setText(row, "summary", event.summary);
         setText(row, "actor", event.actor_username || event.actor_discord_id || "—");
