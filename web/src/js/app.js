@@ -1607,6 +1607,7 @@ function appendUtility(root, matches) {
     createEmpty(root, "common.noMatches");
     return;
   }
+
   const definitions = [
     ["stats.visionPlaced", "wards_placed", "ward"],
     ["stats.controlWards", "control_wards", "control"],
@@ -1617,28 +1618,29 @@ function appendUtility(root, matches) {
   const total = (key) => matches.reduce((sum, match) => sum + (Number(match[key]) || 0), 0);
   const values = definitions.map(([, key]) => total(key));
   const max = Math.max(1, ...values);
-  definitions.forEach(([label], index) => {
+
+  definitions.forEach(([label, key, icon], index) => {
     const value = values[index];
-    const fragment = cloneTemplate("tpl-profile-data-row");
+    const fragment = cloneTemplate("tpl-profile-utility");
     const row = fragment.firstElementChild;
-    field(row, "src")?.remove();
-    setText(row, "name", t(label));
+    row.dataset.icon = icon;
+    setText(row, "label", t(label));
+    setText(row, "value", number(value));
     setText(
       row,
-      "details",
+      "average",
       formatAverage(value / matches.length) + " / " + t("stats.partida"),
     );
-    const stats = $(".profile-row-stats", row);
-    const valueNode = document.createElement("span");
-    valueNode.textContent = number(value);
-    const totalLabel = document.createElement("small");
-    totalLabel.textContent = t("profile.utilityTotal");
-    stats.replaceChildren(valueNode, totalLabel);
-    setWidth(field(row, "bar"), (value / max) * 100);
+    row.style.setProperty("--bar-pct", (value / max) * 100 + "%");
     root.append(fragment);
   });
+
   const totalVision = values[3];
-  setText(root.closest(".profile-card"), "utilityTotal", number(totalVision) + " pts  |  " + formatAverage(totalVision / matches.length) + " / " + t("stats.partida"));
+  setText(
+    root.closest(".profile-card"),
+    "utilityTotal",
+    number(totalVision) + " pts  |  " + formatAverage(totalVision / matches.length) + " / " + t("stats.partida"),
+  );
 }
 
 function appendKpis(root, values) {
