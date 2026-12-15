@@ -330,8 +330,6 @@
   }
   
   
-  .profile-left > .panel:first-child {
-    grid-column: 1 / -1;
 }
   .profile-panels {
     grid-template-columns: 1fr;
@@ -381,9 +379,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   
-  .profile-left > .panel:first-child {
-    grid-column: auto;
-  }
+}
   .radar-layout {
     grid-template-columns: 1fr;
   }
