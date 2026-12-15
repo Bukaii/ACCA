@@ -44,7 +44,7 @@ const SECTIONS = {
     description: "Registro y archivo de partidas oficiales. El Worker conserva los datos originales de Riot en Supabase y valida el roster antes de habilitar las estadísticas.",
     color: COLORS.green,
     fields: [
-      { name: "REGISTRAR PARTIDA", value: "`/partida id: 1638964338`\nPara partidas de LAS podés ingresar el ID numérico. También se acepta el identificador completo de Riot.", inline: true },
+      { name: "REGISTRAR PARTIDA", value: "`/partida id: LA2_1638964338` o `/partida id: 1638964338`\nSe acepta el ID completo de Riot o solo el número; si no indicás región, se interpreta como LA2.", inline: true },
       { name: "ARCHIVO ORIGINAL", value: "Se conservan los datos de partida y timeline comprimidos, junto con sus hashes de integridad.", inline: true },
       { name: "VALIDACIÓN OFICIAL", value: "Se requieren cinco jugadores ACCA distintos identificados sin ambigüedad en el mismo equipo. Solo las partidas elegibles entran en las estadísticas.", inline: false },
       { name: "ESTADOS Y REINTENTOS", value: "**Pendiente:** falta resolver el roster.\n**Archivada:** validación completada.\nLas pendientes se vuelven a comprobar automáticamente cada cinco minutos; repetir `/partida` solicita una revisión inmediata.", inline: false }
