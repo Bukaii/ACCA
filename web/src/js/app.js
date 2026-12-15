@@ -2820,7 +2820,7 @@ function bindPageInteractions() {
     sessionStorage.setItem("acca-audit-entry", "1");
   });
   if (document.body.dataset.page === "logs") {
-    $("a[href]").forEach((link) => {
+    $$("a[href]").forEach((link) => {
       link.addEventListener("click", () => {
         sessionStorage.removeItem("acca-audit-entry");
       });
