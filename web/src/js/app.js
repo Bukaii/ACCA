@@ -2331,35 +2331,16 @@ function renderProfileTab(tab) {
 }
 
 async function renderProfileCapture() {
-  const content = $("#player-profile-content");
-  const stack = document.createElement("div");
-  stack.className = "profile-capture-stack";
-  const tabs = [
-    ["summary", "tabs.summary"],
-    ["champions", "tabs.champions"],
-    ["duos", "tabs.duos"],
-    ["history", "tabs.history"],
-    ["items", "tabs.items"]
-  ];
+  renderProfileTab("summary");
 
-  for (const [tab, label] of tabs) {
-    if (tab === "items") await renderItemsTab(activeProfile);
-    else renderProfileTab(tab);
-
-    const section = document.createElement("section");
-    section.className = "profile-capture-section";
-    const heading = document.createElement("h2");
-    heading.className = "eyebrow";
-    heading.textContent = t(label);
-    const snapshot = content.cloneNode(true);
-    snapshot.removeAttribute("id");
-    section.append(heading, snapshot);
-    stack.append(section);
+  const recentHistory = $('#player-profile-content [data-list="recentHistory"]');
+  if (recentHistory) {
+    Array.from(recentHistory.children).slice(3).forEach((match) => match.remove());
   }
 
-  content.replaceChildren(stack);
+  const content = $("#player-profile-content");
+  content.dataset.captureMode = "summary";
 }
-
 async function players() {
   await loadDirectory();
 }
