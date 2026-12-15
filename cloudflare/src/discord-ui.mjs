@@ -201,7 +201,7 @@ export const ACCA_COMMANDS = [
   { name: "acca", description: "Abrir el centro de control de ACCA", integration_types: [0], contexts: [0] },
   { name: "ayuda", description: "Consultar la guía interactiva de ACCA", integration_types: [0], contexts: [0] },
   { name: "partida", description: "Archivar una partida oficial de ACCA", integration_types: [0], contexts: [0], options: [
-    { name: "id", description: "ID de Riot (ej. LA2_1638964338)", type: 3, required: true }
+    { name: "id", description: "ID de Riot (LA2_1234567890 o 1234567890)", type: 3, required: true }
   ] },
   { name: "jugador", description: "Vincular una cuenta Riot a un identificador de jugador ACCA", integration_types: [0], contexts: [0], options: [
     { name: "alias", description: "Identificador libre para distinguir al jugador en ACCA; no tiene que coincidir con Riot.", type: 3, required: true },
