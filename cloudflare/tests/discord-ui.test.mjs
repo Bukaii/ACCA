@@ -31,8 +31,10 @@ test("el comando jugador explica cómo vincular una cuenta a un alias", () => {
   const command = ACCA_COMMANDS.find(entry => entry.name === "jugador");
   assert.ok(command);
   assert.match(command.description, /Vincular una cuenta de Riot a un alias/);
-  assert.match(command.options.find(option => option.name === "alias").description, /agrupar las cuentas/);
-  assert.doesNotMatch(command.options.find(option => option.name === "alias").description, /no tiene que coincidir/);
+  assert.equal(
+    command.options.find(option => option.name === "alias").description,
+    "Alias libre (cualquier texto); no tiene que coincidir con Riot ID"
+  );
   assert.match(command.options.find(option => option.name === "riot_id").description, /Riot ID de la cuenta/);
   assert.match(command.options.find(option => option.name === "riot_id").description, /Nombre#LAS/);
 });
@@ -264,6 +266,5 @@ test("todas las descripciones de comandos y opciones respetan el límite de Disc
   }
   const jugador = ACCA_COMMANDS.find(command => command.name === "jugador");
   const alias = jugador.options.find(option => option.name === "alias");
-  assert.match(alias.description, /agrupar las cuentas/);
-  assert.doesNotMatch(alias.description, /no tiene que coincidir con Riot ID/);
+  assert.equal(alias.description, "Alias libre (cualquier texto); no tiene que coincidir con Riot ID");
 });
