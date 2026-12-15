@@ -266,7 +266,7 @@ export const ACCA_COMMANDS = [
     { name: "id", description: "ID de Riot: LA2_1234567890 o 1234567890", type: 3, required: true }
   ] },
   { name: "jugador", description: "Vincular una cuenta de Riot a un alias", integration_types: [0], contexts: [0], options: [
-    { name: "alias", description: "Alias para agrupar las cuentas de una persona", type: 3, required: true },
+    { name: "alias", description: "Alias libre (cualquier texto); no tiene que coincidir con Riot ID", type: 3, required: true },
     { name: "riot_id", description: "Riot ID de la cuenta, por ejemplo Nombre#LAS", type: 3, required: true }
   ] },
   { name: "lista", description: "Ver los jugadores y sus cuentas registradas", integration_types: [0], contexts: [0] },
