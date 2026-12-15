@@ -145,17 +145,17 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
     assert.equal(response.data.components[1].components[0].url, item.url);
   }
 });
-test("la ayuda inicial usa comandos numerados y una cita de orientación", () => {
+test("la ayuda inicial usa comandos numerados y una nota secundaria", () => {
   const description = createHelpResponse().data.embeds[0].description;
   const lines = description.split("\n");
 
   assert.ok(lines.includes("1. `/jugador` — Vincular cuentas de Riot a un alias."));
   assert.ok(lines.includes("4. `/perfil` — Ver el resumen de un jugador."));
-  assert.ok(lines.some(line => line.startsWith("> Elegí una sección")));
+  assert.ok(lines.includes("-# Elegí una sección con los botones para conocer los detalles."));
   assert.ok(lines.includes(""));
 });
 
-test("Jugadores usa sublistas indentadas, citas y texto secundario", () => {
+test("Jugadores usa sublistas indentadas y notas secundarias", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:players" },
@@ -173,7 +173,7 @@ test("Jugadores usa sublistas indentadas, citas y texto secundario", () => {
   assert.ok(lines.includes(""));
 });
 
-test("Partidas usa lista numerada, bloque de código, cita y subtexto", () => {
+test("Partidas usa pasos numerados, bloque de código y notas secundarias", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:matches" },
@@ -191,7 +191,7 @@ test("Partidas usa lista numerada, bloque de código, cita y subtexto", () => {
   assert.ok(lines.includes(""));
 });
 
-test("Estadísticas combina viñetas, numeración, cita y enlace subrayado", () => {
+test("Estadísticas usa viñetas uniformes y enlace subrayado", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:statistics" },
@@ -224,6 +224,8 @@ test("todas las secciones de ayuda respetan el límite de embeds y evitan línea
 
     assert.ok(description.length <= 4096, section + " supera el límite de descripción del embed");
     assert.ok(lines.includes(""), section + " debe separar los bloques con líneas vacías");
+    assert.ok(!lines.some(line => line.startsWith(">")), section + " no debe usar citas como aclaraciones");
+    assert.ok(!description.includes("\\n\\n\\n"), section + " no debe acumular separaciones vacías");
   }
 });
 
