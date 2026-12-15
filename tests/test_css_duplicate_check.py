@@ -1,0 +1,64 @@
+from scripts.check_css_duplicates import find_duplicate_rules, scan_css
+
+
+def test_same_selector_in_same_context_is_reported():
+    duplicates = find_duplicate_rules(
+        {
+            "a.css": ".card { color: red; }",
+            "b.css": ".card { padding: 8px; }",
+        }
+    )
+
+    assert len(duplicates) == 1
+    assert duplicates[0]["selector"] == ".card"
+    assert len(duplicates[0]["occurrences"]) == 2
+
+
+def test_responsive_override_is_a_different_context():
+    duplicates = find_duplicate_rules(
+        {
+            "styles.css": """
+                .card { display: grid; }
+                @media (max-width: 700px) {
+                    .card { display: block; }
+                }
+            """
+        }
+    )
+
+    assert duplicates == []
+
+
+def test_nested_parent_rules_have_distinct_contexts():
+    duplicates = find_duplicate_rules(
+        {
+            "styles.css": """
+                .profile { .value { color: red; } }
+                .match { .value { color: blue; } }
+            """
+        }
+    )
+
+    assert duplicates == []
+
+
+def test_comments_and_braces_inside_strings_are_ignored():
+    rules = scan_css(
+        "styles.css",
+        '''
+        /* } .fake { */
+        .tooltip::before { content: "}"; }
+        .tooltip { color: red; }
+        ''',
+    )
+
+    assert [rule.selector for rule in rules] == [".tooltip::before", ".tooltip"]
+
+
+def test_unbalanced_css_is_rejected():
+    try:
+        scan_css("broken.css", ".card { color: red;")
+    except ValueError as error:
+        assert "unclosed CSS block" in str(error)
+    else:
+        raise AssertionError("Expected unbalanced CSS to raise ValueError")
