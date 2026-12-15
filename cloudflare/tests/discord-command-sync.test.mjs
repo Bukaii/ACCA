@@ -27,6 +27,26 @@ test("discovers every guild accessible to the bot and includes the legacy ACCA g
   assert.equal(requests.length, 1);
 });
 
+test("paginates the bot guild list when it contains more than 200 servers", async () => {
+  const requests = [];
+  globalThis.fetch = async url => {
+    const parsed = new URL(String(url));
+    requests.push(parsed);
+    const after = parsed.searchParams.get("after");
+    const guilds = after
+      ? [{ id: "201" }]
+      : Array.from({ length: 200 }, (_, index) => ({ id: String(index + 1) }));
+    return new Response(JSON.stringify(guilds), { status: 200 });
+  };
+
+  const result = await discoverBotGuildIds("token");
+
+  assert.equal(result.guildIds.length, 201);
+  assert.equal(result.available, true);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[1].searchParams.get("after"), "200");
+});
+
 test("falls back to the known ACCA guild when Discord does not expose the guild list", async () => {
   globalThis.fetch = async () => new Response("Unauthorized", { status: 401 });
 
