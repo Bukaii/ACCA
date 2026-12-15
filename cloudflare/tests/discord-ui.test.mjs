@@ -274,8 +274,8 @@ test("las respuestas operativas usan estado, detalle y separaciones uniformes", 
   assert.equal(embed.color, 0x00d4ff);
   assert.equal(embed.author, undefined);
   assert.equal(embed.footer, undefined);
-  assert.ok(embed.description.startsWith("**DESCARGA INICIADA**\\n"));
-  assert.ok(embed.description.includes("\\n\\n**Detalles**\\nSe descargarán los datos originales."));
+  assert.ok(embed.description.startsWith("**DESCARGA INICIADA**\n"));
+  assert.ok(embed.description.includes("\n\n**Detalles**\nSe descargarán los datos originales."));
   assert.equal(response.data.flags, 64);
 
   const linked = createOperationResponse({
