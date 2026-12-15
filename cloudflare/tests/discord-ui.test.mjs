@@ -203,6 +203,36 @@ test("ignora interacciones que no pertenecen a la navegación de ACCA", () => {
   );
 });
 
+test("volver a Inicio conserva todos los botones y deja Inicio seleccionado", () => {
+  const initial = createHelpResponse();
+  const response = handleNavigationInteraction({
+    type: 3,
+    data: { custom_id: "acca:home" },
+    user: { id: "user-1" },
+    message: { interaction_metadata: { user: { id: "user-1" } } }
+  });
+
+  assert.equal(response.type, 7);
+  assert.equal(response.data.embeds[0].title, "Ayuda de ACCA");
+  assert.deepEqual(
+    response.data.components.map(row => row.components.map(component => component.custom_id || component.url)),
+    initial.data.components.map(row => row.components.map(component => component.custom_id || component.url))
+  );
+  assert.equal(response.data.components[0].components[0].style, 1);
+  assert.equal(response.data.components[0].components[1].style, 2);
+  assert.equal(response.data.components[1].components.length, 1);
+});
+
+test("la navegación antigua de administración ya no se acepta", () => {
+  const response = handleNavigationInteraction({
+    type: 3,
+    data: { custom_id: "acca:help:administration" },
+    user: { id: "user-1" },
+    message: { interaction_metadata: { user: { id: "user-1" } } }
+  });
+  assert.equal(response, null);
+});
+
 test("el comando /acca ya no está registrado y la ayuda no menciona infraestructura", () => {
   assert.ok(!ACCA_COMMANDS.some(command => command.name === "acca"));
   const response = createHelpResponse();
