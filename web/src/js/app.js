@@ -1845,7 +1845,13 @@ function renderParticipant(participant, match, maxDamage, rank) {
   setText(row, "kills", number(participant.kills));
   setText(row, "deaths", number(participant.deaths));
   setText(row, "assists", number(participant.assists));
-  setText(row, "kda", number(participant.kda) + " " + t("common.kdaSuffix"));
+  const kdaValue = Number(participant.kda) || 0;
+  const kdaNode = field(row, "kda");
+  setText(row, "kda", number(kdaValue) + " " + t("common.kdaSuffix"));
+  kdaNode?.classList.toggle("kda-elite", kdaValue >= 5);
+  kdaNode?.classList.toggle("kda-strong", kdaValue >= 3 && kdaValue < 5);
+  kdaNode?.classList.toggle("kda-normal", kdaValue >= 2 && kdaValue < 3);
+  kdaNode?.classList.toggle("kda-low", kdaValue < 2);
   setText(row, "kp", number(participant.kill_participation_pct) + "%");
   const utility = participant.role === "UTILITY";
   setText(row, "farm", number(utility ? participant.vision_per_min : participant.cs_per_min));

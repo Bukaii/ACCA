@@ -1668,7 +1668,7 @@ tbody tr:last-child td {
 
 @media (max-width: 900px) {
   .player-profile-grid {
-    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
   }
   .profile-left {
     display: flex;
@@ -2008,7 +2008,7 @@ tbody tr:last-child td {
 .versus-icon { width: 38px; height: 38px; border-radius: 6px; }
 .team-result { color: #10B981; font-size: 13px; font-weight: 700; }
 .team-loss .team-result { color: #EF4444; }
-.profile-left { width: 280px; min-width: 280px; flex: 0 0 280px; gap: 10px; }
+.profile-left { width: 260px; min-width: 260px; flex: 0 0 260px; gap: 8px; }
 .profile-left > .profile-card { background: #0D111A; border: 1px solid #1A2233; border-radius: 10px; overflow: hidden; }
 .profile-card .panel-head { min-height: 36px; padding: 0 14px; border-bottom: 1px solid #1A2233; }
 .profile-card .panel-head h2 { color: #9CA3AF; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -2027,11 +2027,11 @@ tbody tr:last-child td {
 .profile-card-footer { width: 100%; height: 34px; border: 0; background: #121826; color: #D1D5DB; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; }
 .profile-card-footer:hover { background: #172033; }
 
-@media (max-width: 900px) { .profile-left { width: 280px; min-width: 280px; flex-basis: 280px; } }
+@media (max-width: 900px) { .profile-left { width: 260px; min-width: 260px; flex-basis: 260px; } }
 @media (max-width: 700px) { .profile-left { width: 100%; min-width: 0; flex-basis: auto; } }
 
-.player-profile-grid { grid-template-columns: 280px minmax(0, 1fr); }
-@media (max-width: 900px) { .player-profile-grid { grid-template-columns: 280px minmax(0, 1fr); } }
+.player-profile-grid { grid-template-columns: 260px minmax(0, 1fr); }
+@media (max-width: 900px) { .player-profile-grid { grid-template-columns: 260px minmax(0, 1fr); } }
 @media (max-width: 700px) { .player-profile-grid { grid-template-columns: 1fr; } }
 
 
@@ -4408,6 +4408,87 @@ td {
 .game-tooltip-stat--PercentMovementSpeedMod { color: #8ED6A8; }
 .game-tooltip-stat--FlatHasteMod { color: #B7A0F5; }
 
+
+/* Compact profile rail: scale its typography and icons with the narrower column. */
+.profile-left .profile-card .panel-head {
+  min-height: 32px;
+  padding: 0 10px;
+}
+.profile-left .profile-card .panel-head h2 {
+  font-size: 10px;
+}
+.profile-left .profile-card .panel-head .meta {
+  font-size: 9px;
+}
+.profile-left .profile-performance-body {
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 6px;
+  padding: 8px;
+}
+.profile-left .profile-winring {
+  width: 100px;
+  min-height: 96px;
+}
+.profile-left .profile-winring svg {
+  width: 76px;
+  height: 76px;
+}
+.profile-left .profile-winring > strong {
+  top: 25px;
+  font-size: 15px;
+}
+.profile-left .profile-winring > b {
+  font-size: 8px;
+}
+.profile-left .profile-performance-stats .summary-line {
+  min-height: 22px;
+  gap: 5px;
+  font-size: 10px;
+}
+.profile-left .profile-performance-stats .summary-line strong {
+  font-size: 10px;
+}
+.profile-left .profile-data-row {
+  min-height: 44px;
+  gap: 8px;
+  padding: 4px 9px;
+}
+.profile-left .profile-data-icon {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+.profile-left .profile-row-main {
+  gap: 2px;
+}
+.profile-left .profile-row-main strong {
+  font-size: 12px;
+}
+.profile-left .profile-row-main small {
+  font-size: 10px;
+}
+.profile-left .profile-row-stats {
+  gap: 2px;
+  font-size: 12px;
+}
+.profile-left .profile-row-stats > span small {
+  font-size: 10px;
+}
+.profile-left .profile-row-stats > small {
+  font-size: 9px;
+}
+.profile-left .profile-utility-total {
+  padding: 6px 10px;
+  font-size: 10px;
+}
+.profile-left .profile-utility-total strong,
+.profile-left .profile-utility-total span {
+  font-size: 9px;
+}
+.match-kda-ratio.kda-elite { color: #F59E0B !important; }
+.match-kda-ratio.kda-strong { color: #38BDF8 !important; }
+.match-kda-ratio.kda-normal { color: #F3F4F6 !important; }
+.match-kda-ratio.kda-low { color: #9CA3AF !important; }
 
 /* Keep the selected role attached to the player name and readable. */
 #player-name {
