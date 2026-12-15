@@ -421,10 +421,9 @@ async function registerCommands(env) {
     });
   };
 
-  // One-time migration: remove the ACCA guild-scoped duplicates and recreate
-  // global commands with fresh IDs. This clears stale per-command overrides
-  // attached to the previous global IDs while keeping commands available in
-  // every other server where the application is installed.
+  // Remove legacy guild-scoped commands from ACCA on every registration.
+  // Global commands are reconciled separately below; clearing this guild scope
+  // prevents an old /acca command from surviving beside the current global set.
   const guildUrl=root+"/guilds/"+ACCA_GUILD_ID+"/commands";
   const guildResponse=await fetch(guildUrl,{headers:auth});
   const guildCommands=await guildResponse.json().catch(()=>null);
@@ -433,32 +432,21 @@ async function registerCommands(env) {
   }
   let changed=false;
   if(guildCommands.length>0) {
-    for(const command of actual) {
-      const deletion=await fetch(root+"/commands/"+command.id,{method:"DELETE",headers:auth});
-      if(!deletion.ok && deletion.status!==404) {
-        throw new Error("Discord global command cleanup HTTP "+deletion.status+" for "+command.name);
-      }
-    }
-    const recreated=await fetch(root+"/commands",{
-      method:"PUT",
-      headers:auth,
-      body:JSON.stringify(commands)
-    });
-    const recreatedBody=await recreated.json().catch(()=>null);
-    if(!recreated.ok || !Array.isArray(recreatedBody)) {
-      throw new Error("Discord global command recreation HTTP "+recreated.status+": "+JSON.stringify(recreatedBody).slice(0,220));
-    }
-    const removeGuildDuplicates=await fetch(guildUrl,{
+    const removeGuildCommands=await fetch(guildUrl,{
       method:"PUT",
       headers:auth,
       body:"[]"
     });
-    const removedBody=await removeGuildDuplicates.json().catch(()=>null);
-    if(!removeGuildDuplicates.ok || !Array.isArray(removedBody) || removedBody.length!==0) {
-      throw new Error("Discord ACCA guild command cleanup HTTP "+removeGuildDuplicates.status+": "+JSON.stringify(removedBody).slice(0,220));
+    const removedBody=await removeGuildCommands.json().catch(()=>null);
+    if(!removeGuildCommands.ok || !Array.isArray(removedBody) || removedBody.length!==0) {
+      throw new Error("Discord ACCA guild command cleanup HTTP "+removeGuildCommands.status+": "+JSON.stringify(removedBody).slice(0,220));
     }
-    actual=await getCommands();
     changed=true;
+  }
+  const verifiedGuildResponse=await fetch(guildUrl,{headers:auth});
+  const verifiedGuildCommands=await verifiedGuildResponse.json().catch(()=>null);
+  if(!verifiedGuildResponse.ok || !Array.isArray(verifiedGuildCommands) || verifiedGuildCommands.length!==0) {
+    throw new Error("Discord ACCA guild commands remain after cleanup: "+JSON.stringify(verifiedGuildCommands).slice(0,220));
   }
   if(!matches()) {
     let registrationResult=null;
@@ -502,6 +490,9 @@ async function registerCommands(env) {
       contexts:command.contexts||[]
     })),
     definitions:actual.map(commandDefinition),
+    guildCommands:verifiedGuildCommands.map(command=>command.name),
+    legacyAccaRemoved:!actual.some(command=>command.name==="acca")
+      && !verifiedGuildCommands.some(command=>command.name==="acca"),
     publicKeyMatches:discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key),
     ...(discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key)?{}:{expectedPublicKey:application.verify_key||null})
   };
