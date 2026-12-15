@@ -384,7 +384,9 @@ function commandDefinition(command) {
   const value={
     name:command.name,
     description:command.description,
-    type:command.type||1
+    type:command.type||1,
+    default_member_permissions:command.default_member_permissions??null,
+    default_permission:command.default_permission??true
   };
   if(command.options?.length) value.options=command.options.map(option=>({
     type:option.type,
