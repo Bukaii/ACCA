@@ -163,17 +163,14 @@ export function createPlayerListResponse(players) {
   for (let offset = 0; offset < players.length; offset += pageSize) {
     const page = Math.floor(offset / pageSize) + 1;
     const pagePlayers = players.slice(offset, offset + pageSize);
-    const fields = pagePlayers.map(player => ({
-      name: "Cuentas de " + player.alias,
-      value: player.ids.length
-        ? player.ids.map(id => "* `" + id + "`").join("\n")
-        : "-# Sin cuentas vinculadas.",
-      inline: false
-    }));
-    const profileLines = pagePlayers.map(player => {
+    const profileBlocks = pagePlayers.map(player => {
       const profileUrl = "https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias);
       const discord = player.discordUserId ? " · <@" + player.discordUserId + ">" : "";
-      return "[" + player.alias + "](" + profileUrl + ")" + discord;
+      const accounts = player.ids.length
+        ? player.ids.map(id => "* `" + id + "`").join("\n")
+        : "-# Sin cuentas vinculadas.";
+
+      return ["[" + player.alias + "](" + profileUrl + ")" + discord, accounts].join("\n");
     });
 
     embeds.push({
@@ -182,10 +179,9 @@ export function createPlayerListResponse(players) {
       description: [
         "**" + players.length + " jugadores registrados**",
         "",
-        profileLines.join("\n"),
+        profileBlocks.join("\n\n"),
         ...(pageCount > 1 ? ["", "-# Página " + page + " de " + pageCount + "."] : [])
-      ].join("\n"),
-      fields
+      ].join("\n")
     });
   }
 

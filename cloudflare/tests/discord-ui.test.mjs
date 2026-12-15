@@ -237,7 +237,7 @@ test("todas las secciones de ayuda respetan el límite y evitan separaciones dob
   }
 });
 
-test("el directorio muestra el alias enlazado junto al Discord y agrupa sus cuentas", () => {
+test("el directorio agrupa alias, Discord y cuentas dentro del mismo bloque de perfil", () => {
   const response = createPlayerListResponse([
     { alias: "Bukai_", discordUserId: "12345678901234567", ids: ["Bukai#JP1", "Bukai#LA2"] },
     { alias: "Player2", discordUserId: "", ids: [] }
@@ -249,14 +249,10 @@ test("el directorio muestra el alias enlazado junto al Discord y agrupa sus cuen
   assert.equal(embed.title, "Directorio de jugadores");
   assert.equal(embed.author, undefined);
   assert.equal(embed.footer, undefined);
-  assert.equal(embed.fields.length, 2);
-  assert.ok(embed.description.includes("[Bukai_](https://acca-8k9.pages.dev/players.html?jugador=Bukai_) · <@12345678901234567>"));
-  assert.ok(embed.description.includes("[Player2](https://acca-8k9.pages.dev/players.html?jugador=Player2)"));
+  assert.equal(embed.fields, undefined);
+  assert.ok(embed.description.includes("[Bukai_](https://acca-8k9.pages.dev/players.html?jugador=Bukai_) · <@12345678901234567>\n* \`Bukai#JP1\`\n* \`Bukai#LA2\`"));
+  assert.ok(embed.description.includes("[Player2](https://acca-8k9.pages.dev/players.html?jugador=Player2)\n-# Sin cuentas vinculadas."));
   assert.ok(!embed.description.includes("<@>"));
-  assert.equal(embed.fields[0].name, "Cuentas de Bukai_");
-  assert.equal(embed.fields[0].inline, false);
-  assert.ok(embed.fields[0].value.includes("* \`Bukai#JP1\`"));
-  assert.ok(embed.fields[1].value.includes("-# Sin cuentas vinculadas."));
 });
 test("el directorio vacío usa el mismo título y una nota secundaria", () => {
   const response = createPlayerListResponse([]);
