@@ -157,7 +157,7 @@ export function createPlayerListResponse(players) {
   }
 
   const fields = players.map(player => ({
-    name: "[" + player.alias + "](https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")",
+    name: player.alias,
     value: [
       "**Cuentas de Riot**",
       player.ids.length
@@ -171,13 +171,20 @@ export function createPlayerListResponse(players) {
 
   for (let offset = 0; offset < fields.length; offset += 20) {
     const page = Math.floor(offset / 20) + 1;
+    const pagePlayers = players.slice(offset, offset + 20);
+    const profileLinks = pagePlayers.map(player =>
+      "[" + player.alias + "](https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")"
+    );
     embeds.push({
       color: COLORS.blue,
       title: "Directorio de jugadores",
       description: [
         "**" + players.length + " jugadores registrados**",
         "",
-        "Cada perfil muestra sus cuentas vinculadas y permite abrir su resumen.",
+        "**Perfiles**",
+        profileLinks.join(" · "),
+        "",
+        "Las cuentas de cada jugador aparecen agrupadas debajo de su alias.",
         ...(pageCount > 1 ? ["", "-# Página " + page + " de " + pageCount + "."] : [])
       ].join("\n"),
       fields: fields.slice(offset, offset + 20)
