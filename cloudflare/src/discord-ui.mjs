@@ -8,6 +8,7 @@ const COLORS = {
 };
 const FOOTER = "ACCA  /  LEAGUE OF LEGENDS ANALYTICS";
 const BRAND = "ACCA  •  COMPETITIVE HUB";
+const BRAND_LOGO_URL = "";
 const DASHBOARD_URL = "https://acca-8k9.pages.dev/";
 const SECTIONS = {
   overview: {
@@ -104,11 +105,17 @@ function navRows(active = "overview") {
     ] }
   ];
 }
+function brandAuthor() {
+  return {
+    name: BRAND,
+    ...(BRAND_LOGO_URL ? { icon_url: BRAND_LOGO_URL } : {})
+  };
+}
 function embed(section) {
   const selected = SECTIONS[section] || SECTIONS.overview;
   return {
     color: selected.color,
-    author: { name: BRAND },
+    author: brandAuthor(),
     title: selected.title,
     description: "**" + selected.eyebrow + "**\n" + selected.description,
     fields: selected.fields,
@@ -149,7 +156,7 @@ export function createPlayerListResponse(players) {
     return { type: 4, data: {
       embeds: [{
         color: COLORS.muted,
-        author: { name: BRAND },
+        author: brandAuthor(),
         title: "Directorio de jugadores",
         description: "**SIN REGISTROS**\nTodavía no hay jugadores vinculados a ACCA.",
         footer: { text: FOOTER }
@@ -167,7 +174,7 @@ export function createPlayerListResponse(players) {
   for (let offset = 0; offset < fields.length; offset += 20) {
     embeds.push({
       color: COLORS.blue,
-      author: { name: BRAND },
+      author: brandAuthor(),
       title: "Directorio de jugadores",
       description: "**" + players.length + " JUGADORES REGISTRADOS**  ·  CUENTAS VINCULADAS",
       fields: fields.slice(offset, offset + 20),
@@ -180,7 +187,7 @@ export function createOperationResponse({ title, status, description, detail = "
   return { type: 4, data: {
     embeds: [{
       color,
-      author: { name: BRAND },
+      author: brandAuthor(),
       title,
       description: "**" + status + "**\n" + description + (detail ? "\n\n" + detail : ""),
       footer: { text: FOOTER }
