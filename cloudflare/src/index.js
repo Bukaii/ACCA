@@ -380,25 +380,70 @@ async function followup(env,appId,token,message) {
   });
   if (!res.ok) console.error("Discord followup HTTP",res.status);
 }
+function commandDefinition(command) {
+  const value={
+    name:command.name,
+    description:command.description,
+    type:command.type||1
+  };
+  if(command.integration_types) value.integration_types=[...command.integration_types].sort();
+  if(command.contexts) value.contexts=[...command.contexts].sort();
+  if(command.options?.length) value.options=command.options.map(option=>({
+    type:option.type,
+    name:option.name,
+    description:option.description,
+    ...(option.required===undefined?{}:{required:option.required}),
+    ...(option.options?.length?{options:option.options.map(nested=>commandDefinition(nested))}:{})
+  }));
+  return value;
+}
 async function registerCommands(env) {
   if (!env.DISCORD_BOT_TOKEN||!env.DISCORD_APPLICATION_ID) throw new Error("Discord Bot Token/Application ID missing");
   const commands=ACCA_COMMANDS;
   const auth={"Authorization":"Bot "+env.DISCORD_BOT_TOKEN,"Content-Type":"application/json"};
   const root="https://discord.com/api/v10/applications/"+env.DISCORD_APPLICATION_ID;
-  const response=await fetch(root+"/commands",{
-    method:"PUT",
-    headers:auth,
-    body:JSON.stringify(commands)
-  });
-  const actual=await response.json().catch(()=>null);
-  if(!response.ok) throw new Error("Discord HTTP "+response.status+": "+JSON.stringify(actual).slice(0,220));
-  if(!Array.isArray(actual)||!commands.every(command=>actual.some(item=>item.name===command.name)))
-    throw new Error("Discord did not register every global ACCA command");
+  const getCommands=async()=>{
+    const response=await fetch(root+"/commands",{headers:auth});
+    const actual=await response.json().catch(()=>null);
+    if(!response.ok) throw new Error("Discord command lookup HTTP "+response.status+": "+JSON.stringify(actual).slice(0,220));
+    if(!Array.isArray(actual)) throw new Error("Discord returned an invalid global command list");
+    return actual;
+  };
+  let actual=await getCommands();
+  const matches=()=>{
+    if(actual.length!==commands.length) return false;
+    return commands.every(expected=>{
+      const found=actual.find(item=>item.name===expected.name);
+      return found&&JSON.stringify(commandDefinition(found))===JSON.stringify(commandDefinition(expected));
+    });
+  };
+  let changed=false;
+  if(!matches()) {
+    const response=await fetch(root+"/commands",{
+      method:"PUT",
+      headers:auth,
+      body:JSON.stringify(commands)
+    });
+    const result=await response.json().catch(()=>null);
+    if(!response.ok) throw new Error("Discord command registration HTTP "+response.status+": "+JSON.stringify(result).slice(0,220));
+    actual=await getCommands();
+    if(!matches()) throw new Error("Discord global commands do not match the expected ACCA definitions after registration");
+    changed=true;
+  }
   const applicationResponse=await fetch("https://discord.com/api/v10/applications/@me",{headers:auth});
   const application=await applicationResponse.json().catch(()=>null);
   if(!applicationResponse.ok) throw new Error("Discord application verification HTTP "+applicationResponse.status);
+  if(application.id!==env.DISCORD_APPLICATION_ID) throw new Error("Discord bot token belongs to a different application than DISCORD_APPLICATION_ID");
   return {
-    commands:commands.map(command=>command.name),
+    changed,
+    commands:actual.map(command=>({
+      id:command.id,
+      name:command.name,
+      version:command.version,
+      type:command.type||1,
+      integration_types:command.integration_types||[],
+      contexts:command.contexts||[]
+    })),
     publicKeyMatches:discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key),
     ...(discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key)?{}:{expectedPublicKey:application.verify_key||null})
   };
@@ -422,6 +467,8 @@ export default {
           ok:true,
           registered:ACCA_COMMANDS.map(command=>command.name),
           scope:"global",
+          changed:registration.changed,
+          commands:registration.commands,
           publicKeyMatches:registration.publicKeyMatches,
           ...(registration.publicKeyMatches?{}:{expectedPublicKey:registration.expectedPublicKey})
         });
