@@ -1,4 +1,4 @@
-from scripts.check_css_duplicates import find_duplicate_rules, scan_css
+from scripts.check_css_duplicates import (\n    find_duplicate_declarations,\n    find_duplicate_rules,\n    scan_css,\n)
 
 
 def test_same_selector_repeated_in_one_context_is_reported():
@@ -75,3 +75,18 @@ def test_unbalanced_css_is_rejected():
         assert "unclosed CSS block" in str(error)
     else:
         raise AssertionError("Expected unbalanced CSS to raise ValueError")
+
+
+def test_repeated_declaration_inside_one_rule_is_reported():
+    rules = scan_css("styles.css", ".card { gap: 8px; gap: 8px; }")
+
+    duplicates = find_duplicate_declarations(rules)
+
+    assert len(duplicates) == 1
+    assert duplicates[0]["property"] == "gap"
+
+
+def test_standard_display_fallback_is_allowed():
+    rules = scan_css("styles.css", ".card { display: block; display: grid; }")
+
+    assert find_duplicate_declarations(rules) == []
