@@ -605,7 +605,11 @@ export default {
     const url=new URL(request.url);
     if (request.method === "GET" && url.pathname === "/api/logs") {
       const origin=request.headers.get("Origin")||"";
-      if(origin!=="https://acca-8k9.pages.dev") {
+      const allowedOrigins=new Set([
+        "https://acca-8k9.pages.dev",
+        "https://dev.acca-8k9.pages.dev"
+      ]);
+      if(!allowedOrigins.has(origin)) {
         return new Response("Forbidden",{status:403});
       }
       try {
@@ -637,7 +641,16 @@ export default {
         });
       } catch(error) {
         console.error("Audit log query failed",String(error));
-        return json({error:"Audit log unavailable"},503);
+        return Response.json({error:"Audit log unavailable"},{
+          status:503,
+          headers:{
+            "Access-Control-Allow-Origin":origin,
+            "Access-Control-Allow-Methods":"GET",
+            "Vary":"Origin",
+            "Cache-Control":"no-store",
+            "CDN-Cache-Control":"no-store"
+          }
+        });
       }
     }
     if (request.method === "GET" && url.pathname === "/api/players") {
