@@ -399,7 +399,6 @@
 }
 
 /* Consistent section rhythm and page-heading spacing */
-.page-heading,
 .section-heading {
   margin-bottom: 20px;
 }
@@ -411,7 +410,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 20px;
 }
 
 .page-shell,
@@ -446,14 +444,7 @@
 }
 
 @media (max-width: 700px) {
-  .page-heading,
   .section-heading {
-    margin-bottom: 16px;
-  }
-  .toolbar,
-  .filters-bar,
-  .directory-filters,
-  .match-filters {
     margin-bottom: 16px;
   }
   .player-tabs,
@@ -517,20 +508,7 @@
 }
 
 
-/* Bounded rankings layout with controls attached to the table column. */
-.ranking-page-shell {
-  padding-bottom: 40px;
-}
-
-.ranking-page-heading {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding-top: 24px;
-  min-width: 0;
-}
-
+/* Rankings uses the same page rhythm and panel alignment as the other sections. */
 .ranking-grid {
   grid-template-columns: minmax(0, 1fr) 290px;
   gap: 20px;
@@ -538,19 +516,15 @@
   min-width: 0;
 }
 
-.ranking-grid {
-  padding-bottom: 40px;
-}
-
 .ranking-grid > .side-column {
-  padding-top: 48px;
+  padding-top: 0;
 }
 
 .ranking-main-column {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
 }
 
 .ranking-main-column > .panel,
@@ -589,10 +563,6 @@
 }
 
 @media (max-width: 700px) {
-  .ranking-page-shell {
-    padding: 0 24px 30px;
-  }
-
   .ranking-controls {
     align-items: flex-start;
     flex-direction: column;
