@@ -27,7 +27,7 @@ const SECTIONS = {
   players: {
     eyebrow: "DIRECTORIO  /  01",
     title: "Jugadores",
-    description: "El alias es solo un identificador interno para distinguir jugadores en ACCA: puede ser cualquier nombre y no tiene que coincidir con tu nombre de Riot. Un mismo alias puede reunir varias cuentas Riot.",
+    description: "El alias es una etiqueta libre para distinguir a cada jugador dentro de ACCA. No tiene importancia especial: puede ser cualquier texto, no tiene que ser tu nombre real ni parecerse a tu Riot ID. Usá el mismo alias para agrupar todas tus cuentas.",
     color: COLORS.blue,
     fields: [
       { name: "CONSULTAR DIRECTORIO", value: "`/lista`\nLista los alias registrados y todos sus Riot ID vinculados.", inline: true },
@@ -203,9 +203,9 @@ export const ACCA_COMMANDS = [
   { name: "partida", description: "Archivar una partida oficial de ACCA", integration_types: [0], contexts: [0], options: [
     { name: "id", description: "ID de Riot (LA2_1234567890 o 1234567890)", type: 3, required: true }
   ] },
-  { name: "jugador", description: "Vincular una cuenta Riot a un identificador de jugador ACCA", integration_types: [0], contexts: [0], options: [
-    { name: "alias", description: "Identificador libre para distinguir al jugador en ACCA; no tiene que coincidir con Riot.", type: 3, required: true },
-    { name: "riot_id", description: "Riot ID exacto con nombre y etiqueta: Nombre#LAS.", type: 3, required: true }
+  { name: "jugador", description: "Vincular una cuenta Riot usando una etiqueta libre para identificar al jugador", integration_types: [0], contexts: [0], options: [
+    { name: "alias", description: "Etiqueta libre para diferenciarlo en ACCA; puede ser cualquier texto y no tiene que coincidir con Riot.", type: 3, required: true },
+    { name: "riot_id", description: "Riot ID real de la cuenta, con nombre y etiqueta separados por #: Nombre#LAS.", type: 3, required: true }
   ] },
   { name: "lista", description: "Ver el directorio de jugadores ACCA", integration_types: [0], contexts: [0] },
   { name: "perfil", description: "Generar una imagen resumen del perfil ACCA", integration_types: [0], contexts: [0], options: [
