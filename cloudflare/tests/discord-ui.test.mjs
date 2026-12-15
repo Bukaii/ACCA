@@ -255,7 +255,6 @@ test("el directorio presenta alias, cuentas y enlaces con jerarquía uniforme", 
   assert.ok(embed.fields[0].value.includes("* `Bukai#JP1`"));
   assert.ok(!embed.fields[0].value.includes("Ver perfil"));
   assert.equal(embed.fields[1].name, "[Player2](https://acca-8k9.pages.dev/players.html?jugador=Player2)");
-  assert.equal(embed.fields[1].name, "Player2");
   assert.ok(embed.fields[1].value.includes("-# Sin cuentas vinculadas."));
 });
 
