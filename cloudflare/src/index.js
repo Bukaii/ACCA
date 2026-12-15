@@ -2,6 +2,11 @@ import puppeteer from "@cloudflare/puppeteer";
 import { discordPublicKeyMatches, verified } from "./discord-signature.mjs";
 import { normalizeMatchId } from "./match-id.mjs";
 import {
+  clearGuildCommands,
+  clearGuildCommandsForInteraction,
+  discoverBotGuildIds
+} from "./discord-command-sync.mjs";
+import {
   ACCA_COMMANDS,
   createDashboardResponse,
   createHelpResponse,
@@ -422,34 +427,22 @@ async function registerCommands(env) {
     });
   };
 
-  // Remove legacy guild-scoped commands from ACCA on every registration.
-  // Global commands are reconciled separately below; clearing this guild scope
-  // prevents an old /acca command from surviving beside the current global set.
-  const guildUrl=root+"/guilds/"+ACCA_GUILD_ID+"/commands";
-  const guildResponse=await fetch(guildUrl,{headers:auth});
-  const guildCommands=await guildResponse.json().catch(()=>null);
-  if(!guildResponse.ok || !Array.isArray(guildCommands)) {
-    throw new Error("Discord ACCA guild command lookup HTTP "+guildResponse.status+": "+JSON.stringify(guildCommands).slice(0,220));
+  // Remove legacy guild-scoped commands from every server the bot can enumerate.
+  // Discord permits a global and a guild command with the same name, so stale
+  // guild registrations can otherwise appear beside the current global command.
+  const discoveredGuilds=await discoverBotGuildIds(env.DISCORD_BOT_TOKEN,ACCA_GUILD_ID);
+  const guildCleanupResults=[];
+  for(const guildId of discoveredGuilds.guildIds) {
+    guildCleanupResults.push(await clearGuildCommands(
+      env.DISCORD_APPLICATION_ID,
+      env.DISCORD_BOT_TOKEN,
+      guildId
+    ));
   }
+  const guildCommandsBeforeCleanup=guildCleanupResults.flatMap(result=>result.removed);
+  const verifiedGuildCommands=[];
   const globalCommandIdsBeforeCleanup=actual.map(command=>command.id);
-  let changed=false;
-  if(guildCommands.length>0) {
-    const removeGuildCommands=await fetch(guildUrl,{
-      method:"PUT",
-      headers:auth,
-      body:"[]"
-    });
-    const removedBody=await removeGuildCommands.json().catch(()=>null);
-    if(!removeGuildCommands.ok || !Array.isArray(removedBody) || removedBody.length!==0) {
-      throw new Error("Discord ACCA guild command cleanup HTTP "+removeGuildCommands.status+": "+JSON.stringify(removedBody).slice(0,220));
-    }
-    changed=true;
-  }
-  const verifiedGuildResponse=await fetch(guildUrl,{headers:auth});
-  const verifiedGuildCommands=await verifiedGuildResponse.json().catch(()=>null);
-  if(!verifiedGuildResponse.ok || !Array.isArray(verifiedGuildCommands) || verifiedGuildCommands.length!==0) {
-    throw new Error("Discord ACCA guild commands remain after cleanup: "+JSON.stringify(verifiedGuildCommands).slice(0,220));
-  }
+  let changed=guildCommandsBeforeCleanup.length>0;
   // Force-refresh the global command IDs instead of only overwriting definitions.
   // Discord can retain stale command versions in a guild's command picker when IDs
   // survive an overwrite; deleting the complete global set first removes that state.
@@ -523,8 +516,11 @@ async function registerCommands(env) {
     globalCommandsBeforeCleanup,
     globalCommandsCleared:true,
     globalCommandIdsRefreshed,
-    guildCommandsBeforeCleanup:guildCommands.map(command=>command.name),
-    guildCommands:verifiedGuildCommands.map(command=>command.name),
+    guildCommandsBeforeCleanup,
+    guildCommands:verifiedGuildCommands,
+    guildsScanned:discoveredGuilds.guildIds.length,
+    guildDiscoveryAvailable:discoveredGuilds.available,
+    guildDiscoveryStatus:discoveredGuilds.status,
     legacyAccaRemoved:!actual.some(command=>command.name==="acca")
       && !verifiedGuildCommands.some(command=>command.name==="acca"),
     publicKeyMatches:discordPublicKeyMatches(env.DISCORD_PUBLIC_KEY,application.verify_key),
@@ -641,6 +637,16 @@ export default {
       interactionType:interaction.type,
       commandName:typeof interaction.data?.name === "string" ? interaction.data.name : null
     });
+    if (interaction.guild_id) {
+      try {
+        await clearGuildCommandsForInteraction(env,interaction.guild_id);
+      } catch (error) {
+        console.error("Discord guild command cleanup failed", {
+          guildId:interaction.guild_id,
+          error:String(error)
+        });
+      }
+    }
     if (interaction.type===1) return json({type:1});
     if (interaction.type===3) {
       const navigation=handleNavigationInteraction(interaction);
