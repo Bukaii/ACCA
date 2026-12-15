@@ -1668,7 +1668,7 @@ tbody tr:last-child td {
 
 @media (max-width: 900px) {
   .player-profile-grid {
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
   }
   .profile-left {
     display: flex;
@@ -2411,7 +2411,7 @@ td {
 
 /* Final profile grid overrides: the compact rail must win over legacy rules above. */
 .player-profile-grid {
-  grid-template-columns: minmax(270px, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(250px, 280px) minmax(0, 1fr);
 }
 @media (max-width: 900px) {
   .player-profile-grid {
