@@ -3802,6 +3802,7 @@ td {
   display: grid;
   grid-template-columns:
     minmax(220px, 1.6fr)
+    42px
     minmax(97px, 1fr)
     minmax(78px, 0.8fr)
     minmax(78px, 0.8fr)
@@ -3827,14 +3828,15 @@ td {
 }
 
 .participant-detail > .participant-identity { grid-column: 1; }
-.participant-detail > .match-build { grid-column: 2; }
-.participant-detail > .participant-kda { grid-column: 3; }
-.participant-detail > .participant-cs { grid-column: 4; }
-.participant-detail > .participant-damage { grid-column: 5; }
+.participant-detail > .match-runes { grid-column: 2; }
+.participant-detail > .match-build { grid-column: 3; }
+.participant-detail > .participant-kda { grid-column: 4; }
+.participant-detail > .participant-cs { grid-column: 5; }
+.participant-detail > .participant-damage { grid-column: 6; }
 
 .participant-identity {
   display: flex;
-  width: auto;
+  width: 100%;
   max-width: 100%;
   min-width: 0;
   align-items: center;
@@ -3855,7 +3857,7 @@ td {
 .participant-name {
   display: flex;
   min-width: 0;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
@@ -4006,6 +4008,7 @@ td {
   .participant-detail {
     grid-template-columns:
     minmax(220px, 1.6fr)
+    42px
     minmax(97px, 1fr)
     minmax(78px, 0.8fr)
     minmax(78px, 0.8fr)
