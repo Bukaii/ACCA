@@ -386,13 +386,11 @@ function commandDefinition(command) {
     description:command.description,
     type:command.type||1
   };
-  if(command.integration_types) value.integration_types=[...command.integration_types].sort();
-  if(command.contexts) value.contexts=[...command.contexts].sort();
   if(command.options?.length) value.options=command.options.map(option=>({
     type:option.type,
     name:option.name,
     description:option.description,
-    ...(option.required===undefined?{}:{required:option.required}),
+    required:option.required===true,
     ...(option.options?.length?{options:option.options.map(nested=>commandDefinition(nested))}:{})
   }));
   return value;
