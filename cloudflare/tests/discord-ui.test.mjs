@@ -209,7 +209,7 @@ test("Estadísticas usa viñetas uniformes y enlace subrayado", () => {
   assert.ok(lines.includes(""));
 });
 
-test("todas las secciones de ayuda respetan el límite de embeds y evitan líneas vacías", () => {
+test("todas las secciones de ayuda respetan el límite y evitan separaciones dobles", () => {
   for (const section of ["overview", "players", "matches", "statistics"]) {
     const response = section === "overview"
       ? createHelpResponse()
@@ -229,43 +229,55 @@ test("todas las secciones de ayuda respetan el límite de embeds y evitan línea
   }
 });
 
-test("el directorio presenta jugadores en campos estructurados y pagina", () => {
+test("el directorio presenta alias, cuentas y enlaces con jerarquía uniforme", () => {
   const response = createPlayerListResponse([
     { alias: "Bukai_", ids: ["Bukai#JP1", "Bukai#LA2"] },
     { alias: "Player2", ids: [] }
   ]);
+  const embed = response.data.embeds[0];
 
   assert.equal(response.type, 4);
   assert.equal(response.data.flags, 64);
-  assert.equal(response.data.embeds[0].title, "Directorio de jugadores");
-  assert.equal(response.data.embeds[0].author, undefined);
-  assert.equal(response.data.embeds[0].footer, undefined);
-  assert.equal(response.data.embeds[0].fields.length, 2);
-  assert.equal(response.data.embeds[0].fields[0].name, "Bukai_");
-  assert.equal(response.data.embeds[0].fields[0].inline, false);
-  assert.match(response.data.embeds[0].fields[0].value, /Bukai#JP1/);
-  assert.match(response.data.embeds[0].fields[0].value, /\\[Ver perfil\\]\\(https:\\/\\/acca-8k9\\.pages\\.dev\\/players\\.html\\?jugador=Bukai_\\)/);
-  assert.equal(response.data.embeds[0].fields[1].name, "Player2");
-  assert.match(response.data.embeds[0].fields[1].value, /Sin cuentas vinculadas/);
-
+  assert.equal(embed.title, "Directorio de jugadores");
+  assert.equal(embed.author, undefined);
+  assert.equal(embed.footer, undefined);
+  assert.equal(embed.fields.length, 2);
+  assert.equal(embed.fields[0].name, "Bukai_");
+  assert.equal(embed.fields[0].inline, false);
+  assert.ok(embed.fields[0].value.includes("* `Bukai#JP1`"));
+  assert.ok(embed.fields[0].value.includes("[Ver perfil](https://acca-8k9.pages.dev/players.html?jugador=Bukai_)"));
+  assert.equal(embed.fields[1].name, "Player2");
+  assert.ok(embed.fields[1].value.includes("-# Sin cuentas vinculadas."));
 });
 
-test("el directorio vacío tiene un estado vacío explícito", () => {
+test("el directorio vacío usa el mismo título y una nota secundaria", () => {
   const response = createPlayerListResponse([]);
-  assert.match(response.data.embeds[0].description, /SIN REGISTROS/);
+  const embed = response.data.embeds[0];
+
+  assert.equal(embed.title, "Directorio de jugadores");
+  assert.ok(embed.description.includes("Todavía no hay jugadores vinculados."));
+  assert.ok(embed.description.includes("-# Usá /jugador para registrar el primero."));
+  assert.equal(embed.author, undefined);
+  assert.equal(embed.footer, undefined);
 });
 
-test("las respuestas operativas usan estado y color semántico", () => {
+test("las respuestas operativas usan estado, detalle y separaciones uniformes", () => {
   const response = createOperationResponse({
     title: "Partida recibida",
     status: "DESCARGA INICIADA",
-    description: "LA2_123",
+    description: "LA2_123 ingresó a la cola.",
+    detail: "Se descargarán los datos originales.",
     color: 0x00d4ff
   });
+  const embed = response.data.embeds[0];
 
-  assert.equal(response.data.embeds[0].color, 0x00d4ff);
-  assert.match(response.data.embeds[0].description, /DESCARGA INICIADA/);
+  assert.equal(embed.color, 0x00d4ff);
+  assert.equal(embed.author, undefined);
+  assert.equal(embed.footer, undefined);
+  assert.ok(embed.description.startsWith("**DESCARGA INICIADA**\\n"));
+  assert.ok(embed.description.includes("\\n\\n**Detalles**\\nSe descargarán los datos originales."));
   assert.equal(response.data.flags, 64);
+
   const linked = createOperationResponse({
     title: "Cuenta vinculada",
     status: "OPERACIÓN COMPLETADA",
@@ -276,7 +288,6 @@ test("las respuestas operativas usan estado y color semántico", () => {
   assert.equal(linked.data.components[0].components[0].url, "https://acca-8k9.pages.dev/players.html?jugador=Nuevo");
   assert.equal(linked.data.components[0].components[0].label, "Abrir perfil de Nuevo");
 });
-
 test("los botones no permiten que otro usuario controle el panel", () => {
   const response = handleNavigationInteraction({
     type: 3,
