@@ -279,6 +279,7 @@ def test_registered_players_get_profiles_without_official_matches(tmp_path):
             "riot_ids": ["Player#LAS"],
             "profile_icon_id": 987,
             "summoner_level": 321,
+            "discord_user_id": "123456789012345678",
         },
         {"alias": "RegisteredWithoutRiot", "riot_ids": []},
     ]
@@ -299,6 +300,8 @@ def test_registered_players_get_profiles_without_official_matches(tmp_path):
     assert no_games["player"]["riot_ids"] == ["Player#LAS"]
     assert no_games["player"]["profile_icon_id"] == 987
     assert no_games["player"]["summoner_level"] == 321
+    assert no_games["player"]["discord_user_id"] == "123456789012345678"
+    assert boards["registered_players"][0]["discord_user_id"] == "123456789012345678"
     assert no_games["performance"]["games"] == 0
     assert no_games["radar"] == []
     assert no_games["matches"] == []

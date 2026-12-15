@@ -208,6 +208,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
             "riot_ids": riot_ids or ([riot_id] if riot_id else []),
             "profile_icon_id": _profile_icon(registered),
             "summoner_level": _summoner_level(registered),
+            "discord_user_id": str(registered.get("discord_user_id") or "").strip() or None,
         }
     duos: dict[tuple[str, str], list[str]] = defaultdict(list)
     teams: dict[tuple[str, ...], list[str]] = defaultdict(list)
@@ -492,7 +493,8 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
              "riot_ids": identity.get("riot_ids") or [],
              "games": len(player_rows.get(alias, [])),
              "profile_icon_id": _int(identity.get("profile_icon_id")),
-             "summoner_level": _int(identity.get("summoner_level"))}
+             "summoner_level": _int(identity.get("summoner_level")),
+              "discord_user_id": identity.get("discord_user_id")}
             for alias, identity in sorted(identities.items(), key=lambda item: item[0].casefold())
         ],
         "champions": grouped_leaderboard(champions, "champion"),

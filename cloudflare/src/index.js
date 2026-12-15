@@ -543,13 +543,14 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/players") {
       try {
         const [playersResponse, accountsResponse] = await Promise.all([
-          supa(env, "/rest/v1/acca_players?select=alias_key,alias&order=alias.asc"),
+          supa(env, "/rest/v1/acca_players?select=alias_key,alias,discord_user_id&order=alias.asc"),
           supa(env, "/rest/v1/acca_player_accounts?select=alias_key,riot_id,riot_ids,profile_icon_id,summoner_level,updated_at&order=updated_at.desc")
         ]);
         const players = await playersResponse.json();
         const accounts = await accountsResponse.json();
         const byAlias = new Map(players.map(player => [player.alias_key, {
           alias: player.alias,
+          discord_user_id: player.discord_user_id,
           riot_ids: new Set()
         }]));
         for (const account of accounts) {
@@ -565,11 +566,34 @@ export default {
             player.summoner_level = Number(account.summoner_level);
           }
         }
-        const result = [...byAlias.values()].map(player => ({
-          alias: player.alias,
-          riot_ids: [...player.riot_ids],
-          profile_icon_id: player.profile_icon_id || 0,
-          summoner_level: player.summoner_level || 0
+        const result = await Promise.all([...byAlias.values()].map(async player => {
+          let discord = null;
+          const discordId = String(player.discord_user_id || "");
+          if (/^\d{17,20}$/.test(discordId)) {
+            let name = "Discord";
+            if (env.DISCORD_BOT_TOKEN) {
+              try {
+                const response = await fetch(
+                  "https://discord.com/api/v10/users/" + discordId,
+                  { headers: { Authorization: "Bot " + env.DISCORD_BOT_TOKEN } }
+                );
+                if (response.ok) {
+                  const user = await response.json();
+                  name = user.global_name || user.username || name;
+                }
+              } catch (error) {
+                console.warn("Discord profile lookup failed", discordId, String(error));
+              }
+            }
+            discord = { id: discordId, name };
+          }
+          return {
+            alias: player.alias,
+            riot_ids: [...player.riot_ids],
+            profile_icon_id: player.profile_icon_id || 0,
+            summoner_level: player.summoner_level || 0,
+            discord
+          };
         }));
         return Response.json({ players: result }, {
           headers: {
