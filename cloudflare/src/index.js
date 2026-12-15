@@ -595,7 +595,7 @@ export default {
         const offset=Math.min(1000000,Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
         const category=url.searchParams.get("category")||"";
         const allowedCategories=new Set(["jugadores","partidas","sistema"]);
-        if(category && !allowedCategories.has(category)) return json({error:"Invalid category"},{status:400});
+        if(category && !allowedCategories.has(category)) return json({error:"Invalid category"},400);
         const params=new URLSearchParams({
           select:"id,occurred_at,event_type,category,actor_discord_id,actor_username,guild_id,entity_type,entity_id,summary,details,source",
           order:"occurred_at.desc,id.desc",
@@ -619,7 +619,7 @@ export default {
         });
       } catch(error) {
         console.error("Audit log query failed",String(error));
-        return json({error:"Audit log unavailable"},{status:503});
+        return json({error:"Audit log unavailable"},503);
       }
     }
     if (request.method === "GET" && url.pathname === "/api/players") {
@@ -861,7 +861,7 @@ export default {
           await syncMatchProfiles(env,stored,id,accounts);
           const check=validateAccaRoster(stored,accounts);
           if(!check.valid) {
-            await setJob(env,id,{status:"PENDIENTE",error_message:check.reason});
+            await setJob(env,id,{status:"PENDIENTE",error_message:check.reason},matchActor);
             await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token,type:"recheck"});
             return json(createOperationResponse({
               title:"Partida pendiente",
@@ -979,7 +979,16 @@ export default {
           });
           msg.ack();
         } else {
-          msg.retry({delaySeconds:Math.min(120,Math.max(10,e.retryAfter||10*msg.attempts))});
+          const delaySeconds=Math.min(120,Math.max(10,e.retryAfter||10*msg.attempts));
+          await recordAudit(env,supa,{
+            eventType:"MATCH_RETRY_SCHEDULED",
+            category:"partidas",
+            entityType:"match",
+            entityId:id,
+            summary:"Se programó un nuevo intento para la partida "+id,
+            details:{attempt:msg.attempts,delay_seconds:delaySeconds,error:String(e).slice(0,240)}
+          });
+          msg.retry({delaySeconds});
         }
       }
     }
