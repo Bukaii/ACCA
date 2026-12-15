@@ -458,7 +458,46 @@ async function registerCommands(env) {
       return found&&JSON.stringify(commandDefinition(found))===JSON.stringify(commandDefinition(expected));
     });
   };
+
+  // One-time migration: remove the ACCA guild-scoped duplicates and recreate
+  // global commands with fresh IDs. This clears stale per-command overrides
+  // attached to the previous global IDs while keeping commands available in
+  // every other server where the application is installed.
+  const guildUrl=root+"/guilds/"+ACCA_GUILD_ID+"/commands";
+  const guildResponse=await fetch(guildUrl,{headers:auth});
+  const guildCommands=await guildResponse.json().catch(()=>null);
+  if(!guildResponse.ok || !Array.isArray(guildCommands)) {
+    throw new Error("Discord ACCA guild command lookup HTTP "+guildResponse.status+": "+JSON.stringify(guildCommands).slice(0,220));
+  }
   let changed=false;
+  if(guildCommands.length>0) {
+    for(const command of actual) {
+      const deletion=await fetch(root+"/commands/"+command.id,{method:"DELETE",headers:auth});
+      if(!deletion.ok && deletion.status!==404) {
+        throw new Error("Discord global command cleanup HTTP "+deletion.status+" for "+command.name);
+      }
+    }
+    const recreated=await fetch(root+"/commands",{
+      method:"PUT",
+      headers:auth,
+      body:JSON.stringify(commands)
+    });
+    const recreatedBody=await recreated.json().catch(()=>null);
+    if(!recreated.ok || !Array.isArray(recreatedBody)) {
+      throw new Error("Discord global command recreation HTTP "+recreated.status+": "+JSON.stringify(recreatedBody).slice(0,220));
+    }
+    const removeGuildDuplicates=await fetch(guildUrl,{
+      method:"PUT",
+      headers:auth,
+      body:"[]"
+    });
+    const removedBody=await removeGuildDuplicates.json().catch(()=>null);
+    if(!removeGuildDuplicates.ok || !Array.isArray(removedBody) || removedBody.length!==0) {
+      throw new Error("Discord ACCA guild command cleanup HTTP "+removeGuildDuplicates.status+": "+JSON.stringify(removedBody).slice(0,220));
+    }
+    actual=await getCommands();
+    changed=true;
+  }
   if(!matches()) {
     let registrationResult=null;
     for(let attempt=1;attempt<=6;attempt++) {
