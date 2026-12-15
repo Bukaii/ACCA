@@ -145,17 +145,17 @@ test("las secciones de ayuda presentan contenido jerárquico y enlaces directos"
     assert.equal(response.data.components[1].components[0].url, item.url);
   }
 });
-test("la ayuda inicial usa comandos numerados y una cita de orientación", () => {
+test("la ayuda inicial usa comandos numerados y una nota secundaria", () => {
   const description = createHelpResponse().data.embeds[0].description;
   const lines = description.split("\n");
 
   assert.ok(lines.includes("1. `/jugador` — Vincular cuentas de Riot a un alias."));
   assert.ok(lines.includes("4. `/perfil` — Ver el resumen de un jugador."));
-  assert.ok(lines.some(line => line.startsWith("> Elegí una sección")));
-  assert.ok(!lines.includes(""));
+  assert.ok(lines.includes("-# Elegí una sección con los botones para conocer los detalles."));
+  assert.ok(lines.includes(""));
 });
 
-test("Jugadores usa sublistas indentadas, citas y texto secundario", () => {
+test("Jugadores usa sublistas indentadas y notas secundarias", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:players" },
@@ -168,12 +168,12 @@ test("Jugadores usa sublistas indentadas, citas y texto secundario", () => {
   assert.ok(lines.includes("* Ejecutá `/jugador` e indicá:"));
   assert.ok(lines.includes("  * **Alias:** nombre libre para identificar el perfil."));
   assert.ok(lines.includes("  * **Riot ID:** cuenta de Riot, por ejemplo `Nombre#LAS`."));
-  assert.ok(lines.some(line => line.startsWith("> Puede ser un apodo")));
+  assert.ok(lines.includes("-# Puede ser un apodo; no tiene que coincidir con el Riot ID."));
   assert.ok(lines.some(line => line.startsWith("-# Un mismo alias")));
-  assert.ok(!lines.includes(""));
+  assert.ok(lines.includes(""));
 });
 
-test("Partidas usa lista numerada, bloque de código, cita y subtexto", () => {
+test("Partidas usa pasos numerados, bloque de código y notas secundarias", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:matches" },
@@ -186,12 +186,12 @@ test("Partidas usa lista numerada, bloque de código, cita y subtexto", () => {
   assert.ok(lines.includes("1. Ejecutá `/partida`."));
   assert.ok(description.includes("**Enviar el ID**\n1. Ejecutá `/partida`.\n2. Pegá el ID en cualquiera de estos formatos:\n```text\nLA2_1638964338\n1638964338\n```"));
   assert.ok(lines.includes("  * Cada jugador debe estar vinculado a una cuenta sin ambigüedades."));
-  assert.ok(lines.some(line => line.startsWith("> **Pendiente:**")));
+  assert.ok(lines.includes("* **Pendiente:** falta resolver algún jugador o cuenta."));
   assert.ok(lines.some(line => line.startsWith("-# Reenviar el mismo ID")));
-  assert.ok(!lines.includes(""));
+  assert.ok(lines.includes(""));
 });
 
-test("Estadísticas combina viñetas, numeración, cita y enlace subrayado", () => {
+test("Estadísticas usa viñetas uniformes y enlace subrayado", () => {
   const response = handleNavigationInteraction({
     type: 3,
     data: { custom_id: "acca:help:statistics" },
@@ -202,11 +202,11 @@ test("Estadísticas combina viñetas, numeración, cita y enlace subrayado", () 
   const lines = description.split("\n");
 
   assert.ok(lines.includes("* **Rendimiento:** partidas, victorias, derrotas, winrate y KDA."));
-  assert.ok(lines.includes("1. Economía, daño, visión y participación en asesinatos."));
-  assert.ok(lines.some(line => line.startsWith("> **Dúos y equipos de cinco:**")));
+  assert.ok(lines.includes("* Economía, daño, visión y participación en asesinatos."));
+  assert.ok(lines.includes("* **Dúos y equipos de cinco:** rendimiento compartido y comparativas."));
   assert.ok(lines.includes("__[Ver estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)__"));
   assert.ok(lines.some(line => line.startsWith("-# Los valores")));
-  assert.ok(!lines.includes(""));
+  assert.ok(lines.includes(""));
 });
 
 test("todas las secciones de ayuda respetan el límite de embeds y evitan líneas vacías", () => {
@@ -223,7 +223,9 @@ test("todas las secciones de ayuda respetan el límite de embeds y evitan línea
     const lines = description.split("\n");
 
     assert.ok(description.length <= 4096, section + " supera el límite de descripción del embed");
-    assert.ok(!lines.includes(""), section + " contiene líneas vacías");
+    assert.ok(lines.includes(""), section + " debe separar los bloques con líneas vacías");
+    assert.ok(!lines.some(line => line.startsWith(">")), section + " no debe usar citas como aclaraciones");
+    assert.ok(!lines.some((line, index) => line === "" && lines[index + 1] === ""), section + " no debe acumular separaciones vacías");
   }
 });
 
