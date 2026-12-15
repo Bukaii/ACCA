@@ -334,6 +334,11 @@ function compactNumber(value) {
   );
 }
 
+function compactDamage(value) {
+  const amount = Math.max(0, Number(value) || 0);
+  return amount >= 1000 ? Math.round(amount / 1000) + "K" : String(Math.round(amount));
+}
+
 function percent(value) {
   return Number.isFinite(Number(value)) ? number(value) + "%" : "—";
 }
@@ -1843,7 +1848,7 @@ function renderParticipant(participant, match, maxDamage) {
   setText(row, "farmLabel", utility ? t("stats.vision") : t("common.csPerMin"));
   const damage = Number(participant.damage_to_champions) || Number(participant.damage) || 0;
   setWidth(field(row, "damageBar"), (damage / Math.max(1, maxDamage)) * 100);
-  setText(row, "damage", compactNumber(damage) + " (" + number(participant.damage_per_min) + "/m)");
+  setText(row, "damage", compactDamage(damage) + " (" + compactDamage(participant.damage_per_min) + "/m)");
   return fragment;
 }
 
