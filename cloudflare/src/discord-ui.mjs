@@ -14,85 +14,42 @@ const SECTIONS = {
   overview: {
     title: "Ayuda de ACCA",
     color: COLORS.cyan,
-    cards: [
-      { title: "Cómo usar ACCA", description: [
-        "## Ayuda de ACCA",
-        "> Comandos para registrar jugadores, guardar partidas y consultar estadísticas.",
-        "",
-        "### Comandos",
-        "- `/jugador`: vincular una cuenta de Riot a un alias.",
-        "- `/partida`: registrar una partida.",
-        "- `/lista`: ver los jugadores registrados.",
-        "- `/perfil`: generar el resumen de un jugador.",
-        "",
-        "Usá los botones de abajo para ver cómo funciona cada parte."
-      ].join("\n") },
-      { title: "Jugadores", description: [
-        "### Un perfil puede reunir varias cuentas",
-        "**REGISTRAR**",
-        "- Ejecutá `/jugador` e ingresá un alias y el Riot ID.",
-        "- Si el alias ya existe, la cuenta se suma a ese perfil.",
-        "",
-        "__ALIAS__",
-        "> Es una etiqueta libre: puede ser un apodo o cualquier texto. No tiene que ser tu nombre real ni coincidir con el Riot ID.",
-        "",
-        "__RIOT ID__",
-        "Ingresá el identificador real con su etiqueta: `Nombre#LAS`.",
-        "",
-        "-# Consultá todos los perfiles con `/lista`."
-      ].join("\n") },
-      { title: "Partidas", description: [
-        "### Un registro, dos formatos válidos",
-        "**COMANDO**",
-        "`/partida id: LA2_1234567890`",
-        "También podés ingresar solo `1234567890`; se interpreta como LA2.",
-        "",
-        "__REQUISITO PARA CONTAR EN ACCA__",
-        "> Deben identificarse cinco jugadores registrados, distintos y del mismo equipo.",
-        "",
-        "**ESTADOS**",
-        "- **Pendiente:** falta resolver algún jugador.",
-        "- **Archivada:** cumple los requisitos y entra en las estadísticas.",
-        "",
-        "-# Podés volver a ejecutar `/partida` para solicitar otra comprobación."
-      ].join("\n") },
-      { title: "Estadísticas", description: [
-        "### Del rendimiento individual al grupal",
-        "**JUGADORES**",
-        "- KDA, victorias, derrotas, winrate y evolución.",
-        "- Campeones, roles, economía, daño, visión y participación.",
-        "",
-        "**EQUIPOS**",
-        "- Dúos, equipos de cinco y rendimiento compartido.",
-        "",
-        "**CAMPEONES Y BUILDS**",
-        "- Objetos, compras, eventos y builds de las partidas.",
-        "",
-        "**[Abrir dashboard](https://acca-8k9.pages.dev/)**",
-        "-# Las estadísticas oficiales usan partidas archivadas que cumplen los requisitos de ACCA."
-      ].join("\n") }
-    ],
+    description: [
+      "Registrá jugadores, guardá partidas y consultá las estadísticas del grupo.",
+      "",
+      "**Comandos**",
+      "- `/jugador`: vincular cuentas de Riot a un alias.",
+      "- `/partida`: registrar una partida.",
+      "- `/lista`: consultar los jugadores registrados.",
+      "- `/perfil`: ver el resumen de un jugador.",
+      "",
+      "Elegí una sección con los botones para ver cómo funciona."
+    ].join("\n"),
     dashboardUrl: DASHBOARD_URL,
     dashboardLabel: "Abrir dashboard"
   },
   players: {
     title: "Jugadores",
     description: [
-      "Podés vincular varias cuentas de Riot al mismo alias.",
-      "**Vincular:** usá `/jugador` con el alias y el Riot ID (`Nombre#LAS`). Si el alias ya existe, la cuenta se suma al mismo perfil.",
-      "**Alias:** es una etiqueta libre; no tiene que ser tu nombre real ni coincidir con el Riot ID.",
-      "**Consultar:** usá `/lista` para ver los jugadores. Cada alias abre su perfil."
+      "Un mismo perfil puede reunir varias cuentas de Riot.",
+      "",
+      "**Vincular una cuenta**",
+      "Usá `/jugador` con un alias y el Riot ID (`Nombre#LAS`). Si el alias ya existe, la cuenta se agrega a ese perfil.",
+      "",
+      "**Elegir un alias**",
+      "Es una etiqueta libre: puede ser un apodo y no tiene que coincidir con el Riot ID.",
+      "",
+      "**Consultar jugadores**",
+      "Usá `/lista` para ver los perfiles registrados. Cada alias permite abrir su perfil."
     ].join("\n"),
     color: COLORS.blue,
     dashboardUrl: DASHBOARD_URL + "players.html",
     dashboardLabel: "Ver jugadores y perfiles"
   },
   matches: {
-    eyebrow: "GUÍA  /  PARTIDAS",
     title: "Partidas",
     description: [
-      "## Registrar una partida",
-      "> Se guardan los datos de Riot. Para contar en las estadísticas, la partida tiene que cumplir los requisitos de ACCA.",
+      "Registrá una partida con su ID de Riot. Los datos se guardan, pero solo cuentan para ACCA cuando se cumplen los requisitos.",
       "",
       "### Enviar el ID",
       "Podés usar cualquiera de estos formatos:",
@@ -116,11 +73,9 @@ const SECTIONS = {
     dashboardLabel: "Explorar partidas"
   },
   statistics: {
-    eyebrow: "GUÍA  /  ESTADÍSTICAS",
     title: "Estadísticas",
     description: [
-      "## Qué muestran las estadísticas",
-      "> Se calculan con las partidas archivadas que cumplen los requisitos de ACCA.",
+      "Las estadísticas se calculan con las partidas archivadas que cumplen los requisitos de ACCA.",
       "",
       "### Por jugador",
       "- Partidas, victorias, derrotas, winrate y KDA.",
@@ -170,14 +125,6 @@ function brandAuthor() {
 }
 function embed(section) {
   const selected = SECTIONS[section] || SECTIONS.overview;
-  if (selected.cards) {
-    return selected.cards.map((card, index) => ({
-      color: selected.color,
-      ...(index === 0 ? { author: brandAuthor() } : {}),
-      title: card.title,
-      description: card.description,
-    }));
-  }
   return [{
     color: selected.color,
     author: brandAuthor(),
