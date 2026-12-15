@@ -449,7 +449,7 @@ async function registerCommands(env) {
   if(!verifiedGuildResponse.ok || !Array.isArray(verifiedGuildCommands) || verifiedGuildCommands.length!==0) {
     throw new Error("Discord ACCA guild commands remain after cleanup: "+JSON.stringify(verifiedGuildCommands).slice(0,220));
   }
-  if(!matches()) {
+  {
     let registrationResult=null;
     for(let attempt=1;attempt<=6;attempt++) {
       const response=await fetch(root+"/commands",{
@@ -486,11 +486,18 @@ async function registerCommands(env) {
       id:command.id,
       name:command.name,
       version:command.version,
+      description:command.description,
+      options:(command.options||[]).map(option=>({
+        name:option.name,
+        description:option.description,
+        options:(option.options||[]).map(nested=>({name:nested.name,description:nested.description}))
+      })),
       type:command.type||1,
       integration_types:command.integration_types||[],
       contexts:command.contexts||[]
     })),
     definitions:actual.map(commandDefinition),
+    verifiedGlobalCommands:actual.map(command=>({name:command.name,description:command.description,options:(command.options||[]).map(option=>({name:option.name,description:option.description}))})),
     globalCommandsBeforeCleanup,
     guildCommandsBeforeCleanup:guildCommands.map(command=>command.name),
     guildCommands:verifiedGuildCommands.map(command=>command.name),
@@ -568,6 +575,7 @@ export default {
           changed:registration.changed,
           commands:registration.commands,
           definitions:registration.definitions,
+          verifiedGlobalCommands:registration.verifiedGlobalCommands,
           globalCommandsBeforeCleanup:registration.globalCommandsBeforeCleanup,
           guildCommandsBeforeCleanup:registration.guildCommandsBeforeCleanup,
           guildCommands:registration.guildCommands,
