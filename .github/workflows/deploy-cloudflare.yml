@@ -104,7 +104,7 @@ jobs:
             sleep 5
           done
           cat /tmp/acca-discord-register.json
-          if [[ "$STATUS" != "200" ]] || ! jq -e '.ok == true and .scope == "global" and (.registered | index("acca")) and (.registered | index("ayuda")) and (.registered | index("partida")) and (.registered | index("jugador")) and (.registered | index("lista")) and (.registered | index("perfil")) and (.commands | length == 6)' /tmp/acca-discord-register.json >/dev/null; then
+          if [[ "$STATUS" != "200" ]] || ! jq -e '.ok == true and .scope == "global" and (.registered | index("acca")) and (.registered | index("ayuda")) and (.registered | index("partida")) and (.registered | index("jugador")) and (.registered | index("lista")) and (.registered | index("perfil")) and (.commands | length == 6) and (.definitions[] | select(.name == "jugador") | .description == "Vincular una cuenta Riot usando una etiqueta libre para identificar al jugador") and (.definitions[] | select(.name == "jugador") | .options[] | select(.name == "alias") | .description == "Etiqueta libre para diferenciarlo en ACCA; puede ser cualquier texto y no tiene que coincidir con Riot.") and (.definitions[] | select(.name == "jugador") | .options[] | select(.name == "riot_id") | .description == "Riot ID real de la cuenta, con nombre y etiqueta separados por #: Nombre#LAS.")' /tmp/acca-discord-register.json >/dev/null; then
             echo "::error::Falló el registro y la verificación de los seis comandos globales de Discord (HTTP $STATUS)."
             exit 1
           fi
