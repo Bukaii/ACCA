@@ -51,13 +51,18 @@ def export_web_from_supabase(output="data/web"):
     accounts_response.raise_for_status()
     account_rows = accounts_response.json()
     players_response = requests.get(
-        base + "acca_players", params={"select": "alias_key,alias"},
+        base + "acca_players", params={"select": "alias_key,alias,discord_user_id"},
         headers=headers, timeout=30
     )
     players_response.raise_for_status()
+    player_rows = players_response.json()
     player_aliases = {
         str(player.get("alias_key") or ""): str(player.get("alias") or "").strip()
-        for player in players_response.json() if player.get("alias_key") and player.get("alias")
+        for player in player_rows if player.get("alias_key") and player.get("alias")
+    }
+    discord_ids_by_alias = {
+        str(player.get("alias_key") or ""): str(player.get("discord_user_id") or "").strip() or None
+        for player in player_rows if player.get("alias_key")
     }
     riot_ids_by_alias = {}
     for account in account_rows:
@@ -70,6 +75,7 @@ def export_web_from_supabase(output="data/web"):
         {
             "alias": alias,
             "riot_ids": sorted(riot_ids_by_alias.get(alias_key, set())),
+            "discord_user_id": discord_ids_by_alias.get(alias_key),
             "profile_icon_id": profiles_by_alias.get(alias_key, {}).get("profile_icon_id", 0),
             "summoner_level": profiles_by_alias.get(alias_key, {}).get("summoner_level", 0),
         }

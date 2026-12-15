@@ -1454,6 +1454,8 @@ async function loadDirectory() {
         profile.played_with = asArray(profile.played_with);
         profile.duos = asArray(profile.duos);
         player.alias = player.alias || entry.alias;
+        player.discord_user_id = entry.discord?.id || entry.discord_user_id || player.discord_user_id || null;
+        player.discord = entry.discord || player.discord || null;
         player.riot_ids = [...new Set([
           ...asArray(player.riot_ids),
           ...asArray(entry.riot_ids),
@@ -1538,6 +1540,18 @@ function setProfileHeader(alias, profile) {
   roleTag.className = "badge profile-role-tag";
   roleTag.append(role, document.createTextNode(roleName));
   $("#player-name").append(" ", roleTag);
+
+  const discordId = String(player.discord?.id || player.discord_user_id || "");
+  const discordName = String(player.discord?.name || "");
+  if (/^\d{17,20}$/.test(discordId) && discordName) {
+    const discordLink = document.createElement("a");
+    discordLink.className = "badge profile-discord-tag";
+    discordLink.href = "https://discord.com/users/" + discordId;
+    discordLink.target = "_blank";
+    discordLink.rel = "noopener noreferrer";
+    discordLink.textContent = discordName;
+    $("#player-name").append(" ", discordLink);
+  }
 }
 
 async function selectPlayer(alias, push = true) {

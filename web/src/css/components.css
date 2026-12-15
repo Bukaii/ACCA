@@ -4597,9 +4597,24 @@ td {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin: 0;
+  margin: 0 0 0 12px;
   vertical-align: middle;
   font-size: 11px;
+}
+
+#player-name .profile-discord-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  vertical-align: middle;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 11px;
+}
+
+#player-name .profile-discord-tag:hover {
+  border-color: var(--line-strong);
+  color: var(--accent);
 }
 
 #player-name .profile-role-tag .role-svg {
