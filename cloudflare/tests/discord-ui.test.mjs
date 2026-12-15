@@ -161,12 +161,12 @@ test("la sección de jugadores evita títulos redundantes y mantiene el texto co
 
   assert.equal(embed.title, "Jugadores");
   assert.match(embed.description, /^Podés vincular varias cuentas/);
-  assert.match(embed.description, /\\*\\*Vincular:\\*\\*/);
-  assert.match(embed.description, /\\*\\*Alias:\\*\\*/);
-  assert.match(embed.description, /\\*\\*Consultar:\\*\\*/);
+  assert.match(embed.description, /\*\*Vincular:\*\*/);
+  assert.match(embed.description, /\*\*Alias:\*\*/);
+  assert.match(embed.description, /\*\*Consultar:\*\*/);
   assert.doesNotMatch(embed.description, /GUÍA|##|###/);
   assert.equal(embed.footer, undefined);
-  assert.ok(embed.description.split("\\n").filter(Boolean).length <= 4);
+  assert.ok(embed.description.split("\n").filter(Boolean).length <= 4);
 });
 
 test("el directorio presenta jugadores en campos estructurados y pagina", () => {
