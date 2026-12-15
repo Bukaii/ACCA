@@ -749,3 +749,85 @@
 /* Mobile navigation and page-shell layout live with the rest of the page layout. */
 @media (max-width: 768px) {
 }
+
+
+/* Responsive navigation and page-shell rules stay beside their base layout. */
+@media (max-width: 768px) {
+
+  .site-header,
+  .site-header.topbar {
+    position: static;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+  }
+
+  .topbar-inner,
+  .nav-inner {
+    display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+          "brand search"
+          "nav nav";
+        align-items: center;
+        gap: 8px 12px;
+        min-height: 0;
+        padding: 10px 8px 0;
+  }
+
+  .brand {
+    grid-area: brand;
+        min-width: 0;
+  }
+
+  .header-search {
+    grid-area: search;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+  }
+
+  .header-search input {
+    width: 100%;
+        min-width: 0;
+  }
+
+  .site-header nav {
+    grid-area: nav;
+        display: flex;
+        width: 100%;
+        height: 42px;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex-wrap: nowrap;
+        gap: 2px;
+        padding: 0 0 1px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+  }
+
+  .site-header nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-header nav a {
+    display: flex;
+        flex: 0 0 auto;
+        height: 100%;
+        padding: 0 11px;
+        white-space: nowrap;
+  }
+
+  .site-header nav a.active::after {
+    left: 10px;
+        right: 10px;
+  }
+
+  .page-shell {
+    width: 100%;
+        max-width: 100%;
+        padding: 14px 8px 24px;
+        gap: 14px;
+  }
+}
