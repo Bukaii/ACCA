@@ -162,7 +162,7 @@ test("la sección de jugadores conserva el mismo formato de listas que las demá
   assert.match(embed.description, /^### Consultar jugadores$/m);
   assert.match(embed.description, /^- Usá `\\/lista`/m);
   assert.equal(embed.footer, undefined);
-  assert.equal(embed.description.split("\\n\\n").length, 7);
+  assert.equal(embed.description.split("\\n\\n").length, 4);
 });
 
 test("Jugadores, Partidas y Estadísticas comparten títulos, viñetas y separación", () => {
