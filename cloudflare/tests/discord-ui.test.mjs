@@ -13,7 +13,7 @@ import {
 test("registra los comandos visuales sin eliminar los comandos operativos", () => {
   assert.deepEqual(
     ACCA_COMMANDS.map(command => command.name),
-    ["acca", "ayuda", "partida", "jugador", "lista", "perfil"]
+    ["ayuda", "partida", "jugador", "lista", "perfil"]
   );
   assert.ok(ACCA_COMMANDS.every(command => command.default_member_permissions === undefined));
 });
@@ -47,7 +47,7 @@ test("el comando perfil permite generar una captura con alias o con el perfil de
   assert.equal(command.options[1].required, false);
 });
 
-test("el dashboard tiene identidad, jerarquía y navegación en dos niveles", () => {
+test("el dashboard tiene identidad, contenido separado y navegación uniforme", () => {
   const response = createDashboardResponse();
   const embed = response.data.embeds[0];
 
@@ -55,13 +55,15 @@ test("el dashboard tiene identidad, jerarquía y navegación en dos niveles", ()
   assert.equal(embed.author.name, "ACCA  •  COMPETITIVE HUB");
   assert.equal(embed.author.icon_url, undefined);
   assert.match(embed.description, /CENTRO DE CONTROL/);
-  assert.equal(embed.fields.length, 3);
-  assert.ok(embed.fields.every(field => field.inline));
+  assert.equal(embed.fields.length, 4);
+  assert.ok(embed.fields.every(field => field.inline === false));
   assert.equal(response.data.components.length, 2);
-  assert.equal(response.data.components[0].components.length, 3);
-  assert.equal(response.data.components[1].components.length, 3);
-  assert.equal(response.data.components[1].components[2].style, 5);
-  assert.equal(response.data.components[1].components[2].url, "https://acca-8k9.pages.dev/");
+  assert.equal(response.data.components[0].components.length, 4);
+  assert.equal(response.data.components[1].components.length, 1);
+  assert.equal(response.data.components[1].components[0].style, 5);
+  assert.equal(response.data.components[1].components[0].url, "https://acca-8k9.pages.dev/");
+  assert.ok(!JSON.stringify(response).includes("Cloudflare"));
+  assert.ok(!JSON.stringify(response).includes("Supabase"));
   assert.equal(response.data.allowed_mentions.parse.length, 0);
 });
 
@@ -83,8 +85,9 @@ test("la ayuda cambia el contenido y resalta la sección activa", () => {
   assert.equal(response.type, 4);
   assert.equal(embed.title, "ACCA · Panel principal");
   assert.equal(embed.fields.length, 3);
-  assert.equal(response.data.components.length, 3);
-  assert.equal(response.data.components[2].components[0].style, 5);
+  assert.equal(response.data.components.length, 2);
+  assert.equal(response.data.components[0].components.length, 4);
+  assert.equal(response.data.components[1].components[0].style, 5);
 
   const statistics = handleNavigationInteraction({
     type: 3,
@@ -97,7 +100,7 @@ test("la ayuda cambia el contenido y resalta la sección activa", () => {
   assert.equal(statistics.data.embeds[0].title, "Estadísticas");
   assert.equal(statistics.data.embeds[0].color, 0x00d4ff);
   assert.equal(statistics.data.components[0].components[3].style, 1);
-  assert.equal(statistics.data.components[2].components[0].url, "https://acca-8k9.pages.dev/leaderboards.html");
+  assert.equal(statistics.data.components[1].components[0].url, "https://acca-8k9.pages.dev/leaderboards.html");
 });
 
 test("las secciones de jugadores, partidas y estadísticas presentan información específica y enlaces directos", () => {
@@ -133,8 +136,34 @@ test("las secciones de jugadores, partidas y estadísticas presentan informació
     assert.equal(response.type, 7);
     assert.equal(response.data.embeds[0].title, item.title);
     assert.ok(response.data.embeds[0].fields.some(field => item.expectedField.test(field.value)));
-    assert.equal(response.data.components[2].components[0].url, item.url);
+    assert.equal(response.data.components[1].components[0].url, item.url);
+    assert.ok(response.data.embeds[0].fields.every(field => field.inline === false));
   }
+});
+
+test("volver a Inicio conserva los mismos botones y marca Inicio como activo", () => {
+  const initial = createHelpResponse();
+  const response = handleNavigationInteraction({
+    type: 3,
+    data: { custom_id: "acca:home" },
+    user: { id: "user-1" },
+    message: { interaction_metadata: { user: { id: "user-1" } } }
+  });
+  assert.equal(response.type, 7);
+  assert.equal(response.data.embeds[0].title, "Ayuda de ACCA");
+  assert.deepEqual(
+    response.data.components.map(row => row.components.map(component => component.custom_id || component.url)),
+    initial.data.components.map(row => row.components.map(component => component.custom_id || component.url))
+  );
+  assert.equal(response.data.components[0].components[0].style, 1);
+  assert.equal(response.data.components[0].components[1].style, 2);
+  assert.equal(response.data.components[1].components.length, 1);
+});
+test("el panel no incluye sección de sistema ni comandos de infraestructura", () => {
+  const response = createHelpResponse();
+  const serialized = JSON.stringify(response);
+  assert.doesNotMatch(serialized, /administration|Sistema|Cloudflare|Supabase|infraestructura/i);
+  assert.ok(!ACCA_COMMANDS.some(command => command.name === "acca"));
 });
 
 test("el directorio presenta jugadores en campos estructurados y pagina", () => {
