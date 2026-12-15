@@ -61,6 +61,7 @@ def scan_css(source_name: str, source: str) -> list[Rule]:
     """Return qualified CSS rules, retaining their full nesting context."""
     rules: list[Rule] = []
     stack: list[tuple[str, str]] = []
+    segment_start = 0
     index = 0
 
     while index < len(source):
@@ -73,11 +74,10 @@ def scan_css(source_name: str, source: str) -> list[Rule]:
             index = _skip_string(source, index)
             continue
 
-        if char == "{":
-            header_start = index - 1
-            while header_start >= 0 and source[header_start] not in "{};":
-                header_start -= 1
-            header = source[header_start + 1 : index]
+        if char == ";":
+            segment_start = index + 1
+        elif char == "{":
+            header = source[segment_start:index]
             normalized_at_rule = _normalize_header(header, at_rule=True)
 
             if normalized_at_rule.startswith("@"):
@@ -86,16 +86,16 @@ def scan_css(source_name: str, source: str) -> list[Rule]:
                 selector = _normalize_header(header)
                 if selector:
                     context = " > ".join(value for _, value in stack) or "<root>"
-                    line = source.count("\\n", 0, header_start + 1) + 1
+                    line = source.count("\\n", 0, segment_start) + 1
                     rules.append(Rule(source_name, line, selector, context))
                     stack.append(("rule", selector))
-            index += 1
-            continue
 
-        if char == "}":
+            segment_start = index + 1
+        elif char == "}":
             if not stack:
                 raise ValueError(f"{source_name}: closing brace without an opening block")
             stack.pop()
+            segment_start = index + 1
 
         index += 1
 
