@@ -416,7 +416,7 @@ async function registerCommands(env) {
     });
   };
   let changed=false;
-  if(!matches()) {
+  {
     let registrationResult=null;
     for(let attempt=1;attempt<=6;attempt++) {
       const response=await fetch(root+"/commands",{
