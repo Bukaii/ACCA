@@ -107,7 +107,7 @@ test("la ayuda cambia el contenido y mantiene toda la navegación", () => {
   assert.equal(statistics.type, 7);
   assert.equal(statistics.data.embeds[0].title, "Estadísticas");
   assert.equal(statistics.data.embeds[0].color, 0x00d4ff);
-  assert.match(statistics.data.embeds[0].description, /### RENDIMIENTO INDIVIDUAL/);
+  assert.match(statistics.data.embeds[0].description, /### Por jugador/);
   assert.equal(statistics.data.components[0].components[3].style, 1);
   assert.equal(statistics.data.components[1].components[0].url, "https://acca-8k9.pages.dev/leaderboards.html");
 });
@@ -222,7 +222,7 @@ test("volver a Inicio conserva todos los botones y deja Inicio seleccionado", ()
   });
 
   assert.equal(response.type, 7);
-  assert.equal(response.data.embeds[0].title, "ACCA  /  GUÍA RÁPIDA");
+  assert.equal(response.data.embeds[0].title, "Cómo usar ACCA");
   assert.deepEqual(
     response.data.components.map(row => row.components.map(component => component.custom_id || component.url)),
     initial.data.components.map(row => row.components.map(component => component.custom_id || component.url))
