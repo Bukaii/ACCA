@@ -431,6 +431,7 @@ async function registerCommands(env) {
   if(!guildResponse.ok || !Array.isArray(guildCommands)) {
     throw new Error("Discord ACCA guild command lookup HTTP "+guildResponse.status+": "+JSON.stringify(guildCommands).slice(0,220));
   }
+  const globalCommandIdsBeforeCleanup=actual.map(command=>command.id);
   let changed=false;
   if(guildCommands.length>0) {
     const removeGuildCommands=await fetch(guildUrl,{
@@ -449,6 +450,23 @@ async function registerCommands(env) {
   if(!verifiedGuildResponse.ok || !Array.isArray(verifiedGuildCommands) || verifiedGuildCommands.length!==0) {
     throw new Error("Discord ACCA guild commands remain after cleanup: "+JSON.stringify(verifiedGuildCommands).slice(0,220));
   }
+  // Force-refresh the global command IDs instead of only overwriting definitions.
+  // Discord can retain stale command versions in a guild's command picker when IDs
+  // survive an overwrite; deleting the complete global set first removes that state.
+  const clearGlobalResponse=await fetch(root+"/commands",{
+    method:"PUT",
+    headers:auth,
+    body:"[]"
+  });
+  const clearedGlobalCommands=await clearGlobalResponse.json().catch(()=>null);
+  if(!clearGlobalResponse.ok || !Array.isArray(clearedGlobalCommands) || clearedGlobalCommands.length!==0) {
+    throw new Error("Discord global command cleanup HTTP "+clearGlobalResponse.status+": "+JSON.stringify(clearedGlobalCommands).slice(0,220));
+  }
+  actual=await getCommands();
+  if(actual.length!==0) {
+    throw new Error("Discord global commands remain after cleanup: "+JSON.stringify(actual.map(command=>command.name)));
+  }
+  changed=true;
   {
     let registrationResult=null;
     for(let attempt=1;attempt<=6;attempt++) {
@@ -476,6 +494,10 @@ async function registerCommands(env) {
     if(!matches()) throw new Error("Discord global commands do not match the expected ACCA definitions after registration: "+JSON.stringify(registrationResult).slice(0,220));
     changed=true;
   }
+  const globalCommandIdsRefreshed=actual.every(command=>!globalCommandIdsBeforeCleanup.includes(command.id));
+  if(!globalCommandIdsRefreshed) {
+    throw new Error("Discord retained one or more previous global command IDs after a full refresh");
+  }
   const applicationResponse=await fetch("https://discord.com/api/v10/applications/@me",{headers:auth});
   const application=await applicationResponse.json().catch(()=>null);
   if(!applicationResponse.ok) throw new Error("Discord application verification HTTP "+applicationResponse.status);
@@ -499,6 +521,8 @@ async function registerCommands(env) {
     definitions:actual.map(commandDefinition),
     verifiedGlobalCommands:actual.map(command=>({name:command.name,description:command.description,options:(command.options||[]).map(option=>({name:option.name,description:option.description}))})),
     globalCommandsBeforeCleanup,
+    globalCommandsCleared:true,
+    globalCommandIdsRefreshed,
     guildCommandsBeforeCleanup:guildCommands.map(command=>command.name),
     guildCommands:verifiedGuildCommands.map(command=>command.name),
     legacyAccaRemoved:!actual.some(command=>command.name==="acca")
