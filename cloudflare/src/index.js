@@ -419,15 +419,30 @@ async function registerCommands(env) {
   };
   let changed=false;
   if(!matches()) {
-    const response=await fetch(root+"/commands",{
-      method:"PUT",
-      headers:auth,
-      body:JSON.stringify(commands)
-    });
-    const result=await response.json().catch(()=>null);
-    if(!response.ok) throw new Error("Discord command registration HTTP "+response.status+": "+JSON.stringify(result).slice(0,220));
+    let registrationResult=null;
+    for(let attempt=1;attempt<=6;attempt++) {
+      const response=await fetch(root+"/commands",{
+        method:"PUT",
+        headers:auth,
+        body:JSON.stringify(commands)
+      });
+      registrationResult=await response.json().catch(()=>null);
+      if(response.ok) break;
+      if(response.status!==429||attempt===6)
+        throw new Error("Discord command registration HTTP "+response.status+": "+JSON.stringify(registrationResult).slice(0,220));
+      const retryAfter=Number(registrationResult?.retry_after);
+      const waitMs=Number.isFinite(retryAfter)&&retryAfter>0
+        ?Math.ceil(retryAfter*1000)+500
+        :Math.min(1000*2**attempt,30000);
+      console.warn("Discord rate limited global command registration; retrying",{
+        attempt,
+        retryAfterSeconds:Number.isFinite(retryAfter)?retryAfter:null,
+        waitMs
+      });
+      await new Promise(resolve=>setTimeout(resolve,waitMs));
+    }
     actual=await getCommands();
-    if(!matches()) throw new Error("Discord global commands do not match the expected ACCA definitions after registration");
+    if(!matches()) throw new Error("Discord global commands do not match the expected ACCA definitions after registration: "+JSON.stringify(registrationResult).slice(0,220));
     changed=true;
   }
   const applicationResponse=await fetch("https://discord.com/api/v10/applications/@me",{headers:auth});
