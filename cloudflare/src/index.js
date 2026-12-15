@@ -10,6 +10,7 @@ import {
   ACCA_COMMANDS,
   createDashboardResponse,
   createHelpResponse,
+  createOperationEmbed,
   createOperationResponse,
   createPlayerListResponse,
   handleNavigationInteraction
@@ -365,21 +366,12 @@ async function listPlayers(env) {
   }
   return Array.from(byAlias.values()).map(({alias,ids})=>({alias,ids:[...ids]}));
 }
-async function followup(env,appId,token,message) {
+async function followup(env,appId,token,{title,status,description,detail="",color=0x00d4ff}) {
   if (!appId||!token) return;
-  const pending=message.includes("pendiente");
-  const failed=message.includes("No se pudo");
-  const archived=message.includes("archivada correctamente");
   const res=await fetch("https://discord.com/api/v10/webhooks/"+appId+"/"+token,{
     method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({
-      embeds:[{
-        color:failed?0xef4444:pending?0xf59e0b:archived?0x22c55e:0x00d4ff,
-        author:{name:"ACCA  •  COMPETITIVE HUB"},
-        title:failed?"Procesamiento interrumpido":pending?"Partida pendiente":archived?"Partida archivada":"Actualización de partida",
-        description:message,
-        footer:{text:"ACCA  /  LEAGUE OF LEGENDS ANALYTICS"}
-      }],
+      embeds:[createOperationEmbed({title,status,description,detail,color})],
       allowed_mentions:{parse:[]}
     })
   });
@@ -800,22 +792,46 @@ export default {
         const validation=validateAccaRoster(match,accounts);
         if(!validation.valid) {
           await setJob(env,id,{status:"PENDIENTE",error_message:validation.reason});
-          await followup(env,appId,token,"Partida "+id+" pendiente: "+validation.reason+" Se verificará automáticamente cada 5 minutos. También podés usar /partida nuevamente.");
+          await followup(env,appId,token,{
+            title:"Partida pendiente",
+            status:"VALIDACIÓN INCOMPLETA",
+            description:"La partida "+id+" todavía no cumple los requisitos para integrar las estadísticas oficiales.",
+            detail:validation.reason+" Se verificará automáticamente cada 5 minutos. También podés usar /partida nuevamente.",
+            color:0xf59e0b
+          });
           msg.ack();
           continue;
         }
         await setJob(env,id,{status:"ARCHIVADA",archived_at:previous?.archived_at||new Date().toISOString(),error_message:null});
-        await followup(env,appId,token,"Partida "+id+" archivada correctamente. Estará disponible en la web tras la próxima sincronización.");
+        await followup(env,appId,token,{
+          title:"Partida archivada",
+          status:"ARCHIVO COMPLETADO",
+          description:"La partida "+id+" cumple los requisitos y fue archivada correctamente.",
+          detail:"Estará disponible en el dashboard tras la próxima sincronización.",
+          color:0x22c55e
+        });
         msg.ack();
       } catch(e) {
         console.error("Error procesando partida",id,String(e));
         if([400,403,404].includes(e.status)) {
           await setJob(env,id,{status:"ERROR",error_message:String(e).slice(0,160)});
-          await followup(env,appId,token,"No se pudo descargar "+id+": "+String(e));
+          await followup(env,appId,token,{
+            title:"Procesamiento interrumpido",
+            status:"ERROR DE DESCARGA",
+            description:"No se pudo descargar la partida "+id+".",
+            detail:String(e),
+            color:0xef4444
+          });
           msg.ack();
         } else if(msg.attempts>=5) {
           await setJob(env,id,{status:"PENDIENTE",error_message:"Procesamiento pendiente: "+String(e).slice(0,120)});
-          await followup(env,appId,token,"No se pudo completar el procesamiento de "+id+". La cola volverá a intentarlo automáticamente.");
+          await followup(env,appId,token,{
+            title:"Procesamiento pendiente",
+            status:"REINTENTOS AGOTADOS",
+            description:"No se pudo completar el procesamiento de la partida "+id+".",
+            detail:"La cola volverá a intentarlo automáticamente.",
+            color:0xf59e0b
+          });
           msg.ack();
         } else {
           msg.retry({delaySeconds:Math.min(120,Math.max(10,e.retryAfter||10*msg.attempts))});
