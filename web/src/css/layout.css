@@ -476,7 +476,7 @@
 
 /* Player detail keeps a narrow, information-dense left rail on desktop. */
 .player-profile-grid {
-  grid-template-columns: minmax(250px, 280px) minmax(0, 1fr);
+  grid-template-columns: minmax(230px, 260px) minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -688,7 +688,7 @@
 }
 @media (min-width: 901px) {
   .player-profile-grid {
-    grid-template-columns: minmax(250px, 280px) minmax(0, 1fr);
+    grid-template-columns: minmax(230px, 260px) minmax(0, 1fr);
   }
 }
 @media (max-width: 900px) {
