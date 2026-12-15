@@ -399,45 +399,6 @@ function commandDefinition(command) {
   }));
   return value;
 }
-const ACCA_GUILD_ID = "1454946959835271203";
-function guildCommandDefinition(command) {
-  const value = {
-    name: command.name,
-    description: command.description,
-    type: command.type || 1
-  };
-  if (command.options?.length) {
-    value.options = command.options.map(option => ({
-      type: option.type,
-      name: option.name,
-      description: option.description,
-      required: option.required === true
-    }));
-  }
-  return value;
-}
-async function registerAccaGuildCommands(env) {
-  const root = "https://discord.com/api/v10/applications/" + env.DISCORD_APPLICATION_ID;
-  const auth = {
-    "Authorization": "Bot " + env.DISCORD_BOT_TOKEN,
-    "Content-Type": "application/json"
-  };
-  const expected = ACCA_COMMANDS.map(guildCommandDefinition);
-  const response = await fetch(root + "/guilds/" + ACCA_GUILD_ID + "/commands", {
-    method: "PUT",
-    headers: auth,
-    body: JSON.stringify(expected)
-  });
-  const actual = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error("Discord ACCA guild command registration HTTP " + response.status + ": " + JSON.stringify(actual).slice(0, 300));
-  }
-  if (!Array.isArray(actual) || actual.length !== expected.length
-      || expected.some(command => !actual.some(item => item.name === command.name))) {
-    throw new Error("Discord ACCA guild commands do not match the expected definitions: " + JSON.stringify(actual).slice(0, 300));
-  }
-  return actual.map(command => ({ id: command.id, name: command.name, type: command.type || 1 }));
-}
 async function registerCommands(env) {
   if (!env.DISCORD_BOT_TOKEN||!env.DISCORD_APPLICATION_ID) throw new Error("Discord Bot Token/Application ID missing");
   const commands=ACCA_COMMANDS;
@@ -529,10 +490,8 @@ async function registerCommands(env) {
   const application=await applicationResponse.json().catch(()=>null);
   if(!applicationResponse.ok) throw new Error("Discord application verification HTTP "+applicationResponse.status);
   if(application.id!==env.DISCORD_APPLICATION_ID) throw new Error("Discord bot token belongs to a different application than DISCORD_APPLICATION_ID");
-  const accaGuildCommands = await registerAccaGuildCommands(env);
   return {
     changed,
-    accaGuildCommands,
     commands:actual.map(command=>({
       id:command.id,
       name:command.name,
@@ -563,10 +522,9 @@ export default {
         return json({
           ok:true,
           registered:ACCA_COMMANDS.map(command=>command.name),
-          scope:"global+acca-guild",
+          scope:"global",
           changed:registration.changed,
           commands:registration.commands,
-          accaGuildCommands:registration.accaGuildCommands,
           publicKeyMatches:registration.publicKeyMatches,
           ...(registration.publicKeyMatches?{}:{expectedPublicKey:registration.expectedPublicKey})
         });
