@@ -166,8 +166,7 @@ export function createPlayerListResponse(players) {
     } };
   }
   const fields = players.map((player, index) => ({
-    name: "[" + String(index + 1).padStart(2, "0") + "  /  " + player.alias + "]("
-      + DASHBOARD_URL + "players.html?jugador=" + encodeURIComponent(player.alias) + ")",
+    name: String(index + 1).padStart(2, "0") + "  /  " + player.alias,
     value: player.ids.length ? player.ids.map(id => "`" + id + "`").join("\n") : "_Sin Riot ID vinculado_",
     inline: true
   }));
@@ -184,7 +183,7 @@ export function createPlayerListResponse(players) {
   }
   return { type: 4, data: { embeds, flags: 64, allowed_mentions: { parse: [] } } };
 }
-export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan, linkUrl = "", linkLabel = "Abrir perfil del jugador" }) {
+export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan }) {
   return { type: 4, data: {
     embeds: [{
       color,
@@ -193,7 +192,6 @@ export function createOperationResponse({ title, status, description, detail = "
       description: "**" + status + "**\n" + description + (detail ? "\n\n" + detail : ""),
       footer: { text: FOOTER }
     }],
-    ...(linkUrl ? { components: [{ type: 1, components: [linkButton(linkLabel, linkUrl)] }] } : {}),
     flags: 64,
     allowed_mentions: { parse: [] }
   } };
@@ -205,8 +203,8 @@ export const ACCA_COMMANDS = [
     { name: "id", description: "ID de Riot (ej. LA2_1638964338)", type: 3, required: true }
   ] },
   { name: "jugador", description: "Vincular una cuenta de Riot a un alias ACCA", integration_types: [0], contexts: [0], options: [
-    { name: "alias", description: "Etiqueta libre para distinguirlo en ACCA; no tiene que coincidir con Riot ni ser un nombre real. Reutilizala para sus cuentas.", type: 3, required: true },
-    { name: "riot_id", description: "Cuenta de Riot que vas a vincular: nombre del juego#etiqueta (ej. Nombre#LAS). Es el dato que se valida con Riot.", type: 3, required: true }
+    { name: "alias", description: "Nombre corto para identificar al jugador en ACCA; se comparte entre sus cuentas.", type: 3, required: true },
+    { name: "riot_id", description: "Riot ID completo: nombre del juego + # + etiqueta (ej. Nombre#LAS).", type: 3, required: true }
   ] },
   { name: "lista", description: "Ver el directorio de jugadores ACCA", integration_types: [0], contexts: [0] },
   { name: "perfil", description: "Generar una imagen resumen del perfil ACCA", integration_types: [0], contexts: [0], options: [

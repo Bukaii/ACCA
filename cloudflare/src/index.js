@@ -199,7 +199,7 @@ async function retryPending(env) {
 }
 async function registerPlayer(env,aliasInput,riotInput) {
   const alias=String(aliasInput||"").trim(), riotId=String(riotInput||"").trim();
-  if (!alias || alias.length>48 || /[\r\n\u0000-\u001f\u007f]/u.test(alias)) throw new Error("Alias inválido: escribí una etiqueta de 1 a 48 caracteres, sin saltos de línea.");
+  if (!alias || alias.length>48 || !/^[\p{L}\p{N} _.-]+$/u.test(alias)) throw new Error("Alias inválido (máximo 48 caracteres).");
   const separator=riotId.lastIndexOf("#");
   if (separator<1 || separator===riotId.length-1 || riotId.length>100) throw new Error("Riot ID inválido. Usá Nombre#TAG.");
   const gameName=riotId.slice(0,separator),tag=riotId.slice(separator+1);
@@ -651,13 +651,10 @@ export default {
       const riotId=interaction.data.options?.find(x=>x.name==="riot_id")?.value;
       try {
         const result=await registerPlayer(env,alias,riotId);
-        const profileUrl="https://acca-8k9.pages.dev/players.html?jugador="+encodeURIComponent(alias.trim());
         return json(createOperationResponse({
           title:"Cuenta vinculada",
           status:"OPERACIÓN COMPLETADA",
-          description:result+"\\n\\nEl alias es solo una etiqueta interna para distinguir al jugador. Podés elegir cualquier texto; no necesita coincidir con el nombre de Riot.",
-          detail:"Abrí el perfil individual desde el enlace.",
-          linkUrl:profileUrl,
+          description:result,
           color:0x22c55e
         }));
       } catch(error) {
