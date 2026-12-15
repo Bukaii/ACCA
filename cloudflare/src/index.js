@@ -601,6 +601,8 @@ export default {
           definitions:registration.definitions,
           verifiedGlobalCommands:registration.verifiedGlobalCommands,
           globalCommandsBeforeCleanup:registration.globalCommandsBeforeCleanup,
+          globalCommandsCleared:registration.globalCommandsCleared,
+          globalCommandIdsRefreshed:registration.globalCommandIdsRefreshed,
           guildCommandsBeforeCleanup:registration.guildCommandsBeforeCleanup,
           guildCommands:registration.guildCommands,
           legacyAccaRemoved:registration.legacyAccaRemoved,
