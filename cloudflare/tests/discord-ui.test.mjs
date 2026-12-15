@@ -53,19 +53,19 @@ test("el panel de ayuda usa embeds separados y jerarquía Markdown de Discord", 
 
   assert.equal(response.type, 4);
   assert.equal(embeds.length, 4);
-  assert.equal(embeds[0].author.name, "ACCA  •  COMPETITIVE HUB");
-  assert.equal(embeds[0].title, "ACCA  /  GUÍA RÁPIDA");
-  assert.ok(embeds[0].description.startsWith("# Registrá. Jugá. Compará."));
-  assert.ok(embeds[0].description.includes("> Todo lo necesario"));
-  assert.ok(embeds[0].description.includes("-# Tres pasos para empezar"));
-  assert.equal(embeds[1].title, "01  /  JUGADORES");
+  assert.equal(embeds[0].author.name, "ACCA");
+  assert.equal(embeds[0].title, "Cómo usar ACCA");
+  assert.ok(embeds[0].description.startsWith("## Ayuda de ACCA"));
+  assert.ok(embeds[0].description.includes("> Comandos para registrar jugadores"));
+  assert.ok(embeds[0].description.includes("`/jugador`: vincular una cuenta"));
+  assert.equal(embeds[1].title, "Jugadores");
   assert.ok(embeds[1].description.includes("__ALIAS__"));
   assert.ok(embeds[1].description.includes("`/jugador`"));
-  assert.equal(embeds[2].title, "02  /  PARTIDAS");
+  assert.equal(embeds[2].title, "Partidas");
   assert.ok(embeds[2].description.includes("Pendiente"));
-  assert.equal(embeds[3].title, "03  /  ESTADÍSTICAS");
+  assert.equal(embeds[3].title, "Estadísticas");
   assert.ok(embeds[3].description.includes("[Abrir dashboard]"));
-  assert.equal(embeds[3].footer.text, "ACCA  /  LEAGUE OF LEGENDS ANALYTICS");
+  assert.equal(embeds[3].footer.text, "ACCA");
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[1].components.length, 1);
@@ -91,7 +91,7 @@ test("la ayuda cambia el contenido y mantiene toda la navegación", () => {
 
   assert.equal(response.type, 4);
   assert.equal(response.data.embeds.length, 4);
-  assert.equal(embed.title, "ACCA  /  GUÍA RÁPIDA");
+  assert.equal(embed.title, "Cómo usar ACCA");
   assert.equal(response.data.components.length, 2);
   assert.equal(response.data.components[0].components.length, 4);
   assert.equal(response.data.components[0].components[0].style, 1);
