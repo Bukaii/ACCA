@@ -41,7 +41,7 @@ const SECTIONS = {
       "",
       "### Consultar jugadores",
       "- Usá `/lista` para ver los perfiles registrados. Cada alias permite abrir su perfil."
-    ].join("\\n"),
+    ].join("\n"),
     color: COLORS.blue,
     dashboardUrl: DASHBOARD_URL + "players.html",
     dashboardLabel: "Ver jugadores y perfiles"
@@ -67,7 +67,7 @@ const SECTIONS = {
       "- Las partidas pendientes se revisan automáticamente. También podés ejecutar `/partida` otra vez para solicitar una revisión.",
       "",
       "-# No se duplican partidas al volver a enviar el mismo ID."
-    ].join("\\n"),
+    ].join("\n"),
     color: COLORS.green,
     dashboardUrl: DASHBOARD_URL + "matches.html",
     dashboardLabel: "Explorar partidas"
@@ -91,7 +91,7 @@ const SECTIONS = {
       "",
       "**[Ver estadísticas](https://acca-8k9.pages.dev/leaderboards.html)**",
       "-# Los valores dependen de la muestra de partidas disponible."
-    ].join("\\n"),
+    ].join("\n"),
     color: COLORS.cyan,
     dashboardUrl: DASHBOARD_URL + "leaderboards.html",
     dashboardLabel: "Ver estadísticas y rankings"
