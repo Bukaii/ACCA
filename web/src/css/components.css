@@ -3469,7 +3469,6 @@ td {
   gap: 2px;
   width: 42px;
   min-width: 42px;
-  margin-left: -3px;
 }
 
 .match-runes img,
@@ -3801,7 +3800,12 @@ td {
 
 .participant-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 97px 78px 78px 100px;
+  grid-template-columns:
+    minmax(220px, 1.6fr)
+    minmax(97px, 1fr)
+    minmax(78px, 0.8fr)
+    minmax(78px, 0.8fr)
+    minmax(100px, 1fr);
   align-items: center;
   column-gap: 12px;
   row-gap: 0;
@@ -3830,11 +3834,11 @@ td {
 
 .participant-identity {
   display: flex;
-  width: 100%;
+  width: auto;
   max-width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 7px;
+  gap: 4px;
   overflow: hidden;
 }
 
@@ -3851,6 +3855,7 @@ td {
 .participant-name {
   display: flex;
   min-width: 0;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
@@ -3999,7 +4004,12 @@ td {
   .match-score-ring { width: 36px; height: 36px; flex-basis: 36px; }
 
   .participant-detail {
-    grid-template-columns: minmax(0, 1fr) 97px 78px 78px 100px;
+    grid-template-columns:
+    minmax(220px, 1.6fr)
+    minmax(97px, 1fr)
+    minmax(78px, 0.8fr)
+    minmax(78px, 0.8fr)
+    minmax(100px, 1fr);
     column-gap: 12px;
     row-gap: 0;
     padding: 6px 9px;
