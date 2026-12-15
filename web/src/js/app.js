@@ -63,6 +63,11 @@ const translations = {
   "itemStats.attackSpeed": "Velocidad de ataque",
   "itemStats.movementSpeed": "Velocidad de movimiento",
   "itemStats.abilityHaste": "Aceleración de habilidad",
+  "itemStats.criticalStrike": "Probabilidad de crítico",
+  "itemStats.mana": "Maná",
+  "itemStats.manaRegen": "Regeneración de maná",
+  "itemStats.healthRegen": "Regeneración de vida",
+  "itemStats.lifeSteal": "Robo de vida",
   "common.noData": "No hay datos para esta clasificación.",
   "common.noMatchesFilter": "No hay partidas que coincidan con los filtros.",
   "empty.matches": "No hay partidas que coincidan con los filtros.",
@@ -604,18 +609,25 @@ const Assets = (() => {
 })();
 
 const GAME_STAT_ICON_ROOT =
-  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/statmods/";
+  "https://raw.communitydragon.org/latest/game/assets/perks/statmods/";
 
 const ITEM_STAT_DEFINITIONS = [
-  ["FlatPhysicalDamageMod", "itemStats.attackDamage", "statmodsadaptiveforceicon.png"],
-  ["FlatMagicDamageMod", "itemStats.abilityPower", "statmodsadaptiveforceicon.png"],
+  ["FlatPhysicalDamageMod", "itemStats.attackDamage", "statmodsattackdamageicon.png"],
+  ["FlatMagicDamageMod", "itemStats.abilityPower", "statmodsabilitypowericon.png"],
   ["FlatHPPoolMod", "itemStats.health", "statmodshealthplusicon.png"],
   ["PercentHPPoolMod", "itemStats.health", "statmodshealthscalingicon.png", true],
   ["FlatArmorMod", "itemStats.armor", "statmodsarmoricon.png"],
   ["FlatSpellBlockMod", "itemStats.magicResist", "statmodsmagicresicon.png"],
   ["PercentAttackSpeedMod", "itemStats.attackSpeed", "statmodsattackspeedicon.png", true],
+  ["FlatMovementSpeed", "itemStats.movementSpeed", "statmodsmovementspeedicon.png"],
   ["PercentMovementSpeedMod", "itemStats.movementSpeed", "statmodsmovementspeedicon.png", true],
   ["FlatHasteMod", "itemStats.abilityHaste", "statmodscdrscalingicon.png"],
+  ["FlatCritChanceMod", "itemStats.criticalStrike", "statmodsattackspeedicon.png", true],
+  ["FlatMPPoolMod", "itemStats.mana", "statmodshealthplusicon.png"],
+  ["FlatMPRegenMod", "itemStats.manaRegen", "statmodshealthplusicon.png"],
+  ["FlatHPRegenMod", "itemStats.healthRegen", "statmodshealthplusicon.png"],
+  ["PercentLifeStealMod", "itemStats.lifeSteal", "statmodshealthplusicon.png", true],
+  ["FlatLifeStealMod", "itemStats.lifeSteal", "statmodshealthplusicon.png", true],
 ];
 
 function initializeGameTooltips() {
