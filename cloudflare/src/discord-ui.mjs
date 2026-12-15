@@ -206,6 +206,15 @@ export function createOperationResponse({ title, status, description, detail = "
     allowed_mentions: { parse: [] }
   } };
 }
+export function createErrorResponse(description, detail = "") {
+  return createOperationResponse({
+    title: "No se pudo completar la operación",
+    status: "ERROR",
+    description,
+    detail,
+    color: COLORS.red
+  });
+}
 export const ACCA_COMMANDS = [
   { name: "ayuda", description: "Ver la ayuda de ACCA", integration_types: [0], contexts: [0] },
   { name: "partida", description: "Registrar una partida de League of Legends", integration_types: [0], contexts: [0], options: [

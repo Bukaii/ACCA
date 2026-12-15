@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   ACCA_COMMANDS,
   createDashboardResponse,
+  createErrorResponse,
   createHelpResponse,
   createOperationResponse,
   createPlayerListResponse,
@@ -259,6 +260,30 @@ test("el directorio vacío usa el mismo título y una nota secundaria", () => {
   assert.ok(embed.description.includes("-# Usá /jugador para registrar el primero."));
   assert.equal(embed.author, undefined);
   assert.equal(embed.footer, undefined);
+});
+
+test("los errores de /jugador y /partida usan exactamente el mismo embed", () => {
+  const playerError = createErrorResponse("No se encontró ese Riot ID.");
+  const matchError = createErrorResponse("El ID de partida no es válido.");
+
+  assert.deepEqual(
+    playerError.data.embeds[0],
+    matchError.data.embeds[0]
+      ? {
+        ...matchError.data.embeds[0],
+        description: "**ERROR**\\nEl ID de partida no es válido."
+      }
+      : null
+  );
+  for (const response of [playerError, matchError]) {
+    assert.equal(response.type, 4);
+    assert.equal(response.data.flags, 64);
+    assert.equal(response.data.embeds[0].title, "No se pudo completar la operación");
+    assert.equal(response.data.embeds[0].color, 0xef4444);
+    assert.equal(response.data.embeds[0].author, undefined);
+    assert.equal(response.data.embeds[0].footer, undefined);
+    assert.match(response.data.embeds[0].description, /^\\*\\*ERROR\\*\\*\\n/);
+  }
 });
 
 test("las respuestas operativas usan estado, detalle y separaciones uniformes", () => {
