@@ -264,7 +264,7 @@ async function registerPlayer(env,aliasInput,riotInput) {
     message:(existing?"Cuenta actualizada":player?"Cuenta agregada":"Jugador creado")+": "+(player?.alias||alias)+" — "+canonical+". Cuentas vinculadas: "+count+"."+(profile?" Perfil Riot sincronizado.":" Perfil Riot pendiente de sincronización."),
     alias:player?.alias||alias,
     profileUrl:"https://acca-8k9.pages.dev/players.html?jugador="+encodeURIComponent(player?.alias||alias)
-  };};
+  };
 }
 async function sendProfileImage(env, interaction, alias, testMode = false) {
   const appId = interaction.application_id;
