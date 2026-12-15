@@ -27,12 +27,12 @@ const SECTIONS = {
   players: {
     eyebrow: "DIRECTORIO  /  01",
     title: "Jugadores",
-    description: "Directorio de identidades ACCA y cuentas Riot. Un alias puede agrupar varias cuentas y conserva un único perfil estadístico.",
+    description: "El alias es solo un identificador interno para distinguir jugadores en ACCA: puede ser cualquier nombre y no tiene que coincidir con tu nombre de Riot. Un mismo alias puede reunir varias cuentas Riot.",
     color: COLORS.blue,
     fields: [
       { name: "CONSULTAR DIRECTORIO", value: "`/lista`\nLista los alias registrados y todos sus Riot ID vinculados.", inline: true },
       { name: "REGISTRAR O VINCULAR", value: "`/jugador alias riot_id`\nUsá el mismo alias para agregar otra cuenta al perfil existente.", inline: true },
-      { name: "IDENTIDAD RIOT", value: "Ingresá el Riot ID completo con su etiqueta: `Nombre#TAG`. La cuenta se valida con la API oficial de Riot.", inline: false },
+      { name: "RIOT ID", value: "Ingresá el Riot ID exacto de la cuenta, incluyendo el nombre y la etiqueta separados por `#`. Ejemplo: `Nombre#LAS`. ACCA lo valida directamente con Riot.", inline: false },
       { name: "PERFILES Y RENDIMIENTO", value: "El dashboard reúne historial, campeones, roles, objetos, compañeros y evolución individual. Los perfiles sin partidas oficiales también aparecen en el directorio.", inline: false }
     ],
     dashboardUrl: DASHBOARD_URL + "players.html",
@@ -166,7 +166,7 @@ export function createPlayerListResponse(players) {
     } };
   }
   const fields = players.map((player, index) => ({
-    name: String(index + 1).padStart(2, "0") + "  /  " + player.alias,
+    name: String(index + 1).padStart(2, "0") + "  /  [" + player.alias + "](" + "https://acca-8k9.pages.dev/players.html?jugador=" + encodeURIComponent(player.alias) + ")",
     value: player.ids.length ? player.ids.map(id => "`" + id + "`").join("\n") : "_Sin Riot ID vinculado_",
     inline: true
   }));
@@ -183,7 +183,7 @@ export function createPlayerListResponse(players) {
   }
   return { type: 4, data: { embeds, flags: 64, allowed_mentions: { parse: [] } } };
 }
-export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan }) {
+export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan, linkUrl = "", linkLabel = "Abrir perfil" }) {
   return { type: 4, data: {
     embeds: [{
       color,
