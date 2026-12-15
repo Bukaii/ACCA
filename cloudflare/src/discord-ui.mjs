@@ -16,12 +16,14 @@ const SECTIONS = {
     color: COLORS.cyan,
     description: [
       "Registrá jugadores, guardá partidas y consultá las estadísticas del grupo.",
+      "",
       "**Comandos disponibles**",
       "1. `/jugador` — Vincular cuentas de Riot a un alias.",
       "2. `/partida` — Registrar una partida.",
       "3. `/lista` — Consultar los jugadores registrados.",
       "4. `/perfil` — Ver el resumen de un jugador.",
-      "> Elegí una sección con los botones para conocer los detalles."
+      "",
+      "-# Elegí una sección con los botones para conocer los detalles."
     ].join("\n"),
     dashboardUrl: DASHBOARD_URL,
     dashboardLabel: "Abrir dashboard"
@@ -30,12 +32,15 @@ const SECTIONS = {
     title: "Jugadores",
     description: [
       "Un perfil puede reunir varias cuentas de Riot.",
+      "",
       "**Vincular una cuenta**",
       "* Ejecutá `/jugador` e indicá:",
       "  * **Alias:** nombre libre para identificar el perfil.",
       "  * **Riot ID:** cuenta de Riot, por ejemplo `Nombre#LAS`.",
+      "",
       "**Elegir un alias**",
-      "> Puede ser un apodo; no tiene que coincidir con el Riot ID.",
+      "-# Puede ser un apodo; no tiene que coincidir con el Riot ID.",
+      "",
       "**Consultar jugadores**",
       "Usá `/lista` para ver los perfiles registrados y abrir cada uno.",
       "-# Un mismo alias puede tener varias cuentas vinculadas."
@@ -48,6 +53,7 @@ const SECTIONS = {
     title: "Partidas",
     description: [
       "Registrá partidas con su ID de Riot.",
+      "",
       "**Enviar el ID**",
       "1. Ejecutá `/partida`.",
       "2. Pegá el ID en cualquiera de estos formatos:",
@@ -55,12 +61,15 @@ const SECTIONS = {
       "LA2_1638964338",
       "1638964338",
       "```",
+      "",
       "**Cuándo cuenta para ACCA**",
       "* Deben identificarse **cinco jugadores ACCA distintos** en el mismo equipo.",
       "  * Cada jugador debe estar vinculado a una cuenta sin ambigüedades.",
+      "",
       "**Estados de una partida**",
-      "> **Pendiente:** falta resolver algún jugador o cuenta.",
-      "> **Archivada:** cumple los requisitos y se incluye en los datos oficiales.",
+      "* **Pendiente:** falta resolver algún jugador o cuenta.",
+      "* **Archivada:** cumple los requisitos y se incluye en los datos oficiales.",
+      "",
       "**Volver a comprobar**",
       "Podés ejecutar `/partida` otra vez para solicitar una revisión.",
       "-# Reenviar el mismo ID no duplica la partida."
@@ -73,15 +82,19 @@ const SECTIONS = {
     title: "Estadísticas",
     description: [
       "Se calculan a partir de las partidas archivadas que cumplen los requisitos de ACCA.",
+      "",
       "**Por jugador**",
       "* **Rendimiento:** partidas, victorias, derrotas, winrate y KDA.",
       "* **Especialización:** campeones y roles más utilizados.",
+      "",
       "**Por partida**",
-      "1. Economía, daño, visión y participación en asesinatos.",
-      "2. Objetos, compras, eventos y builds.",
+      "* Economía, daño, visión y participación en asesinatos.",
+      "* Objetos, compras, eventos y builds.",
+      "",
       "**En equipo**",
-      "> **Dúos y equipos de cinco:** rendimiento compartido y comparativas.",
-      "__[Ver estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)__",
+      "* **Dúos y equipos de cinco:** rendimiento compartido y comparativas.",
+      "",
+      "__[Ver estadísticas y rankings](https://acca-8k9.pages.dev/leaderboards.html)__
       "-# Los valores dependen de la cantidad de partidas disponibles."
     ].join("\n"),
     color: COLORS.cyan,
