@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "generated_at": "2026-12-14T00:50:51.229562Z",
-  "count": 7,
+  "count": 8,
   "players": [
     {
       "alias": "Bukai_",
@@ -23,7 +23,7 @@
       "games": 0,
       "profile_icon_id": 0,
       "summoner_level": 0,
-      "discord_user_id": null
+      "discord_user_id": "284376593177116672"
     },
     {
       "alias": "L3ban",
@@ -34,7 +34,7 @@
       "games": 0,
       "profile_icon_id": 0,
       "summoner_level": 0,
-      "discord_user_id": null
+      "discord_user_id": "1547724404983599160"
     },
     {
       "alias": "Lupachø",
@@ -45,7 +45,7 @@
       "games": 0,
       "profile_icon_id": 0,
       "summoner_level": 0,
-      "discord_user_id": null
+      "discord_user_id": "285509894378094595"
     },
     {
       "alias": "manucrakgg",
@@ -56,7 +56,7 @@
       "games": 0,
       "profile_icon_id": 7339,
       "summoner_level": 311,
-      "discord_user_id": null
+      "discord_user_id": "666068939817877595"
     },
     {
       "alias": "molybednum",
@@ -67,6 +67,17 @@
       "games": 0,
       "profile_icon_id": 5043,
       "summoner_level": 622,
+      "discord_user_id": "333022623896436737"
+    },
+    {
+      "alias": "Nacho",
+      "riot_id": "NachoX35#LAS",
+      "riot_ids": [
+        "NachoX35#LAS"
+      ],
+      "games": 0,
+      "profile_icon_id": 0,
+      "summoner_level": 0,
       "discord_user_id": null
     },
     {
@@ -78,7 +89,7 @@
       "games": 0,
       "profile_icon_id": 7,
       "summoner_level": 331,
-      "discord_user_id": null
+      "discord_user_id": "700565795859595315"
     }
   ]
 }
