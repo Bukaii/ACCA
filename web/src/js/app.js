@@ -204,6 +204,21 @@ const translations = {
   "matches.eyebrow": "ACCA / MATCH HISTORY",
   "matches.title": "Partidas oficiales",
   "matches.description": "Resultados, composiciones y rendimiento individual.",
+  "matches.pendingEyebrow": "ACCA / SEGUIMIENTO DE PRUEBA",
+  "matches.pendingTitle": "Seguimiento de partidas",
+  "matches.pendingDescription": "Solicitudes recientes y estado de validación. Se actualiza automáticamente.",
+  "matches.pendingEmpty": "No hay partidas pendientes. Las partidas aceptadas aparecen en el historial cuando se publican en la vista de prueba.",
+  "matches.pendingLoadError": "No se pudieron consultar las partidas pendientes.",
+  "matches.pendingLoading": "Consultando partidas pendientes...",
+  "matches.pendingUpdated": "Actualizado:",
+  "matches.pendingReason": "Detalle:",
+  "matches.pendingNoReason": "Sin motivo informado.",
+  "matches.pendingWaitingExport": "La partida ya fue aceptada. Aparecerá en el historial cuando se actualice la vista de prueba.",
+  "matches.pendingStatus": "Pendiente",
+  "matches.processingStatus": "Procesando",
+  "matches.errorStatus": "Error",
+  "matches.acceptedStatus": "Aceptada",
+  "matches.pendingCount": "en seguimiento",
   "matches.search": "Buscar ID, jugador o campeón",
   "overview.eyebrow": "ACCA / RESUMEN GENERAL",
   "overview.title": "Rendimiento del grupo",
@@ -2470,6 +2485,106 @@ async function players() {
 
 let allMatches = [];
 
+let pendingMatchJobs = [];
+let pendingMatchesLoaded = false;
+let pendingMatchesRefreshTimer = null;
+
+function renderPendingMatches() {
+  if (!TEST_MODE) return;
+  const panel = $("#pending-matches-panel");
+  const list = $("#pending-matches-list");
+  if (!panel || !list) return;
+
+  panel.hidden = false;
+  const query = $("#match-search")?.value.trim().toLocaleLowerCase("es") || "";
+  const officialIds = new Set(allMatches.map((match) => String(match.match_id)));
+  const rows = pendingMatchJobs
+    .filter((job) => job.status !== "ARCHIVADA" || !officialIds.has(job.match_id))
+    .filter((job) => !query || job.match_id.toLocaleLowerCase("es").includes(query));
+
+  list.replaceChildren();
+  $("#pending-matches-count").textContent = rows.length + " " + t("matches.pendingCount");
+  $("#pending-matches-empty").hidden = !pendingMatchesLoaded || rows.length > 0;
+
+  rows.forEach((job) => {
+    const fragment = cloneTemplate("tpl-pending-match");
+    const row = fragment.firstElementChild;
+    const statusNode = field(row, "status");
+    const statusKeys = {
+      PENDIENTE: "matches.pendingStatus",
+      PROCESANDO: "matches.processingStatus",
+      ERROR: "matches.errorStatus",
+      ARCHIVADA: "matches.acceptedStatus",
+    };
+
+    setText(row, "matchId", job.match_id);
+    setText(row, "status", t(statusKeys[job.status] || "matches.pendingStatus"));
+    if (statusNode) statusNode.dataset.status = job.status;
+    setText(
+      row,
+      "updatedAt",
+      job.updated_at
+        ? new Intl.DateTimeFormat("es-UY", { dateStyle: "short", timeStyle: "short" }).format(new Date(job.updated_at))
+        : "—",
+    );
+    setText(
+      row,
+      "reason",
+      job.status === "ARCHIVADA"
+        ? t("matches.pendingWaitingExport")
+        : job.error_message || t("matches.pendingNoReason"),
+    );
+    list.append(fragment);
+  });
+}
+
+async function refreshTestMatchSnapshot() {
+  const officialIds = new Set(allMatches.map((match) => String(match.match_id)));
+  const acceptedNotPublished = pendingMatchJobs.some(
+    (job) => job.status === "ARCHIVADA" && !officialIds.has(job.match_id),
+  );
+  if (!acceptedNotPublished) return;
+
+  const data = await load("matches.json");
+  const latestMatches = asArray(data.matches).filter(Boolean);
+  const latestIds = new Set(latestMatches.map((match) => String(match.match_id)));
+  if (
+    latestIds.size === officialIds.size &&
+    [...latestIds].every((id) => officialIds.has(id))
+  ) return;
+
+  allMatches = latestMatches;
+  const patch = allMatches[0]?.patch || "16.1";
+  await Promise.all([
+    loadRunes(patch),
+    loadSpells(patch),
+    ...allMatches.map(prepareMatchCatalog),
+  ]);
+  $("#matches-count").textContent = allMatches.length + " " + t("common.games");
+  filterMatches();
+}
+
+async function refreshPendingMatches() {
+  if (!TEST_MODE) return;
+  const statusNode = $("#pending-matches-status");
+  try {
+    const response = await fetch(
+      "https://acca-discord-bot.lyanosongbo8.workers.dev/api/pending-matches",
+      { cache: "no-store" },
+    );
+    if (!response.ok) throw new Error("Pending matches HTTP " + response.status);
+    const data = await response.json();
+    pendingMatchJobs = asArray(data.matches).filter(Boolean);
+    pendingMatchesLoaded = true;
+    await refreshTestMatchSnapshot();
+    renderPendingMatches();
+    if (statusNode) statusNode.textContent = "";
+  } catch (error) {
+    console.error("ACCA pending matches:", error);
+    if (statusNode) statusNode.textContent = t("matches.pendingLoadError");
+  }
+}
+
 function filterMatches() {
   const query = $("#match-search").value.toLocaleLowerCase("es");
   const result = $("#match-result").value;
@@ -2496,6 +2611,7 @@ function filterMatches() {
   const list = $("#matches-list");
   list.replaceChildren();
   $("#matches-empty").hidden = rows.length > 0;
+  renderPendingMatches();
   if (!rows.length) return;
   rows.forEach((match) => list.append(appendMatchSummary(match)));
 }
@@ -2534,6 +2650,19 @@ async function matches() {
   await Promise.all(allMatches.map(prepareMatchCatalog));
   $("#matches-count").textContent = allMatches.length + " " + t("common.games");
   filterMatches();
+  if (TEST_MODE) {
+    const pendingStatus = $("#pending-matches-status");
+    if (pendingStatus) pendingStatus.textContent = t("matches.pendingLoading");
+    await refreshPendingMatches();
+    if (pendingMatchesRefreshTimer === null) {
+      pendingMatchesRefreshTimer = window.setInterval(() => {
+        if (document.visibilityState === "visible") refreshPendingMatches();
+      }, 15000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refreshPendingMatches();
+      });
+    }
+  }
 }
 
 const rankingTitles = {

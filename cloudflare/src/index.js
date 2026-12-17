@@ -1,6 +1,7 @@
 import puppeteer from "@cloudflare/puppeteer";
 import { discordPublicKeyMatches, verified } from "./discord-signature.mjs";
 import { normalizeMatchId } from "./match-id.mjs";
+import { normalizeMatchJobs } from "./pending-matches.mjs";
 import { resolveDiscordUserId } from "./discord-user.mjs";
 import { recordAudit } from "./audit-log.mjs";
 import {
@@ -650,6 +651,51 @@ export default {
             "Cache-Control":"no-store",
             "CDN-Cache-Control":"no-store"
           }
+        });
+      }
+    }
+    if (request.method === "GET" && url.pathname === "/api/pending-matches") {
+      const origin = request.headers.get("Origin") || "";
+      const allowedOrigins = new Set([
+        "https://acca-8k9.pages.dev",
+        "https://dev.acca-8k9.pages.dev",
+      ]);
+      if (!allowedOrigins.has(origin)) {
+        return new Response("Forbidden", { status: 403 });
+      }
+      try {
+        const archivedSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+        const params = new URLSearchParams({
+          select: "match_id,status,error_message,updated_at",
+          or: `(status.in.(PENDIENTE,PROCESANDO,ERROR),and(status.eq.ARCHIVADA,updated_at.gte.${archivedSince}))`,
+          order: "updated_at.desc",
+          limit: "100",
+        });
+        const response = await supa(
+          env,
+          "/rest/v1/acca_match_jobs?" + params.toString(),
+        );
+        const matches = normalizeMatchJobs(await response.json());
+        return Response.json({ matches }, {
+          headers: {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Methods": "GET",
+            "Vary": "Origin",
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "CDN-Cache-Control": "no-store",
+          },
+        });
+      } catch (error) {
+        console.error("Pending match query failed", String(error));
+        return Response.json({ error: "Pending matches unavailable" }, {
+          status: 503,
+          headers: {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Methods": "GET",
+            "Vary": "Origin",
+            "Cache-Control": "no-store",
+            "CDN-Cache-Control": "no-store",
+          },
         });
       }
     }
