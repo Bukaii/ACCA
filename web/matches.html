@@ -77,6 +77,28 @@
         </select>
       </div>
       <section
+        id="pending-matches-panel"
+        class="panel pending-matches-panel"
+        aria-labelledby="pending-matches-title"
+        hidden
+      >
+        <header class="pending-matches-header">
+          <div>
+            <p class="eyebrow" data-i18n="matches.pendingEyebrow">ACCA / SEGUIMIENTO DE PRUEBA</p>
+            <h2 id="pending-matches-title" data-i18n="matches.pendingTitle">Seguimiento de partidas</h2>
+            <p class="muted" data-i18n="matches.pendingDescription">
+              Solicitudes recientes y estado de validación. Se actualiza automáticamente.
+            </p>
+          </div>
+          <strong id="pending-matches-count" class="heading-stat">0</strong>
+        </header>
+        <div id="pending-matches-list" class="pending-match-list"></div>
+        <p id="pending-matches-empty" class="empty-inline" hidden data-i18n="matches.pendingEmpty">
+          No hay partidas pendientes. Las partidas aceptadas aparecen en el historial cuando se publican en la vista de prueba.
+        </p>
+        <p id="pending-matches-status" class="page-status" role="status" aria-live="polite"></p>
+      </section>
+      <section
         id="matches-list"
         class="panel match-list match-history"
         role="region"
@@ -311,6 +333,24 @@
       <p class="empty-inline" data-i18n="empty.matches">
         No hay partidas que coincidan con los filtros.
       </p>
+    </template>
+    <template id="tpl-pending-match">
+      <article class="pending-match-row">
+        <div class="pending-match-top">
+          <strong class="pending-match-id" data-field="matchId"></strong>
+          <span class="pending-match-status" data-field="status"></span>
+        </div>
+        <div class="pending-match-meta">
+          <span>
+            <small data-i18n="matches.pendingUpdated">Actualizado:</small>
+            <b data-field="updatedAt"></b>
+          </span>
+          <span class="pending-match-reason">
+            <small data-i18n="matches.pendingReason">Detalle:</small>
+            <b data-field="reason"></b>
+          </span>
+        </div>
+      </article>
     </template>
     <template id="tpl-test-mode">
       <aside class="test-mode-banner">

@@ -730,6 +730,27 @@ tbody tr:last-child td {
 }
 
 @media (max-width: 560px) {
+  .pending-matches-header {
+    align-items: flex-start;
+    padding: 13px;
+  }
+
+  .pending-match-row {
+    padding: 12px 13px;
+  }
+
+  .pending-match-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .pending-match-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3306,6 +3327,104 @@ td {
 }
 
 /* Match history and scoreboard — single source of truth. */
+.pending-matches-panel {
+  margin-bottom: 12px;
+}
+
+.pending-matches-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pending-matches-header h2 {
+  margin: 3px 0 4px;
+  font-size: 14px;
+}
+
+.pending-matches-header p {
+  margin: 0;
+}
+
+.pending-match-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pending-match-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pending-match-row:last-child {
+  border-bottom: 0;
+}
+
+.pending-match-top,
+.pending-match-meta,
+.pending-match-meta > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pending-match-top {
+  justify-content: space-between;
+}
+
+.pending-match-id {
+  overflow-wrap: anywhere;
+  font: 600 11px var(--font-mono);
+}
+
+.pending-match-status {
+  flex: 0 0 auto;
+  font: 700 9px var(--font-mono);
+  text-transform: uppercase;
+}
+
+.pending-match-status[data-status="PENDIENTE"] { color: var(--gold); }
+.pending-match-status[data-status="PROCESANDO"] { color: var(--accent); }
+.pending-match-status[data-status="ERROR"] { color: var(--loss); }
+.pending-match-status[data-status="ARCHIVADA"] { color: var(--win); }
+
+.pending-match-meta {
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.pending-match-meta > span {
+  flex-wrap: wrap;
+}
+
+.pending-match-meta small {
+  color: var(--muted);
+}
+
+.pending-match-meta b {
+  color: var(--muted);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.pending-match-reason {
+  flex: 1 1 260px;
+}
+
+.pending-matches-panel > .empty-inline,
+.pending-matches-panel > .page-status {
+  margin: 0;
+  padding: 12px 16px;
+}
+
 .match-accordion {
   display: block;
   width: 100%;
