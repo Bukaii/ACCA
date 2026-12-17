@@ -204,16 +204,16 @@ const translations = {
   "matches.eyebrow": "ACCA / MATCH HISTORY",
   "matches.title": "Partidas oficiales",
   "matches.description": "Resultados, composiciones y rendimiento individual.",
-  "matches.pendingEyebrow": "ACCA / SEGUIMIENTO DE PRUEBA",
+  "matches.pendingEyebrow": "ACCA / PARTIDAS",
   "matches.pendingTitle": "Seguimiento de partidas",
   "matches.pendingDescription": "Solicitudes recientes y estado de validación. Se actualiza automáticamente.",
-  "matches.pendingEmpty": "No hay partidas pendientes. Las partidas aceptadas aparecen en el historial cuando se publican en la vista de prueba.",
+  "matches.pendingEmpty": "No hay partidas pendientes. Las partidas aceptadas aparecen en el historial habitual.",
   "matches.pendingLoadError": "No se pudieron consultar las partidas pendientes.",
   "matches.pendingLoading": "Consultando partidas pendientes...",
   "matches.pendingUpdated": "Actualizado:",
   "matches.pendingReason": "Detalle:",
   "matches.pendingNoReason": "Sin motivo informado.",
-  "matches.pendingWaitingExport": "La partida ya fue aceptada. Aparecerá en el historial cuando se actualice la vista de prueba.",
+  "matches.pendingWaitingExport": "Partida aceptada. Esperando a que se publique en el historial.",
   "matches.pendingStatus": "Pendiente",
   "matches.processingStatus": "Procesando",
   "matches.errorStatus": "Error",
@@ -2490,7 +2490,6 @@ let pendingMatchesLoaded = false;
 let pendingMatchesRefreshTimer = null;
 
 function renderPendingMatches() {
-  if (!TEST_MODE) return;
   const panel = $("#pending-matches-panel");
   const list = $("#pending-matches-list");
   if (!panel || !list) return;
@@ -2538,7 +2537,7 @@ function renderPendingMatches() {
   });
 }
 
-async function refreshTestMatchSnapshot() {
+async function refreshPublishedMatches() {
   const officialIds = new Set(allMatches.map((match) => String(match.match_id)));
   const acceptedNotPublished = pendingMatchJobs.some(
     (job) => job.status === "ARCHIVADA" && !officialIds.has(job.match_id),
@@ -2565,7 +2564,6 @@ async function refreshTestMatchSnapshot() {
 }
 
 async function refreshPendingMatches() {
-  if (!TEST_MODE) return;
   const statusNode = $("#pending-matches-status");
   try {
     const response = await fetch(
@@ -2576,7 +2574,7 @@ async function refreshPendingMatches() {
     const data = await response.json();
     pendingMatchJobs = asArray(data.matches).filter(Boolean);
     pendingMatchesLoaded = true;
-    await refreshTestMatchSnapshot();
+    await refreshPublishedMatches();
     renderPendingMatches();
     if (statusNode) statusNode.textContent = "";
   } catch (error) {
@@ -2650,18 +2648,16 @@ async function matches() {
   await Promise.all(allMatches.map(prepareMatchCatalog));
   $("#matches-count").textContent = allMatches.length + " " + t("common.games");
   filterMatches();
-  if (TEST_MODE) {
-    const pendingStatus = $("#pending-matches-status");
-    if (pendingStatus) pendingStatus.textContent = t("matches.pendingLoading");
-    await refreshPendingMatches();
-    if (pendingMatchesRefreshTimer === null) {
-      pendingMatchesRefreshTimer = window.setInterval(() => {
-        if (document.visibilityState === "visible") refreshPendingMatches();
-      }, 15000);
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") refreshPendingMatches();
-      });
-    }
+  const pendingStatus = $("#pending-matches-status");
+  if (pendingStatus) pendingStatus.textContent = t("matches.pendingLoading");
+  await refreshPendingMatches();
+  if (pendingMatchesRefreshTimer === null) {
+    pendingMatchesRefreshTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") refreshPendingMatches();
+    }, 15000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshPendingMatches();
+    });
   }
 }
 
