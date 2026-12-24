@@ -92,11 +92,11 @@ def registered_profile_metadata(
     """Merge the newest available icon and level independently for each player."""
     profiles: dict[str, dict[str, Any]] = {}
     for account in account_rows:
-        alias = aliases_by_key.get(str(account.get("alias_key") or ""))
-        if not alias:
+        alias_key = str(account.get("alias_key") or "")
+        if not alias_key or not aliases_by_key.get(alias_key):
             continue
         updated_at = str(account.get("profile_updated_at") or "")
-        profile = profiles.setdefault(alias, {
+        profile = profiles.setdefault(alias_key, {
             "profile_icon_id": 0,
             "summoner_level": 0,
             "_icon_updated_at": "",
@@ -111,11 +111,11 @@ def registered_profile_metadata(
             profile["summoner_level"] = level
             profile["_level_updated_at"] = updated_at
     return {
-        alias: {
+        alias_key: {
             "profile_icon_id": profile["profile_icon_id"],
             "summoner_level": profile["summoner_level"],
         }
-        for alias, profile in profiles.items()
+        for alias_key, profile in profiles.items()
     }
 
 
