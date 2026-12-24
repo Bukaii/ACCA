@@ -268,7 +268,30 @@ def test_registered_profile_metadata_merges_icon_and_level_independently():
     ]
 
     assert registered_profile_metadata(accounts, aliases) == {
-        "Bukai_": {"profile_icon_id": 5911, "summoner_level": 143}
+        "account-a": {"profile_icon_id": 5911, "summoner_level": 143}
+    }
+
+
+def test_registered_profile_metadata_uses_normalized_keys_for_display_aliases():
+    aliases = {"cleland": "Cleland", "kyomura": "Kyomura"}
+    accounts = [
+        {
+            "alias_key": "cleland",
+            "profile_icon_id": 7331,
+            "summoner_level": 427,
+            "profile_updated_at": "2026-12-24T16:15:00Z",
+        },
+        {
+            "alias_key": "kyomura",
+            "profile_icon_id": 7312,
+            "summoner_level": 865,
+            "profile_updated_at": "2026-12-24T00:55:00Z",
+        },
+    ]
+
+    assert registered_profile_metadata(accounts, aliases) == {
+        "cleland": {"profile_icon_id": 7331, "summoner_level": 427},
+        "kyomura": {"profile_icon_id": 7312, "summoner_level": 865},
     }
 
 

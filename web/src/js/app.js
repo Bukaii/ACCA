@@ -345,6 +345,26 @@ function setImage(node, src, alt = "") {
   node.hidden = !src;
 }
 
+function setProfileImage(node, identity, alt = "", onFailure = null) {
+  if (!node || !identity?.src) return;
+
+  const fallbacks = [identity.communityDragonSrc, identity.fallbackSrc]
+    .filter((src, index, sources) => src && src !== identity.src && sources.indexOf(src) === index);
+  let fallbackIndex = 0;
+
+  node.addEventListener("error", () => {
+    const fallback = fallbacks[fallbackIndex++];
+    if (fallback) {
+      node.src = fallback;
+      return;
+    }
+    if (onFailure) onFailure(node);
+    else node.hidden = true;
+  });
+
+  setImage(node, identity.src, alt);
+}
+
 function setAssetImage(node, asset) {
   if (!node || !asset) return;
   setImage(node, asset.src, asset.alt);
@@ -1167,7 +1187,7 @@ async function renderOverview() {
     const avatar = field(row, "avatar");
     const profile = featuredProfiles[index];
     const identity = profile ? profileIdentity(profile, "16.1") : null;
-    if (identity?.src) setImage(avatar, identity.src, player.alias);
+    if (identity?.src) setProfileImage(avatar, identity, player.alias);
     else avatar?.remove();
     leaders.append(fragment);
   });
@@ -1290,7 +1310,12 @@ function profileIdentity(profile, patch) {
       iconId +
       ".png"
     : fallbackSrc;
-  return { iconId, level, championName, src, fallbackSrc };
+  const communityDragonSrc = iconId > 0
+    ? "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/" +
+      iconId +
+      ".jpg"
+    : "";
+  return { iconId, level, championName, src, communityDragonSrc, fallbackSrc };
 }
 
 function profileAvatar(profile, patch) {
@@ -1300,18 +1325,13 @@ function profileAvatar(profile, patch) {
   if (identity.src) {
     const image = document.createElement("img");
     image.className = "profile-avatar-image";
-    image.src = identity.src;
     image.alt = "";
-    image.addEventListener("error", () => {
-      if (identity.iconId > 0 && identity.fallbackSrc && image.src !== identity.fallbackSrc) {
-        image.src = identity.fallbackSrc;
-        return;
-      }
+    setProfileImage(image, identity, "", () => {
       const initials = document.createElement("span");
       initials.className = "identity-avatar-fallback";
       initials.textContent = String(profile.player?.alias || "?").slice(0, 2).toUpperCase();
       image.replaceWith(initials);
-    }, { once: true });
+    });
     avatar.append(image);
   } else {
     const initials = document.createElement("span");
@@ -1344,17 +1364,12 @@ function fillDirectoryCard(entry) {
   levelBadge.hidden = identity.level <= 0;
   if (!levelBadge.hidden) levelBadge.textContent = number(identity.level);
   if (identity.src) {
-    setImage(avatar, identity.src, entry.alias);
-    avatar.addEventListener("error", () => {
-      if (identity.fallbackSrc && avatar.src !== identity.fallbackSrc) {
-        avatar.src = identity.fallbackSrc;
-        return;
-      }
+    setProfileImage(avatar, identity, entry.alias, () => {
       const fallback = document.createElement("span");
       fallback.className = "identity-avatar-fallback";
       fallback.textContent = entry.alias.slice(0, 2).toUpperCase();
       avatar.replaceWith(fallback);
-    }, { once: true });
+    });
   } else {
     const fallback = document.createElement("span");
     fallback.className = "identity-avatar-fallback";
@@ -2737,7 +2752,7 @@ function renderRanking() {
         const championAsset = Assets.champion(entry.champion, "16.1");
         setImage(avatar, championAsset.src, entry.champion_name || entry.champion);
       } else if (avatar && identity?.src) {
-        setImage(avatar, identity.src, label);
+        setProfileImage(avatar, identity, label);
       } else if (avatar) {
         avatar.remove();
       }
@@ -2761,7 +2776,7 @@ function renderRanking() {
             const memberIdentity = member ? profileIdentity(member, "16.1") : null;
             if (!memberIdentity?.src) return;
             const image = document.createElement("img");
-            image.src = memberIdentity.src;
+            setProfileImage(image, memberIdentity, alias);
             image.alt = alias;
             image.title = alias;
             avatarHost.append(image);
