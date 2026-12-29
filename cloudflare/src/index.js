@@ -515,7 +515,7 @@ function commandDefinition(command) {
   }));
   return value;
 }
-const ACCA_GUILD_ID = "1454946959835271203";
+const ACCA_GUILD_IDS = ["1454946959835271203", "1035666734717349958"];
 async function registerCommands(env) {
   if (!env.DISCORD_BOT_TOKEN||!env.DISCORD_APPLICATION_ID) throw new Error("Discord Bot Token/Application ID missing");
   const commands=ACCA_COMMANDS;
@@ -541,7 +541,7 @@ async function registerCommands(env) {
   // Remove legacy guild-scoped commands from every server the bot can enumerate.
   // Discord permits a global and a guild command with the same name, so stale
   // guild registrations can otherwise appear beside the current global command.
-  const discoveredGuilds=await discoverBotGuildIds(env.DISCORD_BOT_TOKEN,ACCA_GUILD_ID);
+  const discoveredGuilds=await discoverBotGuildIds(env.DISCORD_BOT_TOKEN,ACCA_GUILD_IDS);
   const guildCleanupResults=[];
   for(const guildId of discoveredGuilds.guildIds) {
     guildCleanupResults.push(await clearGuildCommands(
@@ -630,6 +630,7 @@ async function registerCommands(env) {
     guildCommandsBeforeCleanup,
     guildCommands:verifiedGuildCommands,
     guildsScanned:discoveredGuilds.guildIds.length,
+    guildIdsScanned:discoveredGuilds.guildIds,
     guildDiscoveryAvailable:discoveredGuilds.available,
     guildDiscoveryStatus:discoveredGuilds.status,
     legacyAccaRemoved:!actual.some(command=>command.name==="acca")
@@ -833,6 +834,7 @@ export default {
           guildCommandsBeforeCleanup:registration.guildCommandsBeforeCleanup,
           guildCommands:registration.guildCommands,
           guildsScanned:registration.guildsScanned,
+          guildIdsScanned:registration.guildIdsScanned,
           guildDiscoveryAvailable:registration.guildDiscoveryAvailable,
           guildDiscoveryStatus:registration.guildDiscoveryStatus,
           legacyAccaRemoved:registration.legacyAccaRemoved,
