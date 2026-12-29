@@ -953,7 +953,7 @@ export default {
     const rawMatchId=interaction.data.options?.find(x=>x.name==="id")?.value;
     const id=normalizeMatchId(rawMatchId, ROUTES);
     const requestedType=interaction.data.options?.find(x=>x.name==="tipo")?.value;
-    const matchType=["flex","scrim","tournament"].includes(requestedType)?requestedType:"flex";
+    let matchType=["flex","scrim","tournament"].includes(requestedType)?requestedType:"flex";
     const matchActor={
       id:interaction.member?.user?.id||interaction.user?.id,
       username:interaction.member?.user?.username||interaction.user?.username,
@@ -975,6 +975,7 @@ export default {
     });
     try {
       const current=await getJob(env,id);
+      if (!requestedType && current?.match_type) matchType=current.match_type;
       if (current?.status==="ARCHIVADA") {
         if(current.match_type!==matchType) {
           await updateArchiveMatchType(env,id,matchType);
