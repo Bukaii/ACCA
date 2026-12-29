@@ -296,6 +296,96 @@ async function retryPending(env) {
   const jobs=await response.json();
   for(const job of jobs) await env.ACCA_QUEUE.send({id:job.match_id,type:"recheck",matchType:job.match_type||"flex"});
 }
+async function unlinkPlayerAccount(env,aliasInput,riotInput,guildId,actor={}) {
+  const alias=String(aliasInput||"").trim();
+  const riotId=normalizeRiotId(riotInput);
+  if (!alias || alias.length>48 || !/^[\\p{L}\\p{N} _.-]+$/u.test(alias)) {
+    throw new Error("Alias inválido (máximo 48 caracteres).");
+  }
+  const separator=riotId.lastIndexOf("#");
+  if (separator<1 || separator===riotId.length-1 || riotId.length>100) {
+    throw new Error("Riot ID inválido. Usá Nombre#TAG.");
+  }
+  if (!env.RIOT_API_KEY) {
+    throw new Error("Falta configurar RIOT_API_KEY en los secretos del Worker de Cloudflare.");
+  }
+
+  const gameName=riotId.slice(0,separator);
+  const tag=riotId.slice(separator+1);
+  let account=null;
+  for (const region of ["americas","europe","asia","sea"]) {
+    const url="https://"+region+".api.riotgames.com/riot/account/v1/accounts/by-riot-id/"
+      +encodeURIComponent(gameName)+"/"+encodeURIComponent(tag);
+    const response=await fetch(url,{headers:{"X-Riot-Token":env.RIOT_API_KEY}});
+    if (response.ok) {
+      account=await response.json();
+      break;
+    }
+    if (response.status===404) continue;
+    if (response.status===429) throw new Error("Riot limitó las consultas. Intentá más tarde.");
+    if (response.status===401||response.status===403) {
+      const requestId=response.headers.get("X-Riot-Request-Id");
+      console.error("Riot account lookup rejected", {region,status:response.status,requestId});
+      throw new Error(riotAccountLookupError(response.status));
+    }
+    console.error("Riot account lookup failed", {
+      region,
+      status:response.status,
+      requestId:response.headers.get("X-Riot-Request-Id")
+    });
+    throw new Error("Riot respondió HTTP "+response.status+" al buscar la cuenta.");
+  }
+  if (!account?.puuid) throw new Error("No se encontró ese Riot ID.");
+
+  const aliasKey=alias.toLocaleLowerCase("es");
+  const playerRes=await supa(env,
+    "/rest/v1/acca_players?select=alias&alias_key=eq."+encodeURIComponent(aliasKey)
+  );
+  const player=(await playerRes.json())[0];
+  if (!player) throw new Error("No existe un perfil ACCA con ese alias.");
+
+  const accountRes=await supa(env,
+    "/rest/v1/acca_player_accounts?select=puuid,alias_key,riot_id&puuid=eq."
+      +encodeURIComponent(account.puuid)+"&alias_key=eq."+encodeURIComponent(aliasKey)
+  );
+  const existing=(await accountRes.json())[0];
+  if (!existing) {
+    throw new Error("Ese Riot ID no está vinculado al alias "+player.alias+".");
+  }
+
+  const deletedRes=await supa(env,
+    "/rest/v1/acca_player_accounts?puuid=eq."+encodeURIComponent(account.puuid)
+      +"&alias_key=eq."+encodeURIComponent(aliasKey),
+    {
+      method:"DELETE",
+      headers:{Prefer:"return=representation"}
+    }
+  );
+  const deleted=await deletedRes.json();
+  if (!deleted.length) throw new Error("La cuenta ya no estaba vinculada a ese alias.");
+
+  const remainingRes=await supa(env,
+    "/rest/v1/acca_player_accounts?select=puuid&alias_key=eq."+encodeURIComponent(aliasKey)
+  );
+  const remainingAccounts=(await remainingRes.json()).length;
+  const canonical=account.gameName&&account.tagLine
+    ?account.gameName+"#"+account.tagLine
+    :existing.riot_id||riotId;
+
+  await recordAudit(env,supa,{
+    eventType:"ACCOUNT_UNLINKED",
+    category:"jugadores",
+    actor,
+    guildId,
+    entityType:"player_account",
+    entityId:aliasKey,
+    summary:"Cuenta Riot desvinculada de "+player.alias,
+    details:{alias:player.alias,riot_id:canonical,change:"desvinculacion"}
+  });
+
+  return {alias:player.alias,riotId:canonical,remainingAccounts};
+}
+
 async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,actor={}) {
   const alias=String(aliasInput||"").trim(), riotId=normalizeRiotId(riotInput);
   const discordId = discordInput
@@ -1010,6 +1100,41 @@ export default {
           description:"No se pudo recuperar el directorio de jugadores. Intentá nuevamente.",
           color:0xef4444
         }));
+      }
+    }
+    if (interaction.data.name==="jugador-desvincular") {
+      const alias=interaction.data.options?.find(x=>x.name==="alias")?.value;
+      const riotId=interaction.data.options?.find(x=>x.name==="riot_id")?.value;
+      const actor={
+        id:interaction.member?.user?.id||interaction.user?.id,
+        username:interaction.member?.user?.username||interaction.user?.username
+      };
+      try {
+        const result=await unlinkPlayerAccount(env,alias,riotId,interaction.guild_id,actor);
+        return json(createOperationResponse({
+          title:"Cuenta desvinculada",
+          status:"OPERACIÓN COMPLETADA",
+          description:result.riotId+" se desvinculó de "+result.alias+".",
+          detail:"Cuentas Riot restantes en el perfil: "+result.remainingAccounts+".",
+          color:0x22c55e
+        }));
+      } catch(error) {
+        await recordAudit(env,supa,{
+          eventType:"ACCOUNT_UNLINK_FAILED",
+          category:"jugadores",
+          actor,
+          guildId:interaction.guild_id,
+          entityType:"player",
+          entityId:String(alias||riotId||"").slice(0,120),
+          summary:"Falló la desvinculación de una cuenta Riot",
+          details:{
+            alias:alias||null,
+            riot_id:riotId||null,
+            error:String(error.message||error).slice(0,300)
+          }
+        });
+        console.error("Error desvinculando cuenta Riot",String(error));
+        return json(createErrorResponse(String(error.message||error).slice(0,500)));
       }
     }
     if (interaction.data.name==="jugador") {
