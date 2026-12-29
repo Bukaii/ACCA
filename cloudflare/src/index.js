@@ -3,6 +3,7 @@ import { discordPublicKeyMatches, verified } from "./discord-signature.mjs";
 import { normalizeMatchId } from "./match-id.mjs";
 import { normalizeMatchJobs } from "./pending-matches.mjs";
 import { resolveDiscordUserId } from "./discord-user.mjs";
+import { canControlMatches } from "./match-control.mjs";
 import { recordAudit } from "./audit-log.mjs";
 import {
   clearGuildCommands,
@@ -50,8 +51,39 @@ async function supa(env,path,options={}) {
   return response;
 }
 async function getJob(env,id) {
-  const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id,status,error_message,archived_at,match_type&match_id=eq."+encodeURIComponent(id));
+  const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id,status,error_message,archived_at,match_type,is_enabled&match_id=eq."+encodeURIComponent(id));
   return (await response.json())[0]||null;
+}
+async function getArchive(env,id) {
+  const response=await supa(env,"/rest/v1/acca_match_archives?select=match_id,match_path,match_type,is_enabled&match_id=eq."+encodeURIComponent(id));
+  return (await response.json())[0]||null;
+}
+async function setMatchEnabled(env,id,isEnabled,actor) {
+  const response=await supa(env,"/rest/v1/rpc/set_match_enabled",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({p_match_id:id,p_is_enabled:isEnabled})
+  });
+  const result=(await response.json())[0];
+  if(!result) return null;
+  const changed=result.previous_is_enabled!==result.is_enabled;
+  if(changed) {
+    await recordAudit(env,supa,{
+      eventType:"MATCH_ENABLED_CHANGED",
+      category:"partidas",
+      actor,
+      guildId:actor.guildId,
+      entityType:"match",
+      entityId:id,
+      summary:"Se "+(isEnabled?"activó":"desactivó")+" la contabilización de "+id,
+      details:{
+        previous_is_enabled:result.previous_is_enabled,
+        is_enabled:result.is_enabled,
+        match_type:result.match_type||"flex"
+      }
+    });
+  }
+  return {...result,changed};
 }
 async function setJob(env,id,values,actor={}) {
   const previous=await getJob(env,id);
@@ -238,11 +270,10 @@ async function updateArchiveMatchType(env,id,matchType) {
     body:JSON.stringify({match_type:matchType})
   });
 }
-async function archivedMatch(env,id) {
-  const r=await supa(env,"/rest/v1/acca_match_archives?select=match_path&match_id=eq."+encodeURIComponent(id));
-  const entry=(await r.json())[0];
-  if(!entry) return null;
-  const res=await supa(env,"/storage/v1/object/"+BUCKET+"/"+entry.match_path);
+async function archivedMatch(env,id,entry=null) {
+  const archive=entry||await getArchive(env,id);
+  if(!archive) return null;
+  const res=await supa(env,"/storage/v1/object/"+BUCKET+"/"+archive.match_path);
   return JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text());
 }
 async function rosterAccounts(env) {
@@ -250,7 +281,7 @@ async function rosterAccounts(env) {
   return response.json();
 }
 async function retryPending(env) {
-  const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id,match_type&status=eq.PENDIENTE&archived_at=not.is.null&limit=100");
+  const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id,match_type&status=eq.PENDIENTE&is_enabled=eq.true&archived_at=not.is.null&limit=100");
   const jobs=await response.json();
   for(const job of jobs) await env.ACCA_QUEUE.send({id:job.match_id,type:"recheck",matchType:job.match_type||"flex"});
 }
@@ -679,6 +710,7 @@ export default {
         const archivedSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
         const params = new URLSearchParams({
           select: "match_id,status,error_message,updated_at",
+          is_enabled: "eq.true",
           or: `(status.in.(PENDIENTE,PROCESANDO,ERROR),and(match_type.eq.flex,status.eq.ARCHIVADA,updated_at.gte.${archivedSince}))`,
           order: "updated_at.desc",
           limit: "100",
@@ -876,7 +908,7 @@ export default {
     const commandName=interaction.data.name;
     await recordAudit(env,supa,{
       eventType:"DISCORD_COMMAND_USED",
-      category:commandName==="partida"?"partidas":commandName==="ayuda"?"sistema":"jugadores",
+      category:commandName==="partida"||commandName==="partida-control"?"partidas":commandName==="ayuda"?"sistema":"jugadores",
       actor:{
         id:interaction.member?.user?.id||interaction.user?.id,
         username:interaction.member?.user?.username||interaction.user?.username
@@ -888,6 +920,45 @@ export default {
       details:{command:commandName}
     });
     if (interaction.data.name==="ayuda") return json(createHelpResponse());
+    if (interaction.data.name==="partida-control") {
+      const actorId=interaction.member?.user?.id||interaction.user?.id;
+      if(!canControlMatches(actorId)) {
+        return json(createOperationResponse({
+          title:"Acceso denegado",
+          status:"SIN PERMISOS",
+          description:"Solo el responsable de ACCA puede activar o desactivar partidas.",
+          color:0xef4444
+        }));
+      }
+      const rawId=interaction.data.options?.find(option=>option.name==="id")?.value;
+      const id=normalizeMatchId(rawId,ROUTES);
+      const state=interaction.data.options?.find(option=>option.name==="estado")?.value;
+      if(!id||!["activar","desactivar"].includes(state)) {
+        return json(createErrorResponse("Indicá un ID de partida válido y elegí activar o desactivar."));
+      }
+      try {
+        const result=await setMatchEnabled(env,id,state==="activar",{
+          id:actorId,
+          username:interaction.member?.user?.username||interaction.user?.username,
+          guildId:interaction.guild_id
+        });
+        if(!result) {
+          return json(createErrorResponse("No se encontró esa partida en el archivo de Supabase."));
+        }
+        return json(createOperationResponse({
+          title:state==="activar"?"Partida activada":"Partida desactivada",
+          status:result.changed?"CAMBIO APLICADO":"SIN CAMBIOS",
+          description:id+(state==="activar"
+            ?" volverá a incluirse en las estadísticas oficiales."
+            :" queda excluida de estadísticas, rankings y exportaciones."),
+          detail:"El archivo original se conserva en Supabase. Podés cambiar este estado cuando quieras.",
+          color:state==="activar"?0x22c55e:0xf59e0b
+        }));
+      } catch(error) {
+        console.error("Match enable state update failed",String(error));
+        return json(createErrorResponse("No se pudo cambiar el estado de la partida."));
+      }
+    }
     if (interaction.data.name==="perfil") {
       const options=interaction.data.options||[];
       const testMode=options.find(x=>x.name==="test")?.value===true;
@@ -976,6 +1047,14 @@ export default {
     try {
       const current=await getJob(env,id);
       if (!requestedType && current?.match_type) matchType=current.match_type;
+      if(current?.is_enabled===false) {
+        return json(createOperationResponse({
+          title:"Partida desactivada",
+          status:"EXCLUIDA DE ESTADÍSTICAS",
+          description:id+" está desactivada. Usá /partida-control para volver a activarla.",
+          color:0xf59e0b
+        }));
+      }
       if (current?.status==="ARCHIVADA") {
         if(current.match_type!==matchType) {
           await updateArchiveMatchType(env,id,matchType);
@@ -1053,10 +1132,15 @@ export default {
       const {id,appId,token}=msg.body;
       try {
         const previous=await getJob(env,id);
+        const archiveEntry=await getArchive(env,id);
+        if(previous?.is_enabled===false||archiveEntry?.is_enabled===false) {
+          msg.ack();
+          continue;
+        }
         const matchType=["flex","scrim","tournament"].includes(msg.body.matchType)
           ?msg.body.matchType
           :previous?.match_type||"flex";
-        let match=await archivedMatch(env,id);
+        let match=await archivedMatch(env,id,archiveEntry);
         if(!match) {
           await setJob(env,id,{status:"PROCESANDO",match_type:matchType,error_message:null});
           const route=ROUTES[id.split("_")[0]];

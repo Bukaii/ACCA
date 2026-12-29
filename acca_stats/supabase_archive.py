@@ -80,12 +80,14 @@ def store_pair(match_id, match, timeline, match_type="flex"):
     response.raise_for_status()
     return row
 
-def list_match_ids(match_type="flex"):
+def list_match_ids(match_type="flex", include_disabled=False):
     """Read the private PostgreSQL index of archived Riot matches."""
     if not configured():
         raise RuntimeError("Faltan credenciales de Supabase")
     url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/acca_match_archives"
     params = {"select":"match_id","order":"stored_at.asc","limit":"10000"}
+    if not include_disabled:
+        params["is_enabled"] = "eq.true"
     if match_type is not None:
         if match_type not in ("flex", "scrim", "tournament"):
             raise ValueError("Categoría de partida inválida")
