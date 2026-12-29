@@ -6,6 +6,7 @@ import { resolveDiscordUserId } from "./discord-user.mjs";
 import { canControlMatches } from "./match-control.mjs";
 import { riotAccountLookupError } from "./riot-api-errors.mjs";
 import { normalizeRiotId } from "./riot-id.mjs";
+import { uniqueAccountAliases } from "./riot-account-links.mjs";
 import { recordAudit } from "./audit-log.mjs";
 import {
   clearGuildCommands,
@@ -31,7 +32,7 @@ const PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
 const PLATFORM_REGIONS = new Set(Object.keys(ROUTES));
 const json = (body, status=200) => Response.json(body, {status});
 export function validateAccaRoster(match,accounts) {
-  const byPuuid=new Map(accounts.map(a=>[a.puuid,a.alias_key]));
+  const byPuuid=uniqueAccountAliases(accounts);
   const teams=new Map([[100,new Set()],[200,new Set()]]);
   for(const p of match.info?.participants||[]) {
     const alias=byPuuid.get(p.puuid);
@@ -166,7 +167,8 @@ async function saveSummonerProfile(env, account, platform) {
     values.summoner_level = null;
   }
   await supa(env,
-    "/rest/v1/acca_player_accounts?puuid=eq." + encodeURIComponent(account.puuid),
+    "/rest/v1/acca_player_accounts?puuid=eq." + encodeURIComponent(account.puuid)
+      + "&alias_key=eq." + encodeURIComponent(account.alias_key),
     {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -216,18 +218,25 @@ async function syncRegisteredProfiles(env) {
 async function syncMatchProfiles(env, match, matchId, accounts) {
   const platform = String(matchId).split("_")[0];
   if (!PLATFORM_REGIONS.has(platform)) return;
-  const byPuuid = new Map(accounts.map(account => [account.puuid, account]));
+  const byPuuid = new Map();
+  for (const account of accounts) {
+    const linked = byPuuid.get(account.puuid) || [];
+    linked.push(account);
+    byPuuid.set(account.puuid, linked);
+  }
   const seen = new Set();
   for (const participant of match.info?.participants || []) {
     const puuid = participant.puuid;
-    const account = byPuuid.get(puuid);
-    if (!account || seen.has(puuid)) continue;
+    const linkedAccounts = byPuuid.get(puuid) || [];
+    if (!linkedAccounts.length || seen.has(puuid)) continue;
     seen.add(puuid);
-    if (!profileNeedsRefresh(account, platform)) continue;
-    try {
-      await saveSummonerProfile(env, account, platform);
-    } catch (error) {
-      console.warn("Riot summoner profile refresh failed", platform, error.status || "network");
+    for (const account of linkedAccounts) {
+      if (!profileNeedsRefresh(account, platform)) continue;
+      try {
+        await saveSummonerProfile(env, account, platform);
+      } catch (error) {
+        console.warn("Riot summoner profile refresh failed", platform, error.status || "network");
+      }
     }
   }
 }
@@ -324,9 +333,8 @@ async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,acto
   }
   if (!account?.puuid) throw new Error("No se encontró ese Riot ID.");
   const aliasKey=alias.toLocaleLowerCase("es");
-  const existingRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid,alias_key,riot_id,riot_ids,platform_region,profile_icon_id,summoner_level,profile_updated_at&puuid=eq."+encodeURIComponent(account.puuid));
+  const existingRes=await supa(env,"/rest/v1/acca_player_accounts?select=puuid,alias_key,riot_id,riot_ids,platform_region,profile_icon_id,summoner_level,profile_updated_at&puuid=eq."+encodeURIComponent(account.puuid)+"&alias_key=eq."+encodeURIComponent(aliasKey));
   const existing=(await existingRes.json())[0];
-  if (existing && existing.alias_key!==aliasKey) throw new Error("Esta cuenta ya pertenece al alias "+existing.alias_key+".");
   const playerRes=await supa(env,"/rest/v1/acca_players?select=alias,discord_user_id&alias_key=eq."+encodeURIComponent(aliasKey));
   const player=(await playerRes.json())[0];
   if (!player) {
@@ -370,7 +378,7 @@ async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,acto
       accountValues.summoner_level = null;
     }
   }
-  await supa(env,"/rest/v1/acca_player_accounts?on_conflict=puuid",{
+  await supa(env,"/rest/v1/acca_player_accounts",{
     method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
     body:JSON.stringify(accountValues)
   });

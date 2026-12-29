@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import requests
 from . import supabase_archive
-from .web_export import build_match_document, build_web_data, registered_profile_metadata
+from .web_export import _registered_alias, build_match_document, build_web_data, registered_profile_metadata
 
 DEFAULT_MATCH_IDS = ("LA2_1638964338",)
 OUTPUT = Path("data/web-test")
@@ -52,9 +52,17 @@ def export_pending_matches(match_ids=DEFAULT_MATCH_IDS) -> dict:
     )
     accounts_response.raise_for_status()
     account_rows = accounts_response.json()
+    registered_by_puuid = {}
+    for row in account_rows:
+        puuid = str(row.get("puuid") or "")
+        alias_key = str(row.get("alias_key") or "")
+        if puuid and alias_key:
+            registered_by_puuid.setdefault(puuid, set()).add(
+                aliases.get(alias_key, alias_key)
+            )
     registered = {
-        str(row["puuid"]): aliases.get(str(row["alias_key"]), str(row["alias_key"]))
-        for row in account_rows if row.get("puuid") and row.get("alias_key")
+        puuid: sorted(alias_set)
+        for puuid, alias_set in registered_by_puuid.items()
     }
     if not registered:
         raise RuntimeError("No hay cuentas ACCA registradas en Supabase.")
@@ -75,7 +83,7 @@ def export_pending_matches(match_ids=DEFAULT_MATCH_IDS) -> dict:
             raise RuntimeError(f"No se encontró match y timeline completos para {match_id}.")
         teams = {100: set(), 200: set()}
         for participant in (match_data.get("info") or {}).get("participants") or []:
-            alias = registered.get(str(participant.get("puuid") or ""))
+            alias = _registered_alias(registered.get(str(participant.get("puuid") or "")))
             if alias and participant.get("teamId") in teams:
                 teams[participant["teamId"]].add(alias)
         counts = {team: len(members) for team, members in teams.items()}

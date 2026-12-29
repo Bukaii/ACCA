@@ -559,8 +559,19 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 
+def _registered_alias(value: Any) -> str | None:
+    """Return an alias only when a Riot account has one unambiguous profile."""
+    if isinstance(value, str):
+        alias = value.strip()
+        return alias or None
+    if isinstance(value, (list, tuple, set)):
+        aliases = {str(alias).strip() for alias in value if str(alias).strip()}
+        return next(iter(aliases)) if len(aliases) == 1 else None
+    return None
+
+
 def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, Any],
-                         registered_accounts: dict[str, str], *,
+                         registered_accounts: dict[str, str | list[str]], *,
                          allow_incomplete_roster: bool = False) -> dict[str, Any] | None:
     """Convert Riot archives into an allowlisted public document without PUUIDs."""
     from datetime import datetime, timezone
@@ -575,7 +586,7 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
 
     eligible = []
     for team_id, team_players in teams.items():
-        aliases = [registered_accounts.get(str(player.get("puuid") or "")) for player in team_players]
+        aliases = [_registered_alias(registered_accounts.get(str(player.get("puuid") or ""))) for player in team_players]
         aliases = [str(alias).strip() for alias in aliases if alias and str(alias).strip()]
         valid = len(aliases) >= 1 if allow_incomplete_roster else len(aliases) == 5
         if len(team_players) == 5 and valid and len(set(aliases)) == len(aliases):
@@ -588,7 +599,7 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
     if len(eligible) != 1 or any(p.get("gameEndedInEarlySurrender") for p in participants):
         return None
     team_id, team_players, aliases = eligible[0]
-    own_players = [p for p in team_players if registered_accounts.get(str(p.get("puuid") or ""))]
+    own_players = [p for p in team_players if _registered_alias(registered_accounts.get(str(p.get("puuid") or "")))]
     if not allow_incomplete_roster and len(own_players) != 5:
         return None
 
@@ -609,7 +620,7 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
         return None
 
     team_kills = {tid: sum(_int(p.get("kills")) for p in players) for tid, players in teams.items()}
-    participant_alias = {_int(p.get("participantId")): registered_accounts.get(str(p.get("puuid") or "")) for p in participants}
+    participant_alias = {_int(p.get("participantId")): _registered_alias(registered_accounts.get(str(p.get("puuid") or ""))) for p in participants}
     frames = (timeline_data.get("info") or {}).get("frames") or []
     events, builds = [], []
     purchases: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))
@@ -640,7 +651,7 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
 
     def public_participant(player: dict[str, Any]) -> dict[str, Any]:
         pid = _int(player.get("participantId"))
-        alias = registered_accounts.get(str(player.get("puuid") or ""))
+        alias = _registered_alias(registered_accounts.get(str(player.get("puuid") or "")))
         team = _int(player.get("teamId"))
         kills, deaths, assists = (_int(player.get(key)) for key in ("kills", "deaths", "assists"))
         cs = _int(player.get("totalMinionsKilled")) + _int(player.get("neutralMinionsKilled"))
@@ -692,7 +703,9 @@ def build_match_document(match_data: dict[str, Any], timeline_data: dict[str, An
     participants_all.sort(key=_participant_order)
     public_players = []
     for player in own_players:
-        alias = str(registered_accounts[str(player.get("puuid"))]).strip()
+        alias = _registered_alias(registered_accounts.get(str(player.get("puuid"))))
+        if not alias:
+            continue
         public = next(row for row in participants_all if row["alias"] == alias)
         kills, deaths, assists = public["kills"], public["deaths"], public["assists"]
         riot_id = public["riot_id"]
