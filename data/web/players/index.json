@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "generated_at": "2026-12-14T00:50:51.229562Z",
-  "count": 9,
+  "count": 10,
   "players": [
     {
       "alias": "Bukai_",
@@ -24,6 +24,18 @@
       "profile_icon_id": 1161,
       "summoner_level": 430,
       "discord_user_id": "284376593177116672"
+    },
+    {
+      "alias": "ElGeorge",
+      "riot_id": "ELGeorgeACCA#994",
+      "riot_ids": [
+        "ELGeorgeACCA#994",
+        "PanconQuesoRemix#LES"
+      ],
+      "games": 0,
+      "profile_icon_id": 6085,
+      "summoner_level": 405,
+      "discord_user_id": null
     },
     {
       "alias": "Kyomura",
@@ -66,7 +78,7 @@
       ],
       "games": 0,
       "profile_icon_id": 7339,
-      "summoner_level": 316,
+      "summoner_level": 317,
       "discord_user_id": "666068939817877595"
     },
     {
@@ -88,7 +100,7 @@
       ],
       "games": 0,
       "profile_icon_id": 3788,
-      "summoner_level": 580,
+      "summoner_level": 581,
       "discord_user_id": null
     },
     {
@@ -99,7 +111,7 @@
       ],
       "games": 0,
       "profile_icon_id": 7,
-      "summoner_level": 335,
+      "summoner_level": 336,
       "discord_user_id": "700565795859595315"
     }
   ]
