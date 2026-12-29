@@ -5,6 +5,7 @@ import {
   ACCA_COMMANDS,
   createDashboardResponse,
   createErrorResponse,
+  createFollowupPayload,
   createHelpResponse,
   createOperationResponse,
   createPlayerListResponse,
@@ -283,6 +284,27 @@ test("el directorio vacío usa el mismo título y una nota secundaria", () => {
   assert.ok(embed.description.includes("-# Usá /jugador para registrar el primero."));
   assert.equal(embed.author, undefined);
   assert.equal(embed.footer, undefined);
+});
+
+test("los followups de validación pueden ser efímeros sin cambiar los demás", () => {
+  const privateFollowup = createFollowupPayload({
+    title: "Partida pendiente",
+    status: "VALIDACIÓN INCOMPLETA",
+    description: "La partida todavía no cumple el roster.",
+    detail: "Faltan jugadores.",
+    color: 0xf59e0b,
+    ephemeral: true
+  });
+  assert.equal(privateFollowup.flags, 64);
+  assert.equal(privateFollowup.embeds[0].title, "Partida pendiente");
+  assert.deepEqual(privateFollowup.allowed_mentions, { parse: [] });
+
+  const publicFollowup = createFollowupPayload({
+    title: "Partida archivada",
+    status: "ARCHIVO COMPLETADO",
+    description: "La partida fue archivada."
+  });
+  assert.equal(publicFollowup.flags, undefined);
 });
 
 test("los errores de /jugador y /partida usan exactamente el mismo formato", () => {
