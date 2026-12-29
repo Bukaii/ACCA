@@ -218,18 +218,25 @@ async function syncRegisteredProfiles(env) {
 async function syncMatchProfiles(env, match, matchId, accounts) {
   const platform = String(matchId).split("_")[0];
   if (!PLATFORM_REGIONS.has(platform)) return;
-  const byPuuid = new Map(accounts.map(account => [account.puuid, account]));
+  const byPuuid = new Map();
+  for (const account of accounts) {
+    const linked = byPuuid.get(account.puuid) || [];
+    linked.push(account);
+    byPuuid.set(account.puuid, linked);
+  }
   const seen = new Set();
   for (const participant of match.info?.participants || []) {
     const puuid = participant.puuid;
-    const account = byPuuid.get(puuid);
-    if (!account || seen.has(puuid)) continue;
+    const linkedAccounts = byPuuid.get(puuid) || [];
+    if (!linkedAccounts.length || seen.has(puuid)) continue;
     seen.add(puuid);
-    if (!profileNeedsRefresh(account, platform)) continue;
-    try {
-      await saveSummonerProfile(env, account, platform);
-    } catch (error) {
-      console.warn("Riot summoner profile refresh failed", platform, error.status || "network");
+    for (const account of linkedAccounts) {
+      if (!profileNeedsRefresh(account, platform)) continue;
+      try {
+        await saveSummonerProfile(env, account, platform);
+      } catch (error) {
+        console.warn("Riot summoner profile refresh failed", platform, error.status || "network");
+      }
     }
   }
 }
