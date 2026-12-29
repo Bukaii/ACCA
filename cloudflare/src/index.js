@@ -299,7 +299,7 @@ async function retryPending(env) {
 async function unlinkPlayerAccount(env,aliasInput,riotInput,guildId,actor={}) {
   const alias=String(aliasInput||"").trim();
   const riotId=normalizeRiotId(riotInput);
-  if (!alias || alias.length>48 || !/^[\\p{L}\\p{N} _.-]+$/u.test(alias)) {
+  if (!alias || alias.length>48 || !/^[\p{L}\p{N} _.-]+$/u.test(alias)) {
     throw new Error("Alias inválido (máximo 48 caracteres).");
   }
   const separator=riotId.lastIndexOf("#");
