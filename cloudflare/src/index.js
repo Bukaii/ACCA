@@ -50,7 +50,7 @@ async function supa(env,path,options={}) {
   return response;
 }
 async function getJob(env,id) {
-  const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id,status,error_message,archived_at&match_id=eq."+encodeURIComponent(id));
+  const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id,status,error_message,archived_at,match_type&match_id=eq."+encodeURIComponent(id));
   return (await response.json())[0]||null;
 }
 async function setJob(env,id,values,actor={}) {
@@ -61,7 +61,8 @@ async function setJob(env,id,values,actor={}) {
   });
   const statusChanged=values.status && values.status!==previous?.status;
   const errorChanged=Object.hasOwn(values,"error_message") && values.error_message!==previous?.error_message;
-  if(statusChanged||errorChanged||values.archived_at&&values.archived_at!==previous?.archived_at) {
+  const typeChanged=values.match_type && values.match_type!==previous?.match_type;
+  if(statusChanged||errorChanged||typeChanged||values.archived_at&&values.archived_at!==previous?.archived_at) {
     await recordAudit(env,supa,{
       eventType:statusChanged?"MATCH_STATUS_CHANGED":"MATCH_UPDATED",
       category:"partidas",
@@ -71,10 +72,14 @@ async function setJob(env,id,values,actor={}) {
       entityId:id,
       summary:statusChanged
         ?"Partida "+id+": "+(previous?.status||"SIN REGISTRO")+" → "+values.status
-        :"Se actualizó el registro de la partida "+id,
+        :typeChanged
+          ?"Se clasificó la partida "+id+" como "+values.match_type
+          :"Se actualizó el registro de la partida "+id,
       details:{
         previous_status:previous?.status||null,
         status:values.status||previous?.status||null,
+        match_type:values.match_type||previous?.match_type||"flex",
+        previous_match_type:previous?.match_type||"flex",
         error_message:values.error_message??previous?.error_message??null,
         archived_at:values.archived_at??previous?.archived_at??null
       }
@@ -209,7 +214,7 @@ async function upload(env,path,data) {
   });
   return res;
 }
-async function archive(env,id,match,timeline) {
+async function archive(env,id,match,timeline,matchType="flex") {
   const m=await gzip(match),t=await gzip(timeline);
   const mp=id+"/match.json.gz",tp=id+"/timeline.json.gz";
   await upload(env,mp,m.compressed);
@@ -223,7 +228,14 @@ async function archive(env,id,match,timeline) {
   }
   await supa(env,"/rest/v1/acca_match_archives?on_conflict=match_id",{
     method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
-    body:JSON.stringify({match_id:id,match_path:mp,timeline_path:tp,match_sha256:await sha256(m.raw),timeline_sha256:await sha256(t.raw)})
+    body:JSON.stringify({match_id:id,match_path:mp,timeline_path:tp,match_sha256:await sha256(m.raw),timeline_sha256:await sha256(t.raw),match_type:matchType})
+  });
+}
+async function updateArchiveMatchType(env,id,matchType) {
+  await supa(env,"/rest/v1/acca_match_archives?match_id=eq."+encodeURIComponent(id),{
+    method:"PATCH",
+    headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
+    body:JSON.stringify({match_type:matchType})
   });
 }
 async function archivedMatch(env,id) {
@@ -238,9 +250,9 @@ async function rosterAccounts(env) {
   return response.json();
 }
 async function retryPending(env) {
-  const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id&status=eq.PENDIENTE&archived_at=not.is.null&limit=100");
+  const response=await supa(env,"/rest/v1/acca_match_jobs?select=match_id,match_type&status=eq.PENDIENTE&archived_at=not.is.null&limit=100");
   const jobs=await response.json();
-  for(const job of jobs) await env.ACCA_QUEUE.send({id:job.match_id,type:"recheck"});
+  for(const job of jobs) await env.ACCA_QUEUE.send({id:job.match_id,type:"recheck",matchType:job.match_type||"flex"});
 }
 async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,actor={}) {
   const alias=String(aliasInput||"").trim(), riotId=String(riotInput||"").trim();
@@ -667,7 +679,7 @@ export default {
         const archivedSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
         const params = new URLSearchParams({
           select: "match_id,status,error_message,updated_at",
-          or: `(status.in.(PENDIENTE,PROCESANDO,ERROR),and(status.eq.ARCHIVADA,updated_at.gte.${archivedSince}))`,
+          or: `(status.in.(PENDIENTE,PROCESANDO,ERROR),and(match_type.eq.flex,status.eq.ARCHIVADA,updated_at.gte.${archivedSince}))`,
           order: "updated_at.desc",
           limit: "100",
         });
@@ -940,6 +952,8 @@ export default {
     }
     const rawMatchId=interaction.data.options?.find(x=>x.name==="id")?.value;
     const id=normalizeMatchId(rawMatchId, ROUTES);
+    const requestedType=interaction.data.options?.find(x=>x.name==="tipo")?.value;
+    let matchType=["flex","scrim","tournament"].includes(requestedType)?requestedType:"flex";
     const matchActor={
       id:interaction.member?.user?.id||interaction.user?.id,
       username:interaction.member?.user?.username||interaction.user?.username,
@@ -961,7 +975,12 @@ export default {
     });
     try {
       const current=await getJob(env,id);
+      if (!requestedType && current?.match_type) matchType=current.match_type;
       if (current?.status==="ARCHIVADA") {
+        if(current.match_type!==matchType) {
+          await updateArchiveMatchType(env,id,matchType);
+          await setJob(env,id,{match_type:matchType},matchActor);
+        }
         const stored=await archivedMatch(env,id);
         if(stored) {
           const accounts=await rosterAccounts(env);
@@ -994,7 +1013,11 @@ export default {
           color:0xf59e0b
         }));
       if (current?.status==="PENDIENTE" && current.archived_at) {
-        await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token,type:"recheck"});
+        if(current.match_type!==matchType) {
+          await updateArchiveMatchType(env,id,matchType);
+          await setJob(env,id,{match_type:matchType},matchActor);
+        }
+        await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token,type:"recheck",matchType});
         return json(createOperationResponse({
           title:"Revisión de partida",
           status:"VALIDACIÓN EN CURSO",
@@ -1003,9 +1026,9 @@ export default {
           color:0xf59e0b
         }));
       }
-      await setJob(env,id,{status:"PENDIENTE",requested_by:interaction.member?.user?.id||null,discord_application_id:interaction.application_id,error_message:null},matchActor);
+      await setJob(env,id,{status:"PENDIENTE",match_type:matchType,requested_by:interaction.member?.user?.id||null,discord_application_id:interaction.application_id,error_message:null},matchActor);
       try {
-        await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token});
+        await env.ACCA_QUEUE.send({id,appId:interaction.application_id,token:interaction.token,matchType});
       } catch (error) {
         await setJob(env,id,{status:"ERROR",error_message:"No se pudo encolar el trabajo"},matchActor);
         throw error;
@@ -1030,20 +1053,26 @@ export default {
       const {id,appId,token}=msg.body;
       try {
         const previous=await getJob(env,id);
+        const matchType=["flex","scrim","tournament"].includes(msg.body.matchType)
+          ?msg.body.matchType
+          :previous?.match_type||"flex";
         let match=await archivedMatch(env,id);
         if(!match) {
-          await setJob(env,id,{status:"PROCESANDO",error_message:null});
+          await setJob(env,id,{status:"PROCESANDO",match_type:matchType,error_message:null});
           const route=ROUTES[id.split("_")[0]];
           const [downloaded,timeline]=await Promise.all([riot(env,route,id,"match"),riot(env,route,id,"timeline")]);
-          await archive(env,id,downloaded,timeline);
+          await archive(env,id,downloaded,timeline,matchType);
           match=downloaded;
-          await setJob(env,id,{status:"PENDIENTE",archived_at:new Date().toISOString(),error_message:null});
+          await setJob(env,id,{status:"PENDIENTE",match_type:matchType,archived_at:new Date().toISOString(),error_message:null});
+        } else {
+          await updateArchiveMatchType(env,id,matchType);
+          await setJob(env,id,{match_type:matchType});
         }
         const accounts=await rosterAccounts(env);
         await syncMatchProfiles(env,match,id,accounts);
         const validation=validateAccaRoster(match,accounts);
         if(!validation.valid) {
-          await setJob(env,id,{status:"PENDIENTE",error_message:validation.reason});
+          await setJob(env,id,{status:"PENDIENTE",match_type:matchType,error_message:validation.reason});
           await followup(env,appId,token,{
             title:"Partida pendiente",
             status:"VALIDACIÓN INCOMPLETA",
@@ -1054,7 +1083,7 @@ export default {
           msg.ack();
           continue;
         }
-        await setJob(env,id,{status:"ARCHIVADA",archived_at:previous?.archived_at||new Date().toISOString(),error_message:null});
+        await setJob(env,id,{status:"ARCHIVADA",match_type:matchType,archived_at:previous?.archived_at||new Date().toISOString(),error_message:null});
         await followup(env,appId,token,{
           title:"Partida archivada",
           status:"ARCHIVO COMPLETADO",

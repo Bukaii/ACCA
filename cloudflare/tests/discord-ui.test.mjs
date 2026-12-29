@@ -26,13 +26,21 @@ test("registra los comandos visuales sin eliminar los comandos operativos", () =
   assert.ok(ACCA_COMMANDS.every(command => command.default_member_permissions === undefined));
 });
 
-test("el comando partida solicita un ID de texto y documenta ambos formatos", () => {
+test("el comando partida permite clasificar Flex, scrims y torneos", () => {
   const command = ACCA_COMMANDS.find(entry => entry.name === "partida");
   assert.ok(command);
   assert.equal(command.options[0].name, "id");
   assert.equal(command.options[0].type, 3);
   assert.equal(command.options[0].required, true);
   assert.match(command.options[0].description, /LA2_1234567890 o 1234567890/);
+
+  const type = command.options.find(option => option.name === "tipo");
+  assert.equal(type.required, false);
+  assert.deepEqual(type.choices, [
+    { name: "Flex (oficial)", value: "flex" },
+    { name: "Scrim", value: "scrim" },
+    { name: "Torneo", value: "tournament" }
+  ]);
 });
 
 test("el comando jugador explica cómo vincular una cuenta a un alias", () => {

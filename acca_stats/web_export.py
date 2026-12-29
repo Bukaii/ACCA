@@ -14,7 +14,7 @@ from typing import Any
 
 from .core import wilson
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 RESULTS = {"VICTORIA", "DERROTA"}
 _ITEM_CACHE: dict[str, dict[int, dict[str, Any]]] = {}
 
@@ -219,6 +219,9 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
     )
 
     for raw in source.get("matches") or []:
+        match_type = str(raw.get("match_type") or "flex").strip().lower()
+        if match_type != "flex":
+            continue
         match_id = str(raw.get("match_id") or "").strip()
         result = str(raw.get("result") or "").upper()
         participants = raw.get("participants") or []
@@ -254,7 +257,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
                 public_person["profile_icon_id"] = _profile_icon(source_person)
                 public_person["summoner_level"] = _summoner_level(source_person)
             row = {
-                "match_id": match_id, "date_utc": raw.get("date_utc"),
+                "match_id": match_id, "match_type": match_type, "date_utc": raw.get("date_utc"),
                 "result": result, "duration_seconds": duration, "patch": raw.get("patch"),
                 "item_catalog": {str(item_id): _item_metadata(item_id, catalog)
                                  for item_id in {_int(v) for person in all_participants
@@ -325,7 +328,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         item_ids_in_match = {_int(item) for person in (raw.get("participants_all") or []) for item in (person.get("final_items") or []) if _int(item) > 0}
         item_ids_in_match.update(_int(item.get("id")) for person in participants for item in (person.get("items") or []) if isinstance(item, dict) and _int(item.get("id")) > 0)
         matches.append({
-            "match_id": match_id, "date_utc": raw.get("date_utc"),
+            "match_id": match_id, "match_type": match_type, "date_utc": raw.get("date_utc"),
             "result": result, "duration_seconds": duration,
             "patch": raw.get("patch"), "mode": raw.get("mode"), "side": raw.get("side"),
             "composition_acca": raw.get("composition_acca"),

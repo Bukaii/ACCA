@@ -57,10 +57,12 @@ def test_exports_contract_and_types(tmp_path):
     player = read_json(tmp_path / "players" / "Member0.json")
 
     assert overview["status"] == "READY"
+    assert overview["schema_version"] == 5
     assert overview["matches_count"] == 1
     assert overview["metrics"]["games"] == 1
     assert isinstance(overview["metrics"]["wilson_min_95_pct"], float)
     assert matches["count"] == 1 and len(matches["matches"][0]["participants"]) == 5
+    assert matches["matches"][0]["match_type"] == "flex"
     assert matches["matches"][0]["participants"][0]["profile_icon_id"] == 100
     assert matches["matches"][0]["participants"][0]["summoner_level"] == 150
     assert len(boards["duos"]) == 10
@@ -101,6 +103,21 @@ def test_empty_export_has_valid_empty_documents(tmp_path):
     assert all(not rows for key, rows in boards.items() if isinstance(rows, list))
     assert read_json(tmp_path / "players" / "index.json")["players"] == []
     assert len(list((tmp_path / "players").glob("*.json"))) == 1
+
+
+def test_non_flex_categories_are_stored_separately_from_official_statistics(tmp_path):
+    flex = match("FLEX_1")
+    scrim = match("SCRIM_1")
+    scrim["match_type"] = "scrim"
+    tournament = match("TOURNAMENT_1")
+    tournament["match_type"] = "tournament"
+
+    result = build_web_data({"matches": [flex, scrim, tournament]}, tmp_path)
+
+    assert result["overview"]["matches_count"] == 1
+    assert len(result["matches"]) == 1
+    assert result["matches"][0]["match_id"] == "FLEX_1"
+    assert result["matches"][0]["match_type"] == "flex"
 
 
 def test_incomplete_or_duplicate_roster_is_not_exported(tmp_path):
