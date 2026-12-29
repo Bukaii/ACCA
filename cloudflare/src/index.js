@@ -15,7 +15,6 @@ import {
   createDashboardResponse,
   createHelpResponse,
   createErrorResponse,
-  createOperationEmbed,
   createFollowupPayload,
   createOperationResponse,
   createPlayerListResponse,
