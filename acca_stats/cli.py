@@ -81,12 +81,14 @@ def export_web_from_supabase(output="data/web"):
         }
         for alias_key, alias in player_aliases.items()
     ]
-    web_registered = {
-        str(account.get("puuid") or ""): player_aliases.get(
-            str(account.get("alias_key") or ""), str(account.get("alias_key") or "")
-        )
-        for account in account_rows if account.get("puuid") and account.get("alias_key")
-    }
+    web_registered = {}
+    for account in account_rows:
+        puuid = str(account.get("puuid") or "")
+        alias_key = str(account.get("alias_key") or "")
+        if puuid and alias_key:
+            alias = player_aliases.get(alias_key, alias_key)
+            web_registered.setdefault(puuid, set()).add(alias)
+    web_registered = {puuid: sorted(aliases) for puuid, aliases in web_registered.items()}
     documents = []
     for match_id in supabase_archive.list_match_ids():
         match_data = supabase_archive.load(match_id, "match")
