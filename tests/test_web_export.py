@@ -231,6 +231,13 @@ def test_public_match_export_rejects_incomplete_or_ambiguous_rosters():
     assert build_match_document(match_data, timeline_data, registered) is None
 
 
+def test_public_match_export_rejects_accounts_linked_to_multiple_profiles():
+    match_data, timeline_data, registered = riot_archive()
+    registered["private-puuid-0"] = ["TestMember0", "SecondProfile"]
+
+    assert build_match_document(match_data, timeline_data, registered) is None
+
+
 def test_public_match_export_rejects_remakes():
     match_data, timeline_data, registered = riot_archive()
     match_data["info"]["participants"][0]["gameEndedInEarlySurrender"] = True
