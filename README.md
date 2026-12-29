@@ -13,6 +13,7 @@ El registro se realiza desde Discord. Cualquier miembro puede usar los comandos 
 | Comando | Función |
 | --- | --- |
 | `/jugador` | Registrar un jugador o vincular otra cuenta de Riot. |
+| `/jugador-desvincular` | Quitar una cuenta Riot de un alias sin borrar el perfil ni sus otras cuentas. |
 | `/lista` | Consultar los jugadores registrados y sus cuentas. |
 | `/partida` | Registrar una partida mediante su ID. |
 
@@ -30,6 +31,16 @@ Ejemplo:
 ```
 
 Si un jugador utiliza varias cuentas, repetí el comando con el mismo alias y el nuevo Riot ID. Las cuentas quedarán vinculadas al mismo perfil.
+
+### Desvincular una cuenta — `/jugador-desvincular`
+
+Indicá el alias ACCA y el Riot ID exacto que querés quitar:
+
+```
+/jugador-desvincular alias:LoL riot_id:League#LAS
+```
+
+Solo se elimina esa cuenta de ese alias. El perfil ACCA y cualquier otra cuenta vinculada permanecen registrados.
 
 ### Consultar jugadores — `/lista`
 

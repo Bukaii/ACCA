@@ -21,7 +21,7 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 
 - `/acca`: centro de control con accesos directos a Jugadores, Partidas y Estadísticas; segunda fila para guía, sistema y dashboard web.
 - `/ayuda`: navegación por secciones, con contenido específico, resaltado de la sección seleccionada y un enlace directo a la página correspondiente del dashboard.
-- **Jugadores:** explica el directorio `/lista`, el registro/vinculación con `/jugador`, el formato Riot ID y el contenido de los perfiles individuales. Enlace: `/players.html`.
+- **Jugadores:** explica el directorio `/lista`, el registro/vinculación con `/jugador`, la desvinculación selectiva con `/jugador-desvincular`, el formato Riot ID y el contenido de los perfiles individuales. Enlace: `/players.html`.
 - **Partidas:** explica el registro con `/partida`, el archivo original, los cinco integrantes requeridos, los estados pendiente/archivada y los reintentos. Enlace: `/matches.html`.
 - **Estadísticas:** agrupa rendimiento, análisis individual, composición y criterio de elegibilidad; dirige a rankings y métricas. Enlace: `/leaderboards.html`.
 - **Administración:** resume permisos, comandos operativos e infraestructura.
@@ -29,6 +29,7 @@ No se aceptan embeds que sean únicamente un título, un párrafo y botones sin 
 - `/perfil alias`: genera una única imagen PNG de resumen del perfil y la adjunta en Discord; reutiliza la identidad visual, componentes, estilos y datos públicos del dashboard, mostrando rendimiento general, campeones y roles destacados, compañeros, utilidad, gráfico de rendimiento y solo las tres partidas recientes. No captura todas las pestañas ni el historial completo.
 - `/perfil test:true`: genera la misma captura con el entorno aislado `data/web-test/`, usando el perfil `Bukai_` y sus tres partidas de prueba. No modifica ni mezcla estadísticas oficiales; la respuesta de Discord identifica la imagen como vista de prueba.
 - `/jugador`: confirmación o rechazo con estado semántico y detalle de la operación.
+- `/jugador-desvincular`: elimina únicamente la relación entre el Riot ID indicado y el alias; conserva el perfil y sus demás cuentas. Audita las operaciones exitosas y fallidas.
 - `/partida`: estados de descarga, archivo, pendiente, procesamiento y error con presentación uniforme.
 - Las notificaciones asíncronas de la cola mantienen el mismo sistema visual.
 

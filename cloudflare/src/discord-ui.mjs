@@ -16,9 +16,10 @@ const SECTIONS = {
       "",
       "**Comandos disponibles**",
       "1. `/jugador` — Vincular cuentas de Riot a un alias.",
-      "2. `/partida` — Registrar una partida.",
-      "3. `/lista` — Consultar los jugadores registrados.",
-      "4. `/perfil` — Ver el resumen de un jugador.",
+      "2. `/jugador-desvincular` — Quitar una cuenta Riot de un alias.",
+      "3. `/partida` — Registrar una partida.",
+      "4. `/lista` — Consultar los jugadores registrados.",
+      "5. `/perfil` — Ver el resumen de un jugador.",
       "",
       "-# Elegí una sección con los botones para conocer los detalles."
     ].join("\n"),
@@ -35,6 +36,10 @@ const SECTIONS = {
       "  * **Alias:** nombre libre para identificar el perfil.",
       "  * **Riot ID:** cuenta de Riot, por ejemplo `Nombre#LAS`.",
       "  * **Discord (opcional):** ID, mención o nombre de usuario exacto del servidor.",
+      "",
+      "**Desvincular una cuenta**",
+      "* Ejecutá `/jugador-desvincular` e indicá el alias y el Riot ID que querés quitar.",
+      "* Solo se elimina esa relación; el perfil y sus otras cuentas permanecen.",
       "",
       "**Elegir un alias**",
       "-# Puede ser un apodo; no tiene que coincidir con el Riot ID.",
@@ -243,6 +248,10 @@ export const ACCA_COMMANDS = [
     { name: "alias", description: "Alias libre (cualquier texto); no tiene que coincidir con Riot ID", type: 3, required: true },
     { name: "riot_id", description: "Riot ID de la cuenta, por ejemplo Nombre#LAS", type: 3, required: true },
     { name: "discord", description: "ID, mención o nombre de usuario de Discord (opcional)", type: 3, required: false }
+  ] },
+  { name: "jugador-desvincular", description: "Desvincular una cuenta Riot de un alias", integration_types: [0], contexts: [0], options: [
+    { name: "alias", description: "Alias ACCA al que está vinculada la cuenta", type: 3, required: true },
+    { name: "riot_id", description: "Riot ID de la cuenta que querés quitar, por ejemplo Nombre#LAS", type: 3, required: true }
   ] },
   { name: "lista", description: "Ver los jugadores y sus cuentas registradas", integration_types: [0], contexts: [0] },
   { name: "perfil", description: "Ver el resumen de un jugador", integration_types: [0], contexts: [0], options: [
