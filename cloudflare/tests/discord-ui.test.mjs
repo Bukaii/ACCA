@@ -97,6 +97,7 @@ test("el inicio de ayuda muestra un resumen único y deja las secciones en la na
   assert.equal(embeds[0].title, "Ayuda");
   assert.match(embeds[0].description, /^Registrá jugadores, guardá partidas/);
   assert.ok(embeds[0].description.includes("`/jugador`"));
+  assert.ok(embeds[0].description.includes("`/jugador-desvincular`"));
   assert.ok(embeds[0].description.includes("`/partida`"));
   assert.ok(embeds[0].description.includes("`/lista`"));
   assert.ok(embeds[0].description.includes("Elegí una sección"));
@@ -188,7 +189,8 @@ test("la ayuda inicial usa comandos numerados y una nota secundaria", () => {
   const lines = description.split("\n");
 
   assert.ok(lines.includes("1. `/jugador` — Vincular cuentas de Riot a un alias."));
-  assert.ok(lines.includes("4. `/perfil` — Ver el resumen de un jugador."));
+  assert.ok(lines.includes("2. `/jugador-desvincular` — Quitar una cuenta Riot de un alias."));
+  assert.ok(lines.includes("5. `/perfil` — Ver el resumen de un jugador."));
   assert.ok(lines.includes("-# Elegí una sección con los botones para conocer los detalles."));
   assert.ok(lines.includes(""));
 });
@@ -204,6 +206,8 @@ test("Jugadores usa sublistas indentadas y notas secundarias", () => {
   const lines = description.split("\n");
 
   assert.ok(lines.includes("* Ejecutá `/jugador` e indicá:"));
+  assert.ok(lines.includes("* Ejecutá `/jugador-desvincular` e indicá el alias y el Riot ID que querés quitar."));
+  assert.ok(lines.includes("* Solo se elimina esa relación; el perfil y sus otras cuentas permanecen."));
   assert.ok(lines.includes("  * **Alias:** nombre libre para identificar el perfil."));
   assert.ok(lines.includes("  * **Riot ID:** cuenta de Riot, por ejemplo `Nombre#LAS`."));
   assert.ok(lines.includes("-# Puede ser un apodo; no tiene que coincidir con el Riot ID."));
