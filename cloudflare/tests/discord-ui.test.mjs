@@ -22,7 +22,7 @@ test("jugador admite un Discord opcional sin hacerlo obligatorio", () => {
 test("registra los comandos visuales sin eliminar los comandos operativos", () => {
   assert.deepEqual(
     ACCA_COMMANDS.map(command => command.name),
-    ["ayuda", "partida", "partida-control", "jugador", "lista", "perfil"]
+    ["ayuda", "partida", "partida-control", "jugador", "jugador-desvincular", "lista", "perfil"]
   );
   assert.ok(ACCA_COMMANDS.every(command => command.default_member_permissions === undefined));
 });
@@ -65,6 +65,15 @@ test("el comando jugador explica cómo vincular una cuenta a un alias", () => {
     "Alias libre (cualquier texto); no tiene que coincidir con Riot ID"
   );
   assert.match(command.options.find(option => option.name === "riot_id").description, /Riot ID de la cuenta/);
+  assert.match(command.options.find(option => option.name === "riot_id").description, /Nombre#LAS/);
+});
+
+test("jugador-desvincular requiere alias y Riot ID", () => {
+  const command = ACCA_COMMANDS.find(entry => entry.name === "jugador-desvincular");
+  assert.ok(command);
+  assert.equal(command.options.length, 2);
+  assert.equal(command.options.find(option => option.name === "alias").required, true);
+  assert.equal(command.options.find(option => option.name === "riot_id").required, true);
   assert.match(command.options.find(option => option.name === "riot_id").description, /Nombre#LAS/);
 });
 
