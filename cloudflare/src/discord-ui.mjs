@@ -218,7 +218,12 @@ export function createErrorResponse(description, detail = "") {
 export const ACCA_COMMANDS = [
   { name: "ayuda", description: "Ver la ayuda de ACCA", integration_types: [0], contexts: [0] },
   { name: "partida", description: "Registrar una partida de League of Legends", integration_types: [0], contexts: [0], options: [
-    { name: "id", description: "ID de Riot: LA2_1234567890 o 1234567890", type: 3, required: true }
+    { name: "id", description: "ID de Riot: LA2_1234567890 o 1234567890", type: 3, required: true },
+    { name: "tipo", description: "Categoría de la partida", type: 3, required: false, choices: [
+      { name: "Flex (oficial)", value: "flex" },
+      { name: "Scrim", value: "scrim" },
+      { name: "Torneo", value: "tournament" }
+    ] }
   ] },
   { name: "jugador", description: "Vincular una cuenta de Riot a un alias", integration_types: [0], contexts: [0], options: [
     { name: "alias", description: "Alias libre (cualquier texto); no tiene que coincidir con Riot ID", type: 3, required: true },

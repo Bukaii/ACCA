@@ -66,23 +66,30 @@ def store(match_id, kind, data):
         raise RuntimeError("Verificación de archivo Supabase falló: "+match_id)
     return path,digest
 
-def store_pair(match_id, match, timeline):
+def store_pair(match_id, match, timeline, match_type="flex"):
+    if match_type not in ("flex", "scrim", "tournament"):
+        raise ValueError("Categoría de partida inválida")
     match_path, match_hash = store(match_id,"match",match)
     timeline_path, timeline_hash = store(match_id,"timeline",timeline)
     row = {"match_id":match_id,"match_path":match_path,
            "timeline_path":timeline_path,"match_sha256":match_hash,
-           "timeline_sha256":timeline_hash}
+           "timeline_sha256":timeline_hash,"match_type":match_type}
     url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/acca_match_archives?on_conflict=match_id"
     response = requests.post(url,headers={**_headers(),"Content-Type":"application/json",
                              "Prefer":"resolution=merge-duplicates"},json=row,timeout=30)
     response.raise_for_status()
     return row
 
-def list_match_ids():
+def list_match_ids(match_type="flex"):
     """Read the private PostgreSQL index of archived Riot matches."""
     if not configured():
         raise RuntimeError("Faltan credenciales de Supabase")
     url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/acca_match_archives"
-    response = requests.get(url, headers=_headers(), params={"select":"match_id","order":"stored_at.asc","limit":"10000"}, timeout=40)
+    params = {"select":"match_id","order":"stored_at.asc","limit":"10000"}
+    if match_type is not None:
+        if match_type not in ("flex", "scrim", "tournament"):
+            raise ValueError("Categoría de partida inválida")
+        params["match_type"] = "eq." + match_type
+    response = requests.get(url, headers=_headers(), params=params, timeout=40)
     response.raise_for_status()
     return [row["match_id"] for row in response.json()]

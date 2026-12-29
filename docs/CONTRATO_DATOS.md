@@ -1,15 +1,22 @@
-# ACCA — contrato de datos (v4)
+# ACCA — contrato de datos (v5)
 
 ## 1. Fuente de verdad y responsabilidades
 
-- Los payloads originales de Riot se conservan comprimidos en el bucket privado de Supabase Storage `acca-riot-json` como `<MATCH_ID>/match.json.gz` y `<MATCH_ID>/timeline.json.gz`. `acca_match_archives` mantiene su índice y hashes; `acca_player_accounts` y las tablas de registro mantienen la relación entre cuentas Riot y alias ACCA. `acca_players.discord_user_id` almacena opcionalmente el ID de Discord asociado al alias; se publica en los datos de identidad del jugador para construir el enlace a su perfil. El Worker resuelve el nombre visible consultando Discord con el token del bot y no lo almacena en la base de datos.
+- Los payloads originales de Riot se conservan comprimidos en el bucket privado de Supabase Storage `acca-riot-json` como `<MATCH_ID>/match.json.gz` y `<MATCH_ID>/timeline.json.gz`. `acca_match_archives` mantiene su índice, hashes y categoría `match_type`; `acca_match_jobs` conserva la misma categoría durante el procesamiento; `acca_player_accounts` y las tablas de registro mantienen la relación entre cuentas Riot y alias ACCA. `acca_players.discord_user_id` almacena opcionalmente el ID de Discord asociado al alias; se publica en los datos de identidad del jugador para construir el enlace a su perfil. El Worker resuelve el nombre visible consultando Discord con el token del bot y no lo almacena en la base de datos.
 - Supabase/Postgres y Storage son la única fuente canónica. Las vistas, agregados y JSON de `data/web/` son salidas derivadas y regenerables. Los archivos originales de Riot y los registros canónicos de Supabase prevalecen sobre cualquier dato derivado.
 - El único flujo operativo es Discord → Cloudflare Worker/Queues → Riot API → Supabase → exportación JSON (`data/web/*.json`) → dashboard web en Cloudflare Pages (`web/`). El Worker archiva y valida; también sincroniza `profile_icon_id` y `summoner_level` desde Riot SUMMONER-V4 en `acca_player_accounts`, y el exportador genera los datos públicos desde Supabase.
 - El exportador web admite dos modos: `--input <archivo.json>` para pruebas/uso local con datos ya procesados, y modo Supabase (sin `--input`) para leer los archivos canónicos y `acca_player_accounts` desde un entorno confiable. El modo Supabase usa `SUPABASE_URL` y `SUPABASE_SECRET_KEY` solo en el proceso privado; transforma cada partida mediante una lista permitida de campos y nunca publica PUUID, payloads completos ni credenciales. No conecta desde el frontend.
 
-## 2. Elegibilidad de partidas oficiales
+## 2. Categorías y elegibilidad de partidas
 
-Una partida se incluye en estadísticas oficiales y en el dashboard únicamente cuando:
+Cada partida archivada tiene una categoría persistida en `match_type`, tanto en `acca_match_archives` como en `acca_match_jobs`:
+- `flex`: partidas normales de Flex, categoría oficial y única incluida actualmente en las estadísticas públicas.
+- `scrim`: partidas de entrenamiento, archivadas pero excluidas de las estadísticas oficiales.
+- `tournament`: partidas de torneos, categoría reservada y excluida de las estadísticas oficiales hasta que se implemente su análisis.
+
+El comando `/partida` permite elegir la categoría con la opción `tipo`; si se omite, se usa `flex`. Las partidas históricas se clasifican como `flex` por defecto para conservar el comportamiento y las estadísticas actuales.
+
+Una partida `flex` se incluye en estadísticas oficiales y en el dashboard únicamente cuando:
 1. Hay exactamente cinco alias ACCA distintos identificados.
 2. Los cinco pertenecen al mismo equipo de Riot en esa partida.
 3. La identidad de las cuentas y el equipo no son ambiguos.
@@ -20,7 +27,7 @@ Si falta algún jugador, hay alias repetidos, cuentas sin resolver o ambigüedad
 ## 3. Convenciones comunes
 
 - JSON UTF-8, nombres de propiedades `snake_case`, sin comentarios ni valores `NaN`/Infinity.
-- `schema_version` es un entero. La versión vigente de este contrato es `4`.
+- `schema_version` es un entero. La versión vigente de este contrato es `5`.
 - Fechas: ISO 8601 UTC; `generated_at` puede ser `null` en snapshots iniciales aún no generados.
 - Identificadores de partida, aliases, Riot IDs, nombres de campeones/objetos y parches son texto.
 - Contadores y duraciones son enteros no negativos; tasas, promedios y métricas pueden ser decimales.
@@ -116,7 +123,7 @@ Objeto raíz:
 - `schema_version`, `generated_at`, `count: integer`.
 - `matches: Match[]`, ordenadas de más reciente a más antigua.
 
-Cada `Match` contiene `match_id`, `date_utc`, `result`, `duration_seconds`, `patch`, `mode`, `side`, `composition_acca`, `composition_rival`, `participants`, `acca_players`, `bans`, `item_catalog`, `objectives`, `events` y `builds`.
+Cada `Match` contiene `match_id`, `match_type` (actualmente siempre `flex` en el dashboard oficial), `date_utc`, `result`, `duration_seconds`, `patch`, `mode`, `side`, `composition_acca`, `composition_rival`, `participants`, `acca_players`, `bans`, `item_catalog`, `objectives`, `events` y `builds`.
 
 `participants` contiene los diez participantes, ordenados por equipo (`team_id` 100 y 200) y rol (`TOP`, `JUNGLE`, `MIDDLE`, `BOTTOM`, `UTILITY`). Cada fila pública incluye `alias` (null para rivales), `riot_id`, `profile_icon_id`, `summoner_level`, `is_acca`, `team_id`, `win`, `champion_name`, `champion_level`, `role`, `kills`, `deaths`, `assists`, `kda`, `kill_participation_pct`, `cs`, `cs_per_min`, `gold_earned`, `damage_to_champions`, `damage_per_min`, `damage_taken`, `vision_score`, `vision_per_min`, `wards_placed`, `wards_killed`, `control_wards`, `final_items: integer[7]`, `summoner_spells: integer[2]` y `runes: { primary_style, keystone, secondary_style, secondary_selections: integer[0..2] }`; `secondary_selections` contiene los identificadores de las dos runas elegidas en la rama secundaria, en el orden recibido de Riot..
 
