@@ -57,6 +57,17 @@ test("falls back to the known ACCA guild when Discord does not expose the guild 
   assert.equal(result.status, 401);
 });
 
+
+test("keeps every configured ACCA server when Discord guild discovery is unavailable", async () => {
+  globalThis.fetch = async () => new Response("Unauthorized", { status: 401 });
+
+  const result = await discoverBotGuildIds("token", ["1454946959835271203", "1035666734717349958"]);
+
+  assert.deepEqual(result.guildIds, ["1454946959835271203", "1035666734717349958"]);
+  assert.equal(result.available, false);
+  assert.equal(result.status, 401);
+});
+
 test("clears and verifies every guild-scoped command for one guild", async () => {
   const calls = [];
   let commands = [{ id: "old", name: "jugador" }, { id: "older", name: "acca" }];
