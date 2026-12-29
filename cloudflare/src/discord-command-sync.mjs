@@ -10,8 +10,13 @@ function authHeaders(botToken) {
   };
 }
 
-export async function discoverBotGuildIds(botToken, fallbackGuildId = "") {
-  const guildIds = new Set(fallbackGuildId ? [fallbackGuildId] : []);
+export async function discoverBotGuildIds(botToken, fallbackGuildIds = []) {
+  const configuredGuildIds = Array.isArray(fallbackGuildIds)
+    ? fallbackGuildIds
+    : fallbackGuildIds
+      ? [fallbackGuildIds]
+      : [];
+  const guildIds = new Set(configuredGuildIds.filter(Boolean));
   let after = "";
   let available = false;
 
