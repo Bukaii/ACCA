@@ -328,7 +328,7 @@ def build_web_data(source: dict[str, Any], output_dir: str | Path, *, allow_inco
         item_ids_in_match = {_int(item) for person in (raw.get("participants_all") or []) for item in (person.get("final_items") or []) if _int(item) > 0}
         item_ids_in_match.update(_int(item.get("id")) for person in participants for item in (person.get("items") or []) if isinstance(item, dict) and _int(item.get("id")) > 0)
         matches.append({
-            "match_id": match_id, "date_utc": raw.get("date_utc"),
+            "match_id": match_id, "match_type": match_type, "date_utc": raw.get("date_utc"),
             "result": result, "duration_seconds": duration,
             "patch": raw.get("patch"), "mode": raw.get("mode"), "side": raw.get("side"),
             "composition_acca": raw.get("composition_acca"),

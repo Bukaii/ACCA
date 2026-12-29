@@ -115,9 +115,9 @@ def test_non_flex_categories_are_stored_separately_from_official_statistics(tmp_
     result = build_web_data({"matches": [flex, scrim, tournament]}, tmp_path)
 
     assert result["overview"]["matches_count"] == 1
-    assert result["matches"]["count"] == 1
-    assert result["matches"]["matches"][0]["match_id"] == "FLEX_1"
-    assert result["matches"]["matches"][0]["match_type"] == "flex"
+    assert len(result["matches"]) == 1
+    assert result["matches"][0]["match_id"] == "FLEX_1"
+    assert result["matches"][0]["match_type"] == "flex"
 
 
 def test_incomplete_or_duplicate_roster_is_not_exported(tmp_path):
