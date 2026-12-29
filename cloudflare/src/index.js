@@ -15,7 +15,7 @@ import {
   createDashboardResponse,
   createHelpResponse,
   createErrorResponse,
-  createOperationEmbed,
+  createFollowupPayload,
   createOperationResponse,
   createPlayerListResponse,
   handleNavigationInteraction
@@ -485,14 +485,11 @@ async function listPlayers(env) {
   }
   return Array.from(byAlias.values()).map(({alias,discordUserId,ids})=>({alias,discordUserId,ids:[...ids]}));
 }
-async function followup(env,appId,token,{title,status,description,detail="",color=0x00d4ff}) {
+async function followup(env,appId,token,{title,status,description,detail="",color=0x00d4ff,ephemeral=false}) {
   if (!appId||!token) return;
   const res=await fetch("https://discord.com/api/v10/webhooks/"+appId+"/"+token,{
     method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-      embeds:[createOperationEmbed({title,status,description,detail,color})],
-      allowed_mentions:{parse:[]}
-    })
+    body:JSON.stringify(createFollowupPayload({title,status,description,detail,color,ephemeral}))
   });
   if (!res.ok) console.error("Discord followup HTTP",res.status);
 }
@@ -1164,7 +1161,8 @@ export default {
             status:"VALIDACIÓN INCOMPLETA",
             description:"La partida "+id+" todavía no cumple los requisitos para integrar las estadísticas oficiales.",
             detail:validation.reason+" Se verificará automáticamente cada 5 minutos. También podés usar /partida nuevamente.",
-            color:0xf59e0b
+            color:0xf59e0b,
+            ephemeral:true
           });
           msg.ack();
           continue;

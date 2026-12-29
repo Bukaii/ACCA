@@ -198,6 +198,13 @@ export function createOperationEmbed({ title, status, description, detail = "", 
     ].join("\n")
   };
 }
+export function createFollowupPayload({ title, status, description, detail = "", color = COLORS.cyan, ephemeral = false }) {
+  return {
+    embeds: [createOperationEmbed({ title, status, description, detail, color })],
+    ...(ephemeral ? { flags: 64 } : {}),
+    allowed_mentions: { parse: [] }
+  };
+}
 export function createOperationResponse({ title, status, description, detail = "", color = COLORS.cyan, linkUrl = "", linkLabel = "Abrir perfil" }) {
   return { type: 4, data: {
     embeds: [createOperationEmbed({ title, status, description, detail, color })],
