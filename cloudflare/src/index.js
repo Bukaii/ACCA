@@ -5,6 +5,7 @@ import { normalizeMatchJobs } from "./pending-matches.mjs";
 import { resolveDiscordUserId } from "./discord-user.mjs";
 import { canControlMatches } from "./match-control.mjs";
 import { riotAccountLookupError } from "./riot-api-errors.mjs";
+import { normalizeRiotId } from "./riot-id.mjs";
 import { recordAudit } from "./audit-log.mjs";
 import {
   clearGuildCommands,
@@ -287,7 +288,7 @@ async function retryPending(env) {
   for(const job of jobs) await env.ACCA_QUEUE.send({id:job.match_id,type:"recheck",matchType:job.match_type||"flex"});
 }
 async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,actor={}) {
-  const alias=String(aliasInput||"").trim(), riotId=String(riotInput||"").trim();
+  const alias=String(aliasInput||"").trim(), riotId=normalizeRiotId(riotInput);
   const discordId = discordInput
     ? await resolveDiscordUserId(discordInput,guildId,env.DISCORD_BOT_TOKEN)
     : null;
