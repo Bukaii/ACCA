@@ -4,6 +4,7 @@ import { normalizeMatchId } from "./match-id.mjs";
 import { normalizeMatchJobs } from "./pending-matches.mjs";
 import { resolveDiscordUserId } from "./discord-user.mjs";
 import { canControlMatches } from "./match-control.mjs";
+import { riotAccountLookupError } from "./riot-api-errors.mjs";
 import { recordAudit } from "./audit-log.mjs";
 import {
   clearGuildCommands,
@@ -294,6 +295,9 @@ async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,acto
   const separator=riotId.lastIndexOf("#");
   if (separator<1 || separator===riotId.length-1 || riotId.length>100) throw new Error("Riot ID inválido. Usá Nombre#TAG.");
   const gameName=riotId.slice(0,separator),tag=riotId.slice(separator+1);
+  if (!env.RIOT_API_KEY) {
+    throw new Error("Falta configurar RIOT_API_KEY en los secretos del Worker de Cloudflare.");
+  }
   let account=null;
   for (const region of ["americas","europe","asia","sea"]) {
     const url="https://"+region+".api.riotgames.com/riot/account/v1/accounts/by-riot-id/"+encodeURIComponent(gameName)+"/"+encodeURIComponent(tag);
@@ -301,8 +305,21 @@ async function registerPlayer(env,aliasInput,riotInput,discordInput,guildId,acto
     if (response.ok) { account=await response.json(); break; }
     if (response.status===404) continue;
     if (response.status===429) throw new Error("Riot limitó las consultas. Intentá más tarde.");
-    if (response.status===401||response.status===403) throw new Error("Riot rechazó la API Key.");
-    throw new Error("Riot HTTP "+response.status);
+    if (response.status===401||response.status===403) {
+      const requestId=response.headers.get("X-Riot-Request-Id");
+      console.error("Riot account lookup rejected", {
+        region,
+        status:response.status,
+        requestId
+      });
+      throw new Error(riotAccountLookupError(response.status));
+    }
+    console.error("Riot account lookup failed", {
+      region,
+      status:response.status,
+      requestId:response.headers.get("X-Riot-Request-Id")
+    });
+    throw new Error("Riot respondió HTTP "+response.status+" al buscar la cuenta.");
   }
   if (!account?.puuid) throw new Error("No se encontró ese Riot ID.");
   const aliasKey=alias.toLocaleLowerCase("es");
