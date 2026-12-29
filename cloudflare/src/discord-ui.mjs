@@ -225,6 +225,13 @@ export const ACCA_COMMANDS = [
       { name: "Torneo", value: "tournament" }
     ] }
   ] },
+  { name: "partida-control", description: "Activar o excluir una partida de las estadísticas", integration_types: [0], contexts: [0], options: [
+    { name: "id", description: "ID de Riot: LA2_1234567890 o 1234567890", type: 3, required: true },
+    { name: "estado", description: "Activar o desactivar su contabilización", type: 3, required: true, choices: [
+      { name: "Activar", value: "activar" },
+      { name: "Desactivar", value: "desactivar" }
+    ] }
+  ] },
   { name: "jugador", description: "Vincular una cuenta de Riot a un alias", integration_types: [0], contexts: [0], options: [
     { name: "alias", description: "Alias libre (cualquier texto); no tiene que coincidir con Riot ID", type: 3, required: true },
     { name: "riot_id", description: "Riot ID de la cuenta, por ejemplo Nombre#LAS", type: 3, required: true },

@@ -21,7 +21,7 @@ test("jugador admite un Discord opcional sin hacerlo obligatorio", () => {
 test("registra los comandos visuales sin eliminar los comandos operativos", () => {
   assert.deepEqual(
     ACCA_COMMANDS.map(command => command.name),
-    ["ayuda", "partida", "jugador", "lista", "perfil"]
+    ["ayuda", "partida", "partida-control", "jugador", "lista", "perfil"]
   );
   assert.ok(ACCA_COMMANDS.every(command => command.default_member_permissions === undefined));
 });
@@ -40,6 +40,18 @@ test("el comando partida permite clasificar Flex, scrims y torneos", () => {
     { name: "Flex (oficial)", value: "flex" },
     { name: "Scrim", value: "scrim" },
     { name: "Torneo", value: "tournament" }
+  ]);
+});
+
+test("el comando de control de partidas requiere ID y estado explícito", () => {
+  const command = ACCA_COMMANDS.find(item => item.name === "partida-control");
+  assert.ok(command);
+  assert.equal(command.options.find(option => option.name === "id").required, true);
+  const state = command.options.find(option => option.name === "estado");
+  assert.equal(state.required, true);
+  assert.deepEqual(state.choices, [
+    { name: "Activar", value: "activar" },
+    { name: "Desactivar", value: "desactivar" }
   ]);
 });
 
